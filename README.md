@@ -41,3 +41,14 @@ If the lighter scene fails, or Safari closed the page on the last visit, the pho
 `CHROMIUM=/path/to/chromium sh portada/movil.sh` records the flights from the real pages, with `pnpm view` running. Each page's `path.mjs` has a camera path for tall screens, used on any phone held upright and in these recordings. Record again after a visible change to a flyover.
 
 To try a page on a phone, run `HOST=0.0.0.0 pnpm view`. It prints this computer's addresses on the local network. Open one on a phone on the same Wi-Fi.
+
+## Film
+
+`film/` makes a 45-second film of the whole site, horizontal (1920×1080) and vertical (1080×1920), without sound. The shots, captions and camera paths are in `film/clips.mjs`. With `pnpm view` running:
+
+```sh
+CHROMIUM=/path/to/chromium sh film/film.sh wide
+CHROMIUM=/path/to/chromium sh film/film.sh tall
+```
+
+The files go to `film/renders/`, not in Git. The frames need several GB until each film is joined.
