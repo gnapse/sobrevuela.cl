@@ -1,6 +1,7 @@
-import{createScene}from'./scene.js';import{at,when,DUR}from'./path.mjs';import{PLACES,MARKS,CITIES}from'./places.mjs';import{point,latlon,R}from'./geo.mjs';
+import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{at,when,DUR}from'./path.mjs';import{PLACES,MARKS,CITIES}from'./places.mjs';import{point,latlon,R}from'./geo.mjs';
 const $=i=>document.getElementById(i),c=$('c'),dpr=Math.min(devicePixelRatio||1,1.5),size=()=>[Math.round(innerWidth*dpr),Math.round(innerHeight*dpr)];
-let s;try{s=await createScene(c,...size(),v=>{$('load').textContent=`Cargando Chile… ${Math.floor(v*100)}%`})}catch(e){$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
+guard(c);touchHelp();
+let s;try{s=await createScene(c,...size(),v=>{$('load').textContent=`Cargando Chile… ${Math.floor(v*100)}%`},{lite})}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),RAD=Math.PI/180,KM=111.2,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const view=p=>({lat:p.lat,lon:p.lon,d:p.d,a:p.a,p:p.p,f:p.f||40}),turnTo=(a,b)=>a+((b-a)%360+540)%360-180;
 // now: what is on screen, goal: where free movement is heading. sec: position in the flight, trip: a move from one view to another, which may end in the flight

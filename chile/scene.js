@@ -1,7 +1,8 @@
 // Chile on a curved Earth, in kilometres. The camera sits at the origin and the ground moves round it, which keeps small numbers near the camera.
 import * as T from'three';import{R,RAD,point,axes,latlon,heights,patch,sampler}from'./geo.mjs';
-const D='data/web/',NEAR=850,DROP=1250,MOST=30;       // fine tiles: load within, drop beyond (km), and how many at once
-export async function createScene(canvas,W,H,progress=()=>{}){
+const D='data/web/',NEAR=850,DROP=1250;       // fine tiles: load within, drop beyond (km)
+// lite: for phones, which have far less graphics memory. At most 14 fine tiles at once instead of 30
+export async function createScene(canvas,W,H,progress=()=>{},{lite=false}={}){const MOST=lite?14:30;
 const X=await(await fetch(D+'index.json')).json(),first=['wide.avif','wide.bin','globe.avif'],total=first.reduce((a,n)=>a+X.sizes[n],0),got={};let bytes=0;
 const get=async n=>{const q=await fetch(D+n);if(!q.ok)throw Error(`${n}: ${q.status}`);const P=[];for(const rd=q.body.getReader();;){const{done,value}=await rd.read();if(done)break;P.push(value);bytes+=value.length;if(first.includes(n)){got[n]=(got[n]||0)+value.length;progress(Math.min(1,Object.values(got).reduce((a,b)=>a+b)/total))}}return new Blob(P)};
 const G=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:!!globalThis.KEEP});G.setPixelRatio(1);G.setSize(W,H,false);G.toneMapping=T.ACESFilmicToneMapping;G.toneMappingExposure=1.02;

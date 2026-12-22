@@ -17,5 +17,14 @@ def main():
         s=Image.open(WORK/'surf.png').resize(Image.open(WORK/'coast.png').size,Image.BICUBIC);c=Image.open(WORK/'coast.png');j.append(e.submit(avif,'shore',Image.merge('RGB',(c,c,c)),94));j.append(e.submit(avif,'surf',Image.merge('RGB',(s,s,s)),88))
         for k in PATCH:j.append(e.submit(avif,'p_'+k,Image.open(WORK/f'p_{k}.png').convert('RGB'),84))
         for i in j:i.result()
+    phones()
+def phones():
+    """Smaller copies for phones, which have less graphics memory: ground and coast at half size. Patches and sea stay the same."""
+    with ThreadPoolExecutor(8)as e:
+        c=Image.open(WORK/'coast.png');w,h=c.width//2,c.height//2
+        j=[e.submit(avif,'land-m',Image.open(WORK/'land.png').convert('RGB').crop((LX,LY,LX+LW,LY+LH)).resize((LW//2,LH//2),Image.LANCZOS),86)]
+        c=c.resize((w,h),Image.LANCZOS);s=Image.open(WORK/'surf.png').resize((w,h),Image.BICUBIC)
+        j+=[e.submit(avif,'shore-m',Image.merge('RGB',(c,c,c)),94),e.submit(avif,'surf-m',Image.merge('RGB',(s,s,s)),88)]
+        for i in j:i.result()
     pack.manifest()
 if __name__=='__main__':main()

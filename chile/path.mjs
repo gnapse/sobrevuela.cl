@@ -20,7 +20,9 @@ const K=[
  [115,-55.5,-67.9, 560,172,24]];
 export const DUR=K.at(-1)[0];
 const n=K.length,D=K.map((r,i)=>r.map((v,k)=>{const y=j=>k===3?Math.log(K[j][3]):K[j][k];if(!i||i===n-1)return 0;const h0=K[i][0]-K[i-1][0],h1=K[i+1][0]-K[i][0],a=(y(i)-y(i-1))/h0,b=(y(i+1)-y(i))/h1;return k===3?(a*b<=0?0:2*a*b/(a+b)):(a*h1+b*h0)/(h0+h1)}));
+// A tall screen sees less to the sides: a wider lens, higher, looking further west in the north to keep the coast in view
+const tall=()=>globalThis.innerHeight>globalThis.innerWidth;
 export const at=t=>{t=Math.min(DUR,Math.max(0,t));let i=0;while(i<n-2&&t>K[i+1][0])i++;const h=K[i+1][0]-K[i][0],u=(t-K[i][0])/h,g=k=>{const a=k===3?Math.log(K[i][3]):K[i][k],b=k===3?Math.log(K[i+1][3]):K[i+1][k];return(2*u**3-3*u*u+1)*a+(u**3-2*u*u+u)*h*D[i][k]+(3*u*u-2*u**3)*b+(u**3-u*u)*h*D[i+1][k]};
- return{lat:g(1),lon:g(2),d:Math.exp(g(3)),a:g(4),p:g(5),f:40}};
+ return tall()?{lat:g(1),lon:g(2)-.8*Math.min(1,Math.max(0,(g(1)+46)/6)),d:Math.exp(g(3)),a:g(4),p:g(5)+7,f:58}:{lat:g(1),lon:g(2),d:Math.exp(g(3)),a:g(4),p:g(5),f:40}};
 // The second at which the flight looks at a latitude
 export const when=lat=>{let a=0,b=DUR;for(let i=0;i<30;i++){const m=(a+b)/2;at(m).lat>lat?a=m:b=m}return a};

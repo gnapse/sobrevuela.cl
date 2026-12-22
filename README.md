@@ -32,6 +32,12 @@ CHROMIUM=/path/to/chromium sh portada/media.sh
 
 ## Phones and tablets
 
-The 3D scenes need 0.7 to 2.7 GB of graphics memory, and Safari on an iPhone closes the page. So each flyover checks for a touch screen without a mouse and then loads `portada/movil.js` in the place of `main.js`: a recorded vertical flight with the place names. Computers are not affected.
+On computers the 3D scenes need 0.7 to 2.7 GB of graphics memory. Safari on an iPhone closes a page that uses that much. Most of it goes to large ground images and an 8192² shadow map. Each flyover checks for a touch screen without a mouse.
 
-`CHROMIUM=/path/to/chromium sh portada/movil.sh` records the flights from the real pages, with `pnpm view` running. The vertical camera paths are in `portada/movil.mjs`. Record again after a visible change to a flyover.
+Each flyover then loads a lighter 3D scene: about 0.35 GB for Isla de Pascua, 0.6 GB for Chile and 0.7 GB for Santiago. Each README says what is left out. Add `?movil` to the address to see it on a computer.
+
+If the lighter scene fails, or Safari closed the page on the last visit, the phone gets `portada/movil.js` in the place of `main.js`: a recorded vertical flight with the place names, and a button to try 3D again. `portada/lite.js` keeps this in `localStorage` under `3d-<page>`.
+
+`CHROMIUM=/path/to/chromium sh portada/movil.sh` records the flights from the real pages, with `pnpm view` running. Each page's `path.mjs` has a camera path for tall screens, used on any phone held upright and in these recordings. Record again after a visible change to a flyover.
+
+To try a page on a phone, run `HOST=0.0.0.0 pnpm view`. It prints this computer's addresses on the local network. Open one on a phone on the same Wi-Fi.

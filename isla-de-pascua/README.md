@@ -16,6 +16,10 @@ A 3D view of the whole island (Rapa Nui), built from open data with three.js.
 
 The limits are in `places.mjs` (`near`) and in `lim` in `main.js`.
 
+## Phones
+
+Phones get the same scene with less graphics memory: about 0.4 GB instead of 1.1 GB. The ground and coast images (`land-m`, `shore-m`, `surf-m`) are half size: pixels of 5 m instead of 2.5 m. The patches and the sea stay the same. The shadow map is 2048² instead of 8192². `export.py` writes both sets; `phones()` writes only the phone set. On a tall screen the flight uses a wider lens and the tall path in `path.mjs`.
+
 ## Rebuild the data
 
 `data/` (about 3 GB) is not in Git. From the repository root:

@@ -2,25 +2,28 @@
 import * as T from 'three';
 import{unpack}from'./unpack.js';
 const D='data/web/';let FILM=globalThis.FILM;   // FILM: slower, finer settings for rendered video
-export async function createScene(canvas,W,H,progress=()=>{}){
-const sizes=await(await fetch(D+'index.json')).json(),total=Object.values(sizes).reduce((a,b)=>a+b),got={};
+// lite: for phones, which have far less graphics memory. Ground images at half size, terrain with half the points, smaller shadow and reflection maps
+export async function createScene(canvas,W,H,progress=()=>{},{lite=false}={}){
+const sfx=lite?'-m':'',files=['terrain.bin','trees.bin','buildings.bin','heroes.bin',...['near','near_ne','near_nn','far','far_ne','far_nn','city'].map(n=>n+sfx+'.avif')];
+const sizes=await(await fetch(D+'index.json')).json(),total=files.reduce((a,n)=>a+sizes[n],0),got={};
 const get=async n=>{const q=await fetch(D+n);if(!q.ok)throw Error(`${n}: ${q.status}`);const P=[];for(const rd=q.body.getReader();;){const{done,value}=await rd.read();if(done)break;P.push(value);got[n]=Math.min((got[n]||0)+value.length,sizes[n]);progress(Object.values(got).reduce((a,b)=>a+b)/total)}return new Blob(P)};
 const file=async n=>unpack(await get(n)),free=function(){this.array=null};
-const R=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+const R=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:!lite,powerPreference:'high-performance'});
 R.setPixelRatio(1);R.setSize(W,H,false);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;
 const heights=file('terrain.bin'),forest=file('trees.bin'),TM=(await heights).head,CM=(await forest).head;
 const S=new T.Scene(),cam=new T.PerspectiveCamera(26,W/H,40,130000);
 // The sun can move: see setSun
 const sun=new T.Vector3(),aim=(a,e)=>{a*=Math.PI/180;e*=Math.PI/180;sun.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e))};aim(300,21);
-const L=new T.DirectionalLight(new T.Color(1,.74,.48),4.7);L.castShadow=true;L.shadow.mapSize.setScalar(FILM?12288:8192);
-const sc=L.shadow.camera;sc.left=-3400;sc.right=3400;sc.top=2600;sc.bottom=-2600;sc.near=100;sc.far=16000;L.shadow.bias=-.0004;L.shadow.normalBias=1.2;
+// The biases are set for an 8192 map, and grow with the size of a shadow pixel
+const SH=lite?2048:FILM?12288:8192,SB=lite?8192/SH:1,L=new T.DirectionalLight(new T.Color(1,.74,.48),4.7);L.castShadow=true;L.shadow.mapSize.setScalar(SH);
+const sc=L.shadow.camera;sc.left=-3400;sc.right=3400;sc.top=2600;sc.bottom=-2600;sc.near=100;sc.far=16000;L.shadow.bias=-.0004*SB;L.shadow.normalBias=1.2*SB;
 // Shadows cover about 7 km round the point the camera looks at, and follow it in steps. Close up they cover 1.4 km, five times sharper
 const lit=new T.Vector3(1e9,0,0);let near=false;
 const light=(x,z,force,close=false)=>{const st=close?100:400,X=Math.round(x/st)*st,Z=Math.round(z/st)*st;if(FILM){sc.left=-3400*FILM;sc.right=3400*FILM;sc.top=2600*FILM;sc.bottom=-2600*FILM;sc.updateProjectionMatrix();L.shadow.normalBias=.8*FILM;L.shadow.bias=-.0002*FILM;lit.set(x,0,z);L.target.position.set(x,650,z);L.position.copy(L.target.position).addScaledVector(sun,8000);R.shadowMap.needsUpdate=true;return}
- if(!force&&close===near&&Math.hypot(x-lit.x,z-lit.z)<st*1.25)return;if(close!==near){near=close;const k=close?.2:1;sc.left=-3400*k;sc.right=3400*k;sc.top=2600*k;sc.bottom=-2600*k;sc.updateProjectionMatrix();L.shadow.normalBias=close?.12:1.2;L.shadow.bias=close?-.000015:-.0004}lit.set(X,0,Z);L.target.position.set(X,650,Z);L.position.copy(L.target.position).addScaledVector(sun,8000);R.shadowMap.needsUpdate=true};light(400,-200,true);
+ if(!force&&close===near&&Math.hypot(x-lit.x,z-lit.z)<st*1.25)return;if(close!==near){near=close;const k=close?.2:1;sc.left=-3400*k;sc.right=3400*k;sc.top=2600*k;sc.bottom=-2600*k;sc.updateProjectionMatrix();L.shadow.normalBias=(close?.12:1.2)*SB;L.shadow.bias=(close?-.000015:-.0004)*SB}lit.set(X,0,Z);L.target.position.set(X,650,Z);L.position.copy(L.target.position).addScaledVector(sun,8000);R.shadowMap.needsUpdate=true};light(400,-200,true);
 S.add(L,L.target,new T.HemisphereLight(new T.Color(.40,.60,1),new T.Color(.32,.27,.23),1.0));
 // What the glass reflects: one capture by Costanera, one downtown
-const rt=n=>new T.WebGLCubeRenderTarget(n,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),cubeRT=[rt(2048),rt(1024)],probes=[new T.Vector3(-75,800,60),new T.Vector3(-4390,665,2840)];
+const rt=n=>new T.WebGLCubeRenderTarget(n,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),cubeRT=lite?[rt(512),rt(256)]:[rt(2048),rt(1024)],probes=[new T.Vector3(-75,800,60),new T.Vector3(-4390,665,2840)];
 const blank=new T.CubeTexture();const U={uSun:{value:sun},uEnv:{value:blank},uEnv2:{value:blank},uEnvOn:{value:0},uSat:{value:1.25},uProbe:{value:probes[0]},uProbe2:{value:probes[1]}};
 const SKY=`vec3 skyc(vec3 r){float h=max(r.y,0.);vec3 c=mix(vec3(.38,.56,.86),vec3(.03,.13,.48),1.-exp(-h*7.5));c=mix(c,vec3(1.,.62,.42),.26*exp(-h*13.));
  float s=pow(max(dot(normalize(r.xz+1e-5),normalize(uSun.xz)),0.),3.);c=mix(c,vec3(1.5,.92,.52),.62*s*exp(-h*4.5));float d=max(dot(r,uSun),0.);return c+vec3(1.6,1.,.55)*pow(d,40.)*.8;}
@@ -34,16 +37,18 @@ let pid=0;const patch=(m,{v='',vm='',f='',col='',nor='',em='',sat='1.'}={},extra
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform vec3 uSun,uProbe,uProbe2;uniform float uSat,uEnvOn;uniform samplerCube uEnv,uEnv2;'+SKY+f).replace('#include <color_fragment>','#include <color_fragment>\n'+col)
  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+nor).replace('#include <opaque_fragment>',em+'\n#include <opaque_fragment>\n'+HAZE.replace('SATK',sat));};return m;};
 const aniso=R.capabilities.getMaxAnisotropy(),most=R.capabilities.maxTextureSize;
-const tex=async(n,srgb)=>{const o={imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'},b=await get(n+'.avif');let im=await createImageBitmap(b,o);
+const tex=async(n,srgb)=>{const o={imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'},b=await get(n+sfx+'.avif');let im=await createImageBitmap(b,o);
  if(Math.max(im.width,im.height)>most){const k=most/Math.max(im.width,im.height),w=im.width,h=im.height;im.close();im=await createImageBitmap(b,{...o,resizeWidth:Math.floor(w*k),resizeHeight:Math.floor(h*k),resizeQuality:'high'})}
  const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=Math.min(16,aniso);t.needsUpdate=true;t.onUpdate=()=>{im.close();t.onUpdate=null};return t};
 // Fine noise for the streets and yards: 3 m cells, repeated
 const grain=(()=>{const n=512,a=new Uint8Array(n*n);let v=7;for(let i=0;i<a.length;i++){v=Math.imul(v,1664525)+1013904223>>>0;a[i]=108+(v>>>16)%40}const t=new T.DataTexture(a,n,n,T.RedFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(16,aniso);t.needsUpdate=true;return t})();
 let ground;const field={};
-async function terrain(k,z,skip){const{rows,cols,e0,n0,step:st}=TM[k];field[k]=(x,y)=>{const c=(x-e0)/st,r=(n0+y)/st,i=Math.floor(r),j=Math.floor(c),a=c-j,b=r-i,q=i*cols+j;return i<0||j<0||i>=rows-1||j>=cols-1?null:(z[q]*(1-a)+z[q+1]*a)*(1-b)+(z[q+cols]*(1-a)+z[q+cols+1]*a)*b};const p=new Float32Array(rows*cols*3),uv=new Float32Array(rows*cols*2),I=[];
- for(let r=0,i=0;r<rows;r++)for(let c=0;c<cols;c++,i++){const x=e0+c*st,y=-(n0-r*st);p[i*3]=x;p[i*3+1]=z[i]-(skip&&skip(x,y,-150)?40:0);p[i*3+2]=y;uv[i*2]=(c+.25)/cols;uv[i*2+1]=1-(r+.25)/rows;
-  if(r<rows-1&&c<cols-1&&!(skip&&skip(x,y,-400)))I.push(i,i+cols,i+1,i+1,i+cols,i+cols+1)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(p.length).fill(1),3));g.setIndex(new T.BufferAttribute(new Uint32Array(I),1));
+async function terrain(k,z,skip){const{rows,cols,e0,n0,step:st}=TM[k];field[k]=(x,y)=>{const c=(x-e0)/st,r=(n0+y)/st,i=Math.floor(r),j=Math.floor(c),a=c-j,b=r-i,q=i*cols+j;return i<0||j<0||i>=rows-1||j>=cols-1?null:(z[q]*(1-a)+z[q+1]*a)*(1-b)+(z[q+cols]*(1-a)+z[q+cols+1]*a)*b};
+ // The mesh takes every k-th point: 2 on phones. Heights for the camera and the labels still use all of them
+ const K=lite?2:1,R0=Math.floor((rows-1)/K)+1,C0=Math.floor((cols-1)/K)+1,p=new Float32Array(R0*C0*3),uv=new Float32Array(R0*C0*2),I=[];
+ for(let r=0,i=0;r<R0;r++)for(let c=0;c<C0;c++,i++){const x=e0+c*K*st,y=-(n0-r*K*st);p[i*3]=x;p[i*3+1]=z[r*K*cols+c*K]-(skip&&skip(x,y,-150)?40:0);p[i*3+2]=y;uv[i*2]=(c*K+.25)/cols;uv[i*2+1]=1-(r*K+.25)/rows;
+  if(r<R0-1&&c<C0-1&&!(skip&&skip(x,y,-400)))I.push(i,i+C0,i+1,i+1,i+C0,i+C0+1)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(R0*C0*3).fill(127),3,true));g.setIndex(new T.BufferAttribute(new Uint32Array(I),1));
  const nr=k=='near',[map,ne,nn,city]=await Promise.all([tex(k,true),tex(k+'_ne'),tex(k+'_nn'),nr&&tex('city',true)]),ex={uNe:{value:ne},uNn:{value:nn}};if(nr){ex.uCity={value:city};ex.uGrain={value:grain}}
  g.computeBoundingSphere();for(const n in g.attributes)g.attributes[n].onUpload(free);g.index.onUpload(free);
  const m=patch(new T.MeshLambertMaterial({map}),{f:'uniform sampler2D uNe,uNn;'+(nr?'uniform sampler2D uCity,uGrain;':''),nor:'vec3 tn;tn.x=texture2D(uNe,vMapUv).r*2.-1.;tn.y=texture2D(uNn,vMapUv).r*2.-1.;tn.z=sqrt(max(0.,1.-dot(tn.xy,tn.xy)));normal=normalize((viewMatrix*vec4(tn.x,tn.z,-tn.y,0.)).xyz);',
@@ -82,7 +87,7 @@ const buildings=async()=>{const[{head,r},hero]=await Promise.all([file('building
  const m1=facade('vF=fuv;'),m2=facade('vF=vec2(fuv.x*.02,fuv.y*.02-4.);'),h=hero.r;
  for(const[nv,ni]of hero.head.meshes){const p=[0,1,2].map(()=>h.diff(nv,3)),n=[0,1,2].map(()=>h.raw(nv,1)),u=[0,1].map(()=>h.diff(nv,3)),c=[0,1,2,3].map(()=>h.raw(nv,1)),I=new Uint32Array(h.diff(ni,3)),P=new Float32Array(nv*3),N=new Int8Array(nv*4),U=new Float32Array(nv*2),C=new Uint8Array(nv*4),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
   for(let i=0;i<nv;i++){for(let k=0;k<3;k++){const v=P[i*3+k]=p[k][i]/500;lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v);N[i*4+k]=n[k][i]}U[i*2]=u[0][i]/100;U[i*2+1]=u[1][i]/100;for(let k=0;k<4;k++)C[i*4+k]=c[k][i]}add(m1,P,N,U,C,I,lo,hi)}
- let b0=0,r0=0,p0=0,left=BT.length;const jobs=BT.map(([n,q,p,ox,oz],id)=>{const b={};for(const k in B)b[k]=B[k].slice(b0,b0+n);const j={id,b,rings:ring.slice(r0,r0+q),x:X.slice(p0,p0+p),z:Z.slice(p0,p0+p)};b0+=n;r0+=q;p0+=p;return j}).sort((a,b)=>b.x.length-a.x.length);
+ let b0=0,r0=0,p0=0,left=BT.length;const jobs=BT.map(([n,q,p,ox,oz],id)=>{const b={};for(const k in B)b[k]=B[k].slice(b0,b0+n);const j={id,b,rings:ring.slice(r0,r0+q),x:X.slice(p0,p0+p),z:Z.slice(p0,p0+p),cut:lite&&[150,4000,ox,oz]};b0+=n;r0+=q;p0+=p;return j}).sort((a,b)=>b.x.length-a.x.length);
  await new Promise((done,fail)=>{for(let i=0;i<Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));i++){const w=new Worker(new URL('./build.worker.js',import.meta.url),{type:'module'}),next=()=>{const j=jobs.shift();j?w.postMessage(j,[j.x.buffer,j.z.buffer,j.rings.buffer]):w.terminate()};
   w.onerror=e=>fail(Error('building worker: '+e.message));w.onmessage=({data:d})=>{const o=add(m2,d.P,d.N,d.U,d.C,d.I,d.lo,d.hi),t=BT[d.id];o.scale.setScalar(.05);o.position.set(t[3],400,t[4]);if(!--left)done();next()};next()}})};
 const tiles=[];

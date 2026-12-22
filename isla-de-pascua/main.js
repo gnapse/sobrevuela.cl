@@ -1,7 +1,8 @@
-import{createScene}from'./scene.js';import{path}from'./path.mjs';import{PLACES,MARKS}from'./places.mjs';
+import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{path}from'./path.mjs';import{PLACES,MARKS}from'./places.mjs';
 const $=i=>document.getElementById(i),c=$('c'),dpr=Math.min(devicePixelRatio||1,1.5),size=()=>[Math.round(innerWidth*dpr),Math.round(innerHeight*dpr)];
-let s;try{s=await createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Isla de Pascua… ${Math.floor(v*100)}%`:'Construyendo la isla…'})}catch(e){$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
-const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),RAD=Math.PI/180,DUR=26000;
+guard(c);touchHelp();
+let s;try{s=await createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Isla de Pascua… ${Math.floor(v*100)}%`:'Construyendo la isla…'},{lite})}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
+const tall=()=>innerHeight>innerWidth,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),RAD=Math.PI/180,DUR=26000;
 const MOVE=!matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Highest ground near a point, so the camera stays above it
 const over=(x,z)=>{let m=0;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)m=Math.max(m,s.ground(x+i*12,z+j*12));return m};
@@ -10,7 +11,7 @@ let now=at(PLACES[0]),goal={...now},flying=true,trip=null,t0=performance.now(),d
 // How close the camera may come: the satellite image is about 6 m sharp, so 420 m; closer only where the ground is drawn in more detail
 const lim=o=>{o.x=clamp(o.x,-12500,11500);o.z=clamp(o.z,-8500,10000);o.d=clamp(o.d,PLACES.find(p=>p.near&&Math.hypot(o.x-p.x,o.z-p.z)<p.near[0])?.near[1]??420,24000);const[ex,,ez]=eye(o),g=s.ground(o.x,o.z);o.y=clamp(o.y,Math.max(over(ex,ez)+(o.d<400?14:60),g+(o.d<400?o.d*.13:o.d*.12)),Math.max(400,g+o.d*2.2));return o};
 const playing=on=>{$('play').classList.toggle('on',on);$('play').setAttribute('aria-label',on?'Pausar el vuelo':'Ver el vuelo')};
-const free=()=>{if(flying){flying=false;const[p,t,f]=path(clamp((performance.now()-t0)/DUR,0,1));now={x:t[0],z:t[2],h:t[1]-s.ground(t[0],t[2]),a:Math.atan2(p[0]-t[0],p[2]-t[2]),d:Math.hypot(p[0]-t[0],p[2]-t[2]),y:p[1],f};goal=lim({...now});playing(false)}if(trip){trip=null;goal=lim({...now})}mark()};
+const free=()=>{if(flying){flying=false;const[p,t,f]=path(clamp((performance.now()-t0)/DUR,0,1),tall());now={x:t[0],z:t[2],h:t[1]-s.ground(t[0],t[2]),a:Math.atan2(p[0]-t[0],p[2]-t[2]),d:Math.hypot(p[0]-t[0],p[2]-t[2]),y:p[1],f};goal=lim({...now});playing(false)}if(trip){trip=null;goal=lim({...now})}mark()};
 const mark=id=>{for(const b of $('places').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);$('where').textContent=PLACES.find(p=>p.id===id)?.name??'Ir a un lugar'};
 let am=false,sunAt='300,30';const light=(m,at=m?[80,28]:[300,30])=>{am=m;$('sun').setAttribute('aria-pressed',m);if(''+at===sunAt)return;sunAt=''+at;s.setSun(...at);dirty=true};
 const go=p=>{free();light(!!p.morning,p.sun);const b=lim(at(p)),a={...now};let da=(b.a-a.a)%(2*Math.PI);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;b.a=a.a+da;const[ax,,az]=eye(a),[bx,,bz]=eye(b),l=Math.hypot(ax-bx,az-bz);trip={a,b,t:performance.now(),ms:matchMedia('(prefers-reduced-motion:reduce)').matches?1:clamp(1600+l*.55,1800,5200),up:Math.min(1100,l*.12)};mark(p.id)};
@@ -48,7 +49,7 @@ const q=new s.T.Vector3(),labels=()=>{const put=[],boxes=[],top0=40,bar=$('go').
 const draw=o=>{const g=s.ground(o.x,o.z)+o.h;s.shot(eye(o),[o.x,g,o.z],o.f);labels()};
 let last=0,n=0,tick=performance.now();t0=performance.now();
 (function loop(t){requestAnimationFrame(loop);const dt=clamp(t-last||16,1,100);last=t;if(MOVE)s.time((fixed??t)/1000);
- if(flying){const u=clamp((t-t0)/DUR,0,1);s.shot(...path(u));labels();if(u>=1){free();mark('isla')}dirty=true}
+ if(flying){const u=clamp((t-t0)/DUR,0,1);s.shot(...path(u,tall()));labels();if(u>=1){free();mark('isla')}dirty=true}
  else if(trip){const u=clamp((t-trip.t)/trip.ms,0,1),e=u*u*u*(u*(6*u-15)+10),{a,b}=trip;for(const k in a)now[k]=a[k]+(b[k]-a[k])*e;now.y+=Math.sin(Math.PI*e)*trip.up;const[ex,,ez]=eye(now);if(u<1)now.y=Math.max(now.y,over(ex,ez)+14);
    const g1=s.ground(b.x,b.z)+b.h,g0=s.ground(a.x,a.z)+a.h;s.shot(eye(now),[now.x,g0+(g1-g0)*e,now.z],now.f);labels();if(u>=1){goal={...b};now={...b};trip=null;dirty=true}}
  else{const k=1-Math.exp(-dt/140);let m=0;for(const i in now){const d=goal[i]-now[i];now[i]+=d*k;m+=Math.abs(d)*(i=='a'?1000:1)}if(m>.02||dirty||MOVE){draw(now);dirty=false}}

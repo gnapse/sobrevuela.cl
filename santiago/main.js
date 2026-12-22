@@ -1,14 +1,15 @@
-import{createScene}from'./scene.js';import{path}from'./path.mjs';import{PLACES,MARKS}from'./places.mjs';import{unpack}from'./unpack.js';
+import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{path}from'./path.mjs';import{PLACES,MARKS}from'./places.mjs';import{unpack}from'./unpack.js';
 const $=i=>document.getElementById(i),c=$('c'),dpr=Math.min(devicePixelRatio||1,1.5),size=()=>[Math.round(innerWidth*dpr),Math.round(innerHeight*dpr)];
-let s,top;try{[s,top]=await Promise.all([createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Santiago… ${Math.floor(v*100)}%`:'Construyendo la ciudad…'}),fetch('data/web/top.bin').then(r=>r.blob()).then(unpack).then(({head:h,r})=>r.grid(h.rows,h.cols,h.unit))])}catch(e){$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
-const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),RAD=Math.PI/180,DUR=24000;
+guard(c);touchHelp();
+let s,top;try{[s,top]=await Promise.all([createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Santiago… ${Math.floor(v*100)}%`:'Construyendo la ciudad…'},{lite}),fetch('data/web/top.bin').then(r=>r.blob()).then(unpack).then(({head:h,r})=>r.grid(h.rows,h.cols,h.unit))])}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
+const tall=()=>innerHeight>innerWidth,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),RAD=Math.PI/180,DUR=24000;
 // Highest roof or ground near a point, so the camera stays above it. Looks less far around in the open square by La Moneda and at the temple
 const over=(x,z)=>{let m=s.ground(x,z);const c=Math.floor((x+14000)/20),r=Math.floor((10000-z)/20);const k=Math.hypot(x+4350,z-2770)<120||Math.hypot(x-8937,z-6459)<400?1:2;for(let i=-k;i<=k;i++)for(let j=-k;j<=k;j++)if(r+i>=0&&r+i<1120&&c+j>=0&&c+j<1200)m=Math.max(m,top[(r+i)*1200+c+j]);return m};
 const at=p=>({x:p.x,z:p.z,h:p.h,a:p.a*RAD,d:p.d,y:p.y,f:p.f}),eye=o=>[o.x+Math.sin(o.a)*o.d,o.y,o.z+Math.cos(o.a)*o.d];
 let now=at(PLACES[0]),goal={...now},flying=true,trip=null,t0=performance.now(),dirty=true,drag=new Map(),pinch=null;
 const lim=o=>{o.x=clamp(o.x,-9500,9400);o.z=clamp(o.z,-3500,8900);o.d=clamp(o.d,PLACES.find(p=>p.near&&Math.hypot(o.x-p.x,o.z-p.z)<p.near[0])?.near[1]??300,7000);const[ex,,ez]=eye(o);o.y=clamp(o.y,Math.max(over(ex,ez)+35,s.ground(o.x,o.z)+(o.d<200?30:45)),Math.max(3200,s.ground(ex,ez)+500));return o};
 const playing=on=>{$('play').classList.toggle('on',on);$('play').setAttribute('aria-label',on?'Pausar el vuelo':'Ver el vuelo')};
-const free=()=>{if(flying){flying=false;const[p,t,f]=path(clamp((performance.now()-t0)/DUR,0,1));now={x:t[0],z:t[2],h:t[1]-s.ground(t[0],t[2]),a:Math.atan2(p[0]-t[0],p[2]-t[2]),d:Math.hypot(p[0]-t[0],p[2]-t[2]),y:p[1],f};goal=lim({...now});playing(false)}if(trip){trip=null;goal=lim({...now})}mark()};
+const free=()=>{if(flying){flying=false;const[p,t,f]=path(clamp((performance.now()-t0)/DUR,0,1),tall());now={x:t[0],z:t[2],h:t[1]-s.ground(t[0],t[2]),a:Math.atan2(p[0]-t[0],p[2]-t[2]),d:Math.hypot(p[0]-t[0],p[2]-t[2]),y:p[1],f};goal=lim({...now});playing(false)}if(trip){trip=null;goal=lim({...now})}mark()};
 const mark=id=>{for(const b of $('places').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);$('where').textContent=PLACES.find(p=>p.id===id)?.name??'Ir a un lugar'};
 let am=false,sunAt='300,21';const light=(m,at=m?[62,24]:[300,21])=>{am=m;$('sun').setAttribute('aria-pressed',m);if(''+at===sunAt)return;sunAt=''+at;s.setSun(...at);dirty=true};
 const go=p=>{free();light(!!p.morning,p.sun);const b=lim(at(p)),a={...now};let da=(b.a-a.a)%(2*Math.PI);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;b.a=a.a+da;const[ax,,az]=eye(a),[bx,,bz]=eye(b),l=Math.hypot(ax-bx,az-bz);trip={a,b,t:performance.now(),ms:matchMedia('(prefers-reduced-motion:reduce)').matches?1:clamp(1600+l*.55,1800,5200),up:Math.min(700,l*.09)};mark(p.id)};
@@ -44,7 +45,7 @@ const q=new s.T.Vector3(),labels=()=>{const put=[],boxes=[],top0=40,bar=$('go').
 const draw=o=>{const g=s.ground(o.x,o.z)+o.h;s.shot(eye(o),[o.x,g,o.z],o.f);labels()};
 let last=0,n=0,tick=performance.now();t0=performance.now();
 (function loop(t){requestAnimationFrame(loop);const dt=clamp(t-last||16,1,100);last=t;
- if(flying){const u=clamp((t-t0)/DUR,0,1);s.shot(...path(u));labels();if(u>=1)free();dirty=true}
+ if(flying){const u=clamp((t-t0)/DUR,0,1);s.shot(...path(u,tall()));labels();if(u>=1)free();dirty=true}
  else if(trip){const u=clamp((t-trip.t)/trip.ms,0,1),e=u*u*u*(u*(6*u-15)+10),{a,b}=trip;for(const k in a)now[k]=a[k]+(b[k]-a[k])*e;now.y+=Math.sin(Math.PI*e)*trip.up;const[ex,,ez]=eye(now);if(u<1)now.y=Math.max(now.y,over(ex,ez)+35);
    const g1=s.ground(b.x,b.z)+b.h,g0=s.ground(a.x,a.z)+a.h;s.shot(eye(now),[now.x,g0+(g1-g0)*e,now.z],now.f);labels();if(u>=1){goal={...b};now={...b};trip=null;dirty=true}}
  else{const k=1-Math.exp(-dt/140);let m=0;for(const i in now){const d=goal[i]-now[i];now[i]+=d*k;m+=Math.abs(d)*(i=='a'?1000:1)}if(m>.2||dirty){draw(now);dirty=false}}

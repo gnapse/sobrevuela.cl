@@ -23,6 +23,15 @@ cd santiago && for s in fetch heights calib ground prep_ground prep_buildings pr
 
 `fetch.py` names one Overture release. Overture removes old releases, so change `REL` if the download fails.
 
+## Phones
+
+Phones get the same scene with less graphics memory: about 0.7 GB instead of 2.8 GB. `pack.py` writes the phone images (`*-m.avif`); `phones()` writes only those.
+
+- Ground images at half size: the city at 2 m per pixel instead of 1 m.
+- Terrain mesh with every second point: 40 m near the city, 120 m far away.
+- Shadow map 2048² instead of 8192². Reflections in the glass 512 and 256 instead of 2048 and 1024.
+- Buildings under 150 m² more than 4 km from Costanera are left out, about 30% of the building geometry (`cut` in `build.worker.js`).
+
 ## What is real and what is not
 
 - **Real:** terrain (no height exaggeration), snow cover on 25 August 2025, building footprints, streets, the river.

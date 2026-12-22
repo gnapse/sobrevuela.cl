@@ -11,7 +11,7 @@ button,summary{font:inherit;color:#fff;background:#0b1420c4;border:0;border-radi
 .ic{position:relative;display:grid;place-items:center;width:38px;height:38px;padding:0;list-style:none}.ic::-webkit-details-marker{display:none}.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#play .go,#play.on .stop{display:block}#play .stop,#play.on .go{display:none}
 .ic:after{content:attr(aria-label);position:absolute;bottom:calc(100% + 8px);left:0;padding:4px 9px;border-radius:4px;background:#0b1420f0;color:#fff;font-size:12.5px;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none}.ic:hover:after,.ic:focus-visible:after{opacity:1;visibility:visible}summary.ic:after{left:auto;right:0}details[open] summary:after{display:none}
 details{position:fixed}#cr{right:20px;bottom:18px}#panel{position:absolute;right:0;bottom:calc(100% + 8px);width:min(430px,calc(100vw - 40px));max-height:calc(100vh - 150px);overflow:auto;box-sizing:border-box;background:#0b1420f0;border-radius:6px;padding:14px 16px;font-size:12.5px}#panel h2{font-size:13px;margin:0 0 3px}#panel p{margin:0 0 12px;color:#dfe5ec}#panel .by{margin:0;opacity:.6}#panel a{color:inherit}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:#10161f;transition:opacity .8s}#load.off{opacity:0;pointer-events:none}[hidden]{display:none!important}</style>
+@media(hover:none){.ic:after{display:none}}#load{position:fixed;inset:0;display:grid;place-items:center;background:#10161f;transition:opacity .8s}#load.off{opacity:0;pointer-events:none}[hidden]{display:none!important}</style>
 <canvas id=c></canvas><div id=labels></div>
 <a id=home class=ic href="../" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3.5 11 12 3.8l8.5 7.2M5.8 9.2v11h12.4v-11M10 20v-5.8h4V20"/></svg></a>
 <details id=go hidden><summary><svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 21.5s-7-6.3-7-11.8a7 7 0 0 1 14 0c0 5.5-7 11.8-7 11.8z"/><circle cx="12" cy="9.7" r="2.4"/></svg><span id=where>Ir a un lugar</span><svg class=chev viewBox="0 0 24 24" aria-hidden=true><path d="m6 9.5 6 6 6-6"/></svg></summary><nav id=places aria-label="Lugares"></nav></details>
@@ -24,6 +24,7 @@ details{position:fixed}#cr{right:20px;bottom:18px}#panel{position:absolute;right
 <div id=load>Cargando Santiago…</div>
 <script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
 <script>
-// Phones and tablets do not have the memory for the 3D scene: they get a recorded flight. See portada/movil.js
-{const e=document.createElement('script'),m=matchMedia('(hover:none) and (pointer:coarse)').matches;e.type='module';e.src=m?'../portada/movil.js':'main.js';e.dataset.page='santiago';document.body.append(e)}
+// Phones and tablets get a lighter 3D scene (?movil forces it on a computer). If it failed or closed the page before, they get the recorded flight: see portada/lite.js and portada/movil.js
+{const e=document.createElement('script'),m=matchMedia('(hover:none) and (pointer:coarse)').matches||/[?&]movil\b/.test(location.search);let t=null;try{t=localStorage.getItem('3d-santiago')}catch{}
+ const f=m&&(t=='try'||t=='fail');e.type='module';e.src=f?'../portada/movil.js':'main.js';e.dataset.page='santiago';if(m)e.dataset.lite='';if(f)e.dataset.fallback='';document.body.append(e)}
 </script></html>

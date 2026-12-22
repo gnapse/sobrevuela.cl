@@ -2,19 +2,21 @@
 import * as T from 'three';
 import{unpack}from'./unpack.js';import{moai,rock,palm,house,ahu}from'./moai.js';
 const D='data/web/';
-export async function createScene(canvas,W,H,progress=()=>{}){
-const sizes=await(await fetch(D+'index.json')).json(),total=Object.values(sizes).reduce((a,b)=>a+b),got={};
+// lite: for phones, which have far less graphics memory. Ground and coast images at half size, a smaller shadow map
+export async function createScene(canvas,W,H,progress=()=>{},{lite=false}={}){
+const sfx=lite?'-m':'',names=['raraku','tongariki','anakena','tahai','akivi'],files=['terrain.bin','objects.bin',...['land'+sfx,'sea','shore'+sfx,'surf'+sfx,...names.map(n=>'p_'+n)].map(n=>n+'.avif')];
+const sizes=await(await fetch(D+'index.json')).json(),total=files.reduce((a,n)=>a+sizes[n],0),got={};
 const get=async n=>{const q=await fetch(D+n);if(!q.ok)throw Error(`${n}: ${q.status}`);const P=[];for(const rd=q.body.getReader();;){const{done,value}=await rd.read();if(done)break;P.push(value);got[n]=Math.min((got[n]||0)+value.length,sizes[n]);progress(Object.values(got).reduce((a,b)=>a+b)/total)}return new Blob(P)};
 const free=function(){this.array=null};
-const R=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+const R=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:!lite,powerPreference:'high-performance'});
 R.setPixelRatio(1);R.setSize(W,H,false);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;
 const S=new T.Scene(),cam=new T.PerspectiveCamera(30,W/H,20,200000);
 const sun=new T.Vector3(),aim=(a,e)=>{a*=Math.PI/180;e*=Math.PI/180;sun.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e))};aim(300,30);
-const L=new T.DirectionalLight(new T.Color(1,.84,.63),4.9);L.castShadow=true;L.shadow.mapSize.setScalar(8192);const sc=L.shadow.camera;sc.near=100;sc.far=40000;
+const SH=lite?2048:8192,L=new T.DirectionalLight(new T.Color(1,.84,.63),4.9);L.castShadow=true;L.shadow.mapSize.setScalar(SH);const sc=L.shadow.camera;sc.near=100;sc.far=40000;
 S.add(L,L.target,new T.HemisphereLight(new T.Color(.42,.62,1),new T.Color(.34,.30,.22),1.15));
 // The shadow map covers more ground when the camera is far away, and moves in steps
 let half=0;const lit=new T.Vector3(1e9,0,0);
-const light=(x,y,z,d,force)=>{const h=2**(Math.round(Math.log2(Math.min(11000,Math.max(110,d*1.05)))*1.5)/1.5);if(!force&&h===half&&Math.hypot(x-lit.x,z-lit.z)<half*.2)return;half=h;sc.left=sc.bottom=-h;sc.right=sc.top=h;sc.updateProjectionMatrix();const tx=2*h/8192;L.shadow.normalBias=tx*1.6;L.shadow.bias=-tx*3.2/40000-.000004;lit.set(x,y,z);L.target.position.copy(lit);L.position.copy(lit).addScaledVector(sun,18000);R.shadowMap.needsUpdate=true};
+const light=(x,y,z,d,force)=>{const h=2**(Math.round(Math.log2(Math.min(11000,Math.max(110,d*1.05)))*1.5)/1.5);if(!force&&h===half&&Math.hypot(x-lit.x,z-lit.z)<half*.2)return;half=h;sc.left=sc.bottom=-h;sc.right=sc.top=h;sc.updateProjectionMatrix();const tx=2*h/SH;L.shadow.normalBias=tx*1.6;L.shadow.bias=-tx*3.2/40000-.000004;lit.set(x,y,z);L.target.position.copy(lit);L.position.copy(lit).addScaledVector(sun,18000);R.shadowMap.needsUpdate=true};
 const U={uSun:{value:sun},uSat:{value:1.32},uT:{value:0}};
 const SKY=`vec3 skyc(vec3 r){float h=max(r.y,0.);vec3 c=mix(vec3(.46,.66,.92),vec3(.035,.15,.50),1.-exp(-h*6.));c=mix(c,vec3(.95,.72,.52),.13*exp(-h*13.));
  float s=pow(max(dot(normalize(r.xz+1e-5),normalize(uSun.xz)),0.),3.);c=mix(c,vec3(1.35,1.02,.70),.38*s*exp(-h*5.));float d=max(dot(r,uSun),0.);return c+vec3(1.6,1.15,.7)*pow(d,60.)*.6;}
@@ -33,7 +35,7 @@ const noise=(()=>{const n=512,h=new Float32Array(n*n),rnd=(x,y,s)=>{let v=Math.i
  let lo=9,hi=-9;for(const v of h){lo=Math.min(lo,v);hi=Math.max(hi,v)}const d=new Uint8Array(n*n*4),q=(x,y)=>(h[(y&511)*n+(x&511)]-lo)/(hi-lo);
  for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i+=4){d[i]=q(x,y)*255;d[i+1]=128+Math.max(-127,Math.min(127,(q(x+1,y)-q(x-1,y))*900));d[i+2]=128+Math.max(-127,Math.min(127,(q(x,y+1)-q(x,y-1))*900));d[i+3]=rnd(x,y,99)*255}
  const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=aniso;t.needsUpdate=true;return t})();
-const terrain=get('terrain.bin').then(unpack),objects=get('objects.bin').then(unpack),maps=Promise.all([tex('land',true),tex('sea',true),tex('shore'),tex('surf')]),names=['raraku','tongariki','anakena','tahai','akivi'],pt=Promise.all(names.map(n=>tex('p_'+n,true)));
+const terrain=get('terrain.bin').then(unpack),objects=get('objects.bin').then(unpack),maps=Promise.all([tex('land'+sfx,true),tex('sea',true),tex('shore'+sfx),tex('surf'+sfx)]),pt=Promise.all(names.map(n=>tex('p_'+n,true)));
 const{head:G,r}=await terrain,Z=r.grid(G.rows,G.cols,.1),PZ={};for(const k of names){const p=G.patch[k];p.k=k;p.a=PZ[k]=r.grid(p.rows,p.cols,.05)}
 const lin=(a,w,h,c,r)=>{const j=Math.min(w-2,Math.max(0,Math.floor(c))),i=Math.min(h-2,Math.max(0,Math.floor(r))),u=c-j,v=r-i,q=i*w+j;return(a[q]*(1-u)+a[q+1]*u)*(1-v)+(a[q+w]*(1-u)+a[q+w+1]*u)*v};
 const hit=(x,z,m=0)=>{for(const k of names){const p=G.patch[k];if(x>p.x+m&&x<p.x+p.w-m&&z>p.z+m&&z<p.z+p.h-m)return p}};

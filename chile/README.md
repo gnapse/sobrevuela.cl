@@ -12,6 +12,10 @@ A prototype of one flight over the whole country, from Arica to Cape Horn, on a 
 - Sunlight and shadows are painted into the ground images by `shade.py`. The sun therefore cannot move without running `prep.py` again.
 - The air, the blue edge and the glitter on the sea are computed in the browser.
 
+## Phones
+
+Phones keep at most 14 fine tiles at once instead of 30: about 0.6 GB of graphics memory at most during the flight, instead of 1 GB. On a tall screen the flight has a wider lens, flies higher, and looks further west in the north to keep the coast in view (`path.mjs`).
+
 ## Rebuild the data
 
 `data/` is not in Git: about 6 GB in `data/raw/`, and 42 MB in `data/web/`, which is what the page loads. From the repository root:
