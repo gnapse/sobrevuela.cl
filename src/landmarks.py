@@ -1,14 +1,14 @@
 """Landmarks modelled by hand from photos: Torre Entel, Torre Telefonica, La Moneda, the San Cristobal statue and masts.
 Coordinates are metres east and north of Costanera Center."""
 import numpy as np
-TEL='f3046704-1f49-480a-942c-695670cbcdc2';MON='574b185f-4272-46be-b263-9c7f60d1cfff'
+TEL='f3046704-1f49-480a-942c-695670cbcdc2';MON='574b185f-4272-46be-b263-9c7f60d1cfff';NAC='604f7f03-bc39-4439-8b20-e394bb7a02e6';BAH='ebb667e0-b822-4b0f-9d5c-ac5badd86d30'
 ENTEL=(-4534,-3146)                      # Overture infrastructure layer, 127.35 m; not in the buildings layer
 WHITE=(.62,.65,.70);STONE=(.70,.68,.62);CONC=(.46,.42,.36);STEEL=(.55,.57,.60)
-TOPS=[(*ENTEL,128),(-2385,-2280,144),(-2366,-2270,126),(-2437,-966,25),*[(-4390+.989*x-.148*y,-2892+.148*x+.989*y,22) for x in(15,52,90) for y in(-15,-55,-95)]]   # x, y, height, to keep the camera out
+TOPS=[(*ENTEL,128),(-2385,-2280,144),(-2366,-2270,126),(-2437,-966,25),(8937,-6459,32),*[(-276+a,-5277+b,18) for a in(-80,0,80) for b in(-120,-60,0,60,120)],*[(-4390+.989*x-.148*y,-2892+.148*x+.989*y,22) for x in(15,52,90) for y in(-15,-55,-95)]]   # x, y, height, to keep the camera out
 def replaces(r,part,g,x,y):
   """True if the mapped shape must be left out because build() draws it."""
   if part and r[0]==TEL and(r[2] or 0)>=100:return True
-  if r[0]==MON:return True
+  if r[0] in(MON,NAC,BAH):return True
   return np.hypot(x-ENTEL[0],y-ENTEL[1])<14 and g.area<900
 def style(r,part):
   if r[0]==TEL:return WHITE,0
@@ -257,14 +257,70 @@ def virgin(m,x,y,z):
   W=(.86,.86,.84);m.z=z
   m.lathe(x,y,z,[(9,-4,STONE,0),(9,0.3,STONE,0),(4.6,.4,W,0),(4.2,1.2,W,0),(3.9,6.6,W,0),(4.4,7,W,0),(4.4,7.8,W,0),(2.7,8,W,0),(2.6,9,W,0),(2.2,13,W,0),(1.75,16.5,W,0),(1.85,18.6,W,0),(1.2,19.7,W,0),(.6,20.1,W,0),(.95,20.8,W,0),(.95,21.7,W,0),(.5,22.3,W,0),(0,22.4,W,0)],24)
   for s in(-1,1):m.bar((x+s*1.2,y-.4,z+18.6),(x+s*3.4,y-2.2,z+17.2),.8,W)
+def nacional(m,z):
+  """Estadio Nacional: a rounded oval, 281 by 190 m. Every ring is a pair of straights joined by half circles."""
+  C=np.array([-276.,-5277]);A=np.array([.112,.9937]);B=np.array([A[1],-A[0]]);m.z=z;W=(.74,.73,.70);RED=(.30,.045,.05);BLUE=(.05,.09,.27);GREY=(.40,.39,.37);TRACK=(.05,.15,.36)
+  def ring(r,s=46.,n=28):
+    t=np.linspace(0,np.pi,n+1);e=np.stack([np.cos(t)*r,s+np.sin(t)*r],1);k=8
+    side=lambda p,q:np.linspace(p,q,k,endpoint=False)[1:];o=np.concatenate([e,side(e[-1],-e[0]),-e,side(-e[-1],e[0])]);return C+o[:,:1]*B+o[:,1:]*A
+  def band(r0,h0,r1,h1,col,s=46.):
+    p,q=ring(r0,s),ring(r1,s);c=col if callable(col) else lambda i:col
+    for i in range(len(p)):j=(i+1)%len(p);m.quad([(*p[j],z+h0),(*p[i],z+h0),(*q[i],z+h1),(*q[j],z+h1)][::-1 if r1<r0 else 1],c(i))
+  def disc(r,h,col,s=46.):
+    p=ring(r,s)
+    for i in range(len(p)):m.quad([(*C,z+h),(*p[(i+1)%len(p)],z+h),(*p[i],z+h),(*p[i],z+h)][::1],col)
+  band(90,-4,90,11.5,W);band(90,11.5,96,15,(.56,.55,.53));band(96,15,96,17,W);band(96,17,94.6,17,W);band(94.6,17,94.6,15.6,W)
+  n=len(ring(1));p=ring(90.15)
+  for i in range(n):                                                     # openings in the outer wall, masts on the rim
+    a,b=p[i],p[(i+1)%n];l=np.hypot(*(b-a));k=max(1,round(l/7))
+    for j in range(k):
+      u,v=a+(b-a)*(j+.18)/k,a+(b-a)*(j+.82)/k;m.quad([(*v,z+5),(*u,z+5),(*u,z+8.2),(*v,z+8.2)],RED if (i+j)%3 else (.05,.05,.06));m.quad([(*v,z+1),(*u,z+1),(*u,z+2.6),(*v,z+2.6)],(.07,.07,.08))
+    if i%4==0:m.bar((*ring(95.3)[i],z+17),(*ring(95.3)[i],z+22),.16,W)
+  R=np.linspace(94.6,56,23);H=15.6-(94.6-R)/38.6*13.2                      # rows of seats, with stairs between the blocks
+  for k in range(22):
+    c=GREY if k==11 else BLUE if k<11 else RED
+    band(R[k],H[k+1],R[k+1],H[k+1],lambda i:GREY if i%3==0 and k%2 else c);band(R[k],H[k+1],R[k],H[k],W if k==11 else tuple(np.array(GREY)*.8))
+  band(56,2.4,56,-1,W);disc(56,.25,(.30,.29,.26));disc(46.5,.35,TRACK,42.);disc(37,.45,(.10,.21,.05),42.)
+  for r in(39.4,41.8,44.2):band(r+.12,.4,r-.12,.4,(.6,.6,.6),42.)
+  Q=lambda a0,a1,b0,b1,h,c:m.quad([(*(C+B*a+A*b),z+h) for a,b in((a0,b0),(a1,b0),(a1,b1),(a0,b1))],c)
+  for i in range(14):Q(-34,34,-52.5+i*7.5,-45+i*7.5,.55,(.085,.25,.045) if i%2 else(.12,.31,.06))
+  L=(.75,.75,.72)
+  for b in(-52.5,0,52.5):Q(-34,34,b-.2,b+.2,.65,L)
+  for a in(-34,34):Q(a-.2,a+.2,-52.5,52.5,.65,L)
+  for s in(-1,1):
+    Q(-20,20,s*36-.2,s*36+.2,.65,L)
+    for a in(-20,20):Q(a-.2,a+.2,min(s*36,s*52.5),max(s*36,s*52.5),.65,L)
+  t=np.linspace(0,2*np.pi,33);c=[(np.cos(v),np.sin(v)) for v in t]
+  for u,v in zip(c,c[1:]):m.quad([(*(C+B*k[0]*r+A*k[1]*r),z+.65) for k,r in((u,8.95),(u,9.35),(v,9.35),(v,8.95))],L)
+  a=lambda x,y:C+B*x+A*y                                                 # roof and press boxes over the west stand
+  m.box(a(-93,-42),B*2,A*84,z+15,z+22,W);m.quad([(*a(-95,-45),z+22.6),(*a(-66,-45),z+20.6),(*a(-66,45),z+20.6),(*a(-95,45),z+22.6)],W);m.quad([(*a(-95,45),z+21.9),(*a(-66,45),z+20.),(*a(-66,-45),z+20.),(*a(-95,-45),z+21.9)],GREY)
+  for y in range(-42,43,14):m.bar((*a(-82,y),z+11),(*a(-82,y),z+21.4),.5,W)
+  for x,y in((-92,112),(92,112),(92,-112),(-92,-112)):                     # floodlights
+    q=a(x,y);m.lathe(*q,z,[(1.3,-3,W,0),(.9,38,W,0),(0,38.1,W,0)],10);d=C-q;d/=np.hypot(*d);e=np.array([-d[1],d[0]]);m.box(q-e*5+d*.5,e*10,d*-1.2,z+37,z+45,(.42,.20,.07));m.quad([(*(q-e*4.6+d*.6),z+37.5),(*(q+e*4.6+d*.6),z+37.5),(*(q+e*4.6+d*.6),z+44.5),(*(q-e*4.6+d*.6),z+44.5)],(.75,.75,.70))
+def bahai(m,z):
+  """Baha'i temple: nine twisted, translucent wings, 30 m high, with dark glass between them."""
+  x,y=8937.,-6459.;m.z=z;S=np.array((.66,.65,.60));P=(.46,.44,.40);G=(.05,.06,.07)
+  h_=np.array([0,1.5,4,8,12,16,20,24,27,29,30.]);r_=np.array([10.5,12,14.8,16.6,17,16.4,14.6,11.2,7.4,3.6,1.2]);H=np.linspace(0,30,31);R=np.interp(H,h_,r_);R=np.convolve(np.r_[R[0],R,R[-1]],[.25,.5,.25],'valid')
+  m.lathe(x,y,z,[(31,-6,P,0),(31,.3,P,0),(18,.5,P,0),(0,.5,P,0)],54)
+  m.lathe(x,y,z,[(R[i]*.88,H[i]+.5,G,.75) for i in range(0,30,2)]+[(1.6,31,G,0),(1.6,31.4,G,0),(0,31.5,G,0)],36)
+  U=np.linspace(-.5,.5,11);tw=lambda h:.55*(h/30)**1.4
+  for w in range(9):
+    def at(i,u):
+      f=H[i]/30;k=.80+.12*np.sin(np.pi*min(f*1.25,1)*.5);t=w*2*np.pi/9+tw(H[i])+u*2*np.pi/9*k*1.07;r=R[i]*(.93+.13*np.cos(np.pi*u)+.05*u);return(x+np.cos(t)*r,y+np.sin(t)*r,z+.6+H[i])
+    for i in range(1,30):
+      for a,b in zip(U,U[1:]):
+        if i<4 and abs(a+b)<.55:continue                                 # the wings stand on their two feet
+        m.quad([at(i,a),at(i,b),at(i+1,b),at(i+1,a)],S*(1-.05*((i*7+int(a*10)*3)%3)))
 def bare(e,n):
+  return(np.hypot(e+276,np.maximum(abs(n+5277)-46,0))<104)|(np.hypot(e-8937,n+6459)<75)|square(e,n)
+def square(e,n):
   """True where La Moneda or its square stands: no trees there, except in the Patio de los Naranjos."""
   x=(e-MO[0])*ME[0]+(n-MO[1])*ME[1];y=(e-MO[0])*MN[0]+(n-MO[1])*MN[1];d=abs(x-51.7)
   return(d<58)&(y>-118)&(y<36)&~((d<33)&(y>-91)&(y<-57))|(y>=36)&(y<78)&(d<56-(y-34)*45/40)
 def build(zat):
   from pyproj import Transformer
   T=Transformer.from_crs(4326,32719,always_xy=True).transform;P=lambda lo,la:np.array(T(lo,la))-(350602,6301337)
-  m=Mesh();entel(m,zat(*ENTEL)+1);telefonica(m,zat(-2366,-2270));moneda(m,zat(-4340,-2885));plaza(m,zat);x,y=P(-70.6331649,-33.4252982);virgin(m,x,y,zat(x,y)+1)
+  m=Mesh();entel(m,zat(*ENTEL)+1);telefonica(m,zat(-2366,-2270));moneda(m,zat(-4340,-2885));plaza(m,zat);x,y=P(-70.6331649,-33.4252982);virgin(m,x,y,zat(x,y)+1);nacional(m,zat(-276,-5277)+.2);bahai(m,zat(8937,-6459)+.2)
   for lo,la,h in((-70.63139,-33.42139,56),(-70.62977,-33.42029,56),(-70.63042,-33.42068,50)):
     a,b=P(lo,la);m.mast(a,b,zat(a,b)-2,zat(a,b)+h,6,1.6,[(.62,.10,.06),(.72,.70,.68)],5,.4)
   return m.done()

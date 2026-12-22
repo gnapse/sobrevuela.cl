@@ -4,6 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from scipy import ndimage as nd
 from ground import G,band
+from park import park
+from shapely import contains_xy
 os.makedirs('data/scene',exist_ok=True)
 C=(350602,6301337)
 need=[('far',0,'B11'),('near',0,'B11'),('near',1,'B08')]
@@ -28,8 +30,9 @@ for k in('far','near'):
     for hx,hn,hr in((-3380,-2634,230),(-3498,-562,300)):     # Cerro Santa Lucia and Cerro Blanco are hills, not buildings
       s*=np.clip((np.hypot(e[None]-hx,n_[:,None]-hn)-hr)/80,0,1)
     z=z*(1-u*s)+o*u*s
-    X=e[None]+4390;Y=n_[:,None]+2892;U=.989*X+.148*Y-51.7;V=-.148*X+.989*Y+23      # level the ground under La Moneda and its square
-    w=np.clip(1-np.hypot(np.maximum(abs(U)-62,0),np.maximum(abs(V)-102,0))/70,0,1);w=w*w*(3-2*w);z=z*(1-w)+w*z[w>.99].mean()
+    # level the ground under the landmarks drawn by landmarks.py: centre, direction of the long axis, half sizes, fade
+    for hx,hn,ax,ay,hu,hv,fd in((-4342.3,-2907.1,.148,-.989,62,102,70),(-276,-5277,.112,.9937,106,152,50),(8937,-6459,0,1,34,34,45)):
+      U=ay*(e[None]-hx)-ax*(n_[:,None]-hn);V=ax*(e[None]-hx)+ay*(n_[:,None]-hn);w=np.clip(1-np.hypot(np.maximum(abs(U)-hu,0),np.maximum(abs(V)-hv,0))/fd,0,1);w=w*w*(3-2*w);z=z*(1-w)+w*z[w>.99].mean()
     z=z.astype('f4')
   n=norm(z,r);ci=np.clip(np.tensordot(S,n,1),0,1)
   corr=np.clip((S[2]+.25)/(ci+.25),.5,2.6);alb=a*corr
@@ -53,7 +56,7 @@ for k in('far','near'):
       m=rg.random(len(I))<p*.55;ii,jj=I[m],J[m];P.append(np.stack([E[jj]+rg.uniform(-5,5,len(ii)),zc[ii,jj],-(N[ii]+rg.uniform(-5,5,len(ii))),rg.uniform(3.5,8,len(ii))],1))
     P=np.concatenate(P).astype('<f4')
     ax=np.clip(P[:,0],-4600,600);far=np.hypot(P[:,0]-ax,P[:,2]-(-ax*.68))>4500   # thin out trees far from the Costanera-Centro line
-    far&=rg.random(len(P))>.4;P=P[~far];P.tofile('data/scene/trees_all.bin');print('trees',len(P))
+    far&=rg.random(len(P))>.4;far&=~contains_xy(park(),P[:,0],-P[:,2]);P=P[~far];P.tofile('data/scene/trees_all.bin');print('trees',len(P))
 import json
 def info(k):
   x0,y0,x1,y1,r=G[k];st=r*2;return dict(cols=((x1-x0)//r+1)//2,rows=((y1-y0)//r+1)//2,e0=x0+r/2-C[0],n0=y1-r/2-C[1],step=st)

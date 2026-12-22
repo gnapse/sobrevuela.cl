@@ -2,7 +2,7 @@
 
 | Used for | Source | Licence | Required credit |
 |---|---|---|---|
-| Buildings, streets, water, position of Torre Entel | [Overture Maps](https://docs.overturemaps.org/attribution/) 2026-12-16.0, with OpenStreetMap, Microsoft and Google footprints | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors, Overture Maps Foundation |
+| Buildings, streets, water, position of Torre Entel, names and heights of peaks, outline of Parque Intercomunal | [Overture Maps](https://docs.overturemaps.org/attribution/) 2026-12-16.0, with OpenStreetMap, Microsoft and Google footprints | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors, Overture Maps Foundation |
 | Missing building heights | [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal), 2023 | CC BY 4.0 or ODbL 1.0 | Google Open Buildings 2.5D Temporal Dataset |
 | Terrain | [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/) | Copernicus DEM licence, free use with notice | Notice below |
 | Snow, ground colour, tree positions | [Sentinel-2 L2A](https://registry.opendata.aws/sentinel-2-l2a-cogs/), 25 August 2025 | Copernicus Sentinel terms, free use | Contains modified Copernicus Sentinel data 2025 |

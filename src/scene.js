@@ -38,8 +38,8 @@ const tex=async(n,srgb)=>{const o={imageOrientation:'flipY',premultiplyAlpha:'no
  const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=Math.min(16,aniso);t.needsUpdate=true;t.onUpdate=()=>{im.close();t.onUpdate=null};return t};
 // Fine noise for the streets and yards: 3 m cells, repeated
 const grain=(()=>{const n=512,a=new Uint8Array(n*n);let v=7;for(let i=0;i<a.length;i++){v=Math.imul(v,1664525)+1013904223>>>0;a[i]=108+(v>>>16)%40}const t=new T.DataTexture(a,n,n,T.RedFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(16,aniso);t.needsUpdate=true;return t})();
-let ground;
-async function terrain(k,z,skip){const{rows,cols,e0,n0,step:st}=TM[k];const p=new Float32Array(rows*cols*3),uv=new Float32Array(rows*cols*2),I=[];
+let ground;const field={};
+async function terrain(k,z,skip){const{rows,cols,e0,n0,step:st}=TM[k];field[k]=(x,y)=>{const c=(x-e0)/st,r=(n0+y)/st,i=Math.floor(r),j=Math.floor(c),a=c-j,b=r-i,q=i*cols+j;return i<0||j<0||i>=rows-1||j>=cols-1?null:(z[q]*(1-a)+z[q+1]*a)*(1-b)+(z[q+cols]*(1-a)+z[q+cols+1]*a)*b};const p=new Float32Array(rows*cols*3),uv=new Float32Array(rows*cols*2),I=[];
  for(let r=0,i=0;r<rows;r++)for(let c=0;c<cols;c++,i++){const x=e0+c*st,y=-(n0-r*st);p[i*3]=x;p[i*3+1]=z[i]-(skip&&skip(x,y,-150)?40:0);p[i*3+2]=y;uv[i*2]=(c+.25)/cols;uv[i*2+1]=1-(r+.25)/rows;
   if(r<rows-1&&c<cols-1&&!(skip&&skip(x,y,-400)))I.push(i,i+cols,i+1,i+1,i+cols,i+cols+1)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(p.length).fill(1),3));g.setIndex(new T.BufferAttribute(new Uint32Array(I),1));
@@ -110,4 +110,7 @@ const shot=(p,t,fov)=>{cam.position.set(...p);cam.fov=fov;cam.updateProjectionMa
  const d=Math.hypot(t[0]-p[0],t[2]-p[2]),k=Math.min(d,2600)/(d||1);light(p[0]+(t[0]-p[0])*k,p[2]+(t[2]-p[2])*k,false,d<290);
  for(const o of tiles){const near=o.c.distanceTo(cam.position)-o.r<1500;o.hi.visible=near;o.lo.visible=!near}R.render(S,cam)};
 const resize=(w,h)=>{R.setSize(w,h,false);cam.aspect=w/h};
-return{R,S,cam,shot,resize,ground,setSun,T};}
+// Terrain height anywhere, and whether hills hide a point from the camera
+const height=(x,z)=>field.near(x,z)??field.far(x,z)??0;
+const seen=(x,y,z)=>{const p=cam.position,d=Math.hypot(x-p.x,z-p.z),e=Math.max(.9,1-700/d);for(let i=1;i<=220;i++){const t=e*(i/220)**1.5;if(height(p.x+(x-p.x)*t,p.z+(z-p.z)*t)>p.y+(y-p.y)*t)return false}return true};
+return{R,S,height,seen,cam,shot,resize,ground,setSun,T};}
