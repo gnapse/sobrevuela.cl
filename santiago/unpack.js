@@ -1,4 +1,4 @@
-// Reads the files written by src/pack.py
+// Reads the files written by pack.py
 export const unpack=async blob=>{let b=new Uint8Array(await blob.arrayBuffer());
  // Some servers undo the gzip themselves
  if(b[0]===31&&b[1]===139)b=new Uint8Array(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());

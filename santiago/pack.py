@@ -1,4 +1,4 @@
-"""Compact files for the page, read back by src/unpack.js. Numbers are stored as differences, split into byte planes, then gzipped."""
+"""Compact files for the page, read back by unpack.js. Numbers are stored as differences, split into byte planes, then gzipped."""
 import numpy as np,gzip,json,os
 WEB='data/web/'
 def write(name,head,parts):

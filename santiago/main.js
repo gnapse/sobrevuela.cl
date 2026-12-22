@@ -1,6 +1,6 @@
 import{createScene}from'./scene.js';import{path}from'./path.mjs';import{PLACES,MARKS}from'./places.mjs';import{unpack}from'./unpack.js';
 const $=i=>document.getElementById(i),c=$('c'),dpr=Math.min(devicePixelRatio||1,1.5),size=()=>[Math.round(innerWidth*dpr),Math.round(innerHeight*dpr)];
-let s,top;try{[s,top]=await Promise.all([createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Santiago… ${Math.floor(v*100)}%`:'Construyendo la ciudad…'}),fetch((globalThis.DATA_URL??'../data/web/')+'top.bin').then(r=>r.blob()).then(unpack).then(({head:h,r})=>r.grid(h.rows,h.cols,h.unit))])}catch(e){$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
+let s,top;try{[s,top]=await Promise.all([createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Santiago… ${Math.floor(v*100)}%`:'Construyendo la ciudad…'}),fetch('data/web/top.bin').then(r=>r.blob()).then(unpack).then(({head:h,r})=>r.grid(h.rows,h.cols,h.unit))])}catch(e){$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),RAD=Math.PI/180,DUR=24000;
 // Highest roof or ground near a point, so the camera stays above it. Looks less far around in the open square by La Moneda and at the temple
 const over=(x,z)=>{let m=s.ground(x,z);const c=Math.floor((x+14000)/20),r=Math.floor((10000-z)/20);const k=Math.hypot(x+4350,z-2770)<120||Math.hypot(x-8937,z-6459)<400?1:2;for(let i=-k;i<=k;i++)for(let j=-k;j<=k;j++)if(r+i>=0&&r+i<1120&&c+j>=0&&c+j<1200)m=Math.max(m,top[(r+i)*1200+c+j]);return m};

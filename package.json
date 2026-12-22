@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "view": "node src/view.mjs",
-    "video": "sh src/video.sh",
-    "promo": "sh src/promo.sh",
-    "build": "node src/build.mjs"
+    "view": "node tools/view.mjs",
+    "santiago:video": "sh santiago/video.sh",
+    "santiago:promo": "sh santiago/promo.sh",
+    "build": "node tools/build.mjs"
   },
   "dependencies": {
     "playwright-core": "1.66.1",

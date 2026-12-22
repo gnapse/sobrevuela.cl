@@ -1,7 +1,7 @@
 // Santiago scene. Metres from Costanera Center: x east, y altitude above sea level, z south.
 import * as T from 'three';
 import{unpack}from'./unpack.js';
-const D=globalThis.DATA_URL??'../data/web/';let FILM=globalThis.FILM;   // FILM: slower, finer settings for rendered video
+const D='data/web/';let FILM=globalThis.FILM;   // FILM: slower, finer settings for rendered video
 export async function createScene(canvas,W,H,progress=()=>{}){
 const sizes=await(await fetch(D+'index.json')).json(),total=Object.values(sizes).reduce((a,b)=>a+b),got={};
 const get=async n=>{const q=await fetch(D+n);if(!q.ok)throw Error(`${n}: ${q.status}`);const P=[];for(const rd=q.body.getReader();;){const{done,value}=await rd.read();if(done)break;P.push(value);got[n]=Math.min((got[n]||0)+value.length,sizes[n]);progress(Object.values(got).reduce((a,b)=>a+b)/total)}return new Blob(P)};
