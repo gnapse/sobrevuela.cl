@@ -18,4 +18,4 @@ for n in santiago chile isla; do
 done
 for i in $p; do wait $i; done
 for n in santiago chile isla; do cwebp -quiet -q 80 $R/$n.png -o $W/$n.webp; done
-rm -r $R; ls -l $W
+node portada/share.mjs; rm -r $R; ls -l $W

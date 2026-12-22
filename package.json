@@ -6,13 +6,15 @@
     "view": "node tools/view.mjs",
     "santiago:video": "sh santiago/video.sh",
     "santiago:promo": "sh santiago/promo.sh",
-    "build": "node tools/build.mjs"
+    "build": "node tools/build.mjs",
+    "deploy": "node tools/build.mjs && wrangler deploy"
   },
   "dependencies": {
     "playwright-core": "1.66.1",
     "three": "0.188.0"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "wrangler": "4.177.0"
   }
 }

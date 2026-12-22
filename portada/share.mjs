@@ -1,0 +1,10 @@
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs. The page must be running (pnpm view)
+import{chromium}from'playwright-core';
+const base=`http://localhost:${process.env.PORT||5180}/`,out='portada/data/web/';
+const b=await chromium.launch({executablePath:process.env.CHROMIUM}),p=await b.newPage({viewport:{width:1200,height:630}}),shot=n=>p.screenshot({path:`${out}share-${n}.jpg`,type:'jpeg',quality:84});
+await p.goto(base,{waitUntil:'networkidle'});await p.addStyleTag({content:'footer{display:none!important}h1{font-size:44px!important}header p{font-size:22px!important}.p div{bottom:34px!important}.p h2{font-size:42px!important}.p p{font-size:18px!important}'});await shot('home');
+for(const[n,t,s,y]of[['santiago','Santiago','La ciudad frente a los Andes',8],['chile','Chile','De Arica al cabo de Hornos',0],['isla','Isla de Pascua','Rapa Nui desde el cielo',45]]){
+ await p.setContent(`<base href="${base}"><style>body{margin:0;font-family:system-ui;color:#fff}img{position:absolute;width:1200px;height:630px;object-fit:cover;object-position:50% ${y}%}i{position:absolute;inset:50% 0 0;background:linear-gradient(#0b142000,#0b1420e0)}div{position:absolute;left:48px;bottom:40px}h1{margin:0;font-size:76px;line-height:1;font-weight:650;letter-spacing:-.025em}p{margin:12px 0 0;font-size:27px}b{position:absolute;right:48px;bottom:42px;font-size:27px;font-weight:600}</style><img src="${base}portada/data/web/${n}.webp"><i></i><div><h1>${t}</h1><p>${s}</p></div><b>Sobrevuela</b>`,{waitUntil:'networkidle'});await shot(n)}
+// Phones round the corners themselves, so the icon fills the square
+await p.setViewportSize({width:180,height:180});await p.setContent(`<style>body{margin:0}</style>${(await import('node:fs')).readFileSync('favicon.svg','utf8').replace('rx="14"','').replace('<svg','<svg width=180 height=180 style="display:block;background:#14263d"')}`);await p.screenshot({path:'apple-touch-icon.png'});
+await b.close();

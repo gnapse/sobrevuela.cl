@@ -1,0 +1,10 @@
+// Hosting of https://sobrevuela.cl on Cloudflare: only the files in dist/, no server code. pnpm run deploy builds and uploads
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sobrevuela",
+  "compatibility_date": "2026-12-22",
+  "send_metrics": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./dist" }
+}
