@@ -1,0 +1,13 @@
+{
+  "name": "santiago-sky",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "view": "node src/view.mjs",
+    "video": "sh src/video.sh"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1",
+    "three": "0.188.0"
+  }
+}

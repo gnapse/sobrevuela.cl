@@ -1,0 +1,8 @@
+<!doctype html><style>body{margin:0;background:#000}</style><canvas id=c></canvas>
+<script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type=module>
+const q=new URLSearchParams(location.search);
+const{createScene}=await import('./scene.js');const s=await createScene(document.getElementById('c'),+q.get('w'),+q.get('h'));
+if(q.get('sun'))s.setSun(...q.get('sun').split(',').map(Number));
+window.shot=(...a)=>{s.shot(...a);s.R.getContext().finish()};shot([-2600,1000,900],[0,800,0],26);window.ready=1;
+</script>

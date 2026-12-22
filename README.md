@@ -1,0 +1,27 @@
+# Santiago from the sky
+
+A 3D view of Santiago, Chile: Costanera Center in front of the Andes, Cerro San Cristóbal and downtown. Built from open map data with three.js.
+
+- `pnpm view`: open the page at http://localhost:5180. It plays the flyover. The buttons at the top fly to the landmarks. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
+- `CHROMIUM=/path/to/chrome pnpm video`: render `renders/santiago-from-the-sky.mp4`. Needs ffmpeg.
+
+## Rebuild the data
+
+`data/` (about 4 GB) and `renders/` are not in Git.
+
+```sh
+uv venv .venv && uv pip install -r requirements.txt && pnpm install
+for s in fetch heights calib ground prep_ground prep_buildings prep_city; do .venv/bin/python src/$s.py || break; done
+```
+
+`fetch.py` names one Overture release. Overture removes old releases, so change `REL` if the download fails.
+
+## What is real and what is not
+
+- **Real:** terrain (no height exaggeration), snow cover on 25 August 2025, building footprints, streets, the river.
+- **Estimated:** most building heights. The order is: known towers, OSM height, OSM floors, then Google Open Buildings 2.5D corrected against the tagged buildings. The average error on held-back buildings is about 3 m, but untagged towers above about 70 m come out too low.
+- **Modelled by hand from photos** (`src/landmarks.py`): Torre Entel, Torre Telefónica, La Moneda (both fronts, sides, courtyards and roofs) with its square, flags and fountains, the San Cristóbal statue and masts. Their positions, and the heights of the two towers, come from the map data.
+- **Left out:** in the outer districts, buildings under 100 m². Elsewhere, buildings under 40 m².
+- **Invented:** facades, windows, wall colours, which untagged towers are glass, roof boxes, and the shape and exact position of trees.
+
+See [CREDITS.md](CREDITS.md) for sources and licences.

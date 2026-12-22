@@ -1,0 +1,6 @@
+data/
+renders/
+node_modules/
+.venv/
+__pycache__/
+.DS_Store
