@@ -12,6 +12,7 @@ Chile from the air: one website with a folder for each flyover. Each page loads 
 - `pnpm view`: serve every page at http://localhost:5180, on this computer only.
 - `pnpm build`: write `dist/`, with the home page and one folder per flyover. Any static web host can serve it.
 - `pnpm run deploy`: build and upload to Cloudflare, with the settings in `wrangler.jsonc`. Needs `pnpm wrangler login` once. It uploads the data on this computer, so all the `data/web/` folders must be complete.
+- `pnpm wrangler deploy -c tools/www.jsonc`: upload the redirect from `www.sobrevuela.cl` to `sobrevuela.cl`. Only needed if `tools/www.js` changes.
 
 ## Add a flyover
 
@@ -28,3 +29,9 @@ CHROMIUM=/path/to/chromium sh portada/media.sh
 - `portada/santiago.mjs`, `portada/chile.mjs` and `portada/isla.mjs` hold the camera moves. The loops come from the real flyovers.
 
 `portada/share.mjs` makes the pictures for shared links (`share-*.jpg`) and `apple-touch-icon.png`, from the stills and `favicon.svg`. The tags for shared links in each page need full addresses, so they contain `https://sobrevuela.cl/`.
+
+## Phones and tablets
+
+The 3D scenes need 0.7 to 2.7 GB of graphics memory, and Safari on an iPhone closes the page. So each flyover checks for a touch screen without a mouse and then loads `portada/movil.js` in the place of `main.js`: a recorded vertical flight with the place names. Computers are not affected.
+
+`CHROMIUM=/path/to/chromium sh portada/movil.sh` records the flights from the real pages, with `pnpm view` running. The vertical camera paths are in `portada/movil.mjs`. Record again after a visible change to a flyover.

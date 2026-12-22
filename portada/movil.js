@@ -1,0 +1,14 @@
+// Phones and tablets: a recorded flight in the place of the 3D scene, inside the same page. Made by movil.sh
+const $=i=>document.getElementById(i),page=document.querySelector('script[data-page]').dataset.page,src=new URL(`data/web/movil-${page}`,import.meta.url).href;
+const st=document.createElement('style');st.textContent=`#v{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#10161f}@media(orientation:landscape){#v{object-fit:contain}}#load{background:linear-gradient(#0b142066,#0b142066),url(${src}.webp) center/cover}#sun,#lab,#go,#at,#labels,#c{display:none!important}#ui,#cr{bottom:calc(18px + env(safe-area-inset-bottom))}#ui,#cr,#home{z-index:1}.ic:after{display:none}#tip{position:fixed;z-index:1;left:68px;right:68px;bottom:calc(18px + env(safe-area-inset-bottom));min-height:38px;display:grid;place-items:center;text-align:center;white-space:pre-line;text-wrap:balance;font-size:12.5px;line-height:1.25;border-radius:6px;background:#0b1420c4}`;document.head.append(st);
+const v=document.createElement('video');v.id='v';v.muted=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-label','Vuelo grabado');$('c').after(v);
+const tip=document.createElement('div');tip.id='tip';tip.hidden=true;tip.textContent='Optimizado para computador:\nahí puedes explorar en 3D';$('ui').after(tip);
+// The help is about the 3D controls, which are not here
+const h=[...$('panel').querySelectorAll('h2')].find(e=>e.textContent==='Cómo usarlo');h.nextElementSibling.textContent='En el teléfono ves un vuelo grabado. En un computador puedes mover la cámara, acercarte y elegir lugares.';
+const en=$('panel').querySelector('div[lang=en]');en.lastElementChild.textContent='On a phone you see a recorded flight. On a computer you can move the camera, zoom in and choose places.';
+const show=()=>{const on=!v.paused&&!v.ended;$('play').classList.toggle('on',on);$('play').setAttribute('aria-label',on?'Pausar el vuelo':'Ver el vuelo')},toggle=()=>v.paused||v.ended?v.play().catch(()=>{}):v.pause();
+for(const e of['play','pause','ended'])v.addEventListener(e,show);$('play').onclick=toggle;v.onclick=()=>{$('cr').open?$('cr').open=false:toggle()};
+// Downloaded whole: Safari does not play video straight from a host that cannot send part of a file
+try{const r=await fetch(src+'.mp4');if(!r.ok)throw Error(r.status);const size=+r.headers.get('content-length'),P=[];let n=0;for(const rd=r.body.getReader();;){const{done,value}=await rd.read();if(done)break;P.push(value);n+=value.length;if(size)$('load').textContent=`Cargando… ${Math.min(100,Math.floor(n/size*100))}%`}
+ v.src=URL.createObjectURL(new Blob(P,{type:'video/mp4'}))}catch(e){$('load').textContent='No se pudo cargar el vuelo. Revisa tu conexión y recarga la página.';throw e}
+await v.play().catch(()=>{});for(const i of['ui','cr','tip'])$(i).hidden=false;show();$('load').className='off';

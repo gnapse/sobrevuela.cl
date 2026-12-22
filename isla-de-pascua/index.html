@@ -23,4 +23,7 @@ details{position:fixed}#cr{right:20px;bottom:18px}#panel{position:absolute;right
 <p class=by>por <a href="https://ernesto.dev" target=_blank rel=noopener>ernesto.dev</a></p></div></details>
 <div id=load>Cargando Isla de Pascua…</div>
 <script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
-<script type=module src=main.js></script></html>
+<script>
+// Phones and tablets do not have the memory for the 3D scene: they get a recorded flight. See portada/movil.js
+{const e=document.createElement('script'),m=matchMedia('(hover:none) and (pointer:coarse)').matches;e.type='module';e.src=m?'../portada/movil.js':'main.js';e.dataset.page='isla-de-pascua';document.body.append(e)}
+</script></html>

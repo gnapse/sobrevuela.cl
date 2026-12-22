@@ -1,0 +1,10 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "sobrevuela-www",
+  "main": "www.js",
+  "compatibility_date": "2026-12-22",
+  "send_metrics": false,
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.sobrevuela.cl", "custom_domain": true }]
+}

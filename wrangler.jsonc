@@ -5,6 +5,7 @@
   "compatibility_date": "2026-12-22",
   "send_metrics": false,
   "workers_dev": true,
+  "routes": [{ "pattern": "sobrevuela.cl", "custom_domain": true }],
   "preview_urls": false,
   "assets": { "directory": "./dist" }
 }
