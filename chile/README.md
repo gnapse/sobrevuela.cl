@@ -1,0 +1,35 @@
+# Chile from the sky
+
+A prototype of one flight over the whole country, from Arica to Cape Horn, on a curved Earth. It takes 115 seconds and starts 130 km up, stays about 80 to 100 km up, and climbs to 250 km at the end. The Pacific coast stays in the picture all the way.
+
+- `pnpm view`, then open `/chile/`. The play button pauses and continues the flight from the place you are looking at. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
+- The route is in `path.mjs`. Menu views, names and cities are in `places.mjs`. Neighbouring cities share one label.
+
+## How it works
+
+- `scene.js` draws a sphere in kilometres. The camera stays at the origin and the Earth moves round it, which avoids shaking from rounded numbers.
+- Three layers: a world map (10 km per pixel), southern South America (0.9 km) and 88 fine tiles of 2° by 1.5° over Chile (81 m north to south). Only the fine tiles near the camera are loaded, at most 33 at once.
+- Sunlight and shadows are painted into the ground images by `shade.py`. The sun therefore cannot move without running `prep.py` again.
+- The air, the blue edge and the glitter on the sea are computed in the browser.
+
+## Rebuild the data
+
+`data/` is not in Git: about 6 GB in `data/raw/`, and 42 MB in `data/web/`, which is what the page loads. From the repository root:
+
+```sh
+.venv/bin/python chile/fetch.py && .venv/bin/python chile/prep.py && .venv/bin/python chile/globe.py
+```
+
+The download takes a few minutes. If it says that some files failed, run it again: it continues where it stopped. `prep.py` takes about 2 minutes on an M4 Pro.
+
+## What is real and what is not
+
+- **Real:** the shape of the land, the ground colours, snow, ice, lakes and coast, from satellite images of 2020 and 2021. The curvature is also real.
+- **Exaggerated:** heights, 1.6 times.
+- **Adjusted:** colours have more contrast and saturation. The air over the ground is thinner than in reality, so that the colours survive.
+- **Invented:** the position of the sun (west-northwest and 27° high everywhere) with its shadows, the plain blue of the open sea and dark lakes, and the lack of clouds.
+- **Filled in:** the source has gaps where salt flats and snow are too bright. Flat gaps in the north are painted as salt, the others with the colours around them.
+- **Not shown:** cities have a name but no buildings. Easter Island, Juan Fernández and the Antarctic claim are outside the flight.
+- **Weak spots:** thin towers such as Torres del Paine and Fitz Roy come out rounded, because ground points are about 500 m apart. Below about 25 km the image turns soft.
+
+See [CREDITS.md](CREDITS.md) for sources and licences.

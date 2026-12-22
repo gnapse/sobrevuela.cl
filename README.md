@@ -5,6 +5,7 @@ One website with a folder for each flyover. Each page loads only its own files.
 | Folder | Address | What it shows |
 |---|---|---|
 | [santiago](santiago/README.md) | `/santiago/` | The city of Santiago in front of the Andes |
+| [chile](chile/README.md) | `/chile/` | The whole country from north to south, seen from about 80 km up. Prototype |
 
 - `pnpm view`: serve every page at http://localhost:5180, on this computer only.
 - `pnpm build`: write `dist/`, with one folder per page. Any static web host can serve it. There is no page at `/` yet.
