@@ -1,7 +1,7 @@
 """City ground texture at 2 m: Sentinel-2 base, OSM streets, river and pools. Also drops trees that stand on them."""
 import numpy as np,duckdb,json
 from PIL import Image,ImageDraw,ImageFilter
-from shapely import from_wkb,transform as sht
+from shapely import contains_xy,from_wkb,transform as sht
 from pyproj import Transformer
 from ground import G
 from park import park
@@ -56,6 +56,7 @@ M=np.asarray(mask);t=np.fromfile('data/scene/trees_all.bin','<f4').reshape(-1,4)
 i=(Y1+t[:,2]).astype(int);j=(t[:,0]-X0).astype(int);ok=(i>=0)&(i<H)&(j>=0)&(j<W);bad=np.zeros(len(t),bool);bad[ok]=M[i[ok],j[ok]]>0
 bad|=np.hypot(t[:,0]+2437,t[:,2]-966)<26          # the clearing round the San Cristobal statue
 import landmarks;bad|=landmarks.bare(t[:,0],-t[:,2])
+bad|=contains_xy(park('Club Hípico de Santiago').buffer(-45),t[:,0],-t[:,2])     # a racecourse: grass, not forest
 t=t[~bad];S=1500;key=np.floor(t[:,0]/S).astype(int)*1000+np.floor(t[:,2]/S).astype(int);o=np.argsort(key,kind='stable');t=t[o];key=key[o]
 u,st,ct=np.unique(key,return_index=True,return_counts=True);t.tofile('data/scene/trees.bin')
 json.dump(dict(city=[X0,X1,Y0,Y1],trees=[[int(a),int(b)] for a,b in zip(st,ct)]),open('data/scene/city.json','w'));print('roads',len(R),'trees',len(t),'tiles',len(u))

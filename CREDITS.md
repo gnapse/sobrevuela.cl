@@ -2,14 +2,15 @@
 
 | Used for | Source | Licence | Required credit |
 |---|---|---|---|
-| Buildings, streets, water, position of Torre Entel, names and heights of peaks, outline of Parque Intercomunal | [Overture Maps](https://docs.overturemaps.org/attribution/) 2026-12-16.0, with OpenStreetMap, Microsoft and Google footprints | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors, Overture Maps Foundation |
+| Buildings, streets, water, position of Torre Entel, names and heights of peaks, outlines of Parque Intercomunal and Club Hípico | [Overture Maps](https://docs.overturemaps.org/attribution/) 2026-12-16.0, with OpenStreetMap, Microsoft and Google footprints | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors, Overture Maps Foundation |
 | Missing building heights | [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal), 2023 | CC BY 4.0 or ODbL 1.0 | Google Open Buildings 2.5D Temporal Dataset |
 | Terrain | [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/) | Copernicus DEM licence, free use with notice | Notice below |
 | Snow, ground colour, tree positions | [Sentinel-2 L2A](https://registry.opendata.aws/sentinel-2-l2a-cogs/), 25 August 2025 | Copernicus Sentinel terms, free use | Contains modified Copernicus Sentinel data 2025 |
+| Name and height of Cerro Nancagua | [Andeshandbook](https://www.andeshandbook.org/montanismo/cerro/3435/nancagua) | Facts only | None |
 | Heights of six known towers | [Wikipedia](https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chile) | Facts only | None |
 | Rendering | [three.js](https://threejs.org) | MIT | © three.js authors |
 
 Terrain notice: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
 
 The building data derived from OpenStreetMap and Overture stays under the ODbL. If you publish the page, and with it those data files, offer them under the same licence.
-The credits appear in the last seconds of the video and under "Credits" on the page.
+The credits appear in the last seconds of the video and in the help panel on the page, in Spanish.

@@ -2,10 +2,10 @@
 
 A 3D view of Santiago, Chile: Costanera Center in front of the Andes, Cerro San Cristóbal and downtown. Built from open map data with three.js.
 
-- `pnpm view`: open the page at http://localhost:5180. It plays the flyover. The buttons at the top fly to the landmarks. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
+- `pnpm view`: open the page at http://localhost:5180. It plays the flyover. The menu at the top left flies to the landmarks, and so do their labels. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
 - `CHROMIUM=/path/to/chrome pnpm video`: render `renders/santiago-from-the-sky.mp4`. Needs ffmpeg.
 
-- `CHROMIUM=/path/to/chrome pnpm promo`: render `renders/santiago-promo.mp4`, a 51-second flight past the main landmarks. The route is in `src/promo.mjs`. Takes about 9 minutes on an M4 Pro.
+- `CHROMIUM=/path/to/chrome pnpm promo`: render `renders/santiago-promo.mp4`, a 52-second flight past the main landmarks. The route is in `src/promo.mjs`. Takes about 9 minutes on an M4 Pro.
 - `pnpm build`: write `dist/`, about 43 MB. Any static web host can serve that folder.
 
 ## How the page stays small
@@ -28,7 +28,7 @@ for s in fetch heights calib ground prep_ground prep_buildings prep_city pack; d
 - **Real:** terrain (no height exaggeration), snow cover on 25 August 2025, building footprints, streets, the river.
 - **Estimated:** most building heights. The order is: known towers, OSM height, OSM floors, then Google Open Buildings 2.5D corrected against the tagged buildings. The average error on held-back buildings is about 3 m, but untagged towers above about 70 m come out too low.
 - **Modelled by hand from photos** (`src/landmarks.py`): Torre Entel, Torre Telefónica, La Moneda (both fronts, sides, courtyards and roofs) with its square, flags and fountains, Estadio Nacional, the Bahá’í Temple, the San Cristóbal statue and masts. Their positions, and the heights of the two towers, come from the map data.
-- **Names without a button** (`MARKS` in `src/places.mjs`): peaks, hills, ski villages and a few city spots. A name hides when a hill blocks it or another name is in the way. Valle Nevado is missing because mountains hide it from the city.
+- **Names that are not in the menu** (`MARKS` in `src/places.mjs`): peaks, hills, ski villages and a few city spots. A name hides when a hill blocks it or another name is in the way. Valle Nevado is missing because mountains hide it from the city.
 - **Touched up:** Parque Intercomunal has greener grass than the winter satellite image. Its footpaths are real.
 - **Left out:** in the outer districts, buildings under 100 m². Elsewhere, buildings under 40 m².
 - **Invented:** facades, windows, wall colours, which untagged towers are glass, roof boxes, and the shape and exact position of trees.
