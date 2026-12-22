@@ -1,7 +1,7 @@
 // Santiago scene. Metres from Costanera Center: x east, y altitude above sea level, z south.
 import * as T from 'three';
 import{unpack}from'./unpack.js';
-const D=globalThis.DATA_URL??'../data/web/';
+const D=globalThis.DATA_URL??'../data/web/';let FILM=globalThis.FILM;   // FILM: slower, finer settings for rendered video
 export async function createScene(canvas,W,H,progress=()=>{}){
 const sizes=await(await fetch(D+'index.json')).json(),total=Object.values(sizes).reduce((a,b)=>a+b),got={};
 const get=async n=>{const q=await fetch(D+n);if(!q.ok)throw Error(`${n}: ${q.status}`);const P=[];for(const rd=q.body.getReader();;){const{done,value}=await rd.read();if(done)break;P.push(value);got[n]=Math.min((got[n]||0)+value.length,sizes[n]);progress(Object.values(got).reduce((a,b)=>a+b)/total)}return new Blob(P)};
@@ -12,11 +12,12 @@ const heights=file('terrain.bin'),forest=file('trees.bin'),TM=(await heights).he
 const S=new T.Scene(),cam=new T.PerspectiveCamera(26,W/H,40,130000);
 // The sun can move: see setSun
 const sun=new T.Vector3(),aim=(a,e)=>{a*=Math.PI/180;e*=Math.PI/180;sun.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e))};aim(300,21);
-const L=new T.DirectionalLight(new T.Color(1,.74,.48),4.7);L.castShadow=true;L.shadow.mapSize.set(8192,8192);
+const L=new T.DirectionalLight(new T.Color(1,.74,.48),4.7);L.castShadow=true;L.shadow.mapSize.setScalar(FILM?12288:8192);
 const sc=L.shadow.camera;sc.left=-3400;sc.right=3400;sc.top=2600;sc.bottom=-2600;sc.near=100;sc.far=16000;L.shadow.bias=-.0004;L.shadow.normalBias=1.2;
 // Shadows cover about 7 km round the point the camera looks at, and follow it in steps. Close up they cover 1.4 km, five times sharper
 const lit=new T.Vector3(1e9,0,0);let near=false;
-const light=(x,z,force,close=false)=>{const st=close?100:400,X=Math.round(x/st)*st,Z=Math.round(z/st)*st;if(!force&&close===near&&Math.hypot(x-lit.x,z-lit.z)<st*1.25)return;if(close!==near){near=close;const k=close?.2:1;sc.left=-3400*k;sc.right=3400*k;sc.top=2600*k;sc.bottom=-2600*k;sc.updateProjectionMatrix();L.shadow.normalBias=close?.12:1.2;L.shadow.bias=close?-.000015:-.0004}lit.set(X,0,Z);L.target.position.set(X,650,Z);L.position.copy(L.target.position).addScaledVector(sun,8000);R.shadowMap.needsUpdate=true};light(400,-200,true);
+const light=(x,z,force,close=false)=>{const st=close?100:400,X=Math.round(x/st)*st,Z=Math.round(z/st)*st;if(FILM){sc.left=-3400*FILM;sc.right=3400*FILM;sc.top=2600*FILM;sc.bottom=-2600*FILM;sc.updateProjectionMatrix();L.shadow.normalBias=.8*FILM;L.shadow.bias=-.0002*FILM;lit.set(x,0,z);L.target.position.set(x,650,z);L.position.copy(L.target.position).addScaledVector(sun,8000);R.shadowMap.needsUpdate=true;return}
+ if(!force&&close===near&&Math.hypot(x-lit.x,z-lit.z)<st*1.25)return;if(close!==near){near=close;const k=close?.2:1;sc.left=-3400*k;sc.right=3400*k;sc.top=2600*k;sc.bottom=-2600*k;sc.updateProjectionMatrix();L.shadow.normalBias=close?.12:1.2;L.shadow.bias=close?-.000015:-.0004}lit.set(X,0,Z);L.target.position.set(X,650,Z);L.position.copy(L.target.position).addScaledVector(sun,8000);R.shadowMap.needsUpdate=true};light(400,-200,true);
 S.add(L,L.target,new T.HemisphereLight(new T.Color(.40,.60,1),new T.Color(.32,.27,.23),1.0));
 // What the glass reflects: one capture by Costanera, one downtown
 const rt=n=>new T.WebGLCubeRenderTarget(n,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),cubeRT=[rt(2048),rt(1024)],probes=[new T.Vector3(-75,800,60),new T.Vector3(-4390,665,2840)];
@@ -107,8 +108,8 @@ const capture=()=>{const sat=U.uSat.value;U.uSat.value=1;U.uEnv.value=U.uEnv2.va
 capture();
 const setSun=(a,e)=>{aim(a,e);capture()};
 const shot=(p,t,fov)=>{cam.position.set(...p);cam.fov=fov;cam.updateProjectionMatrix();cam.lookAt(...t);cam.updateMatrixWorld();sky.position.copy(cam.position);
- const d=Math.hypot(t[0]-p[0],t[2]-p[2]),k=Math.min(d,2600)/(d||1);light(p[0]+(t[0]-p[0])*k,p[2]+(t[2]-p[2])*k,false,d<290);
- for(const o of tiles){const near=o.c.distanceTo(cam.position)-o.r<1500;o.hi.visible=near;o.lo.visible=!near}R.render(S,cam)};
+ const d=Math.hypot(t[0]-p[0],t[2]-p[2]),k=Math.min(d,2600)/(d||1);if(FILM)FILM=Math.min(1,Math.max(.3,d/1500));light(p[0]+(t[0]-p[0])*k,p[2]+(t[2]-p[2])*k,false,d<290);
+ for(const o of tiles){const near=o.c.distanceTo(cam.position)-o.r<(FILM?5000:1500);o.hi.visible=near;o.lo.visible=!near}R.render(S,cam)};
 const resize=(w,h)=>{R.setSize(w,h,false);cam.aspect=w/h};
 // Terrain height anywhere, and whether hills hide a point from the camera
 const height=(x,z)=>field.near(x,z)??field.far(x,z)??0;

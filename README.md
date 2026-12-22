@@ -5,6 +5,7 @@ A 3D view of Santiago, Chile: Costanera Center in front of the Andes, Cerro San 
 - `pnpm view`: open the page at http://localhost:5180. It plays the flyover. The buttons at the top fly to the landmarks. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
 - `CHROMIUM=/path/to/chrome pnpm video`: render `renders/santiago-from-the-sky.mp4`. Needs ffmpeg.
 
+- `CHROMIUM=/path/to/chrome pnpm promo`: render `renders/santiago-promo.mp4`, a 51-second flight past the main landmarks. The route is in `src/promo.mjs`. Takes about 9 minutes on an M4 Pro.
 - `pnpm build`: write `dist/`, about 43 MB. Any static web host can serve that folder.
 
 ## How the page stays small

@@ -2,7 +2,8 @@
 <script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
 <script type=module>
 const q=new URLSearchParams(location.search);
+if(q.get('film'))globalThis.FILM=1;
 const{createScene}=await import('./scene.js');const s=await createScene(document.getElementById('c'),+q.get('w'),+q.get('h'));
 if(q.get('sun'))s.setSun(...q.get('sun').split(',').map(Number));
-window.shot=(...a)=>{s.shot(...a);s.R.getContext().finish()};shot([-2600,1000,900],[0,800,0],26);window.ready=1;
+window.shot=(p,t,f,sun)=>{if(sun)s.setSun(...sun);s.shot(p,t,f);s.R.getContext().finish()};shot([-2600,1000,900],[0,800,0],26);window.ready=1;
 </script>

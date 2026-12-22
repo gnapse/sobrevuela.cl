@@ -9,5 +9,5 @@ const p=await b.newPage({viewport:{width:w,height:h}});p.on('console',m=>{if(m.t
 let t0=Date.now();await p.goto(`http://127.0.0.1:${srv.address().port}/src/render.html?w=${w}&h=${h}${process.env.Q||''}`);await p.waitForFunction('window.ready',null,{timeout:90000});console.log('load',Date.now()-t0,'ms');
 const grab=async(c,f,q)=>{const d=await p.evaluate(([c,q])=>{shot(...c);return document.getElementById('c').toDataURL(q?'image/jpeg':'image/png',q||1)},[c,q]);fs.writeFileSync(f,Buffer.from(d.split(',')[1],'base64'))};
 if(still){for(let i=0;i<a.length-2;i+=3)await grab([a[i].split(',').map(Number),a[i+1].split(',').map(Number),+a[i+2]],out.replace('.png',i?`-${i/3}.png`:'.png'))}
-else{const{path:cam}=await import('./path.mjs');fs.mkdirSync(out,{recursive:true});t0=Date.now();for(let i=+a[0];i<+a[1];i++)await grab(cam(i/(+a[2]-1)),`${out}/${String(i).padStart(5,'0')}.jpg`,.95);console.log('ms/frame',(Date.now()-t0)/(a[1]-a[0]))}
+else{const{path:cam}=await import(process.env.CAM||'./path.mjs');fs.mkdirSync(out,{recursive:true});t0=Date.now();for(let i=+a[0];i<+a[1];i+=+process.env.STEP||1)await grab(cam(i/(+a[2]-1)),`${out}/${String(i).padStart(5,'0')}.jpg`,.95);console.log('ms/frame',(Date.now()-t0)/(a[1]-a[0]))}
 await b.close();srv.close();

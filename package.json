@@ -5,6 +5,7 @@
   "scripts": {
     "view": "node src/view.mjs",
     "video": "sh src/video.sh",
+    "promo": "sh src/promo.sh",
     "build": "node src/build.mjs"
   },
   "dependencies": {
