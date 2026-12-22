@@ -5,7 +5,7 @@ onmessage=({data:{id,b,rings,x,z}})=>{const np=x.length,nb=b.n.length,nv=np*5,P=
  let I=new Uint32Array(np*9+nb*6),v=0,m=0,p=0,r=0,lo=[65535,65535,65535],hi=[0,0,0];
  const put=(X,Y,Z,nx,ny,nz,u,w,i,a)=>{const j=v*4;P[j]=X;P[j+1]=Y;P[j+2]=Z;N[j]=nx;N[j+1]=ny;N[j+2]=nz;U[v*2]=u;U[v*2+1]=w;C[j]=b.r[i];C[j+1]=b.g[i];C[j+2]=b.b[i];C[j+3]=a;v++;
   if(X<lo[0])lo[0]=X;if(X>hi[0])hi[0]=X;if(Y<lo[1])lo[1]=Y;if(Y>hi[1])hi[1]=Y;if(Z<lo[2])lo[2]=Z;if(Z>hi[2])hi[2]=Z};
- for(let i=0;i<nb;i++){const p0=p,flat=[],holes=[],g=b.z[i],y1=g+b.h[i],y0=g+b.m[i]-(b.m[i]?0:60),w0=(y0-g)*2.5+200,w1=(y1-g)*2.5+200,a=KIND[b.k[i]];   // wall texture: 2 cm steps, 4 m below ground is zero
+ for(let i=0;i<nb;i++){const p0=p,flat=[],holes=[],g=b.z[i],y1=g+b.h[i],y0=Math.max(0,g+b.m[i]-(b.m[i]?0:60)),w0=(y0-g)*2.5+200,w1=(y1-g)*2.5+200,a=KIND[b.k[i]];   // wall texture: 2 cm steps, 4 m below ground is zero
   for(let k=0;k<b.n[i];k++){const n=rings[r++];if(k)holes.push(p-p0);let u=b.u[i];
    for(let j=0;j<n;j++){const A=p+j,B=p+(j+1)%n,dx=(x[B]-x[A])/20,dz=(z[B]-z[A])/20,l=Math.hypot(dx,dz);flat.push(x[A],-z[A]);
     const e=l||1,nx=Math.round(-dz/e*127),nz=Math.round(dx/e*127),s=u+l>1300?Math.floor(u):0,ua=(u-s)*50,ub=Math.min(ua+l*50,65535);
