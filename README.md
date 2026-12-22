@@ -7,6 +7,7 @@ Chile from the air: one website with a folder for each flyover. Each page loads 
 | [index.html](index.html), `portada/` | `/` | Home page: one panel per flyover |
 | [santiago](santiago/README.md) | `/santiago/` | The city of Santiago in front of the Andes |
 | [chile](chile/README.md) | `/chile/` | The whole country from north to south, seen from about 80 km up. Prototype |
+| [isla-de-pascua](isla-de-pascua/README.md) | `/isla-de-pascua/` | The whole of Rapa Nui, with closer views of the moai |
 
 - `pnpm view`: serve every page at http://localhost:5180, on this computer only.
 - `pnpm build`: write `dist/`, with the home page and one folder per flyover. Any static web host can serve it.
