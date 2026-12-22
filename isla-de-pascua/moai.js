@@ -34,5 +34,5 @@ export const house=()=>{const P=[],K=[];const tri=(k,...p)=>{for(const q of p){P
 export const ahu=({core:[L,D,H],wing:[WL,WD,WH],ramp})=>{const P=[],K=[];const tri=(k,...p)=>{for(const q of p){P.push(...q);K.push(k)}},q=(k,a,b,c,d)=>tri(k,a,b,c,a,c,d),low=-3;
  const slab=(x0,x1,d,h0,h1,b)=>{const z=d/2;q(0,[x0,low,z+b],[x1,low,z+b],[x1,h1,z],[x0,h0,z]);q(0,[x1,low,-z-b],[x0,low,-z-b],[x0,h0,-z],[x1,h1,-z]);q(1,[x0,h0,z],[x1,h1,z],[x1,h1,-z],[x0,h0,-z]);q(0,[x0,low,-z-b],[x0,low,z+b],[x0,h0,z],[x0,h0,-z]);q(0,[x1,low,z+b],[x1,low,-z-b],[x1,h1,-z],[x1,h1,z])};
  slab(-L/2,L/2,D,H,H,.25);if(WL>L){slab(-WL/2,-L/2,WD,.15,WH,.2);slab(L/2,WL/2,WD,WH,.15,.2)}
- q(2,[-L/2,H*.62,D/2],[-L/2-1,-.4,D/2+ramp],[L/2+1,-.4,D/2+ramp],[L/2,H*.62,D/2]);tri(2,[-L/2,H*.62,D/2],[-L/2,-.4,D/2],[-L/2-1,-.4,D/2+ramp]);tri(2,[L/2,H*.62,D/2],[L/2+1,-.4,D/2+ramp],[L/2,-.4,D/2]);
+ q(2,[-L/2,H*.62,D/2],[-L/2-1,-.4,D/2+ramp],[L/2+1,-.4,D/2+ramp],[L/2,H*.62,D/2]);tri(2,[-L/2,H*.62,D/2],[-L/2-5,-.4,D/2],[-L/2-1,-.4,D/2+ramp]);tri(2,[L/2,H*.62,D/2],[L/2+1,-.4,D/2+ramp],[L/2+5,-.4,D/2]);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('aP',new T.Float32BufferAttribute(K,1));g.computeVertexNormals();return g};

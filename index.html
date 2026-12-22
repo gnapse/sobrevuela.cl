@@ -1,5 +1,5 @@
 <!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sobrevuela: Chile desde el aire</title>
-<meta name=description content="Sobrevuela Santiago, todo Chile y, pronto, Isla de Pascua en 3D.">
+<meta name=description content="Sobrevuela Santiago, todo Chile e Isla de Pascua en 3D.">
 <link rel=icon href="data:,">
 <style>html,body{margin:0;height:100%;background:#0b1420;overflow:hidden;font:14px/1.45 system-ui,sans-serif;color:#fff}
 header{position:fixed;z-index:1;top:0;left:0;padding:24px 150px 90px 28px;background:radial-gradient(farthest-side at 0 0,#0b1420b0,#0b142000);pointer-events:none}h1{margin:0;font-size:26px;line-height:1.1;font-weight:650;letter-spacing:-.02em}header p{margin:5px 0 0;font-size:15px}
@@ -8,21 +8,21 @@ main{display:flex;gap:2px;height:100vh;height:100dvh}
 .p img,.p video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.p video{opacity:0;transition:opacity .5s}.p video.on{opacity:1}
 .p:after{content:'';position:absolute;inset:55% 0 0;background:linear-gradient(#0b142000,#0b1420d9)}
 .p div{position:absolute;z-index:1;left:28px;right:28px;bottom:66px}.p h2{margin:0;font-size:clamp(28px,3.1vw,52px);line-height:1.05;font-weight:650;letter-spacing:-.025em;white-space:nowrap}.p p{margin:8px 0 0;font-size:15px;color:#e6ebf1}
-.p:focus-visible{outline:3px solid #ffd27a;outline-offset:-5px}.soon img{filter:saturate(.75) brightness(.85)}.soon h2{opacity:.75}
+.p:focus-visible{outline:3px solid #ffd27a;outline-offset:-5px}
 @media(hover:hover){a.p:hover{flex-grow:1.35}}a.p:focus-visible{flex-grow:1.35}
 footer{position:fixed;z-index:2;right:28px;bottom:20px;display:flex;gap:18px;font-size:12.5px}footer a{color:inherit}.pc{display:none}
 summary{cursor:pointer;list-style:none;opacity:.7}summary::-webkit-details-marker{display:none}summary:hover,details[open] summary{opacity:1}summary:focus-visible,footer a:focus-visible{outline:2px solid #ffd27a;outline-offset:3px}
 #cr{position:absolute;right:0;bottom:calc(100% + 10px);width:min(400px,calc(100vw - 40px));max-height:60vh;overflow:auto;box-sizing:border-box;padding:14px 16px;border-radius:6px;background:#0b1420f0;color:#dfe5ec}#cr p{margin:0}#cr .by{margin-top:12px;opacity:.6}
-@media(max-width:760px){main{flex-direction:column}header{padding:16px 110px 60px 18px}.p img{object-position:50% 14%}.soon img{object-position:50% 40%}h1{font-size:22px}header p{font-size:14px}.p div{left:18px;right:18px;bottom:14px}.p h2{font-size:26px}.p p{margin-top:3px;font-size:14px}.soon div{bottom:48px}footer{left:18px;right:18px;bottom:14px;justify-content:space-between}}
+@media(max-width:760px){main{flex-direction:column}header{padding:16px 110px 60px 18px}.p img{object-position:50% 14%}h1{font-size:22px}header p{font-size:14px}.p div{left:18px;right:18px;bottom:14px}.p h2{font-size:26px}.p p{margin-top:3px;font-size:14px}.p:last-child div{bottom:48px}footer{left:18px;right:18px;bottom:14px;justify-content:space-between}}
 @media(max-width:760px),(pointer:coarse){.pc{display:inline;opacity:.85}}
 @media(prefers-reduced-motion:reduce){.p,.p video{transition:none}}</style>
 <header><h1>Sobrevuela</h1><p>Chile desde el aire</p></header>
 <main>
 <a class=p href="santiago/"><img src="portada/data/web/santiago.webp" alt=""><video muted loop playsinline preload=none data-src="portada/data/web/santiago.mp4" aria-hidden=true></video><div><h2>Santiago</h2><p>La ciudad frente a los Andes</p></div></a>
 <a class=p href="chile/"><img src="portada/data/web/chile.webp" alt=""><video muted loop playsinline preload=none data-src="portada/data/web/chile.mp4" aria-hidden=true></video><div><h2>Chile</h2><p>De Arica al cabo de Hornos</p></div></a>
-<section class="p soon"><img src="portada/data/web/isla.webp" alt=""><div><h2>Isla de Pascua</h2><p>Pronto</p></div></section>
+<a class=p href="isla-de-pascua/"><img src="portada/data/web/isla.webp" alt=""><video muted loop playsinline preload=none data-src="portada/data/web/isla.mp4" aria-hidden=true></video><div><h2>Isla de Pascua</h2><p>Los moai y sus volcanes</p></div></a>
 </main>
-<footer><span class=pc>Mejor en computador</span><details><summary>Créditos</summary><div id=cr><p>Santiago: © colaboradores de OpenStreetMap y Overture Maps Foundation, con datos de Microsoft y Google Open Buildings (ODbL, CC BY 4.0); contiene datos modificados de Copernicus Sentinel 2025. Chile e Isla de Pascua: © ESA WorldCover / contiene datos modificados de Copernicus Sentinel (2020 y 2021) procesados por el consorcio ESA WorldCover (<a href="https://creativecommons.org/licenses/by/4.0/" target=_blank rel=noopener>CC BY 4.0</a>), con colores retocados. Terreno producido con Copernicus WorldDEM-30 y WorldDEM-90 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado en el marco de COPERNICUS por la Unión Europea y la ESA; todos los derechos reservados. Más detalles en cada sobrevuelo.</p><p class=by>por <a href="https://ernesto.dev" target=_blank rel=noopener>ernesto.dev</a></p></div></details></footer>
+<footer><span class=pc>Mejor en computador</span><details><summary>Créditos</summary><div id=cr><p>Santiago: © colaboradores de OpenStreetMap y Overture Maps Foundation, con datos de Microsoft y Google Open Buildings (ODbL, CC BY 4.0); contiene datos modificados de Copernicus Sentinel 2025. Chile: © ESA WorldCover / contiene datos modificados de Copernicus Sentinel (2020 y 2021) procesados por el consorcio ESA WorldCover (<a href="https://creativecommons.org/licenses/by/4.0/" target=_blank rel=noopener>CC BY 4.0</a>), con colores retocados. Isla de Pascua: © colaboradores de OpenStreetMap y Overture Maps Foundation (ODbL); contiene datos modificados de Copernicus Sentinel 2019-2026. Terreno producido con Copernicus WorldDEM-30 y WorldDEM-90 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado en el marco de COPERNICUS por la Unión Europea y la ESA; todos los derechos reservados. Más detalles en cada sobrevuelo.</p><p class=by>por <a href="https://ernesto.dev" target=_blank rel=noopener>ernesto.dev</a></p></div></details></footer>
 <script>
 // The loop is downloaded the first time a panel is pointed at, and goes back to the still when the pointer leaves
 if(matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const p of document.querySelectorAll('a.p')){const v=p.querySelector('video');let t;

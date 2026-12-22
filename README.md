@@ -24,6 +24,4 @@ Create a folder with `index.html`, `main.js` and any `*.worker.js`. Put the file
 CHROMIUM=/path/to/chromium sh portada/media.sh
 ```
 
-- `portada/santiago.mjs` and `portada/chile.mjs` hold the camera moves. The two loops come from the real flyovers.
-- `portada/isla.py` makes the Isla de Pascua picture from the ESA WorldCover Sentinel-2 composite of 2021 (CC BY 4.0). The land is real; the open sea is painted. The credits are on the page.
-- The Isla de Pascua panel says "Pronto" and has no link. When that flyover is ready, make it a link like the other two.
+- `portada/santiago.mjs`, `portada/chile.mjs` and `portada/isla.mjs` hold the camera moves. The loops come from the real flyovers.
