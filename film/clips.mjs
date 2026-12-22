@@ -13,7 +13,7 @@ export const CLIPS=[
  {id:'hielo',page:'chile',dur:4.6,fade:[.5,'fade'],text:[[.6,4,'Campo de Hielo Sur','Patagonia']],cam:(u,tall)=>({...mix({lat:-48.9,lon:-73.4,d:270,a:176,p:30},{lat:-50,lon:-73.35,d:225,a:168,p:25},soft(u)),f:tall?56:40})},
  {id:'moneda',page:'santiago',dur:7.2,fade:[.6,'fadewhite'],sun:[312,33],text:[[2.6,6.6,'La Moneda','Santiago']],cam:(u,tall)=>{const[p,t,f]=city(lerp(10.4,18.7,soft(u,.5))/59.7);return[p,t,wide(f,tall,1.35)]}},
  {id:'costanera',page:'santiago',dur:6.2,fade:[.5,'fade'],sun:[304,26],text:[[1,5.6,'Costanera Center','y la cordillera de los Andes']],cam:(u,tall)=>{const[p,t,f]=city(lerp(26.6,32.6,u)/59.7);return[p,t,wide(f,tall,1.4)]}},
- {id:'oceano',page:'isla-de-pascua',dur:7.2,fade:[.6,'fadewhite'],text:[[.9,3.4,'Isla de Pascua','Rapa Nui'],[4,6.7,'Rano Kau','']],cam:(u,tall)=>{const e=soft(u,.5);return[curve([[-14600,420,13700],[-13300,640,12100],[-12100,1150,10900],[-11500,2000,10500]],e),curve([[-9600,230,7300],[-9200,230,6900],[-8700,150,6500],[-7600,50,5600]],e),wide(38,tall,1.4)]}},
- {id:'moai',page:'isla-de-pascua',dur:7,fade:[.5,'fade'],text:[[.9,6.2,'Ahu Tongariki','quince moai junto al mar']],cam:(u,tall)=>orbit({...mix({x:6771,z:538,a:-44,d:98,y:23,t:11},{x:6776,z:549,a:-63,d:60,y:14,t:10},soft(u)),f:tall?47:36})},
+ {id:'oceano',page:'rapa-nui',dur:7.2,fade:[.6,'fadewhite'],text:[[.9,3.4,'Rapa Nui','Isla de Pascua'],[4,6.7,'Rano Kau','']],cam:(u,tall)=>{const e=soft(u,.5);return[curve([[-14600,420,13700],[-13300,640,12100],[-12100,1150,10900],[-11500,2000,10500]],e),curve([[-9600,230,7300],[-9200,230,6900],[-8700,150,6500],[-7600,50,5600]],e),wide(38,tall,1.4)]}},
+ {id:'moai',page:'rapa-nui',dur:7,fade:[.5,'fade'],text:[[.9,6.2,'Ahu Tongariki','quince moai junto al mar']],cam:(u,tall)=>orbit({...mix({x:6771,z:538,a:-44,d:98,y:23,t:11},{x:6776,z:549,a:-63,d:60,y:14,t:10},soft(u)),f:tall?47:36})},
  {id:'final',page:null,dur:5.6,fade:[.6,'fade']}
 ];

@@ -33,7 +33,7 @@ The download takes a few minutes. If it says that some files failed, run it agai
 - **Adjusted:** colours have more contrast and saturation. The air over the ground is thinner than in reality, so that the colours survive.
 - **Invented:** the position of the sun (west-northwest and 27° high everywhere) with its shadows, the plain blue of the open sea and dark lakes, and the lack of clouds.
 - **Filled in:** the source has gaps where salt flats and snow are too bright. Flat gaps in the north are painted as salt, the others with the colours around them.
-- **Not shown:** cities have a name but no buildings. Easter Island, Juan Fernández and the Antarctic claim are outside the flight.
+- **Not shown:** cities have a name but no buildings. Rapa Nui, Juan Fernández and the Antarctic claim are outside the flight.
 - **Weak spots:** thin towers such as Torres del Paine and Fitz Roy come out rounded, because ground points are about 500 m apart. Below about 25 km the image turns soft.
 
 See [CREDITS.md](CREDITS.md) for sources and licences.

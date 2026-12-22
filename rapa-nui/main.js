@@ -1,7 +1,7 @@
 import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{path}from'./path.mjs';import{PLACES,MARKS}from'./places.mjs';
 const $=i=>document.getElementById(i),c=$('c'),dpr=Math.min(devicePixelRatio||1,1.5),size=()=>[Math.round(innerWidth*dpr),Math.round(innerHeight*dpr)];
 guard(c);touchHelp();
-let s;try{s=await createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Isla de Pascua… ${Math.floor(v*100)}%`:'Construyendo la isla…'},{lite})}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
+let s;try{s=await createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Rapa Nui… ${Math.floor(v*100)}%`:'Construyendo la isla…'},{lite})}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
 const tall=()=>innerHeight>innerWidth,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),RAD=Math.PI/180,DUR=26000;
 const MOVE=!matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Highest ground near a point, so the camera stays above it

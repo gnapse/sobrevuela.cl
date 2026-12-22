@@ -7,7 +7,7 @@ Chile from the air: one website with a folder for each flyover. Each page loads 
 | [index.html](index.html), `portada/` | `/` | Home page: one panel per flyover |
 | [santiago](santiago/README.md) | `/santiago/` | The city of Santiago in front of the Andes |
 | [chile](chile/README.md) | `/chile/` | The whole country from north to south, seen from about 80 km up. Prototype |
-| [isla-de-pascua](isla-de-pascua/README.md) | `/isla-de-pascua/` | The whole of Rapa Nui, with closer views of the moai |
+| [rapa-nui](rapa-nui/README.md) | `/rapa-nui/` | The whole of Rapa Nui, with closer views of the moai |
 
 - `pnpm view`: serve every page at http://localhost:5180, on this computer only.
 - `pnpm build`: write `dist/`, with the home page and one folder per flyover. Any static web host can serve it.
@@ -34,7 +34,7 @@ CHROMIUM=/path/to/chromium sh portada/media.sh
 
 On computers the 3D scenes need 0.7 to 2.7 GB of graphics memory. Safari on an iPhone closes a page that uses that much. Most of it goes to large ground images and an 8192² shadow map. Each flyover checks for a touch screen without a mouse.
 
-Each flyover then loads a lighter 3D scene: about 0.35 GB for Isla de Pascua, 0.6 GB for Chile and 0.7 GB for Santiago. Each README says what is left out. Add `?movil` to the address to see it on a computer.
+Each flyover then loads a lighter 3D scene: about 0.35 GB for Rapa Nui, 0.6 GB for Chile and 0.7 GB for Santiago. Each README says what is left out. Add `?movil` to the address to see it on a computer.
 
 If the lighter scene fails, or Safari closed the page on the last visit, the phone gets `portada/movil.js` in the place of `main.js`: a recorded vertical flight with the place names, and a button to try 3D again. `portada/lite.js` keeps this in `localStorage` under `3d-<page>`.
 

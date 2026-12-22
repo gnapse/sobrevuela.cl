@@ -1,4 +1,4 @@
-// Isla de Pascua scene. Metres from the middle of the island: x east, y altitude above sea level, z south.
+// Rapa Nui scene. Metres from the middle of the island: x east, y altitude above sea level, z south.
 import * as T from 'three';
 import{unpack}from'./unpack.js';import{moai,rock,palm,house,ahu}from'./moai.js';
 const D='data/web/';
