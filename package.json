@@ -4,10 +4,14 @@
   "type": "module",
   "scripts": {
     "view": "node src/view.mjs",
-    "video": "sh src/video.sh"
+    "video": "sh src/video.sh",
+    "build": "node src/build.mjs"
   },
   "dependencies": {
     "playwright-core": "1.66.1",
     "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

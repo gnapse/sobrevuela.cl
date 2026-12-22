@@ -1,10 +1,14 @@
 // Santiago scene. Metres from Costanera Center: x east, y altitude above sea level, z south.
 import * as T from 'three';
-const D='/data/scene/',json=async n=>(await fetch(D+n)).json(),bin=async(n,A)=>new A(await(await fetch(D+n)).arrayBuffer());
-export async function createScene(canvas,W,H){
+import{unpack}from'./unpack.js';
+const D=globalThis.DATA_URL??'../data/web/';
+export async function createScene(canvas,W,H,progress=()=>{}){
+const sizes=await(await fetch(D+'index.json')).json(),total=Object.values(sizes).reduce((a,b)=>a+b),got={};
+const get=async n=>{const q=await fetch(D+n);if(!q.ok)throw Error(`${n}: ${q.status}`);const P=[];for(const rd=q.body.getReader();;){const{done,value}=await rd.read();if(done)break;P.push(value);got[n]=Math.min((got[n]||0)+value.length,sizes[n]);progress(Object.values(got).reduce((a,b)=>a+b)/total)}return new Blob(P)};
+const file=async n=>unpack(await get(n)),free=function(){this.array=null};
 const R=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
 R.setPixelRatio(1);R.setSize(W,H,false);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;
-const[TM,CM,BM]=await Promise.all([json('terrain.json'),json('city.json'),json('buildings.json')]);
+const heights=file('terrain.bin'),forest=file('trees.bin'),TM=(await heights).head,CM=(await forest).head;
 const S=new T.Scene(),cam=new T.PerspectiveCamera(26,W/H,40,130000);
 // The sun can move: see setSun
 const sun=new T.Vector3(),aim=(a,e)=>{a*=Math.PI/180;e*=Math.PI/180;sun.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e))};aim(300,21);
@@ -28,21 +32,28 @@ let pid=0;const patch=(m,{v='',vm='',f='',col='',nor='',em='',sat='1.'}={},extra
  vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nvW=(modelMatrix*wq).xyz;`+vm);
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform vec3 uSun,uProbe,uProbe2;uniform float uSat,uEnvOn;uniform samplerCube uEnv,uEnv2;'+SKY+f).replace('#include <color_fragment>','#include <color_fragment>\n'+col)
  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+nor).replace('#include <opaque_fragment>',em+'\n#include <opaque_fragment>\n'+HAZE.replace('SATK',sat));};return m;};
-const tl=new T.TextureLoader(),tex=async(n,srgb)=>{const t=await tl.loadAsync(D+n);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=16;return t};
+const aniso=R.capabilities.getMaxAnisotropy(),most=R.capabilities.maxTextureSize;
+const tex=async(n,srgb)=>{const o={imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'},b=await get(n+'.avif');let im=await createImageBitmap(b,o);
+ if(Math.max(im.width,im.height)>most){const k=most/Math.max(im.width,im.height),w=im.width,h=im.height;im.close();im=await createImageBitmap(b,{...o,resizeWidth:Math.floor(w*k),resizeHeight:Math.floor(h*k),resizeQuality:'high'})}
+ const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=Math.min(16,aniso);t.needsUpdate=true;t.onUpdate=()=>{im.close();t.onUpdate=null};return t};
+// Fine noise for the streets and yards: 3 m cells, repeated
+const grain=(()=>{const n=512,a=new Uint8Array(n*n);let v=7;for(let i=0;i<a.length;i++){v=Math.imul(v,1664525)+1013904223>>>0;a[i]=108+(v>>>16)%40}const t=new T.DataTexture(a,n,n,T.RedFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(16,aniso);t.needsUpdate=true;return t})();
 let ground;
-async function terrain(k,skip){const{rows,cols,e0,n0,step:st}=TM[k];const z=await bin(k+'_z.bin',Float32Array),p=new Float32Array(rows*cols*3),uv=new Float32Array(rows*cols*2),I=[];
+async function terrain(k,z,skip){const{rows,cols,e0,n0,step:st}=TM[k];const p=new Float32Array(rows*cols*3),uv=new Float32Array(rows*cols*2),I=[];
  for(let r=0,i=0;r<rows;r++)for(let c=0;c<cols;c++,i++){const x=e0+c*st,y=-(n0-r*st);p[i*3]=x;p[i*3+1]=z[i]-(skip&&skip(x,y,-150)?40:0);p[i*3+2]=y;uv[i*2]=(c+.25)/cols;uv[i*2+1]=1-(r+.25)/rows;
   if(r<rows-1&&c<cols-1&&!(skip&&skip(x,y,-400)))I.push(i,i+cols,i+1,i+1,i+cols,i+cols+1)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(p.length).fill(1),3));g.setIndex(new T.BufferAttribute(new Uint32Array(I),1));
- const nr=k=='near',ex={uN:{value:await tex(k+'_n.png')}};if(nr)ex.uCity={value:await tex('city.jpg',true)};
- const m=patch(new T.MeshLambertMaterial({map:await tex(k+'.png',true)}),{f:'uniform sampler2D uN;'+(nr?'uniform sampler2D uCity;':''),nor:'vec3 tn=texture2D(uN,vMapUv).xyz*2.-1.;normal=normalize((viewMatrix*vec4(tn.x,tn.z,-tn.y,0.)).xyz);',
-  col:nr?`vec2 cu=vec2((vW.x-(${CM.city[0]}.))/${CM.city[1]-CM.city[0]}.,(-vW.z-(${CM.city[2]}.))/${CM.city[3]-CM.city[2]}.);vec2 ed=smoothstep(vec2(0.),vec2(.03),cu)*smoothstep(vec2(0.),vec2(.03),1.-cu);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(uCity,cu).rgb,ed.x*ed.y);float gm=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,gm*vec3(1.12,1.,.72),.55*smoothstep(690.,850.,vW.y)*(1.-smoothstep(1500.,2000.,vW.y)));`:'',sat:'(1.-.75*smoothstep(900.,1500.,vW.y))'},ex);
+ const nr=k=='near',[map,ne,nn,city]=await Promise.all([tex(k,true),tex(k+'_ne'),tex(k+'_nn'),nr&&tex('city',true)]),ex={uNe:{value:ne},uNn:{value:nn}};if(nr){ex.uCity={value:city};ex.uGrain={value:grain}}
+ g.computeBoundingSphere();for(const n in g.attributes)g.attributes[n].onUpload(free);g.index.onUpload(free);
+ const m=patch(new T.MeshLambertMaterial({map}),{f:'uniform sampler2D uNe,uNn;'+(nr?'uniform sampler2D uCity,uGrain;':''),nor:'vec3 tn;tn.x=texture2D(uNe,vMapUv).r*2.-1.;tn.y=texture2D(uNn,vMapUv).r*2.-1.;tn.z=sqrt(max(0.,1.-dot(tn.xy,tn.xy)));normal=normalize((viewMatrix*vec4(tn.x,tn.z,-tn.y,0.)).xyz);',
+  col:nr?`vec2 cu=vec2((vW.x-(${CM.city[0]}.))/${CM.city[1]-CM.city[0]}.,(-vW.z-(${CM.city[2]}.))/${CM.city[3]-CM.city[2]}.);vec2 ed=smoothstep(vec2(0.),vec2(.03),cu)*smoothstep(vec2(0.),vec2(.03),1.-cu);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(uCity,cu).rgb*pow(texture2D(uGrain,vW.xz/1536.).r*1.9922,2.2),ed.x*ed.y);float gm=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,gm*vec3(1.12,1.,.72),.55*smoothstep(690.,850.,vW.y)*(1.-smoothstep(1500.,2000.,vW.y)));`:'',sat:'(1.-.75*smoothstep(900.,1500.,vW.y))'},ex);
  const o=new T.Mesh(g,m);o.receiveShadow=true;o.frustumCulled=false;S.add(o);if(nr)ground=(x,y)=>{const c=Math.round((x-e0)/st),r=Math.round((n0+y)/st);return r<0||c<0||r>=rows||c>=cols?600:z[r*cols+c]}}
 const q=TM.near,nb=[q.e0,-q.n0,q.e0+(q.cols-1)*q.step,-q.n0+(q.rows-1)*q.step],inside=(x,y,m)=>x>nb[0]-m&&x<nb[2]+m&&y>nb[1]-m&&y<nb[3]+m;
-const buildings=async()=>{const g=new T.BufferGeometry(),a=(A,s,z)=>new T.BufferAttribute(A,s,z);const[p,n,u,c,i]=await Promise.all([bin('b_p.bin',Float32Array),bin('b_n.bin',Int8Array),bin('b_u.bin',Float32Array),bin('b_c.bin',Uint8Array),bin('b_i.bin',Uint32Array)]);
- g.setAttribute('position',a(p,3));g.setAttribute('normal',a(n,3,true));g.setAttribute('fuv',a(u,2));g.setAttribute('bc',a(c,4,true));g.setIndex(a(i,1));
+// Outlines go to workers, which return walls and roofs per map tile. Landmarks arrive as finished meshes
+const buildings=async()=>{const[{head,r},hero]=await Promise.all([file('buildings.bin'),file('heroes.bin')]),BT=head.tiles,sum=k=>BT.reduce((a,t)=>a+t[k],0),nb=sum(0),nr=sum(1),np=sum(2);
+ const B={n:r.raw(nb,2),z:r.diff(nb,2),h:r.raw(nb,2),m:r.raw(nb,2)};for(const k of'krgbu')B[k]=r.raw(nb,1);const ring=r.raw(nr,2),X=r.diff(np,2),Z=r.diff(np,2);
  // vB.a: 0 roof, .5 masonry wall, .75 glass, 1 landmark glass
- const m=patch(new T.MeshLambertMaterial({side:T.DoubleSide}),{v:'attribute vec2 fuv;attribute vec4 bc;varying vec2 vF;varying vec4 vB;varying vec3 vN2;',vm:'vF=fuv;vB=bc;vN2=normal;',
+ const facade=vm=>patch(new T.MeshLambertMaterial({side:T.DoubleSide}),{v:'attribute vec2 fuv;attribute vec4 bc;varying vec2 vF;varying vec4 vB;varying vec3 vN2;',vm:vm+'vB=bc;vN2=normal;',
  f:`varying vec2 vF;varying vec4 vB;varying vec3 vN2;float h1(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}
  vec3 envc(vec3 r){vec3 s=skyc(r);if(uEnvOn<.5)return r.y<0.?vec3(.13,.13,.12):s;
   bool dt=vW.x<-2000.;vec3 d=r;if(r.y<-.004){float t=max(vW.y-(dt?580.:635.),0.)/-r.y;d=vW+r*t-(dt?uProbe2:uProbe);}vec3 e=dt?textureCube(uEnv2,d).rgb:textureCube(uEnv,d).rgb;return min(e,vec3(6.));}`,
@@ -65,17 +76,27 @@ const buildings=async()=>{const g=new T.BufferGeometry(),a=(A,s,z)=>new T.Buffer
  float F0=mix(mix(.05,.30,gl),.56,hero),F=F0+(1.-F0)*c5;float msk=mix(win,1.-frame*.62,gl)*(1.-crown*.75)*wall;
  vec3 e=envc(r)*mix(vec3(1.),vec3(.90,1.05,1.18),gl)*(1.+(rn-.5)*.22*fade*gl);
  float shp=pow(max(dot(r,uSun),0.),500.);outgoingLight=outgoingLight*(1.-F*msk)+msk*(F*e+vec3(1.,.74,.45)*shp*7.*F);}`});
- for(const[st,n,x,y,z,rad]of BM){const h=new T.BufferGeometry();for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);h.setIndex(g.index);h.setDrawRange(st,n);h.boundingSphere=new T.Sphere(new T.Vector3(x,y,z),rad);const o=new T.Mesh(h,m);o.castShadow=o.receiveShadow=true;S.add(o)}};
+ const add=(m,P,N,U,C,I,lo,hi)=>{const g=new T.BufferGeometry(),at=(n,A,k,z)=>g.setAttribute(n,new T.BufferAttribute(A,k,z).onUpload(free));at('position',P,P instanceof Uint16Array?4:3);at('normal',N,4,true);at('fuv',U,2);at('bc',C,4,true);g.setIndex(new T.BufferAttribute(I,1).onUpload(free));
+  const c=new T.Vector3((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2);g.boundingSphere=new T.Sphere(c,Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2);const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;S.add(o);return o};
+ const m1=facade('vF=fuv;'),m2=facade('vF=vec2(fuv.x*.02,fuv.y*.02-4.);'),h=hero.r;
+ for(const[nv,ni]of hero.head.meshes){const p=[0,1,2].map(()=>h.diff(nv,3)),n=[0,1,2].map(()=>h.raw(nv,1)),u=[0,1].map(()=>h.diff(nv,3)),c=[0,1,2,3].map(()=>h.raw(nv,1)),I=new Uint32Array(h.diff(ni,3)),P=new Float32Array(nv*3),N=new Int8Array(nv*4),U=new Float32Array(nv*2),C=new Uint8Array(nv*4),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+  for(let i=0;i<nv;i++){for(let k=0;k<3;k++){const v=P[i*3+k]=p[k][i]/500;lo[k]=Math.min(lo[k],v);hi[k]=Math.max(hi[k],v);N[i*4+k]=n[k][i]}U[i*2]=u[0][i]/100;U[i*2+1]=u[1][i]/100;for(let k=0;k<4;k++)C[i*4+k]=c[k][i]}add(m1,P,N,U,C,I,lo,hi)}
+ let b0=0,r0=0,p0=0,left=BT.length;const jobs=BT.map(([n,q,p,ox,oz],id)=>{const b={};for(const k in B)b[k]=B[k].slice(b0,b0+n);const j={id,b,rings:ring.slice(r0,r0+q),x:X.slice(p0,p0+p),z:Z.slice(p0,p0+p)};b0+=n;r0+=q;p0+=p;return j}).sort((a,b)=>b.x.length-a.x.length);
+ await new Promise((done,fail)=>{for(let i=0;i<Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));i++){const w=new Worker(new URL('./build.worker.js',import.meta.url),{type:'module'}),next=()=>{const j=jobs.shift();j?w.postMessage(j,[j.x.buffer,j.z.buffer,j.rings.buffer]):w.terminate()};
+  w.onerror=e=>fail(Error('building worker: '+e.message));w.onmessage=({data:d})=>{const o=add(m2,d.P,d.N,d.U,d.C,d.I,d.lo,d.hi),t=BT[d.id];o.scale.setScalar(.05);o.position.set(t[3],400,t[4]);if(!--left)done();next()};next()}})};
 const tiles=[];
-const trees=async()=>{const t=await bin('trees.bin',Float32Array),geo=det=>{const g=new T.IcosahedronGeometry(1,det),p=g.attributes.position,q=g.attributes.normal;
+const trees=async()=>{const f=(await forest).r,nt=CM.tiles.reduce((a,b)=>a+b[0],0),tx=f.diff(nt,2),tz=f.diff(nt,2),ts=f.raw(nt,1),t=new Float32Array(nt*4),spans=[];
+ {let i=0;const{e0,n0,step:st}=TM.near;for(const[n,x0,z0]of CM.tiles){spans.push([i,n]);for(const e=i+n;i<e;i++){const x=x0+tx[i]/4,z=z0+tz[i]/4,fx=(x-e0)/st,fz=(n0+z)/st,a=fx-Math.floor(fx),b=fz-Math.floor(fz),g=(u,v)=>ground(e0+(Math.floor(fx)+u)*st,(Math.floor(fz)+v)*st-n0);
+  t[i*4]=x;t[i*4+1]=(g(0,0)*(1-a)+g(1,0)*a)*(1-b)+(g(0,1)*(1-a)+g(1,1)*a)*b;t[i*4+2]=z;t[i*4+3]=3+ts[i]/5}}}
+ const geo=det=>{const g=new T.IcosahedronGeometry(1,det),p=g.attributes.position,q=g.attributes.normal;
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=det?.80+.32*Math.abs(Math.sin(x*7.1+y*3.3)*Math.cos(z*6.3-y*4.7)):1;p.setXYZ(i,x*k,y*k,z*k);q.setXYZ(i,x,y,z)}return g};
  const G=[geo(0),geo(1)],mt=[patch(new T.MeshLambertMaterial(),{}),patch(new T.MeshLambertMaterial(),{nor:'vec3 lq=floor(vW*1.1);vec3 ln=fract(sin(vec3(dot(lq,vec3(12.9,78.2,37.7)),dot(lq,vec3(39.3,11.1,83.1)),dot(lq,vec3(73.1,52.2,9.1))))*43758.5)-.5;normal=normalize(normal+ln*.9);'})];
  const M=new T.Matrix4(),C=new T.Color(),s3=new T.Vector3();
- for(const[st,n]of CM.trees){const lo=new T.InstancedMesh(G[0],mt[0],n),box=new T.Box3();
+ for(const[st,n]of spans){const lo=new T.InstancedMesh(G[0],mt[0],n),box=new T.Box3();
   for(let j=0;j<n;j++){const i=st+j,s=t[i*4+3],r=Math.sin(i*91.7)*.5+.5,b=Math.sin(i*37.3)>.90,pop=Math.sin(i*17.9)>.93;M.makeRotationY(i);M.scale(s3.set(s*(pop?.32:.66),s*(pop?1.25:.72),s*(pop?.32:.66)));s3.set(t[i*4],t[i*4+1]+s*(pop?1.1:.6),t[i*4+2]);box.expandByPoint(s3);M.setPosition(s3);lo.setMatrixAt(j,M);b?C.setRGB(.13+.05*r,.095+.03*r,.045):C.setRGB(.035+.055*r,.085+.05*r,.022+.012*r);lo.setColorAt(j,C)}
   const hi=new T.InstancedMesh(G[1],mt[1],0);hi.count=n;hi.instanceMatrix=lo.instanceMatrix;hi.instanceColor=lo.instanceColor;const bs=box.getBoundingSphere(new T.Sphere());bs.radius+=12;
   for(const o of[lo,hi]){o.boundingSphere=bs;o.castShadow=o.receiveShadow=true;S.add(o)}hi.visible=false;tiles.push({lo,hi,c:bs.center,r:bs.radius})}};
-await Promise.all([terrain('near'),terrain('far',inside),buildings(),trees()]);
+{const{r}=await heights,z={};for(const k in TM)z[k]=r.grid(TM[k].rows,TM[k].cols,TM[k].unit);const near=terrain('near',z.near);await Promise.all([near,terrain('far',z.far,inside),buildings(),near.then(trees)])}
 const sky=new T.Mesh(new T.SphereGeometry(110000,64,48),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:U,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'varying vec3 d;uniform vec3 uSun;uniform float uSat;'+SKY+'void main(){gl_FragColor=vec4(grade(skyc(normalize(d)),mix(1.,uSat,.5)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;}'}));
 sky.renderOrder=-1;sky.frustumCulled=false;S.add(sky);

@@ -7,6 +7,7 @@ from shapely import affinity
 from pyproj import Transformer
 from ground import G
 import landmarks
+from pack import manifest,write,planes,diff,grid,morton
 import mapbox_earcut as ec
 C=(350602,6301337)
 # Heights from en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chile where OSM has none or differs
@@ -14,7 +15,8 @@ KNOWN={'Edificio Titanium La Portada':205,'Titanium La Portada':205,'Edificio Mi
 PAL=np.array([[.50,.46,.39],[.60,.58,.54],[.52,.42,.30],[.40,.39,.38],[.42,.23,.15],[.55,.36,.22],[.62,.55,.42],[.33,.20,.15]]);PW=[.26,.2,.14,.1,.09,.07,.1,.04]
 CROWN=264. # above this the Costanera facade is an open lattice (top floor is at 261 m)
 def one(a):
-  (wkb,h,mh,z,col,gl,seed,tower,core,tol)=a;g=from_wkb(wkb);V=[];I=[];n0=0
+  """One building: a mesh for the Costanera tower, otherwise a list of outlines for the page to build walls and roofs from."""
+  (wkb,h,mh,z,col,gl,seed,tower,core,tol)=a;g=from_wkb(wkb);V=[];I=[];n0=0;rec=[]
   for p in(g.geoms if g.geom_type=='MultiPolygon' else[g]):
     p=p.simplify(tol)
     if p.is_empty or p.area<12:continue
@@ -23,6 +25,8 @@ def one(a):
     for k,r in enumerate(rings):
       ccw=Polygon(r).exterior.is_ccw
       if ccw!=(k==0):r=r[::-1];rings[k]=r
+    if tower is None and not core:rec.append(((h,mh,z,[int(round(min(max(c,0),1)*255)) for c in col],gl,seed%97),rings));continue
+    for k,r in enumerate(rings):
       q=np.roll(r,-1,0);d=q-r;L=np.hypot(*d.T);nn=np.stack([d[:,1],-d[:,0]],1)/np.maximum(L,.01)[:,None]
       top=np.full(len(r),z+h) if tower is None else z+tower(r)
       tq=np.roll(top,-1);u=np.concatenate([[0],np.cumsum(L)[:-1]])+u0
@@ -39,13 +43,13 @@ def one(a):
       f=np.stack([A[:,0],y,-A[:,1]],1);nn=np.cross(f[t[0,1]]-f[t[0,0]],f[t[0,2]]-f[t[0,0]]);nn/=np.linalg.norm(nn);e[:,3:6]=nn;e[:,11]=1
       hd=np.array([-nn[2],nn[0]]);hd/=np.hypot(*hd)+1e-9;e[:,6]=A[:,0]*hd[0]+-A[:,1]*hd[1];e[:,7]=y-z
     V.append(e);I.append((n0+t).ravel());n0+=len(e)
-  return(np.concatenate(V),np.concatenate(I)) if V else None
+  return((np.concatenate(V),np.concatenate(I)) if V else None),rec
 def chunk(c):
-  V=[];I=[];n=0
+  V=[];I=[];n=0;rec=[]
   for a in c:
-    r=one(a)
+    r,k=one(a);rec+=k
     if r:V.append(r[0]);I.append(r[1]+n);n+=len(r[0])
-  return(np.concatenate(V),np.concatenate(I)) if V else None
+  return((np.concatenate(V),np.concatenate(I)) if V else None),rec
 class Facet:                                                # OSM skillion parts: 300 m at the core, 130 m at the outer edge
   def __init__(s,core):s.c=core
   def __call__(s,p):
@@ -101,12 +105,19 @@ if __name__=='__main__':
   K=sorted(J,key=lambda k:-len(J[k]))
   with Pool(8) as p:O=p.map(chunk,[J[k] for k in K],chunksize=1)
   def zat(x,y):return float(Z[int((y1-y-C[1])/10),int((x+C[0]-x0)/10)])
-  O=[(k,o) for k,o in zip(K,O) if o]+[('landmarks',landmarks.build(zat))]
-  n=m=0;V=[];I=[];tiles=[]
-  for _,(v,i) in O:
-    c=(v[:,:3].min(0)+v[:,:3].max(0))/2;tiles.append([m,len(i),*[round(float(q),1) for q in c],round(float(np.linalg.norm(v[:,:3]-c,axis=1).max()),1)]);V.append(v);I.append(i+n);n+=len(v);m+=len(i)
-  V=np.concatenate(V);I=np.concatenate(I).astype('<u4');json.dump(tiles,open('data/scene/buildings.json','w'))
+  # Ordinary buildings: outlines only. Units of 5 cm, east and south of the tile corner, heights above 400 m
+  tiles=[];B_=[];R_=[];P_=[];nv=0
+  for k in sorted(K,key=lambda k:(k[1],k[0])):
+    rec=O[K.index(k)][1]
+    if not rec:continue
+    q=np.array([r[1][0][0] for r in rec]);o=np.concatenate([a for r in rec for a in r[1]]);ox,oz=int(np.floor(o[:,0].min())),int(np.floor(-o[:,1].max()))
+    e=morton(((q[:,0]-ox)/2).astype(int),((-q[:,1]-oz)/2).astype(int)).argsort(kind='stable');rec=[rec[i] for i in e];rr=[a for r in rec for a in r[1]];pt=np.concatenate(rr)
+    U=lambda v:np.round(np.asarray(v)*20).astype('i8');qx,qz=U(pt[:,0]-ox),U(-pt[:,1]-oz);assert 0<=qx.min() and qx.max()<65536 and 0<=qz.min() and qz.max()<65536
+    B_.append(np.array([[len(r[1]),U(r[0][2]-400),U(r[0][0]),U(r[0][1]),r[0][4],*r[0][3],r[0][5]] for r in rec]));R_+=[len(a) for a in rr];P_.append(np.stack([qx,qz],1));tiles.append([len(rec),len(rr),len(pt),ox,oz]);nv+=5*len(pt)
+  b=np.concatenate(B_);n=[t[0] for t in tiles];pt=np.concatenate(P_)
+  write('buildings.bin',dict(tiles=tiles),[planes(b[:,0],2),diff(b[:,1],2),planes(b[:,2],2),planes(b[:,3],2),*[planes(b[:,j],1) for j in(4,5,6,7,8)],planes(R_,2),diff(pt[:,0],2),diff(pt[:,1],2)])
+  # Costanera and the hand-made landmarks: finished meshes, in units of 2 mm
+  M=[o[0] for o in O if o[0]]+[landmarks.build(zat)];write('heroes.bin',dict(meshes=[[len(v),len(i)] for v,i in M]),
+    [s for v,i in M for s in(*[diff(np.round(v[:,j]*500),3) for j in(0,1,2)],*[planes(np.round(v[:,j]*127).astype('i8')&255,1) for j in(3,4,5)],*[diff(np.round(v[:,j]*100),3) for j in(6,7)],*[planes(np.round(v[:,j].clip(0,1)*255),1) for j in(8,9,10,11)],diff(i,3))])
   for x,y,h in landmarks.TOPS:top[int((y+10000)/20)-1:int((y+10000)/20)+3,int((x+14000)/20)-1:int((x+14000)/20)+3]=zat(x,y)+h
-  top.astype('<f4').tofile('data/scene/top.bin')
-  V[:,:3].astype('<f4').tofile('data/scene/b_p.bin');(V[:,3:6]*127).round().astype('i1').tofile('data/scene/b_n.bin')
-  V[:,6:8].astype('<f4').tofile('data/scene/b_u.bin');(V[:,8:12].clip(0,1)*255).round().astype('u1').tofile('data/scene/b_c.bin');I.tofile('data/scene/b_i.bin');print('verts',len(V),'tris',len(I)//3,'tiles',len(tiles))
+  write('top.bin',dict(rows=1120,cols=1200,unit=.5),[grid(np.ceil(top*2)/2,.5)]);print('corners',nv,'heroes',sum(len(v) for v,_ in M),'tiles',len(tiles));manifest()

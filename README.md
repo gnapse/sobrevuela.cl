@@ -5,13 +5,19 @@ A 3D view of Santiago, Chile: Costanera Center in front of the Andes, Cerro San 
 - `pnpm view`: open the page at http://localhost:5180. It plays the flyover. The buttons at the top fly to the landmarks. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
 - `CHROMIUM=/path/to/chrome pnpm video`: render `renders/santiago-from-the-sky.mp4`. Needs ffmpeg.
 
+- `pnpm build`: write `dist/`, about 43 MB. Any static web host can serve that folder.
+
+## How the page stays small
+
+The page loads `data/web/`, not the full data. Buildings are sent as outlines with a height and a colour, and `src/build.worker.js` builds the walls and roofs in the browser. Building corners are rounded to 5 cm, terrain to 10 cm (50 cm in the far mountains). Images are AVIF.
+
 ## Rebuild the data
 
-`data/` (about 4 GB) and `renders/` are not in Git.
+`data/` (about 4 GB), `dist/` and `renders/` are not in Git.
 
 ```sh
 uv venv .venv && uv pip install -r requirements.txt && pnpm install
-for s in fetch heights calib ground prep_ground prep_buildings prep_city; do .venv/bin/python src/$s.py || break; done
+for s in fetch heights calib ground prep_ground prep_buildings prep_city pack; do .venv/bin/python src/$s.py || break; done
 ```
 
 `fetch.py` names one Overture release. Overture removes old releases, so change `REL` if the download fails.

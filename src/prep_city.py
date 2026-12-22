@@ -14,7 +14,6 @@ px=lambda c:[(x-X0,Y1-y) for x,y in np.asarray(c)[:,:2]]
 flat=lambda g:g.geoms if hasattr(g,'geoms') else[g]
 x0,_,_,y1,r=G['near'];im=Image.open('data/scene/near.png');l=(X0+C[0]-x0)/r;t=(y1-C[1]-Y1)/r
 base=im.crop((l,t,l+W/r,t+H/r)).resize((W,H),Image.BICUBIC)
-rng=np.random.default_rng(2);n=Image.fromarray(rng.integers(108,148,(H//3,W//3),dtype='u1')).resize((W,H),Image.BICUBIC)
 d=ImageDraw.Draw(base);mask=Image.new('L',(W,H));md=ImageDraw.Draw(mask)
 for(c,name),g in load("select class,name,ST_AsWKB(geom) from 'data/overture/water.parquet'"):
   for p in flat(g):
@@ -36,9 +35,9 @@ for c,g in R:
   if WD[c]>7:draw(g,WD[c],255,md)
 for c,g in R:
   if WD[c]>=11:draw(g,1,(168,166,158))
-a=np.asarray(base.resize((W//2,H//2),Image.BOX)).astype('f4');k=np.asarray(n.resize((W//2,H//2),Image.BOX)).astype('f4')/128
-a=(a*k[...,None]).clip(0,255);m=a.mean(2,keepdims=True);a=(m+(a-m)*1.15).clip(0,255)
-Image.fromarray(a.astype('u1')).save('data/scene/city.jpg',quality=92)
+a=np.asarray(base.resize((W//2,H//2),Image.BOX)).astype('f4')                                 # the page adds fine noise
+m=a.mean(2,keepdims=True);a=(m+(a-m)*1.15).clip(0,255)
+Image.fromarray(a.astype('u1')).save('data/scene/city.png',compress_level=1)
 M=np.asarray(mask);t=np.fromfile('data/scene/trees_all.bin','<f4').reshape(-1,4)
 i=(Y1+t[:,2]).astype(int);j=(t[:,0]-X0).astype(int);ok=(i>=0)&(i<H)&(j>=0)&(j<W);bad=np.zeros(len(t),bool);bad[ok]=M[i[ok],j[ok]]>0
 bad|=np.hypot(t[:,0]+2437,t[:,2]-966)<26          # the clearing round the San Cristobal statue
