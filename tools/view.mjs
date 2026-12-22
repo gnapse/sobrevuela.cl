@@ -1,9 +1,13 @@
 // Local viewer: pnpm view, then open the printed address. Reachable from this computer only.
 import http from'node:http';import fs from'node:fs';import path from'node:path';import{pages}from'./pages.mjs';
-const root=path.join(import.meta.dirname,'..'),ty={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.avif':'image/avif','.webp':'image/webp','.json':'application/json'};
-// Pages, their data/web folders and three.js. Nothing else
-const allowed=f=>{const p=path.relative(root,f).split(path.sep);return p[0]=='node_modules'?p[1]=='three':pages().includes(p[0])&&(p[1]!='data'||p[2]=='web')};
+const root=path.join(import.meta.dirname,'..'),ty={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.avif':'image/avif','.webp':'image/webp','.json':'application/json'};
+// The home page, the flyovers, their data/web folders and three.js. Nothing else
+const allowed=f=>{const p=path.relative(root,f).split(path.sep);if(p[0]=='portada')return p[1]=='data'&&p[2]=='web';return p.length==1?p[0]=='index.html':p[0]=='node_modules'?p[1]=='three':pages().includes(p[0])&&(p[1]!='data'||p[2]=='web')};
 http.createServer((q,r)=>{let u;try{u=decodeURIComponent(q.url.split('?')[0])}catch{r.writeHead(400);return r.end()}
- const to=u=='/'?`/${pages()[0]}/`:pages().includes(u.slice(1))?u+'/':null;if(to){r.writeHead(302,{location:to});return r.end()}
+ if(pages().includes(u.slice(1))){r.writeHead(302,{location:u+'/'});return r.end()}
  const f=path.join(root,u.endsWith('/')?u+'index.html':u);if(!allowed(f)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}
- r.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream','content-length':fs.statSync(f).size,'cache-control':'no-cache'});fs.createReadStream(f).pipe(r)}).listen(+process.env.PORT||5180,'127.0.0.1',function(){for(const p of pages())console.log(`http://localhost:${this.address().port}/${p}/`)});
+ const size=fs.statSync(f).size,h={'content-type':ty[path.extname(f)]||'application/octet-stream','cache-control':'no-cache','accept-ranges':'bytes'};
+ // Safari only plays video from a server that can send part of a file
+ const m=/^bytes=(\d+)-(\d*)$/.exec(q.headers.range||''),a=m?+m[1]:0,b=m&&m[2]?Math.min(+m[2],size-1):size-1;
+ if(m&&a<=b){r.writeHead(206,{...h,'content-length':b-a+1,'content-range':`bytes ${a}-${b}/${size}`});return fs.createReadStream(f,{start:a,end:b}).pipe(r)}
+ r.writeHead(200,{...h,'content-length':size});fs.createReadStream(f).pipe(r)}).listen(+process.env.PORT||5180,'127.0.0.1',function(){console.log(`http://localhost:${this.address().port}/`);for(const p of pages())console.log(`http://localhost:${this.address().port}/${p}/`)});
