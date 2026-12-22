@@ -6,7 +6,7 @@ const root=path.join(import.meta.dirname,'..'),ty={'.html':'text/html; charset=u
 const allowed=f=>{const p=path.relative(root,f).split(path.sep);if(p[0]=='portada')return p[1]=='data'&&p[2]=='web'||['movil.js','lite.js'].includes(p[1]);return p.length==1?['index.html','favicon.svg','apple-touch-icon.png'].includes(p[0]):p[0]=='node_modules'?p[1]=='three':pages().includes(p[0])&&(p[1]!='data'||p[2]=='web')};
 http.createServer((q,r)=>{let u;try{u=decodeURIComponent(q.url.split('?')[0])}catch{r.writeHead(400);return r.end()}
  if(pages().includes(u.slice(1))){r.writeHead(302,{location:u+'/'});return r.end()}
- const f=path.join(root,u.endsWith('/')?u+'index.html':u);if(!allowed(f)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}
+ const f=path.join(root,u.endsWith('/')?u+'index.html':u);if(!allowed(f)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404,{'content-type':ty['.html'],'cache-control':'no-cache'});return r.end(fs.readFileSync(path.join(root,'404.html')))}
  const size=fs.statSync(f).size,h={'content-type':ty[path.extname(f)]||'application/octet-stream','cache-control':'no-cache','accept-ranges':'bytes'};
  // Safari only plays video from a server that can send part of a file
  const m=/^bytes=(\d+)-(\d*)$/.exec(q.headers.range||''),a=m?+m[1]:0,b=m&&m[2]?Math.min(+m[2],size-1):size-1;

@@ -28,6 +28,8 @@ CHROMIUM=/path/to/chromium sh portada/media.sh
 
 - `portada/santiago.mjs`, `portada/chile.mjs` and `portada/isla.mjs` hold the camera moves. The loops come from the real flyovers.
 
+`404.html` is the page for addresses that do not exist. Its picture of the Atacama Desert comes from `portada/desierto.mjs`. It can appear at any path, so its links start with `/`.
+
 `portada/share.mjs` makes the pictures for shared links (`share-*.jpg`) and `apple-touch-icon.png`, from the stills and `favicon.svg`. The tags for shared links in each page need full addresses, so they contain `https://sobrevuela.cl/`.
 
 ## Phones and tablets

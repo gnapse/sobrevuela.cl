@@ -6,4 +6,4 @@ for(const p of pages()){const out='dist/'+p;
  fs.writeFileSync(out+'/index.html',fs.readFileSync(p+'/index.html','utf8').replace(/<script type=importmap>.*?<\/script>\n/s,''));
  fs.cpSync(p+'/data/web',out+'/data/web',{recursive:true,filter:f=>!path.basename(f).startsWith('.')});
  let n=0;for(const f of fs.readdirSync(out,{recursive:true})){const s=fs.statSync(`${out}/${f}`);if(s.isFile())n+=s.size}console.log(out,(n/1e6).toFixed(1),'MB')}
-for(const f of['index.html','favicon.svg','apple-touch-icon.png'])fs.cpSync(f,'dist/'+f);fs.cpSync('portada/movil.js','dist/portada/movil.js');fs.cpSync('portada/data/web','dist/portada/data/web',{recursive:true,filter:f=>!path.basename(f).startsWith('.')});
+for(const f of['index.html','404.html','favicon.svg','apple-touch-icon.png'])fs.cpSync(f,'dist/'+f);fs.cpSync('portada/movil.js','dist/portada/movil.js');fs.cpSync('portada/data/web','dist/portada/data/web',{recursive:true,filter:f=>!path.basename(f).startsWith('.')});
