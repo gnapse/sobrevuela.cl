@@ -19,6 +19,8 @@ Phones keep at most 14 fine tiles at once instead of 30: about 0.6 GB of graphic
 
 ## Rebuild the data
 
+Only needed to change the scene itself. To run the page, `pnpm data:get` is enough (see the [main README](../README.md#get-started)).
+
 `data/` is not in Git: about 6 GB in `data/raw/`, and 42 MB in `data/web/`, which is what the page loads. From the repository root:
 
 ```sh

@@ -22,6 +22,8 @@ Phones get the same scene with less graphics memory: about 0.4 GB instead of 1.1
 
 ## Rebuild the data
 
+Only needed to change the scene itself. To run the page, `pnpm data:get` is enough (see the [main README](../README.md#get-started)).
+
 `data/` (about 3 GB) is not in Git. From the repository root:
 
 ```sh

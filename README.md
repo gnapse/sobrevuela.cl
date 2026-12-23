@@ -9,14 +9,42 @@ Chile from the air: one website with a folder for each flyover. Each page loads 
 | [chile](chile/README.md) | `/chile/` | The whole country from north to south, seen from about 80 km up. Prototype |
 | [rapa-nui](rapa-nui/README.md) | `/rapa-nui/` | The whole of Rapa Nui, with closer views of the moai |
 
+## Get started
+
+Needs Node.js 22 or newer and pnpm.
+
+```sh
+pnpm install
+pnpm data:get   # download the files the pages load, about 160 MB
+pnpm run view   # open http://localhost:5180
+```
+
+That is all you need to change the pages: cameras, menus, labels, shaders, the home page.
+
+## Commands
+
 - `pnpm run view`: serve every page at http://localhost:5180, on this computer only.
 - `pnpm build`: write `dist/`, with the home page and one folder per flyover. Any static web host can serve it.
+- `pnpm format`: format the JavaScript, CSS and Python (Prettier and Ruff). Ruff comes with `requirements.txt`.
 - `pnpm run deploy`: build and upload to Cloudflare, with the settings in `wrangler.jsonc`. Needs `pnpm wrangler login` once. It uploads the data on this computer, so all the `data/web/` folders must be complete.
 - `pnpm wrangler deploy -c tools/www.jsonc`: upload the redirect from `www.sobrevuela.cl` to `sobrevuela.cl`. Only needed if `tools/www.js` changes.
 
+## Data
+
+Each flyover has a `data/` folder that is not in Git. It has two parts:
+
+| Part | Size | What it is | Who needs it |
+|---|---|---|---|
+| `<page>/data/web/`, `portada/data/web/` | ~160 MB | The finished files the site loads | Everyone. `pnpm data:get` downloads them from a [GitHub release](https://github.com/gnapse/sobrevuela.cl/releases) |
+| The rest of `<page>/data/` | ~9 GB | Raw downloads (satellite images, terrain, buildings, maps) and in-between files | Only to change how a scene is built. Each page's README says how to rebuild it |
+
+The raw sources are public: Copernicus DEM, Sentinel-2, ESA WorldCover, Overture Maps, OpenStreetMap, Google Open Buildings and the Santiago transit timetable. Most of them can be downloaded again at any time. Overture removes old releases, and OpenStreetMap and the timetable change every day, so a rebuild months later gives a slightly different result.
+
+To publish new data after a rebuild: `pnpm data:pack`, then `gh release create data-YYYY-MM-DD dist-data/data-web.tar.gz`, then change `TAG` in `tools/data.mjs`.
+
 ## Add a flyover
 
-Create a folder with `index.html`, `main.js` and any `*.worker.js`. Put the files the page loads in `data/web/` inside it. The rest of `data/` stays out of Git and is never served or built. Use relative addresses, so that the page works under any path or subdomain. `tools/view.mjs` and `tools/build.mjs` find the folder by its `index.html`. Add the home button (`#home`, a link to `../`) as in the other pages.
+See [NEW-PLACE.md](NEW-PLACE.md) for how to add another city or place, data included. The short version for the web side: create a folder with `index.html`, `main.js` and any `*.worker.js`. Put the files the page loads in `data/web/` inside it. Use relative addresses, so that the page works under any path or subdomain. `tools/view.mjs` and `tools/build.mjs` find the folder by its `index.html`. Add the home button (`#home`, a link to `../`) as in the other pages.
 
 ## Menu of places
 
@@ -64,3 +92,7 @@ CHROMIUM=/path/to/chromium sh film/film.sh tall
 ```
 
 The files go to `film/renders/`, not in Git. The frames need several GB until each film is joined.
+
+## License
+
+The code is under the [MIT License](LICENSE). The data keeps its own licences: OpenStreetMap and Overture under ODbL, Google Open Buildings under CC BY 4.0, Copernicus and ESA WorldCover under their own terms, with attribution. Each page's `CREDITS.md` lists them. The site's data files are derived from OpenStreetMap, so they are offered under ODbL too.

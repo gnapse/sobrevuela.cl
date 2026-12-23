@@ -14,6 +14,8 @@ The page loads `data/web/`, not the full data. Buildings are sent as outlines wi
 
 ## Rebuild the data
 
+Only needed to change the scene itself. To run the page, `pnpm data:get` is enough (see the [main README](../README.md#get-started)).
+
 `data/` (about 4 GB) and `renders/` are not in Git. From the repository root:
 
 ```sh

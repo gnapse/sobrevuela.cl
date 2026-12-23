@@ -1,0 +1,7 @@
+*.html
+*.md
+*.json
+*.jsonc
+*.yaml
+dist/
+data/
