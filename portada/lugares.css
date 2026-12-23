@@ -1,6 +1,139 @@
 /* The explorer of places, shared by the flyovers. See lugares.js. pnpm build puts it inside each page */
-#go{top:18px;left:66px}#go summary{display:flex;align-items:center;gap:8px;height:38px;padding:0 11px;box-sizing:border-box;list-style:none;font-weight:500}#go summary::-webkit-details-marker{display:none}#go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#go .chev{width:15px;height:15px;opacity:.7}#go[open] .chev{transform:rotate(180deg)}
-#menu{position:absolute;top:calc(100% + 6px);left:0;width:min(640px,calc(100vw - 86px));max-height:min(720px,calc(100vh - 150px));display:flex;flex-direction:column;box-sizing:border-box;border-radius:6px;background:#0b1420f0;overflow:hidden}
-#cats{display:flex;flex:none;flex-wrap:wrap;gap:4px;padding:10px 10px 8px}#cats button{background:none;padding:5px 10px;font-size:13px;white-space:nowrap}#cats button:hover{background:#ffffff1f}#cats button[aria-pressed=true]{background:#f3efe4;color:#14202e}
-#places{display:grid;grid-auto-rows:max-content;min-height:0;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 10px 10px;overflow:auto;overscroll-behavior:contain}#places:first-child{padding-top:10px}#places button{position:relative;display:block;padding:0;overflow:hidden;background:#1c2938;text-align:left}#places img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}#places span{position:absolute;inset:auto 0 0;padding:22px 9px 7px;font-size:13px;line-height:1.2;font-weight:500;color:#fff;background:linear-gradient(#0b142000,#0b1420d9)}#places button:hover span{text-decoration:underline;text-underline-offset:3px}#places button[aria-pressed=true]:after{content:'';position:absolute;inset:0;border:2px solid #ffd27a;border-radius:6px}#places button:focus-visible,#cats button:focus-visible{outline-offset:-2px}
-@media(max-width:600px){#menu{position:fixed;top:62px;left:10px;right:10px;width:auto;max-height:calc(100dvh - 140px)}#places{grid-template-columns:1fr 1fr}#cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
+#go {
+  top: 18px;
+  left: 66px;
+}
+#go summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 11px;
+  box-sizing: border-box;
+  list-style: none;
+  font-weight: 500;
+}
+#go summary::-webkit-details-marker {
+  display: none;
+}
+#go svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#go .chev {
+  width: 15px;
+  height: 15px;
+  opacity: 0.7;
+}
+#go[open] .chev {
+  transform: rotate(180deg);
+}
+#menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(640px, calc(100vw - 86px));
+  max-height: min(720px, calc(100vh - 150px));
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: #0b1420f0;
+  overflow: hidden;
+}
+#cats {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 10px 10px 8px;
+}
+#cats button {
+  background: none;
+  padding: 5px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#cats button:hover {
+  background: #ffffff1f;
+}
+#cats button[aria-pressed='true'] {
+  background: #f3efe4;
+  color: #14202e;
+}
+#places {
+  display: grid;
+  grid-auto-rows: max-content;
+  min-height: 0;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 2px 10px 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#places:first-child {
+  padding-top: 10px;
+}
+#places button {
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: #1c2938;
+  text-align: left;
+}
+#places img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8/5;
+  object-fit: cover;
+}
+#places span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 22px 9px 7px;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: #fff;
+  background: linear-gradient(#0b142000, #0b1420d9);
+}
+#places button:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#places button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid #ffd27a;
+  border-radius: 6px;
+}
+#places button:focus-visible,
+#cats button:focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 600px) {
+  #menu {
+    position: fixed;
+    top: 62px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: calc(100dvh - 140px);
+  }
+  #places {
+    grid-template-columns: 1fr 1fr;
+  }
+  #cats {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

@@ -1,50 +1,352 @@
-import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{explorer}from'../portada/lugares.js';import{at,when,DUR}from'./path.mjs';import{PLACES,MARKS,CITIES}from'./places.mjs';import{point,latlon,R}from'./geo.mjs';
-const $=i=>document.getElementById(i),c=$('c'),dpr=Math.min(devicePixelRatio||1,1.5),size=()=>[Math.round(innerWidth*dpr),Math.round(innerHeight*dpr)];
-guard(c);touchHelp();
-let s;try{s=await createScene(c,...size(),v=>{$('load').textContent=`Cargando Chile… ${Math.floor(v*100)}%`},{lite})}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
-const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),RAD=Math.PI/180,KM=111.2,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const view=p=>({lat:p.lat,lon:p.lon,d:p.d,a:p.a,p:p.p,f:p.f||40}),turnTo=(a,b)=>a+((b-a)%360+540)%360-180;
+import { createScene } from './scene.js';
+import { lite, guard, fail, touchHelp } from '../portada/lite.js';
+import { explorer } from '../portada/lugares.js';
+import { at, when, DUR } from './path.mjs';
+import { PLACES, MARKS, CITIES } from './places.mjs';
+import { point, latlon, R } from './geo.mjs';
+const $ = i => document.getElementById(i),
+  c = $('c'),
+  dpr = Math.min(devicePixelRatio || 1, 1.5),
+  size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
+guard(c);
+touchHelp();
+let s;
+try {
+  s = await createScene(
+    c,
+    ...size(),
+    v => {
+      $('load').textContent = `Cargando Chile… ${Math.floor(v * 100)}%`;
+    },
+    { lite },
+  );
+} catch (e) {
+  if (lite) fail();
+  $('load').textContent = 'No se pudo cargar la escena: ' + e.message;
+  throw e;
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
+  RAD = Math.PI / 180,
+  KM = 111.2,
+  calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const view = p => ({ lat: p.lat, lon: p.lon, d: p.d, a: p.a, p: p.p, f: p.f || 40 }),
+  turnTo = (a, b) => a + ((((b - a) % 360) + 540) % 360) - 180;
 // now: what is on screen, goal: where free movement is heading. sec: position in the flight, trip: a move from one view to another, which may end in the flight
-let now=view(at(0)),goal={...now},flying=true,sec=0,trip=null,dirty=true,drag=new Map(),pinch=null;
-const lim=o=>{o.lat=clamp(o.lat,-60,-12);o.lon=clamp(o.lon,-84,-58);o.d=clamp(o.d,30,9000);o.p=clamp(o.p,o.d>1500?25:9,89);return o};
-const playing=on=>{$('play').classList.toggle('on',on);$('play').setAttribute('aria-label',on?'Pausar el vuelo':'Ver el vuelo')};
-const mark=explorer(PLACES,p=>go(p));
-const free=()=>{if(flying||trip){flying=false;trip=null;goal=lim({...now});playing(false)}mark()};
-const travel=(b,then)=>{b.a=turnTo(now.a,b.a);const km=Math.hypot(b.lat-now.lat,(b.lon-now.lon)*Math.cos(b.lat*RAD))*KM;trip={a:{...now},b,then,t:performance.now(),ms:calm?1:clamp(1500+km*1.6,1800,6500),up:Math.log(Math.max(1,km*.55/Math.max(now.d,b.d)))}};
-const go=p=>{free();travel(lim(view(p)));mark(p.id)};
-const zoom=k=>{free();goal.d*=k;lim(goal)},turn=(a,p)=>{free();goal.a+=a;goal.p+=p;lim(goal)};
-const move=(r,f)=>{free();const sn=Math.sin(goal.a*RAD),cs=Math.cos(goal.a*RAD);goal.lat+=(cs*f-sn*r)/KM;goal.lon+=(sn*f+cs*r)/KM/Math.cos(goal.lat*RAD);lim(goal)};
-c.oncontextmenu=e=>e.preventDefault();
-c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY]);pinch=null;free()};
-c.onpointerup=c.onpointercancel=e=>{drag.delete(e.pointerId);pinch=null};
-c.onpointermove=e=>{const l=drag.get(e.pointerId);if(!l)return;const dx=e.clientX-l[0],dy=e.clientY-l[1],k=goal.d*goal.f*RAD/innerHeight,up=1/Math.max(.3,Math.sin(goal.p*RAD));drag.set(e.pointerId,[e.clientX,e.clientY]);
- if(drag.size>1){const[a,b]=[...drag.values()],q=[Math.hypot(a[0]-b[0],a[1]-b[1]),(a[0]+b[0])/2,(a[1]+b[1])/2];if(pinch){zoom(pinch[0]/q[0]);move(-(q[1]-pinch[1])*k,(q[2]-pinch[2])*k*up)}pinch=q}
- else if(e.shiftKey||e.buttons&6)move(-dx*k,dy*k*up);else turn(dx*.22,dy*.16)};
-for(const e of[c,$('labels')])e.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-80,80)*.0018))},{passive:false});
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const m=goal.d*.07;({ArrowLeft:()=>turn(-5,0),ArrowRight:()=>turn(5,0),ArrowUp:()=>turn(0,3),ArrowDown:()=>turn(0,-3),w:()=>move(0,m),s:()=>move(0,-m),a:()=>move(-m,0),d:()=>move(m,0),'+':()=>zoom(.88),'=':()=>zoom(.88),'-':()=>zoom(1.14)})[e.key.length>1?e.key:e.key.toLowerCase()]?.()});
+let now = view(at(0)),
+  goal = { ...now },
+  flying = true,
+  sec = 0,
+  trip = null,
+  dirty = true,
+  drag = new Map(),
+  pinch = null;
+const lim = o => {
+  o.lat = clamp(o.lat, -60, -12);
+  o.lon = clamp(o.lon, -84, -58);
+  o.d = clamp(o.d, 30, 9000);
+  o.p = clamp(o.p, o.d > 1500 ? 25 : 9, 89);
+  return o;
+};
+const playing = on => {
+  $('play').classList.toggle('on', on);
+  $('play').setAttribute('aria-label', on ? 'Pausar el vuelo' : 'Ver el vuelo');
+};
+const mark = explorer(PLACES, p => go(p));
+const free = () => {
+  if (flying || trip) {
+    flying = false;
+    trip = null;
+    goal = lim({ ...now });
+    playing(false);
+  }
+  mark();
+};
+const travel = (b, then) => {
+  b.a = turnTo(now.a, b.a);
+  const km = Math.hypot(b.lat - now.lat, (b.lon - now.lon) * Math.cos(b.lat * RAD)) * KM;
+  trip = {
+    a: { ...now },
+    b,
+    then,
+    t: performance.now(),
+    ms: calm ? 1 : clamp(1500 + km * 1.6, 1800, 6500),
+    up: Math.log(Math.max(1, (km * 0.55) / Math.max(now.d, b.d))),
+  };
+};
+const go = p => {
+  free();
+  travel(lim(view(p)));
+  mark(p.id);
+};
+const zoom = k => {
+    free();
+    goal.d *= k;
+    lim(goal);
+  },
+  turn = (a, p) => {
+    free();
+    goal.a += a;
+    goal.p += p;
+    lim(goal);
+  };
+const move = (r, f) => {
+  free();
+  const sn = Math.sin(goal.a * RAD),
+    cs = Math.cos(goal.a * RAD);
+  goal.lat += (cs * f - sn * r) / KM;
+  goal.lon += (sn * f + cs * r) / KM / Math.cos(goal.lat * RAD);
+  lim(goal);
+};
+c.oncontextmenu = e => e.preventDefault();
+c.onpointerdown = e => {
+  c.setPointerCapture(e.pointerId);
+  drag.set(e.pointerId, [e.clientX, e.clientY]);
+  pinch = null;
+  free();
+};
+c.onpointerup = c.onpointercancel = e => {
+  drag.delete(e.pointerId);
+  pinch = null;
+};
+c.onpointermove = e => {
+  const l = drag.get(e.pointerId);
+  if (!l) return;
+  const dx = e.clientX - l[0],
+    dy = e.clientY - l[1],
+    k = (goal.d * goal.f * RAD) / innerHeight,
+    up = 1 / Math.max(0.3, Math.sin(goal.p * RAD));
+  drag.set(e.pointerId, [e.clientX, e.clientY]);
+  if (drag.size > 1) {
+    const [a, b] = [...drag.values()],
+      q = [Math.hypot(a[0] - b[0], a[1] - b[1]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    if (pinch) {
+      zoom(pinch[0] / q[0]);
+      move(-(q[1] - pinch[1]) * k, (q[2] - pinch[2]) * k * up);
+    }
+    pinch = q;
+  } else if (e.shiftKey || e.buttons & 6) move(-dx * k, dy * k * up);
+  else turn(dx * 0.22, dy * 0.16);
+};
+for (const e of [c, $('labels')])
+  e.addEventListener(
+    'wheel',
+    e => {
+      e.preventDefault();
+      zoom(Math.exp(clamp(e.deltaY, -80, 80) * 0.0018));
+    },
+    { passive: false },
+  );
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const m = goal.d * 0.07;
+  ({
+    ArrowLeft: () => turn(-5, 0),
+    ArrowRight: () => turn(5, 0),
+    ArrowUp: () => turn(0, 3),
+    ArrowDown: () => turn(0, -3),
+    w: () => move(0, m),
+    s: () => move(0, -m),
+    a: () => move(-m, 0),
+    d: () => move(m, 0),
+    '+': () => zoom(0.88),
+    '=': () => zoom(0.88),
+    '-': () => zoom(1.14),
+  })[e.key.length > 1 ? e.key : e.key.toLowerCase()]?.();
+});
 // Close the menu and the help panel with Escape or a click elsewhere
-for(const m of[$('cr'),$('go')]){addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;m.firstChild.focus()}});addEventListener('pointerdown',e=>{if(!m.contains(e.target))m.open=false},true)}
-addEventListener('resize',()=>{s.resize(...size());dirty=true});
+for (const m of [$('cr'), $('go')]) {
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && m.open) {
+      m.open = false;
+      m.firstChild.focus();
+    }
+  });
+  addEventListener(
+    'pointerdown',
+    e => {
+      if (!m.contains(e.target)) m.open = false;
+    },
+    true,
+  );
+}
+addEventListener('resize', () => {
+  s.resize(...size());
+  dirty = true;
+});
 // Names on the map, most important first
-const tags=[...PLACES.filter(p=>p.label).map(p=>({...p,lat:p.label[0],lon:p.label[1],rank:0,go:p})),...MARKS,...CITIES.map(m=>({...m,rank:m.big?-1:1.5,far:m.big?800:520}))].sort((a,b)=>a.rank-b.rank);
-for(const m of tags){const l=m.el=document.createElement('span');l.textContent=m.name;l.className=m.go?'go':m.city?'city':'mark';if(m.go)l.onclick=()=>go(m.go);const n=m.ele?m.ele.toLocaleString('es-CL',{useGrouping:'always'})+' m':m.note;if(n&&!m.go){const e=document.createElement('small');e.textContent=n;l.append(e)}$('labels').append(l);m.v=point(m.lat,m.lon,(m.ele??s.height(m.lat,m.lon))*s.X.lift/1000);m.x=null}
-const labels=()=>{const boxes=[],bar=$('go').firstChild.getBoundingClientRect(),far=[1500,1100,750,420];
- // A name that is already showing keeps its place, so that names do not flicker
- for(const m of[...tags].sort((a,b)=>a.rank-b.rank||(b.x!==null)-(a.x!==null))){const q=now.d<2200&&s.project(m.v);let on=false;if(q&&q[2]<(m.far??far[m.rank])&&q[2]>14){const x=(q[0]+1)/2*innerWidth,y=(1-q[1])/2*innerHeight-16,w=m.w||=m.el.offsetWidth,h=m.h||=m.el.offsetHeight,g=m.x===null?10:2;
-   on=x>w/2+4&&x<innerWidth-w/2-4&&y-h>8&&y<innerHeight-70&&!(x-w/2<bar.right+6&&y-h<bar.bottom+6)&&!boxes.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2+g&&y-h<b[1]+g+8&&b[1]-b[3]<y+g+8);if(on){boxes.push([x,y,w,h]);m.x=x;m.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}
-  if(!on)m.x=null;m.el.style.visibility=on?'':'hidden'}};
-$('play').onclick=()=>{if(flying||trip?.then)return free();const end=now.lat<-55.2;mark();const back=()=>{flying=true};if(end){sec=0;travel(view(at(0)),back)}else{sec=when(now.lat);travel(view(at(sec)),back)}playing(true)};
-$('lab').onclick=()=>{const m=$('lab').getAttribute('aria-pressed')!=='true';$('lab').setAttribute('aria-pressed',m);$('labels').hidden=!m};
+const tags = [
+  ...PLACES.filter(p => p.label).map(p => ({ ...p, lat: p.label[0], lon: p.label[1], rank: 0, go: p })),
+  ...MARKS,
+  ...CITIES.map(m => ({ ...m, rank: m.big ? -1 : 1.5, far: m.big ? 800 : 520 })),
+].sort((a, b) => a.rank - b.rank);
+for (const m of tags) {
+  const l = (m.el = document.createElement('span'));
+  l.textContent = m.name;
+  l.className = m.go ? 'go' : m.city ? 'city' : 'mark';
+  if (m.go) l.onclick = () => go(m.go);
+  const n = m.ele ? m.ele.toLocaleString('es-CL', { useGrouping: 'always' }) + ' m' : m.note;
+  if (n && !m.go) {
+    const e = document.createElement('small');
+    e.textContent = n;
+    l.append(e);
+  }
+  $('labels').append(l);
+  m.v = point(m.lat, m.lon, ((m.ele ?? s.height(m.lat, m.lon)) * s.X.lift) / 1000);
+  m.x = null;
+}
+const labels = () => {
+  const boxes = [],
+    bar = $('go').firstChild.getBoundingClientRect(),
+    far = [1500, 1100, 750, 420];
+  // A name that is already showing keeps its place, so that names do not flicker
+  for (const m of [...tags].sort((a, b) => a.rank - b.rank || (b.x !== null) - (a.x !== null))) {
+    const q = now.d < 2200 && s.project(m.v);
+    let on = false;
+    if (q && q[2] < (m.far ?? far[m.rank]) && q[2] > 14) {
+      const x = ((q[0] + 1) / 2) * innerWidth,
+        y = ((1 - q[1]) / 2) * innerHeight - 16,
+        w = (m.w ||= m.el.offsetWidth),
+        h = (m.h ||= m.el.offsetHeight),
+        g = m.x === null ? 10 : 2;
+      on =
+        x > w / 2 + 4 &&
+        x < innerWidth - w / 2 - 4 &&
+        y - h > 8 &&
+        y < innerHeight - 70 &&
+        !(x - w / 2 < bar.right + 6 && y - h < bar.bottom + 6) &&
+        !boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + g && y - h < b[1] + g + 8 && b[1] - b[3] < y + g + 8);
+      if (on) {
+        boxes.push([x, y, w, h]);
+        m.x = x;
+        m.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+      }
+    }
+    if (!on) m.x = null;
+    m.el.style.visibility = on ? '' : 'hidden';
+  }
+};
+$('play').onclick = () => {
+  if (flying || trip?.then) return free();
+  const end = now.lat < -55.2;
+  mark();
+  const back = () => {
+    flying = true;
+  };
+  if (end) {
+    sec = 0;
+    travel(view(at(0)), back);
+  } else {
+    sec = when(now.lat);
+    travel(view(at(sec)), back);
+  }
+  playing(true);
+};
+$('lab').onclick = () => {
+  const m = $('lab').getAttribute('aria-pressed') !== 'true';
+  $('lab').setAttribute('aria-pressed', m);
+  $('labels').hidden = !m;
+};
 // Hold the first frame, over Arica, until the sharp ground under it has arrived
-for(const t=performance.now();performance.now()-t<6000&&(s.stats.tiles<8||performance.now()-t<300);){const h=at(4);s.draw(now,[h.lat,h.lon]);await new Promise(requestAnimationFrame)}
-playing(true);for(const i of['ui','cr','go','at'])$(i).hidden=false;$('load').className='off';
-const num=(v,k)=>v.toLocaleString('es-CL',{maximumFractionDigits:k,minimumFractionDigits:k}),read=alt=>{const[la]=latlon(s.camera(now));$('at').textContent=`${num(Math.abs(la),1)}° S  ·  ${num(alt<200?Math.round(alt):Math.round(alt/10)*10,0)} km de altura`};
-let last=0,n=0,tick=performance.now(),slow=0,aim=null;
-const paint=()=>{read(s.draw(now,aim));labels()};
-window.view={go:p=>go(PLACES.find(q=>q.id===p)??p),get now(){return now},get sec(){return sec},set sec(v){sec=v},get busy(){return!!trip||flying},get stats(){return s.stats},scene:s,look:v=>{free();goal=lim({...now,...v});now={...goal};dirty=true}};
-(function loop(t){requestAnimationFrame(loop);const dt=clamp(t-last||16,1,100);if(last&&t-last>25)slow++;last=t;
- if(flying){sec+=dt/1000;now=at(sec);const h=at(sec+4);aim=[h.lat,h.lon];paint();if(sec>=DUR)free();dirty=true}
- else if(trip){const u=clamp((performance.now()-trip.t)/trip.ms,0,1),e=u*u*u*(u*(6*u-15)+10),{a,b}=trip;for(const k in now)now[k]=k==='d'?a.d*(b.d/a.d)**e:a[k]+(b[k]-a[k])*e;now.d*=Math.exp(Math.sin(Math.PI*e)*trip.up);aim=[b.lat,b.lon];paint();
-  if(u>=1){const f=trip.then;trip=null;now={...b};goal={...b};dirty=true;f?.()}}
- else{const k=1-Math.exp(-dt/140);let m=0;for(const i in now){const d=goal[i]-now[i];now[i]+=d*k;m+=Math.abs(d)*(i==='lat'||i==='lon'?KM/goal.d*100:i==='d'?100/goal.d:1)}aim=null;if(m>.01||dirty||s.moving){dirty=false;paint()}}
- n++;if(t-tick>1000){window.fps=n*1000/(t-tick);window.slow=slow;n=0;tick=t}})(performance.now());
+for (
+  const t = performance.now();
+  performance.now() - t < 6000 && (s.stats.tiles < 8 || performance.now() - t < 300);
+
+) {
+  const h = at(4);
+  s.draw(now, [h.lat, h.lon]);
+  await new Promise(requestAnimationFrame);
+}
+playing(true);
+for (const i of ['ui', 'cr', 'go', 'at']) $(i).hidden = false;
+$('load').className = 'off';
+const num = (v, k) => v.toLocaleString('es-CL', { maximumFractionDigits: k, minimumFractionDigits: k }),
+  read = alt => {
+    const [la] = latlon(s.camera(now));
+    $('at').textContent =
+      `${num(Math.abs(la), 1)}° S  ·  ${num(alt < 200 ? Math.round(alt) : Math.round(alt / 10) * 10, 0)} km de altura`;
+  };
+let last = 0,
+  n = 0,
+  tick = performance.now(),
+  slow = 0,
+  aim = null;
+const paint = () => {
+  read(s.draw(now, aim));
+  labels();
+};
+window.view = {
+  go: p => go(PLACES.find(q => q.id === p) ?? p),
+  get now() {
+    return now;
+  },
+  get sec() {
+    return sec;
+  },
+  set sec(v) {
+    sec = v;
+  },
+  get busy() {
+    return !!trip || flying;
+  },
+  get stats() {
+    return s.stats;
+  },
+  scene: s,
+  look: v => {
+    free();
+    goal = lim({ ...now, ...v });
+    now = { ...goal };
+    dirty = true;
+  },
+};
+(function loop(t) {
+  requestAnimationFrame(loop);
+  const dt = clamp(t - last || 16, 1, 100);
+  if (last && t - last > 25) slow++;
+  last = t;
+  if (flying) {
+    sec += dt / 1000;
+    now = at(sec);
+    const h = at(sec + 4);
+    aim = [h.lat, h.lon];
+    paint();
+    if (sec >= DUR) free();
+    dirty = true;
+  } else if (trip) {
+    const u = clamp((performance.now() - trip.t) / trip.ms, 0, 1),
+      e = u * u * u * (u * (6 * u - 15) + 10),
+      { a, b } = trip;
+    for (const k in now) now[k] = k === 'd' ? a.d * (b.d / a.d) ** e : a[k] + (b[k] - a[k]) * e;
+    now.d *= Math.exp(Math.sin(Math.PI * e) * trip.up);
+    aim = [b.lat, b.lon];
+    paint();
+    if (u >= 1) {
+      const f = trip.then;
+      trip = null;
+      now = { ...b };
+      goal = { ...b };
+      dirty = true;
+      f?.();
+    }
+  } else {
+    const k = 1 - Math.exp(-dt / 140);
+    let m = 0;
+    for (const i in now) {
+      const d = goal[i] - now[i];
+      now[i] += d * k;
+      m += Math.abs(d) * (i === 'lat' || i === 'lon' ? (KM / goal.d) * 100 : i === 'd' ? 100 / goal.d : 1);
+    }
+    aim = null;
+    if (m > 0.01 || dirty || s.moving) {
+      dirty = false;
+      paint();
+    }
+  }
+  n++;
+  if (t - tick > 1000) {
+    window.fps = (n * 1000) / (t - tick);
+    window.slow = slow;
+    n = 0;
+    tick = t;
+  }
+})(performance.now());
