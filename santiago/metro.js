@@ -2,8 +2,9 @@
 import{Line2}from'../node_modules/three/examples/jsm/lines/Line2.js';import{LineGeometry}from'../node_modules/three/examples/jsm/lines/LineGeometry.js';import{LineMaterial}from'../node_modules/three/examples/jsm/lines/LineMaterial.js';
 const get=async f=>{const r=await fetch('data/web/'+f);if(!r.ok)throw Error(f+': '+r.status);return r.json()};
 // changed(stations): the list or the labels are different
-export async function createMetro({S,T,cam,height,land},dpr,el,changed){
- const{source,lines,stations}=await get('metro.json'),G=new T.Group(),up=8;
+// b: the switch for the future lines, in the Vista menu. Its text is in .t
+export async function createMetro({S,T,cam,height,land},dpr,el,changed,b){
+ const{lines,stations}=await get('metro.json'),G=new T.Group(),up=8;
  // Layer 1: the camera sees it, the captures for the reflections do not
  cam.layers.enable(1);const put=(o,n,g=G)=>{o.layers.set(1);o.renderOrder=n;o.frustumCulled=false;g.add(o);return o};
  // Start the depth again with the terrain alone, 12 m lower so that its coarse mesh does not cut the lines
@@ -20,9 +21,8 @@ export async function createMetro({S,T,cam,height,land},dpr,el,changed){
  const badge=(k,c,t)=>{const b=document.createElement('b');b.textContent=k;b.style.background='#'+c;b.style.color='#'+t;return b},pill=i=>{const[k,,c,t]=lines[i];return badge(k[0]==='L'?k.slice(1):'Tren',c,t)};
  for(const p of P){p.el=el('station',p.name);const k=p.at.filter(i=>lines[i][0]!=='MTR'||p.lines===1);p.el.prepend(...k.map(pill))}
  const legend=document.createDocumentFragment();lines.forEach(([k,name],i)=>{const d=document.createElement('span');d.append(pill(i),k==='MTN'?'a Nos':k==='MTR'?'a Rancagua':name);d.className=k[0]==='L'?'line':'train';legend.append(d)});
- const f=document.createElement('small');f.textContent=`Datos: DTPM, ${new Date(source.replace(/(....)(..)(..)/,'$1-$2-$3')+'T12:00').toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'})}`;legend.append(f);
  // Lines that are not open yet: downloaded the first time the switch is on. Under the other lines, white with dashes of their colour. Their stations are dark dots
- const b=document.createElement('button'),box=document.createElement('div'),api={group:G,stations:P,legend};b.textContent='Líneas futuras';b.setAttribute('aria-pressed',false);box.className='future';box.hidden=true;legend.append(b,box);
+ const box=document.createElement('div'),api={group:G,stations:P,legend},t=b.querySelector('.t');box.className='future';box.hidden=true;legend.append(box);
  let next=null;const load=async()=>{const d=await get('metro_future.json'),g=new T.Group(),mats=[];g.visible=false;
   for(const[,,,c,,a]of d.lines){const s=shape(a);line(s,0xffffff,6.5,9.2,g);const l=line(s,'#'+c,4.5,9.4,g,{dashed:true,dashSize:90,gapSize:60});l.computeLineDistances();mats.push(l.material)}
   // Dashes get longer in steps as the camera goes up, so that they look about the same size
@@ -31,9 +31,9 @@ export async function createMetro({S,T,cam,height,land},dpr,el,changed){
   // A station that is open already gets the new lines on its own label
   for(const p of all){const old=P.find(q=>q.name===p.name&&Math.hypot(q.x-p.x,q.z-p.z)<700),pills=p.at.map(i=>badge(d.lines[i][0],d.lines[i][3],d.lines[i][4]));
    if(old){const e=document.createElement('i');e.append(...pills);old.el.insertBefore(e,old.el.lastChild);extra.push(e)}else{p.el=el('station soon',p.name);p.el.prepend(...pills);const y=document.createElement('small');y.textContent=p.year;p.el.append(y);fresh.push(p)}}
-  for(const[k,name,years,c,t]of d.lines){const s=document.createElement('span');s.append(badge(k,c,t),`${name}, ${years}`);box.append(s)}
+  for(const[k,name,years,c,t]of d.lines){const s=document.createElement('span');s.append(badge(k,c,t),name.startsWith('Línea')?years:`${name}, ${years}`);box.append(s)}
   const f=document.createElement('small');f.textContent=`Fechas estimadas, revisadas en ${new Date(d.checked+'T12:00').toLocaleDateString('es-CL',{month:'long',year:'numeric'})}. Trazados: © colaboradores de OpenStreetMap`;box.append(f);
   G.add(g);return{g,extra,fresh}};
- b.onclick=async()=>{if(b.disabled)return;const on=b.getAttribute('aria-pressed')!=='true';if(!next){b.disabled=true;try{next=await load()}catch(e){console.error(e);b.textContent='No se pudo cargar. Probar de nuevo';return}finally{b.disabled=false}b.textContent='Líneas futuras'}
+ b.onclick=async()=>{if(b.disabled)return;const on=b.getAttribute('aria-pressed')!=='true';if(!next){b.disabled=true;try{next=await load()}catch(e){console.error(e);t.textContent='No se pudo cargar. Probar de nuevo';return}finally{b.disabled=false}t.textContent='Líneas futuras'}
   b.setAttribute('aria-pressed',on);box.hidden=!on;next.g.visible=on;for(const e of next.extra)e.hidden=!on;api.stations=on?[...P,...next.fresh]:P;changed([...P,...next.fresh])};
  return api}

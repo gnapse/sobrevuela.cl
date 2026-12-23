@@ -2,7 +2,7 @@
 
 A 3D view of Santiago, Chile: Costanera Center in front of the Andes, Cerro San Cristóbal and downtown. Built from open map data with three.js.
 
-- `pnpm run view`: open the page at http://localhost:5180/santiago/. It plays the flyover. The menu at the top left shows 44 places with pictures, and the labels on the map also fly there. The train button adds metro and train lines, with a switch for the lines that are not open yet. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
+- `pnpm run view`: open the page at http://localhost:5180/santiago/. It plays the flyover. The menu at the top left shows 44 places with pictures, and the labels on the map also fly there. The Vista menu at the top turns on the morning light, metro and train lines, the borders of the districts and the names. Once the metro is on, a second switch adds the lines that are not open yet. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
 - `CHROMIUM=/path/to/chrome pnpm santiago:video`: render `renders/santiago-from-the-sky.mp4`. Needs ffmpeg.
 
 - `CHROMIUM=/path/to/chrome pnpm santiago:promo`: render `renders/santiago-promo.mp4`, a 52-second flight past the main landmarks. The route is in `promo.mjs`. Takes about 9 minutes on an M4 Pro.
@@ -18,7 +18,7 @@ The page loads `data/web/`, not the full data. Buildings are sent as outlines wi
 
 ```sh
 uv venv .venv && uv pip install -r requirements.txt && pnpm install
-cd santiago && for s in fetch heights calib ground prep_ground prep_buildings prep_city pack streets metro metro_future; do ../.venv/bin/python $s.py || break; done
+cd santiago && for s in fetch heights calib ground prep_ground prep_buildings prep_city pack streets metro metro_future comunas; do ../.venv/bin/python $s.py || break; done
 ```
 
 Then make the pictures of the menu, from the repository root: `CHROMIUM=/path/to/chrome node tools/thumbs.mjs santiago`. Run it again after a change to the scene, or with an id (`node tools/thumbs.mjs santiago virgen`) after a change to one view. The views are in `PLACES` in `places.mjs`.
@@ -41,6 +41,7 @@ Phones get the same scene with less graphics memory: about 0.75 GB instead of 3 
 - **Modelled by hand from photos** (`landmarks.py`): Torre Entel, Torre Telefónica, La Moneda (both fronts, sides, courtyards and roofs) with its square, flags and fountains, Estadio Nacional, the Bahá’í Temple, the masts on San Cristóbal. In `churches.py`: the statue on San Cristóbal, the Cathedral, Sacramentinos, San Francisco, Santo Domingo and Basílica de Lourdes. In `civic.py`: the Palacio de Bellas Artes, with both museums, and Terraza Neptuno at the foot of Cerro Santa Lucía. The outlines of these buildings are mapped. Except for the Cathedral towers, the heights are estimated from photos, and so is the direction the statue faces. Their positions, and the heights of the two towers, come from the map data.
 - **Metro and trains** (`metro.js`): lines and stations from the public timetable, downloaded only when asked for. Lines are drawn over the city, because the data has no depths. Each station dot is moved onto its line, 83 m at most.
 - **Future metro lines** (`metro_future.py`): lines 7, 8 and 9 and both extensions of line 6, dashed. Tracks and stations are drawn by OpenStreetMap volunteers, and can change until the lines are built. The opening years come from the press, checked on 22 December 2026: line 7 after the 14-month delay that Metro announced on 21 December 2026. The year for Isidora Goyenechea (2028) is from before that delay, so it is probably late too. Lines A and 10 and the longer extensions of lines 6 and 7 are left out: they are only plans.
+- **Borders of the districts** (`comunas.py`, `comunas.js`): from OpenStreetMap, drawn like the metro lines. They fade out below 1,400 m above the ground and are gone below 600 m. While they are on, every district name on screen shows, before the other names.
 - **Names that are not in the menu** (`MARKS` in `places.mjs`): peaks, hills, ski villages and a few city spots. A name hides when a hill blocks it or another name is in the way. Valle Nevado is missing because mountains hide it from the city.
 - **Names near the camera:** a second level of places (`SPOTS` in `places.mjs`) and the names of about 165 streets show only close up. At most 14 places and 16 streets show at a time, or 6 and 6 on a phone. Streets that show at a distance are in `BIG` in `streets.py`, the others in `MID` and `SMALL`. It writes `data/web/streets.json`: points along each street where the name can stand. Names behind a building or a hill are hidden. That check uses 20 m cells, so a name can sit partly over a roof. Barrios have no exact edge: their position is approximate.
 - **Districts, universities and health:** the names of the districts show from 1.7 to 16 km away, at most 12 at a time (5 on a phone). Universities are purple and hospitals dark red, and show closer. Their positions come from OpenStreetMap and Overture, and are a point near the middle, not a border.

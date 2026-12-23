@@ -8,5 +8,5 @@ export const fail=()=>{if(failed)return;failed=true;note('fail');location.reload
 export const guard=canvas=>{if(!lite)return;note('try');addEventListener('pagehide',()=>failed||note('ok'));document.addEventListener('visibilitychange',()=>failed||note(document.hidden?'ok':'try'));canvas.addEventListener('webglcontextlost',fail)};
 // The help describes touch instead of mouse and keyboard
 export const touchHelp=()=>{if(!matchMedia('(hover:none) and (pointer:coarse)').matches)return;const p=document.getElementById('panel'),h=[...p.querySelectorAll('h2')].find(e=>e.textContent==='Cómo usarlo');
- h.nextElementSibling.textContent='Arrastra con un dedo para girar. Pellizca para acercarte y mueve dos dedos para desplazarte. Toca un nombre en el mapa, o usa «Explorar lugares», para volar ahí.';
- p.querySelector('div[lang=en]').lastElementChild.textContent='Drag with one finger to turn. Pinch to zoom, and move two fingers to pan. Tap a name on the map, or use «Explorar lugares», to fly there.'};
+ h.nextElementSibling.textContent='Arrastra con un dedo para girar. Pellizca para acercarte y mueve dos dedos para desplazarte. Toca un nombre en el mapa, o usa «Explorar», para volar ahí.';
+ p.querySelector('div[lang=en]').lastElementChild.textContent='Drag with one finger to turn. Pinch to zoom, and move two fingers to pan. Tap a name on the map, or use «Explorar», to fly there.'};
