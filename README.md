@@ -46,7 +46,7 @@ To try a page on a phone, run `HOST=0.0.0.0 pnpm view`. It prints this computer'
 
 ## Film
 
-`film/` makes a 45-second film of the whole site, horizontal (1920×1080) and vertical (1080×1920). The shots, captions and camera paths are in `film/clips.mjs`. `film/sound.py` makes the sound tracks from noise and sine waves: `viento` (wind and waves at Rapa Nui), `acorde` (a slow chord, no melody) and `acorde-viento` (both). `sh film/mux.sh <track>` puts one on the films without recording the picture again, and `sh film/mux.sh none` takes the sound off. `film.sh` uses `SOUND=<track>`, by default `acorde-viento`. With `pnpm view` running:
+`film/` makes a 45-second film of the whole site, horizontal (1920×1080) and vertical (1080×1920). The shots, captions and camera paths are in `film/clips.mjs`. `film/sound.py` makes the sound tracks from noise and sine waves: `viento` (wind and waves at Rapa Nui), `acorde` (a slow chord, no melody) and `acorde-viento` (both). It also makes `santiago`, the track of the Santiago film (`pnpm santiago:promo`). `sh film/mux.sh <track>` puts one on the films without recording the picture again, and `sh film/mux.sh none` takes the sound off. `film.sh` uses `SOUND=<track>`, by default `acorde-viento`. With `pnpm view` running:
 
 ```sh
 CHROMIUM=/path/to/chromium sh film/film.sh wide

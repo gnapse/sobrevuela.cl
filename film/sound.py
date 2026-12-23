@@ -2,6 +2,7 @@
 #   viento          wind all the way, which swells a little at each cut, and waves at Rapa Nui
 #   acorde          a long, slow chord: one chord for Chile, one for Santiago, one for Rapa Nui and one for the end. No melody
 #   acorde-viento   the chord with the wind and the waves under it
+#   santiago        the chord and the wind, without waves, timed to the Santiago film (santiago/promo.sh)
 # ../.venv/bin/python film/sound.py [name ...]   (from the repository root) writes film/renders/sound-<name>.wav. The shot times come from film/clips.mjs
 import json, subprocess, sys
 import numpy as np
@@ -10,7 +11,14 @@ from scipy.io import wavfile
 
 R = 48000
 js = "import('./film/clips.mjs').then(({CLIPS})=>{let t=0;console.log(JSON.stringify(CLIPS.map((c,i)=>{if(i)t-=c.fade[0];const s=t;t+=c.dur;return{id:c.id,start:s,end:t,fade:i?c.fade[0]:0}})))})"
-SHOTS = json.loads(subprocess.check_output(['node', '-e', js]))
+SANTIAGO = sys.argv[1:] == ['santiago']
+if SANTIAGO:
+    # One flight without cuts: the sound changes slowly along the route. Seconds from the captions in santiago/promo_captions.py
+    starts = [('estadio', 0), ('moneda', 12), ('cristobal', 20.5), ('costanera', 26), ('bahai', 39), ('final', 46)]
+    ends = [s for _, s in starts[1:]] + [52]
+    SHOTS = [{'id': i, 'start': s, 'end': e, 'fade': 3 if s else 0} for (i, s), e in zip(starts, ends)]
+else:
+    SHOTS = json.loads(subprocess.check_output(['node', '-e', js]))
 AT = {s['id']: s for s in SHOTS}
 T = SHOTS[-1]['end']
 N = int(T * R)
@@ -26,6 +34,10 @@ LOOK = {
     'oceano':    (0.55, 1.0, 0.45, 0.65),
     'moai':      (0.45, 0.75, 0.4, 0.8),
     'final':     (0.30, 0.25, 0.3, 0.5),
+    # Only in the Santiago film
+    'estadio':   (0.55, 0.0, 0.45, 0.55),
+    'cristobal': (0.55, 0.0, 0.45, 0.7),
+    'bahai':     (0.70, 0.0, 0.55, 0.8),
 }
 
 def smooth(x): return x * x * (3 - 2 * x)
@@ -107,6 +119,13 @@ CHORDS = [  # (from shot, notes)
     ('oceano',  [31, 43, 50, 54, 57, 59]),   # G major 7 with the 9th: wide, by the sea
     ('final',   [38, 45, 50, 52, 57, 62]),   # D with the 2nd: comes home, not quite closed
 ]
+if SANTIAGO:
+    CHORDS = [
+        ('estadio',   [38, 45, 52, 54, 57, 64]),
+        ('moneda',    [35, 42, 50, 52, 57, 61]),
+        ('costanera', [31, 43, 50, 54, 57, 59]),
+        ('final',     [38, 45, 50, 52, 57, 62]),
+    ]
 
 def chord():
     rng = np.random.default_rng(3)
@@ -158,9 +177,10 @@ TRACKS = {
     'viento':        lambda: 0.22 * wind() + 0.12 * waves(),
     'acorde':        lambda: 0.25 * chord(),
     'acorde-viento': lambda: 0.22 * chord() + 0.07 * wind() + 0.06 * waves(),
+    'santiago':      lambda: 0.22 * chord() + 0.07 * wind(),
 }
 
-for name in sys.argv[1:] or TRACKS:
+for name in sys.argv[1:] or [n for n in TRACKS if n != 'santiago']:
     out = f'film/renders/sound-{name}.wav'
     wavfile.write(out, R, (finish(TRACKS[name]()).T * 32767).astype(np.int16))
     print(out)
