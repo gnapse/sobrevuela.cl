@@ -40,7 +40,9 @@ $('lab').onclick=()=>{const m=$('lab').getAttribute('aria-pressed')!=='true';$('
 playing(true);for(const i of['ui','cr','go'])$(i).hidden=false;$('load').className='off';window.view={get now(){return now},get busy(){return!!trip||flying},
  // For portada/isla.mjs: a fixed camera, and a fixed moment for the waves
  look(o,ms){flying=false;trip=null;now=at(o);goal={...now};fixed=ms}};let fixed;
-const q=new s.T.Vector3(),labels=()=>{const put=[],boxes=[],top0=40,bar=$('go').firstChild.getBoundingClientRect(),under=(x,y,w)=>x-w/2<bar.right+6&&y<bar.bottom+30;for(const p of PLACES)if(p.el){q.copy(p.v).project(s.cam);const y=(1-q.y)/2*innerHeight-16,on=q.z<1&&Math.abs(q.x)<1.1&&q.y>-1.1&&p.v.distanceTo(s.cam.position)<Math.max(2500,now.d*4)&&y>top0&&!under((q.x+1)/2*innerWidth,y,p.w||120);p.el.style.visibility=on?'':'hidden';if(on)put.push([p,(q.x+1)/2*innerWidth,y])}
+const q=new s.T.Vector3(),labels=()=>{const put=[],boxes=[],top0=40,bar=$('go').firstChild.getBoundingClientRect(),under=(x,y,w)=>x-w/2<bar.right+6&&y<bar.bottom+30;
+ // A place hides when a hill is in front of the point its label stands on
+ for(const p of PLACES)if(p.el){q.copy(p.v).project(s.cam);const y=(1-q.y)/2*innerHeight-16,on=q.z<1&&Math.abs(q.x)<1.1&&q.y>-1.1&&p.v.distanceTo(s.cam.position)<Math.max(2500,now.d*4)&&y>top0&&!under((q.x+1)/2*innerWidth,y,p.w||120)&&s.seen(p.v.x,p.v.y,p.v.z);p.el.style.visibility=on?'':'hidden';if(on)put.push([p,(q.x+1)/2*innerWidth,y])}
  put.sort((a,b)=>b[2]-a[2]);put.forEach((l,i)=>{for(let j=0;j<i;j++)if(Math.abs(put[j][1]-l[1])<120&&Math.abs(put[j][2]-l[2])<28)l[2]=put[j][2]-28;l[0].el.style.transform=`translate(${l[1]}px,${l[2]}px) translate(-50%,-100%)`;boxes.push([l[1],l[2],l[0].w||=l[0].el.offsetWidth])});
  // Mountains and other names: only when no hill hides them, and never on top of another label
  for(const m of MARKS){q.copy(m.v).project(s.cam);const x=(q.x+1)/2*innerWidth,y=(1-q.y)/2*innerHeight-8,w=m.w||=m.el.offsetWidth;

@@ -33,11 +33,13 @@ def ground():
     if ch is not None:im=im.getchannel(ch);out=src+'en'[ch]                 # normals: east and north, the page works out the third
     im.save(f'{WEB}{out}.avif',quality=q,speed=4,subsampling='4:4:4');return out,os.path.getsize(f'{WEB}{out}.avif')
   with ThreadPoolExecutor(4) as e:print(*e.map(img,[('city',None,70),('near',None,80),('far',None,80),('near_n',0,88),('near_n',1,88),('far_n',0,88),('far_n',1,88)]))
+  trees();phones()
+def trees():
   t=np.fromfile('data/scene/trees.bin','<f4').reshape(-1,4);c=json.load(open('data/scene/city.json'));T=[];P=[[],[],[]]
   for a,n in c['trees']:
     s=t[a:a+n];x0,z0=np.floor(s[:,0].min()),np.floor(s[:,2].min());x=np.round((s[:,0]-x0)*4).astype(int);z=np.round((s[:,2]-z0)*4).astype(int);o=np.argsort(morton(x//4,z//4),kind='stable')
     T.append([n,int(x0),int(z0)]);P[0].append(x[o]);P[1].append(z[o]);P[2].append(np.round((s[o,3]-3)*5))
-  write('trees.bin',dict(city=c['city'],tiles=T),[diff(np.concatenate(P[0]),2),diff(np.concatenate(P[1]),2),planes(np.concatenate(P[2]),1)]);phones()
+  write('trees.bin',dict(city=c['city'],tiles=T),[diff(np.concatenate(P[0]),2),diff(np.concatenate(P[1]),2),planes(np.concatenate(P[2]),1)])
 def phones():
   """Half-size copies of the ground images for phones, which have less graphics memory: name-m.avif"""
   from concurrent.futures import ThreadPoolExecutor

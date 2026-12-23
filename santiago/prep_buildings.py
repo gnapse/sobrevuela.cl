@@ -121,6 +121,6 @@ if __name__=='__main__':
     [s for v,i in M for s in(*[diff(np.round(v[:,j]*500),3) for j in(0,1,2)],*[planes(np.round(v[:,j]*127).astype('i8')&255,1) for j in(3,4,5)],*[diff(np.round(v[:,j]*100),3) for j in(6,7)],*[planes(np.round(v[:,j].clip(0,1)*255),1) for j in(8,9,10,11)],diff(i,3))])
   for x,y,h in landmarks.TOPS:top[int((y+10000)/20)-1:int((y+10000)/20)+3,int((x+14000)/20)-1:int((x+14000)/20)+3]=zat(x,y)+h
   gy,gx=np.mgrid[0:1120,0:1200]*20.+10
-  for x,y,r,h in landmarks.churches.TOPS:
+  for x,y,r,h in landmarks.HIGH:
     k=np.hypot(gx-14000-x,gy-10000-y)<r+8;top[k]=np.maximum(top[k],zat(x,y)+h)
   write('top.bin',dict(rows=1120,cols=1200,unit=.5),[grid(np.ceil(top*2)/2,.5)]);print('corners',nv,'heroes',sum(len(v) for v,_ in M),'tiles',len(tiles));manifest()

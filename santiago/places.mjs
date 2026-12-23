@@ -14,9 +14,10 @@ export const PLACES=[
  {id:'armas',cat:'centro',name:'Plaza de Armas',x:-4029,z:2381,h:5,a:135,d:280,up:190,f:36,sun:AM},
  {id:'moneda',cat:'centro',name:'La Moneda',x:-4340,z:2890,h:7,a:202,d:92,y:592,f:44,sun:[318,40],near:[140,85],label:[-4338,22,2889]},
  {id:'lucia',cat:'centro',name:'Cerro Santa Lucía',x:-3380,z:2634,h:25,a:-60,d:620,up:280,f:34},
+ {id:'neptuno',cat:'centro',name:'Terraza Neptuno',x:-3405,z:2790,h:8,a:-28,d:92,up:44,f:36,sun:SW,near:[70,85]},
  {id:'biblioteca',cat:'centro',name:'Biblioteca Nacional',x:-3576,z:2845,h:8,a:-25,d:330,up:170,f:34,sun:SW},
  {id:'mapocho',cat:'centro',name:'Estación Mapocho',x:-4412,z:1765,h:10,a:160,d:360,up:170,f:34,sun:PM},
- {id:'bellasartes',cat:'centro',name:'Museo de Bellas Artes',x:-3415,z:2086,h:8,a:200,d:340,up:150,sun:PM,f:34},
+ {id:'bellasartes',cat:'centro',name:'Museo de Bellas Artes',x:-3376,z:2096,h:12,a:52,d:128,up:54,f:36,sun:AM,near:[100,100]},
  {id:'baquedano',cat:'centro',name:'Plaza Baquedano',x:-2525,z:2236,h:10,a:-70,d:620,up:260,f:34},
  {id:'telefonica',cat:'centro',name:'Torre Telefónica',x:-2366,z:2270,h:62,a:186,d:760,y:760,f:25,label:[-2388,152,2280]},
  {id:'entel',cat:'centro',name:'Torre Entel',x:-4534,z:3146,h:72,a:-50,d:640,y:745,f:26,label:[-4534,140,3146]},
@@ -69,7 +70,7 @@ export const MARKS=[
 const spot=(rank,kind)=>([name,x,z])=>({name,x,z,rank,kind});
 export const SPOTS=[
  // Centre
- ...[['Plaza de Armas',-4029,2381],['Catedral Metropolitana',-4160,2370],['Biblioteca Nacional',-3576,2845],['Teatro Municipal',-3748,2739],['Mercado Central',-4086,1935],['Museo de Bellas Artes',-3415,2086],['Parque Forestal',-3150,2085],['GAM',-3028,2518],['Plaza Baquedano',-2525,2236],['Iglesia de San Francisco',-3744,3001],['Centro Cultural Estación Mapocho',-4412,1765],['La Vega Central',-3850,1570],['Plaza de la Constitución',-4352,2819],
+ ...[['Plaza de Armas',-4029,2381],['Catedral Metropolitana',-4160,2370],['Biblioteca Nacional',-3576,2845],['Terraza Neptuno',-3405,2788],['Teatro Municipal',-3748,2739],['Mercado Central',-4086,1935],['Museo de Bellas Artes',-3373,2097],['Parque Forestal',-3150,2085],['GAM',-3028,2518],['Plaza Baquedano',-2525,2236],['Iglesia de San Francisco',-3744,3001],['Centro Cultural Estación Mapocho',-4412,1765],['La Vega Central',-3850,1570],['Plaza de la Constitución',-4352,2819],
  // West and south of the centre
  ['Museo de la Memoria',-6711,2637],['Museo de Historia Natural',-6924,2893],['Parque de los Reyes',-5875,1320],['Universidad de Santiago',-7151,3711],['Santander Arena',-5035,5160],['Persa Biobío',-3464,6467],['Cementerio General',-3907,-383],['Hipódromo Chile',-5590,-1347],
  // San Cristóbal and the east

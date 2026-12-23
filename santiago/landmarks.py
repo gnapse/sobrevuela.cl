@@ -1,6 +1,7 @@
-"""Landmarks modelled by hand from photos: Torre Entel, Torre Telefonica, La Moneda, Estadio Nacional, the Bahai Temple and masts. The churches and the San Cristobal statue are in churches.py.
+"""Landmarks modelled by hand from photos: Torre Entel, Torre Telefonica, La Moneda, Estadio Nacional, the Bahai Temple and masts. The churches and the San Cristobal statue are in churches.py, the Palacio de Bellas Artes and Terraza Neptuno in civic.py.
 Coordinates are metres east and north of Costanera Center."""
-import numpy as np,churches
+import numpy as np,churches,civic
+HIGH=churches.TOPS+civic.TOPS          # east, north, radius, height: for the camera and the labels
 TEL='f3046704-1f49-480a-942c-695670cbcdc2';MON='574b185f-4272-46be-b263-9c7f60d1cfff';NAC='604f7f03-bc39-4439-8b20-e394bb7a02e6';BAH='ebb667e0-b822-4b0f-9d5c-ac5badd86d30'
 ENTEL=(-4534,-3146)                      # Overture infrastructure layer, 127.35 m; not in the buildings layer
 WHITE=(.62,.65,.70);STONE=(.70,.68,.62);CONC=(.46,.42,.36);STEEL=(.55,.57,.60)
@@ -8,7 +9,7 @@ TOPS=[(*ENTEL,128),(-2385,-2280,144),(-2366,-2270,126),(-2437,-966,30),(8937,-64
 def replaces(r,part,g,x,y):
   """True if the mapped shape must be left out because build() draws it."""
   if part and r[0]==TEL and(r[2] or 0)>=100:return True
-  if r[0] in(MON,NAC,BAH) or r[0] in churches.IDS:return True
+  if r[0] in(MON,NAC,BAH) or r[0] in churches.IDS|civic.IDS:return True
   return np.hypot(x-ENTEL[0],y-ENTEL[1])<14 and g.area<900
 def style(r,part):
   if r[0]==TEL:return WHITE,0
@@ -308,7 +309,7 @@ def bahai(m,z):
         if i<4 and abs(a+b)<.55:continue                                 # the wings stand on their two feet
         m.quad([at(i,a),at(i,b),at(i+1,b),at(i+1,a)],S*(1-.05*((i*7+int(a*10)*3)%3)))
 def bare(e,n):
-  return(np.hypot(e+276,np.maximum(abs(n+5277)-46,0))<104)|(np.hypot(e-8937,n+6459)<75)|square(e,n)
+  return(np.hypot(e+276,np.maximum(abs(n+5277)-46,0))<104)|(np.hypot(e-8937,n+6459)<75)|square(e,n)|civic.bare(e,n)
 def square(e,n):
   """True where La Moneda or its square stands: no trees there, except in the Patio de los Naranjos."""
   x=(e-MO[0])*ME[0]+(n-MO[1])*ME[1];y=(e-MO[0])*MN[0]+(n-MO[1])*MN[1];d=abs(x-51.7)
@@ -316,7 +317,7 @@ def square(e,n):
 def build(zat):
   from pyproj import Transformer
   T=Transformer.from_crs(4326,32719,always_xy=True).transform;P=lambda lo,la:np.array(T(lo,la))-(350602,6301337)
-  m=Mesh();entel(m,zat(*ENTEL)+1);telefonica(m,zat(-2366,-2270));moneda(m,zat(-4340,-2885));plaza(m,zat);x,y=P(-70.6331649,-33.4252982);churches.virgin(m,x,y,zat(x,y)+5.5);nacional(m,zat(-276,-5277)+.2);bahai(m,zat(8937,-6459)+.2);churches.build(m,zat)
+  m=Mesh();entel(m,zat(*ENTEL)+1);telefonica(m,zat(-2366,-2270));moneda(m,zat(-4340,-2885));plaza(m,zat);x,y=P(-70.6331649,-33.4252982);churches.virgin(m,x,y,zat(x,y)+5.5);nacional(m,zat(-276,-5277)+.2);bahai(m,zat(8937,-6459)+.2);churches.build(m,zat);civic.build(m,zat)
   for lo,la,h in((-70.63139,-33.42139,56),(-70.62977,-33.42029,56),(-70.63042,-33.42068,50)):
     a,b=P(lo,la);m.mast(a,b,zat(a,b)-2,zat(a,b)+h,6,1.6,[(.62,.10,.06),(.72,.70,.68)],5,.4)
   return m.done()
