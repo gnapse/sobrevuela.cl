@@ -8,6 +8,7 @@ OV={
  'b':f"SELECT id,names.primary AS name,height,num_floors,min_height,has_parts,roof_shape,roof_height,roof_direction,facade_color,facade_material,class,subtype,[x.dataset for x in sources] src,geometry geom FROM read_parquet('{REL}/theme=buildings/type=building/*') WHERE {BB}",
  'p':f"SELECT id,building_id,names.primary AS name,height,num_floors,min_height,min_floor,roof_shape,roof_height,roof_direction,facade_color,facade_material,geometry geom FROM read_parquet('{REL}/theme=buildings/type=building_part/*') WHERE {BB}",
  'roads':f"SELECT id,class,subclass,to_json(road_flags)::varchar flags,geometry geom FROM read_parquet('{REL}/theme=transportation/type=segment/*') WHERE subtype='road' AND {CROSS}",
+ 'streets':f"SELECT id,class,names.primary AS name,to_json(road_flags)::varchar flags,geometry geom FROM read_parquet('{REL}/theme=transportation/type=segment/*') WHERE subtype='road' AND names.primary IS NOT NULL AND {CROSS}",
  'park':f"SELECT id,names.primary AS name,class,geometry geom FROM read_parquet('{REL}/theme=base/type=land_use/*') WHERE names.primary IN ('Parque Padre Hurtado','Club Hípico de Santiago') AND class IN ('park','stadium') AND {CROSS}",
  'water':f"SELECT id,names.primary AS name,class,subtype,geometry geom FROM read_parquet('{REL}/theme=base/type=water/*') WHERE {CROSS}"}
 def overture(k):

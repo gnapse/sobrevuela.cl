@@ -1,7 +1,7 @@
-import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{path}from'./path.mjs';import{PLACES,MARKS}from'./places.mjs';import{unpack}from'./unpack.js';
+import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{path}from'./path.mjs';import{PLACES,MARKS,SPOTS}from'./places.mjs';import{unpack}from'./unpack.js';
 const $=i=>document.getElementById(i),c=$('c'),dpr=Math.min(devicePixelRatio||1,1.5),size=()=>[Math.round(innerWidth*dpr),Math.round(innerHeight*dpr)];
 guard(c);touchHelp();
-let s,top;try{[s,top]=await Promise.all([createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Santiago… ${Math.floor(v*100)}%`:'Construyendo la ciudad…'},{lite}),fetch('data/web/top.bin').then(r=>r.blob()).then(unpack).then(({head:h,r})=>r.grid(h.rows,h.cols,h.unit))])}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
+let s,top,ways;try{[s,top,ways]=await Promise.all([createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Santiago… ${Math.floor(v*100)}%`:'Construyendo la ciudad…'},{lite}),fetch('data/web/top.bin').then(r=>r.blob()).then(unpack).then(({head:h,r})=>r.grid(h.rows,h.cols,h.unit)),fetch('data/web/streets.json').then(r=>r.ok?r.json():[]).catch(()=>[])])}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
 const tall=()=>innerHeight>innerWidth,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),RAD=Math.PI/180,DUR=24000;
 // Highest roof or ground near a point, so the camera stays above it. Looks less far around in the open square by La Moneda and at the temple
 const over=(x,z)=>{let m=s.ground(x,z);const c=Math.floor((x+14000)/20),r=Math.floor((10000-z)/20);const k=Math.hypot(x+4350,z-2770)<120||Math.hypot(x-8937,z-6459)<400?1:2;for(let i=-k;i<=k;i++)for(let j=-k;j<=k;j++)if(r+i>=0&&r+i<1120&&c+j>=0&&c+j<1200)m=Math.max(m,top[(r+i)*1200+c+j]);return m};
@@ -32,6 +32,15 @@ for(const[t,wide]of[['Vistas',true],['Lugares',false]]){const h=document.createE
 $('go').addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d||!$('go').open)return;e.preventDefault();e.stopPropagation();const l=[...$('places').querySelectorAll('button')],i=l.indexOf(document.activeElement);l[i<0?(d>0?0:l.length-1):(i+d+l.length)%l.length].focus()});
 for(const p of PLACES){if(p.label){const l=document.createElement('span');l.textContent=p.name;l.className='go';l.onclick=()=>go(p);$('labels').append(l);p.el=l;p.v=new s.T.Vector3(p.label[0],s.ground(p.label[0],p.label[2])+p.label[1],p.label[2])}}
 for(const m of MARKS){const l=m.el=document.createElement('span');l.className='mark';l.textContent=m.name;if(m.ele){const e=document.createElement('small');e.textContent=m.ele.toLocaleString('es-CL',{useGrouping:'always'})+' m';l.append(e)}$('labels').append(l);m.v=new s.T.Vector3(m.x,s.height(m.x,m.z)+(m.h||0),m.z)}MARKS.sort((a,b)=>a.rank-b.rank);
+// Names that show only near the camera. Streets have points where the name can stand: x, height, z, direction. The widest streets can show their name twice
+const roof=(x,z)=>{const c=Math.floor((x+14000)/20),r=Math.floor((10000-z)/20),g=s.ground(x,z);return r>=0&&r<1120&&c>=0&&c<1200?Math.max(g,top[r*1200+c]):g};
+const tag=(cl,name)=>{const l=document.createElement('span');l.className=cl;l.textContent=name;l.style.visibility='hidden';$('labels').append(l);return l};
+for(const p of SPOTS){p.el=tag(p.kind||'spot',p.name);p.v=new s.T.Vector3(p.x,p.kind?s.ground(p.x,p.z)+25:Math.max(roof(p.x,p.z),s.ground(p.x,p.z)+8)+3,p.z);p.far=p.kind?3200:p.rank<2?2800:1500}
+const STREETS=ways.map(([name,rank,a])=>{const pts=[];for(let i=0;i<a.length;i+=3){const t=a[i+2]*RAD;pts.push({x:a[i],y:s.ground(a[i],a[i+1])+3,z:a[i+1],dx:Math.cos(t)*60,dz:Math.sin(t)*60})}return{rank,pts,far:[0,4500,2400,1000][rank],tags:Array.from({length:rank<2?2:1},()=>({el:tag('street',name)}))}});
+for(const o of[...SPOTS,...STREETS.flatMap(w=>w.tags)])o.w=o.el.offsetWidth;
+const show=(o,on)=>{if(o.on!==on){o.on=on;o.el.style.visibility=on?'':'hidden';o.el.classList.toggle('on',on)}};
+// No roof or hill between a point and the camera. The first metres do not count: the roof grid has 20 m cells, so the houses next to a street would hide it
+const clear=(x,y,z,skip)=>{const p=s.cam.position,X=p.x-x,Y=p.y-y,Z=p.z-z,l=Math.hypot(X,Z);for(let d=skip;d<l;d+=18){const h=y+Y*d/l;if(h>y+420)break;if(roof(x+X*d/l,z+Z*d/l)>h)return false}return true};
 $('play').onclick=()=>{if(flying)return free();trip=null;mark();light(am);flying=true;t0=performance.now();playing(true)};
 $('sun').onclick=()=>light(!am);
 $('lab').onclick=()=>{const m=$('lab').getAttribute('aria-pressed')!=='true';$('lab').setAttribute('aria-pressed',m);$('labels').hidden=!m};
@@ -41,7 +50,23 @@ const q=new s.T.Vector3(),labels=()=>{const put=[],boxes=[],top0=40,bar=$('go').
  // Mountains and other names: only when no hill hides them, and never on top of another label
  for(const m of MARKS){q.copy(m.v).project(s.cam);const x=(q.x+1)/2*innerWidth,y=(1-q.y)/2*innerHeight-8,w=m.w||=m.el.offsetWidth;
   const on=q.z<1&&x>w/2&&x<innerWidth-w/2&&y>top0&&!under(x,y,w)&&y<innerHeight-60&&!(m.far&&(now.d<300||m.v.distanceTo(s.cam.position)>m.far))&&!boxes.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2+8&&Math.abs(b[1]-y)<38)&&s.seen(m.v.x,m.v.y+30,m.v.z);
-  m.el.style.visibility=on?'':'hidden';if(on){boxes.push([x,y,w]);m.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}};
+  m.el.style.visibility=on?'':'hidden';if(on){boxes.push([x,y,w]);m.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}
+ close(boxes,(x,y,w)=>x>w/2+4&&x<innerWidth-w/2-4&&y>top0&&y<innerHeight-60&&!under(x,y,w))};
+// Streets and the second level of places. What is on screen already goes first, so that names do not flicker
+const close=(boxes,free)=>{const cam=s.cam.position,W=innerWidth,H=innerHeight,small=Math.min(W,H)<600,near=now.d<300&&!flying?900:1e9,px=v=>[(v.x+1)/2*W,(1-v.y)/2*H];
+ const hit=(x,y,w,h=26)=>boxes.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2+8&&Math.abs(b[1]-y)<Math.max(h,b[3]||34));
+ let left=small?6:14;const L=[];for(const p of SPOTS){const d=p.v.distanceTo(cam);if(d<Math.min(p.far,near))L.push([p,d*(p.rank<2?.6:1)*(p.on?.8:1)]);else show(p,false)}
+ for(const[p]of L.sort((a,b)=>a[1]-b[1])){q.copy(p.v).project(s.cam);const[x,y0]=px(q),y=y0-8,on=left>0&&q.z<1&&free(x,y,p.w)&&!hit(x,y,p.w,small?44:34)&&clear(p.v.x,p.v.y,p.v.z,30);show(p,on);if(on){left--;boxes.push([x,y,p.w]);p.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}
+ let room=small?6:16;for(const w of STREETS){let C=null;for(const t of w.tags){let ok=null;if(room>0){
+   C??=w.pts.map(p=>[p,Math.hypot(p.x-cam.x,p.y-cam.y,p.z-cam.z)]).filter(c=>c[1]<Math.min(w.far,near));
+   const other=t!==w.tags[0]&&w.tags[0].now,l=[];
+   for(const[p,d]of C){if(other&&Math.hypot(p.x-other.x,p.z-other.z)<1200)continue;q.set(p.x,p.y,p.z).project(s.cam);if(q.z>1||Math.abs(q.x)>1||Math.abs(q.y)>1)continue;const[x,y]=px(q);if(other&&Math.hypot(x-w.at[0],y-w.at[1])<350)continue;
+    q.set(p.x-p.dx,p.y,p.z-p.dz).project(s.cam);if(q.z>1)continue;const a=px(q);q.set(p.x+p.dx,p.y,p.z+p.dz).project(s.cam);if(q.z>1)continue;const b=px(q);let X=b[0]-a[0],Y=b[1]-a[1];const n=Math.hypot(X,Y);
+    // Too small on screen: 120 m of street must be a fair part of the length of the name
+    if(n<t.w/(w.rank<2?7:4))continue;if(X<0||X<1e-3&&Y>0){X=-X;Y=-Y}l.push({p,x,y,X:X/n,Y:Y/n,k:d*(t.now===p?.5:1)*(1+Math.abs(Y/n)*.8)*(1+Math.hypot(x/W-.5,y/H-.5))})}
+   l.sort((a,b)=>a.k-b.k);let tries=6;for(const c of l){const n=Math.max(1,Math.round(t.w/22)),B=[];for(let i=0;i<=n;i++){const o=(i/n-.5)*t.w;B.push([c.x+c.X*o,c.y+c.Y*o+10,22,24])}
+    if(!B.every(b=>free(...b)&&!hit(...b)))continue;if(!tries--)break;if(!clear(c.p.x,c.p.y,c.p.z,28))continue;ok=c;boxes.push(...B);break}}
+  t.now=ok?.p;show(t,!!ok);if(ok){if(t===w.tags[0])w.at=[ok.x,ok.y];room--;t.el.style.transform=`translate(${ok.x}px,${ok.y}px) translate(-50%,-50%) rotate(${Math.atan2(ok.Y,ok.X)}rad)`}}}};
 const draw=o=>{const g=s.ground(o.x,o.z)+o.h;s.shot(eye(o),[o.x,g,o.z],o.f);labels()};
 let last=0,n=0,tick=performance.now();t0=performance.now();
 (function loop(t){requestAnimationFrame(loop);const dt=clamp(t-last||16,1,100);last=t;

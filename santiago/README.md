@@ -18,7 +18,7 @@ The page loads `data/web/`, not the full data. Buildings are sent as outlines wi
 
 ```sh
 uv venv .venv && uv pip install -r requirements.txt && pnpm install
-cd santiago && for s in fetch heights calib ground prep_ground prep_buildings prep_city pack; do ../.venv/bin/python $s.py || break; done
+cd santiago && for s in fetch heights calib ground prep_ground prep_buildings prep_city pack streets; do ../.venv/bin/python $s.py || break; done
 ```
 
 `fetch.py` names one Overture release. Overture removes old releases, so change `REL` if the download fails.
@@ -38,6 +38,7 @@ Phones get the same scene with less graphics memory: about 0.7 GB instead of 2.8
 - **Estimated:** most building heights. The order is: known towers, OSM height, OSM floors, then Google Open Buildings 2.5D corrected against the tagged buildings. The average error on held-back buildings is about 3 m, but untagged towers above about 70 m come out too low.
 - **Modelled by hand from photos** (`landmarks.py`): Torre Entel, Torre Telefónica, La Moneda (both fronts, sides, courtyards and roofs) with its square, flags and fountains, Estadio Nacional, the Bahá’í Temple, the San Cristóbal statue and masts. Their positions, and the heights of the two towers, come from the map data.
 - **Names that are not in the menu** (`MARKS` in `places.mjs`): peaks, hills, ski villages and a few city spots. A name hides when a hill blocks it or another name is in the way. Valle Nevado is missing because mountains hide it from the city.
+- **Names near the camera:** a second level of places (`SPOTS` in `places.mjs`) and the names of about 150 streets show only close up. At most 14 places and 16 streets show at a time, or 6 and 6 on a phone. Streets that show at a distance are in `BIG` in `streets.py`, the others in `MID` and `SMALL`. It writes `data/web/streets.json`: points along each street where the name can stand. Names behind a building or a hill are hidden. That check uses 20 m cells, so a name can sit partly over a roof. Barrios have no exact edge: their position is approximate.
 - **Touched up:** Parque Intercomunal has greener grass than the winter satellite image. Its footpaths are real.
 - **Left out:** in the outer districts, buildings under 100 m². Elsewhere, buildings under 40 m².
 - **Invented:** facades, windows, wall colours, which untagged towers are glass, roof boxes, and the shape and exact position of trees.
