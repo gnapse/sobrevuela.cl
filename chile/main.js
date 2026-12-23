@@ -1,4 +1,4 @@
-import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{at,when,DUR}from'./path.mjs';import{PLACES,MARKS,CITIES}from'./places.mjs';import{point,latlon,R}from'./geo.mjs';
+import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{explorer}from'../portada/lugares.js';import{at,when,DUR}from'./path.mjs';import{PLACES,MARKS,CITIES}from'./places.mjs';import{point,latlon,R}from'./geo.mjs';
 const $=i=>document.getElementById(i),c=$('c'),dpr=Math.min(devicePixelRatio||1,1.5),size=()=>[Math.round(innerWidth*dpr),Math.round(innerHeight*dpr)];
 guard(c);touchHelp();
 let s;try{s=await createScene(c,...size(),v=>{$('load').textContent=`Cargando Chile… ${Math.floor(v*100)}%`},{lite})}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
@@ -8,7 +8,7 @@ const view=p=>({lat:p.lat,lon:p.lon,d:p.d,a:p.a,p:p.p,f:p.f||40}),turnTo=(a,b)=>
 let now=view(at(0)),goal={...now},flying=true,sec=0,trip=null,dirty=true,drag=new Map(),pinch=null;
 const lim=o=>{o.lat=clamp(o.lat,-60,-12);o.lon=clamp(o.lon,-84,-58);o.d=clamp(o.d,30,9000);o.p=clamp(o.p,o.d>1500?25:9,89);return o};
 const playing=on=>{$('play').classList.toggle('on',on);$('play').setAttribute('aria-label',on?'Pausar el vuelo':'Ver el vuelo')};
-const mark=id=>{for(const b of $('places').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);$('where').textContent=PLACES.find(p=>p.id===id)?.name??'Ir a un lugar'};
+const mark=explorer(PLACES,p=>go(p));
 const free=()=>{if(flying||trip){flying=false;trip=null;goal=lim({...now});playing(false)}mark()};
 const travel=(b,then)=>{b.a=turnTo(now.a,b.a);const km=Math.hypot(b.lat-now.lat,(b.lon-now.lon)*Math.cos(b.lat*RAD))*KM;trip={a:{...now},b,then,t:performance.now(),ms:calm?1:clamp(1500+km*1.6,1800,6500),up:Math.log(Math.max(1,km*.55/Math.max(now.d,b.d)))}};
 const go=p=>{free();travel(lim(view(p)));mark(p.id)};
@@ -25,8 +25,6 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const m=
 // Close the menu and the help panel with Escape or a click elsewhere
 for(const m of[$('cr'),$('go')]){addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;m.firstChild.focus()}});addEventListener('pointerdown',e=>{if(!m.contains(e.target))m.open=false},true)}
 addEventListener('resize',()=>{s.resize(...size());dirty=true});
-for(const[t,wide]of[['Vistas',true],['Lugares',false]]){const h=document.createElement('h2');h.textContent=t;$('places').append(h);for(const p of PLACES)if(!!p.wide===wide){const b=document.createElement('button');b.textContent=p.name;b.dataset.id=p.id;b.onclick=()=>{$('go').open=false;$('go').firstChild.focus({focusVisible:false});go(p)};$('places').append(b)}}
-$('go').addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d||!$('go').open)return;e.preventDefault();e.stopPropagation();const l=[...$('places').querySelectorAll('button')],i=l.indexOf(document.activeElement);l[i<0?(d>0?0:l.length-1):(i+d+l.length)%l.length].focus()});
 // Names on the map, most important first
 const tags=[...PLACES.filter(p=>p.label).map(p=>({...p,lat:p.label[0],lon:p.label[1],rank:0,go:p})),...MARKS,...CITIES.map(m=>({...m,rank:m.big?-1:1.5,far:m.big?800:520}))].sort((a,b)=>a.rank-b.rank);
 for(const m of tags){const l=m.el=document.createElement('span');l.textContent=m.name;l.className=m.go?'go':m.city?'city':'mark';if(m.go)l.onclick=()=>go(m.go);const n=m.ele?m.ele.toLocaleString('es-CL',{useGrouping:'always'})+' m':m.note;if(n&&!m.go){const e=document.createElement('small');e.textContent=n;l.append(e)}$('labels').append(l);m.v=point(m.lat,m.lon,(m.ele??s.height(m.lat,m.lon))*s.X.lift/1000);m.x=null}
@@ -43,7 +41,7 @@ playing(true);for(const i of['ui','cr','go','at'])$(i).hidden=false;$('load').cl
 const num=(v,k)=>v.toLocaleString('es-CL',{maximumFractionDigits:k,minimumFractionDigits:k}),read=alt=>{const[la]=latlon(s.camera(now));$('at').textContent=`${num(Math.abs(la),1)}° S  ·  ${num(alt<200?Math.round(alt):Math.round(alt/10)*10,0)} km de altura`};
 let last=0,n=0,tick=performance.now(),slow=0,aim=null;
 const paint=()=>{read(s.draw(now,aim));labels()};
-window.view={get now(){return now},get sec(){return sec},set sec(v){sec=v},get busy(){return!!trip||flying},get stats(){return s.stats},scene:s,look:v=>{free();goal=lim({...now,...v});now={...goal};dirty=true}};
+window.view={go:p=>go(PLACES.find(q=>q.id===p)??p),get now(){return now},get sec(){return sec},set sec(v){sec=v},get busy(){return!!trip||flying},get stats(){return s.stats},scene:s,look:v=>{free();goal=lim({...now,...v});now={...goal};dirty=true}};
 (function loop(t){requestAnimationFrame(loop);const dt=clamp(t-last||16,1,100);if(last&&t-last>25)slow++;last=t;
  if(flying){sec+=dt/1000;now=at(sec);const h=at(sec+4);aim=[h.lat,h.lon];paint();if(sec>=DUR)free();dirty=true}
  else if(trip){const u=clamp((performance.now()-trip.t)/trip.ms,0,1),e=u*u*u*(u*(6*u-15)+10),{a,b}=trip;for(const k in now)now[k]=k==='d'?a.d*(b.d/a.d)**e:a[k]+(b[k]-a[k])*e;now.d*=Math.exp(Math.sin(Math.PI*e)*trip.up);aim=[b.lat,b.lon];paint();

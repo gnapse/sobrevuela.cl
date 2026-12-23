@@ -1,9 +1,9 @@
 // Local viewer: pnpm run view, then open the printed address. Reachable from this computer only.
 // HOST=0.0.0.0 pnpm run view: also reachable from other devices on the same network, such as a phone, at this computer's address.
 import http from'node:http';import os from'node:os';import fs from'node:fs';import path from'node:path';import{pages}from'./pages.mjs';
-const root=path.join(import.meta.dirname,'..'),ty={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.avif':'image/avif','.webp':'image/webp','.json':'application/json'};
+const root=path.join(import.meta.dirname,'..'),ty={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.mjs':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.avif':'image/avif','.webp':'image/webp','.json':'application/json'};
 // The home page, the flyovers, their data/web folders and three.js. Nothing else
-const allowed=f=>{const p=path.relative(root,f).split(path.sep);if(p[0]=='portada')return p[1]=='data'&&p[2]=='web'||['movil.js','lite.js'].includes(p[1]);return p.length==1?['index.html','favicon.svg','apple-touch-icon.png'].includes(p[0]):p[0]=='node_modules'?p[1]=='three':pages().includes(p[0])&&(p[1]!='data'||p[2]=='web')};
+const allowed=f=>{const p=path.relative(root,f).split(path.sep);if(p[0]=='portada')return p[1]=='data'&&p[2]=='web'||['movil.js','lite.js','lugares.js','lugares.css'].includes(p[1]);return p.length==1?['index.html','favicon.svg','apple-touch-icon.png'].includes(p[0]):p[0]=='node_modules'?p[1]=='three':pages().includes(p[0])&&(p[1]!='data'||p[2]=='web')};
 http.createServer((q,r)=>{let u;try{u=decodeURIComponent(q.url.split('?')[0])}catch{r.writeHead(400);return r.end()}
  if(pages().includes(u.slice(1))){r.writeHead(302,{location:u+'/'});return r.end()}
  const f=path.join(root,u.endsWith('/')?u+'index.html':u);if(!allowed(f)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404,{'content-type':ty['.html'],'cache-control':'no-cache'});return r.end(fs.readFileSync(path.join(root,'404.html')))}

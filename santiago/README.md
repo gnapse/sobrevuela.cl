@@ -21,7 +21,7 @@ uv venv .venv && uv pip install -r requirements.txt && pnpm install
 cd santiago && for s in fetch heights calib ground prep_ground prep_buildings prep_city pack streets metro; do ../.venv/bin/python $s.py || break; done
 ```
 
-Then make the pictures of the menu: `CHROMIUM=/path/to/chrome node thumbs.mjs`. Run it again after a change to the scene, or with an id (`node thumbs.mjs virgen`) after a change to one view. The views are in `PLACES` in `places.mjs`.
+Then make the pictures of the menu, from the repository root: `CHROMIUM=/path/to/chrome node tools/thumbs.mjs santiago`. Run it again after a change to the scene, or with an id (`node tools/thumbs.mjs santiago virgen`) after a change to one view. The views are in `PLACES` in `places.mjs`.
 
 `metro.py` names one DTPM timetable. For a newer one, change `NAME`. `fetch.py` names one Overture release. Overture removes old releases, so change `REL` if the download fails.
 

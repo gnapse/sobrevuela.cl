@@ -1,4 +1,4 @@
-import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{path}from'./path.mjs';import{PLACES,MARKS}from'./places.mjs';
+import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{explorer}from'../portada/lugares.js';import{path}from'./path.mjs';import{PLACES,MARKS}from'./places.mjs';
 const $=i=>document.getElementById(i),c=$('c'),dpr=Math.min(devicePixelRatio||1,1.5),size=()=>[Math.round(innerWidth*dpr),Math.round(innerHeight*dpr)];
 guard(c);touchHelp();
 let s;try{s=await createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Rapa Nui… ${Math.floor(v*100)}%`:'Construyendo la isla…'},{lite})}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
@@ -12,7 +12,7 @@ let now=at(PLACES[0]),goal={...now},flying=true,trip=null,t0=performance.now(),d
 const lim=o=>{o.x=clamp(o.x,-12500,11500);o.z=clamp(o.z,-8500,10000);o.d=clamp(o.d,PLACES.find(p=>p.near&&Math.hypot(o.x-p.x,o.z-p.z)<p.near[0])?.near[1]??420,24000);const[ex,,ez]=eye(o),g=s.ground(o.x,o.z);o.y=clamp(o.y,Math.max(over(ex,ez)+(o.d<400?14:60),g+(o.d<400?o.d*.13:o.d*.12)),Math.max(400,g+o.d*2.2));return o};
 const playing=on=>{$('play').classList.toggle('on',on);$('play').setAttribute('aria-label',on?'Pausar el vuelo':'Ver el vuelo')};
 const free=()=>{if(flying){flying=false;const[p,t,f]=path(clamp((performance.now()-t0)/DUR,0,1),tall());now={x:t[0],z:t[2],h:t[1]-s.ground(t[0],t[2]),a:Math.atan2(p[0]-t[0],p[2]-t[2]),d:Math.hypot(p[0]-t[0],p[2]-t[2]),y:p[1],f};goal=lim({...now});playing(false)}if(trip){trip=null;goal=lim({...now})}mark()};
-const mark=id=>{for(const b of $('places').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);$('where').textContent=PLACES.find(p=>p.id===id)?.name??'Ir a un lugar'};
+const mark=explorer(PLACES,p=>go(p));
 let am=false,sunAt='300,30';const light=(m,at=m?[80,28]:[300,30])=>{am=m;$('sun').setAttribute('aria-pressed',m);if(''+at===sunAt)return;sunAt=''+at;s.setSun(...at);dirty=true};
 const go=p=>{free();light(!!p.morning,p.sun);const b=lim(at(p)),a={...now};let da=(b.a-a.a)%(2*Math.PI);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;b.a=a.a+da;const[ax,,az]=eye(a),[bx,,bz]=eye(b),l=Math.hypot(ax-bx,az-bz);trip={a,b,t:performance.now(),ms:matchMedia('(prefers-reduced-motion:reduce)').matches?1:clamp(1600+l*.55,1800,5200),up:Math.min(1100,l*.12)};mark(p.id)};
 const zoom=k=>{free();goal.d*=k;const g=s.ground(goal.x,goal.z)+goal.h;goal.y=g+(goal.y-g)*k;lim(goal)};
@@ -29,15 +29,12 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const m=
 // Close the menu and the help panel with Escape or a click elsewhere
 for(const m of[$('cr'),$('go')]){addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;m.firstChild.focus()}});addEventListener('pointerdown',e=>{if(!m.contains(e.target))m.open=false},true)}
 addEventListener('resize',()=>{s.resize(...size());dirty=true});
-// The menu: wide views first, then the places that have a label on the map
-for(const[t,wide]of[['Vistas',true],['Lugares',false]]){const h=document.createElement('h2');h.textContent=t;$('places').append(h);for(const p of PLACES)if(!p.label===wide){const b=document.createElement('button');b.textContent=p.name;b.dataset.id=p.id;b.onclick=()=>{$('go').open=false;$('go').firstChild.focus({focusVisible:false});go(p)};$('places').append(b)}}
-$('go').addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d||!$('go').open)return;e.preventDefault();e.stopPropagation();const l=[...$('places').querySelectorAll('button')],i=l.indexOf(document.activeElement);l[i<0?(d>0?0:l.length-1):(i+d+l.length)%l.length].focus()});
 for(const p of PLACES){if(p.label){const l=document.createElement('span');l.textContent=p.name;l.className='go';l.onclick=()=>go(p);$('labels').append(l);p.el=l;p.v=new s.T.Vector3(p.label[0],s.ground(p.label[0],p.label[2])+p.label[1],p.label[2])}}
 for(const m of MARKS){const l=m.el=document.createElement('span');l.className='mark';l.textContent=m.name;if(m.ele){const e=document.createElement('small');e.textContent=m.ele.toLocaleString('es-CL',{useGrouping:'always'})+' m';l.append(e)}$('labels').append(l);m.v=new s.T.Vector3(m.x,s.height(m.x,m.z)+(m.h||0),m.z)}MARKS.sort((a,b)=>a.rank-b.rank);
 $('play').onclick=()=>{if(flying)return free();trip=null;mark();light(am);flying=true;t0=performance.now();playing(true)};
 $('sun').onclick=()=>light(!am);
 $('lab').onclick=()=>{const m=$('lab').getAttribute('aria-pressed')!=='true';$('lab').setAttribute('aria-pressed',m);$('labels').hidden=!m};
-playing(true);for(const i of['ui','cr','go'])$(i).hidden=false;$('load').className='off';window.view={get now(){return now},get busy(){return!!trip||flying},
+playing(true);for(const i of['ui','cr','go'])$(i).hidden=false;$('load').className='off';window.view={go:p=>go(PLACES.find(q=>q.id===p)??p),get now(){return now},get busy(){return!!trip||flying},
  // For portada/isla.mjs: a fixed camera, and a fixed moment for the waves
  look(o,ms){flying=false;trip=null;now=at(o);goal={...now};fixed=ms}};let fixed;
 const q=new s.T.Vector3(),labels=()=>{const put=[],boxes=[],top0=40,bar=$('go').firstChild.getBoundingClientRect(),under=(x,y,w)=>x-w/2<bar.right+6&&y<bar.bottom+30;

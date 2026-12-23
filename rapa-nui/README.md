@@ -2,7 +2,7 @@
 
 A 3D view of the whole island (Rapa Nui), built from open data with three.js.
 
-- `pnpm run view`: open http://localhost:5180/rapa-nui/. It plays a 26 s flight from the ocean, past Rano Kau, up to a view of the whole island. The menu at the top left flies to the places, and so do their labels.
+- `pnpm run view`: open http://localhost:5180/rapa-nui/. It plays a 26 s flight from the ocean, past Rano Kau, up to a view of the whole island. The menu at the top left shows 13 places with pictures, and the labels on the map also fly there.
 - `pnpm build`: write `dist/rapa-nui/`, about 9 MB.
 
 ## How close you can go
@@ -28,6 +28,8 @@ Phones get the same scene with less graphics memory: about 0.4 GB instead of 1.1
 uv venv .venv && uv pip install -r requirements.txt && pnpm install
 cd rapa-nui && for s in fetch stack raraku coast ground patches objects export; do ../.venv/bin/python $s.py || break; done
 ```
+
+Then make the pictures of the menu, from the repository root: `CHROMIUM=/path/to/chrome node tools/thumbs.mjs rapa-nui`. Run it again after a change to the scene or to a view in `places.mjs`.
 
 `fetch.py` names one Overture release. Overture removes old releases, so change `REL` if the download fails.
 

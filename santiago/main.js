@@ -1,4 +1,4 @@
-import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{path}from'./path.mjs';import{PLACES,CATS,MARKS,SPOTS}from'./places.mjs';import{unpack}from'./unpack.js';
+import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{explorer}from'../portada/lugares.js';import{path}from'./path.mjs';import{PLACES,CATS,MARKS,SPOTS}from'./places.mjs';import{unpack}from'./unpack.js';
 const $=i=>document.getElementById(i),c=$('c'),dpr=Math.min(devicePixelRatio||1,1.5),size=()=>[Math.round(innerWidth*dpr),Math.round(innerHeight*dpr)];
 guard(c);touchHelp();
 let s,top,ways;try{[s,top,ways]=await Promise.all([createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Santiago… ${Math.floor(v*100)}%`:'Construyendo la ciudad…'},{lite}),fetch('data/web/top.bin').then(r=>r.blob()).then(unpack).then(({head:h,r})=>r.grid(h.rows,h.cols,h.unit)),fetch('data/web/streets.json').then(r=>r.ok?r.json():[]).catch(()=>[])])}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
@@ -10,7 +10,7 @@ let now=at(PLACES[0]),goal={...now},flying=true,trip=null,t0=performance.now(),d
 const lim=o=>{o.x=clamp(o.x,-9500,9400);o.z=clamp(o.z,-3500,8900);o.d=clamp(o.d,PLACES.find(p=>p.near&&Math.hypot(o.x-p.x,o.z-p.z)<p.near[0])?.near[1]??300,7000);const[ex,,ez]=eye(o);o.y=clamp(o.y,Math.max(over(ex,ez)+35,s.ground(o.x,o.z)+(o.d<200?30:45)),Math.max(3200,s.ground(ex,ez)+500));return o};
 const playing=on=>{$('play').classList.toggle('on',on);$('play').setAttribute('aria-label',on?'Pausar el vuelo':'Ver el vuelo')};
 const free=()=>{if(flying){flying=false;const[p,t,f]=path(clamp((performance.now()-t0)/DUR,0,1),tall());now={x:t[0],z:t[2],h:t[1]-s.ground(t[0],t[2]),a:Math.atan2(p[0]-t[0],p[2]-t[2]),d:Math.hypot(p[0]-t[0],p[2]-t[2]),y:p[1],f};goal=lim({...now});playing(false)}if(trip){trip=null;goal=lim({...now})}mark()};
-const mark=id=>{for(const b of $('places').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);$('where').textContent=PLACES.find(p=>p.id===id)?.name??'Explorar lugares'};
+const mark=explorer(PLACES,p=>go(p),CATS);
 let am=false,sunAt='300,21';const light=(m,at=m?[62,24]:[300,21])=>{am=m;$('sun').setAttribute('aria-pressed',m);if(''+at===sunAt)return;sunAt=''+at;s.setSun(...at);dirty=true};
 const go=p=>{free();light(!!p.morning,p.sun);const b=lim(at(p)),a={...now};let da=(b.a-a.a)%(2*Math.PI);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;b.a=a.a+da;const[ax,,az]=eye(a),[bx,,bz]=eye(b),l=Math.hypot(ax-bx,az-bz);trip={a,b,t:performance.now(),ms:matchMedia('(prefers-reduced-motion:reduce)').matches?1:clamp(1600+l*.55,1800,5200),up:Math.min(700,l*.09)};mark(p.id)};
 const zoom=k=>{free();goal.d*=k;const g=s.ground(goal.x,goal.z)+goal.h;goal.y=g+(goal.y-g)*k;lim(goal)};
@@ -27,12 +27,6 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const m=
 // Close the menu and the help panel with Escape or a click elsewhere
 for(const m of[$('cr'),$('go')]){addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;m.firstChild.focus()}});addEventListener('pointerdown',e=>{if(!m.contains(e.target))m.open=false},true)}
 addEventListener('resize',()=>{s.resize(...size());dirty=true});
-// The explorer: a grid of pictures, with a filter by group. The pictures load when the menu opens
-const cards=PLACES.map(p=>{const b=document.createElement('button'),i=new Image(400,250),t=document.createElement('span');i.loading='lazy';i.alt='';i.src=`data/web/places/${p.id}.webp`;t.textContent=p.name;b.append(i,t);b.dataset.id=p.id;b.setAttribute('aria-pressed',false);
- b.onclick=()=>{$('go').open=false;$('go').firstChild.focus({focusVisible:false});go(p)};$('places').append(b);return[b,p.cat]});
-for(const[k,t]of[['','Todos'],...Object.entries(CATS)]){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',!k);b.onclick=()=>{for(const c of $('cats').children)c.setAttribute('aria-pressed',c===b);for(const[c,cat]of cards)c.hidden=!!k&&cat!==k;$('places').scrollTop=0};$('cats').append(b)}
-$('go').addEventListener('keydown',e=>{if(!$('go').open||!e.key.startsWith('Arrow'))return;e.preventDefault();e.stopPropagation();const at=document.activeElement,cats=$('cats').contains(at),l=cats?[...$('cats').children]:cards.map(c=>c[0]).filter(b=>!b.hidden),i=l.indexOf(at),cols=cats?1:getComputedStyle($('places')).gridTemplateColumns.split(' ').length,n=i+({ArrowRight:1,ArrowLeft:-1,ArrowDown:cols,ArrowUp:-cols})[e.key];
- if(cats&&e.key==='ArrowDown')cards.find(c=>!c[0].hidden)[0].focus();else if(i<0)l[0].focus();else if(!cats&&n<0&&e.key==='ArrowUp')$('cats').querySelector('[aria-pressed=true]').focus();else l[n]?.focus()});
 for(const p of PLACES){if(p.label){const l=document.createElement('span');l.textContent=p.name;l.className='go';l.onclick=()=>go(p);$('labels').append(l);p.el=l;p.v=new s.T.Vector3(p.label[0],s.ground(p.label[0],p.label[2])+p.label[1],p.label[2])}}
 for(const m of MARKS){const l=m.el=document.createElement('span');l.className='mark';l.textContent=m.name;if(m.ele){const e=document.createElement('small');e.textContent=m.ele.toLocaleString('es-CL',{useGrouping:'always'})+' m';l.append(e)}$('labels').append(l);m.v=new s.T.Vector3(m.x,s.height(m.x,m.z)+(m.h||0),m.z)}MARKS.sort((a,b)=>a.rank-b.rank);
 // Names that show only near the camera. Streets have points where the name can stand: x, height, z, direction. The widest streets can show their name twice

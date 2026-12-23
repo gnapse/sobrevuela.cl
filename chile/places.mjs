@@ -1,9 +1,9 @@
 // Views in the menu. lat, lon: point looked at; d: distance in km; a: direction of view (180 = south); p: angle above the horizon; label: [lat, lon] of the name on the map
 export const PLACES=[
- {id:'pais',name:'Todo Chile',wide:true,lat:-37,lon:-70,d:6200,a:0,p:86},
- {id:'norte',name:'El desierto y el altiplano',wide:true,lat:-22.5,lon:-68.6,d:420,a:165,p:32},
- {id:'curva',name:'Los Andes hasta el horizonte',wide:true,lat:-31.5,lon:-70,d:330,a:172,p:15},
- {id:'patagonia',name:'La Patagonia',wide:true,lat:-49.5,lon:-73.4,d:520,a:172,p:36},
+ {id:'pais',name:'Todo Chile',lat:-37,lon:-70,d:6200,a:0,p:86},
+ {id:'norte',name:'El desierto y el altiplano',lat:-22.5,lon:-68.6,d:420,a:165,p:32},
+ {id:'curva',name:'Los Andes hasta el horizonte',lat:-31.5,lon:-70,d:330,a:172,p:15},
+ {id:'patagonia',name:'La Patagonia',lat:-49.5,lon:-73.4,d:520,a:172,p:36},
  {id:'atacama',name:'Salar de Atacama',lat:-23.45,lon:-68.25,d:130,a:140,p:28,label:[-23.5,-68.3]},
  {id:'ojos',name:'Ojos del Salado',lat:-27.11,lon:-68.54,d:95,a:150,p:22,label:[-27.109,-68.541],ele:6893},
  {id:'villarrica',name:'Volcán Villarrica',lat:-39.42,lon:-71.93,d:80,a:135,p:24,label:[-39.42,-71.94],ele:2847},

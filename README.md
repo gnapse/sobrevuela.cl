@@ -18,6 +18,16 @@ Chile from the air: one website with a folder for each flyover. Each page loads 
 
 Create a folder with `index.html`, `main.js` and any `*.worker.js`. Put the files the page loads in `data/web/` inside it. The rest of `data/` stays out of Git and is never served or built. Use relative addresses, so that the page works under any path or subdomain. `tools/view.mjs` and `tools/build.mjs` find the folder by its `index.html`. Add the home button (`#home`, a link to `../`) as in the other pages.
 
+## Menu of places
+
+The menu with pictures is the same code in every flyover: `portada/lugares.js` and `portada/lugares.css`. `pnpm build` puts both inside each page. Each page passes its `PLACES` from `places.mjs`, and may pass groups to filter by, as Santiago does. The pictures are in `<page>/data/web/places/`, not in Git, and download when the menu opens. To make them, from the repository root:
+
+```sh
+CHROMIUM=/path/to/chromium node tools/thumbs.mjs <page> [id ...]
+```
+
+Run it again after a change to a scene, or with ids after a change to some views. The page needs `window.view` with `go(id)` and `busy`.
+
 ## Home page
 
 `index.html` shows a still picture per flyover. On a computer, pointing at a panel plays a 12-second loop, which is only downloaded then. The pictures and loops are in `portada/data/web/`, not in Git. To make them again, run `pnpm run view`, and in another terminal:

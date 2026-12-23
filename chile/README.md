@@ -3,6 +3,7 @@
 A prototype of one flight over the whole country, from Arica to Cape Horn, on a curved Earth. It takes 115 seconds and starts 130 km up, stays about 80 to 100 km up, and climbs to 250 km at the end. The Pacific coast stays in the picture all the way.
 
 - `pnpm run view`, then open `/chile/`. The play button pauses and continues the flight from the place you are looking at. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
+- The menu at the top left shows 15 places with pictures.
 - The route is in `path.mjs`. Menu views, names and cities are in `places.mjs`. Neighbouring cities share one label.
 
 ## How it works
@@ -23,6 +24,8 @@ Phones keep at most 14 fine tiles at once instead of 30: about 0.6 GB of graphic
 ```sh
 .venv/bin/python chile/fetch.py && .venv/bin/python chile/prep.py && .venv/bin/python chile/globe.py
 ```
+
+Then make the pictures of the menu: `CHROMIUM=/path/to/chrome node tools/thumbs.mjs chile`. Run it again after a change to the scene or to a view in `places.mjs`.
 
 The download takes a few minutes. If it says that some files failed, run it again: it continues where it stopped. `prep.py` takes about 2 minutes on an M4 Pro.
 

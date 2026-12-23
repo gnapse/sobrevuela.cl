@@ -1,5 +1,5 @@
 // morning: this view looks best with the sun in the east.
-// Views to visit, in the order of the menu. Thumbnails come from the same views: node thumbs.mjs
+// Views to visit, in the order of the menu. Thumbnails come from the same views: node tools/thumbs.mjs santiago
 // x east and z south of Costanera Center, in metres. h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance,
 // y: camera altitude above sea level, or up: camera height above the ground at the aim point. sun: direction and height of the sun if not the usual one, near: [how far around, closest zoom] for places drawn in enough detail.
 // label: on the map from any distance, at that point, unless a hill hides it. hill: the name is for the whole hill, so another of its summits does not hide it. cat: group in the menu
