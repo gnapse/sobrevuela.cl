@@ -4,10 +4,10 @@ guard(c);touchHelp();
 let s,top,ways;try{[s,top,ways]=await Promise.all([createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Santiago… ${Math.floor(v*100)}%`:'Construyendo la ciudad…'},{lite}),fetch('data/web/top.bin').then(r=>r.blob()).then(unpack).then(({head:h,r})=>r.grid(h.rows,h.cols,h.unit)),fetch('data/web/streets.json').then(r=>r.ok?r.json():[]).catch(()=>[])])}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
 const tall=()=>innerHeight>innerWidth,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),RAD=Math.PI/180,DUR=24000;
 // Highest roof or ground near a point, so the camera stays above it. Looks less far around at the places with a close view
-const over=(x,z)=>{let m=s.ground(x,z);const c=Math.floor((x+14000)/20),r=Math.floor((10000-z)/20);const k=PLACES.some(p=>p.near&&Math.hypot(x-p.x,z-p.z)<p.near[0]+p.near[1])?1:2;for(let i=-k;i<=k;i++)for(let j=-k;j<=k;j++)if(r+i>=0&&r+i<1120&&c+j>=0&&c+j<1200)m=Math.max(m,top[(r+i)*1200+c+j]);return m};
+const over=(x,z)=>{let m=s.ground(x,z);const c=Math.floor((x+14000)/20),r=Math.floor((14000-z)/20);const k=PLACES.some(p=>p.near&&Math.hypot(x-p.x,z-p.z)<p.near[0]+p.near[1])?1:2;for(let i=-k;i<=k;i++)for(let j=-k;j<=k;j++)if(r+i>=0&&r+i<1320&&c+j>=0&&c+j<1200)m=Math.max(m,top[(r+i)*1200+c+j]);return m};
 const at=p=>({x:p.x,z:p.z,h:p.h,a:p.a*RAD,d:p.d,y:p.y??s.ground(p.x,p.z)+p.up,f:p.f}),eye=o=>[o.x+Math.sin(o.a)*o.d,o.y,o.z+Math.cos(o.a)*o.d];
 let now=at(PLACES[0]),goal={...now},flying=true,trip=null,t0=performance.now(),dirty=true,drag=new Map(),pinch=null;
-const lim=o=>{o.x=clamp(o.x,-9500,9400);o.z=clamp(o.z,-3500,8900);o.d=clamp(o.d,PLACES.find(p=>p.near&&Math.hypot(o.x-p.x,o.z-p.z)<p.near[0])?.near[1]??300,7000);const[ex,,ez]=eye(o);o.y=clamp(o.y,Math.max(over(ex,ez)+35,s.ground(o.x,o.z)+(o.d<200?30:45)),Math.max(3200,s.ground(ex,ez)+500));return o};
+const SOUTH=12400,lim=o=>{o.x=clamp(o.x,-9500,9400);o.z=clamp(o.z,-3500,SOUTH);o.d=clamp(o.d,PLACES.find(p=>p.near&&Math.hypot(o.x-p.x,o.z-p.z)<p.near[0])?.near[1]??300,7000);const[ex,,ez]=eye(o);o.y=clamp(o.y,Math.max(over(ex,ez)+35,s.ground(o.x,o.z)+(o.d<200?30:45)),Math.max(3200,s.ground(ex,ez)+500));return o};
 const playing=on=>{$('play').classList.toggle('on',on);$('play').setAttribute('aria-label',on?'Pausar el vuelo':'Ver el vuelo')};
 const free=()=>{if(flying){flying=false;const[p,t,f]=path(clamp((performance.now()-t0)/DUR,0,1),tall());now={x:t[0],z:t[2],h:t[1]-s.ground(t[0],t[2]),a:Math.atan2(p[0]-t[0],p[2]-t[2]),d:Math.hypot(p[0]-t[0],p[2]-t[2]),y:p[1],f};goal=lim({...now});playing(false)}if(trip){trip=null;goal=lim({...now})}mark()};
 const mark=explorer(PLACES,p=>go(p),CATS);
@@ -30,14 +30,15 @@ addEventListener('resize',()=>{s.resize(...size());dirty=true});
 for(const p of PLACES){if(p.label){const l=document.createElement('span');l.textContent=p.name;l.className='go';l.onclick=()=>go(p);$('labels').append(l);p.el=l;p.v=new s.T.Vector3(p.label[0],s.ground(p.label[0],p.label[2])+p.label[1],p.label[2])}}
 for(const m of MARKS){const l=m.el=document.createElement('span');l.className='mark';l.textContent=m.name;if(m.ele){const e=document.createElement('small');e.textContent=m.ele.toLocaleString('es-CL',{useGrouping:'always'})+' m';l.append(e)}$('labels').append(l);m.v=new s.T.Vector3(m.x,s.height(m.x,m.z)+(m.h||0),m.z)}MARKS.sort((a,b)=>a.rank-b.rank);
 // Names that show only near the camera. Streets have points where the name can stand: x, height, z, direction. The widest streets can show their name twice
-const roof=(x,z)=>{const c=Math.floor((x+14000)/20),r=Math.floor((10000-z)/20),g=s.ground(x,z);return r>=0&&r<1120&&c>=0&&c<1200?Math.max(g,top[r*1200+c]):g};
+const roof=(x,z)=>{const c=Math.floor((x+14000)/20),r=Math.floor((14000-z)/20),g=s.ground(x,z);return r>=0&&r<1320&&c>=0&&c<1200?Math.max(g,top[r*1200+c]):g};
 const tag=(cl,name)=>{const l=document.createElement('span');l.className=cl;l.textContent=name;l.style.visibility='hidden';$('labels').append(l);return l};
-for(const p of SPOTS){p.el=tag(p.kind||'spot',p.name);p.v=new s.T.Vector3(p.x,p.kind?s.ground(p.x,p.z)+25:Math.max(roof(p.x,p.z),s.ground(p.x,p.z)+8)+3,p.z);p.far=p.kind?3200:p.rank<2?2800:1500}
+for(const p of SPOTS){p.el=tag(p.kind||'spot'+(p.type?' '+p.type:''),p.name);p.v=new s.T.Vector3(p.x,p.kind?s.height(p.x,p.z)+(p.kind==='comuna'?90:25):Math.max(roof(p.x,p.z),s.ground(p.x,p.z)+8)+3,p.z);p.far??=p.kind?3200:(p.rank<2?2800:1500)+(p.type?500:0)}
+const COMUNAS=SPOTS.filter(p=>p.kind==='comuna'),NEAR=SPOTS.filter(p=>p.kind!=='comuna');
 const STREETS=ways.map(([name,rank,a])=>{const pts=[];for(let i=0;i<a.length;i+=3){const t=a[i+2]*RAD;pts.push({x:a[i],y:s.ground(a[i],a[i+1])+3,z:a[i+1],dx:Math.cos(t)*60,dz:Math.sin(t)*60})}return{rank,pts,far:[0,4500,2400,1000][rank],tags:Array.from({length:rank<2?2:1},()=>({el:tag('street',name)}))}});
 for(const o of[...SPOTS,...STREETS.flatMap(w=>w.tags)])o.w=o.el.offsetWidth;
 // A click on a name goes to its view if the menu has one, or else to a plain view from the side the camera is on
 const visit=(l,name,x,z,wide)=>{l.classList.add('go');l.onclick=()=>go(PLACES.find(p=>p.name===name)??{x,z,h:8,a:Math.round(now.a/RAD),d:wide?750:480,up:wide?320:230,f:36})};
-for(const p of SPOTS)visit(p.el,p.name,p.x,p.z,p.kind);for(const m of MARKS)if(m.x>-9500&&m.x<9400&&m.z>-3500&&m.z<8900)visit(m.el,m.name,m.x,m.z,true);
+for(const p of SPOTS)visit(p.el,p.name,p.x,p.z,p.kind);for(const m of MARKS)if(m.x>-9500&&m.x<9400&&m.z>-3500&&m.z<SOUTH)visit(m.el,m.name,m.x,m.z,true);
 const show=(o,on)=>{if(o.on!==on){o.on=on;o.el.style.visibility=on?'':'hidden';o.el.classList.toggle('on',on)}};
 // No roof or hill between a point and the camera. The first metres do not count: the roof grid has 20 m cells, so the houses next to a street would hide it
 const clear=(x,y,z,skip)=>{const p=s.cam.position,X=p.x-x,Y=p.y-y,Z=p.z-z,l=Math.hypot(X,Z);for(let d=skip;d<l;d+=18){const h=y+Y*d/l;if(h>y+420)break;if(roof(x+X*d/l,z+Z*d/l)>h)return false}return true};
@@ -62,7 +63,10 @@ const stops=(boxes,free)=>{let left=Math.min(innerWidth,innerHeight)<600?9:28;co
 // Streets and the second level of places. What is on screen already goes first, so that names do not flicker
 const close=(boxes,free)=>{const cam=s.cam.position,W=innerWidth,H=innerHeight,small=Math.min(W,H)<600,near=now.d<300&&!flying?900:1e9,px=v=>[(v.x+1)/2*W,(1-v.y)/2*H];
  const hit=(x,y,w,h=26)=>boxes.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2+8&&Math.abs(b[1]-y)<Math.max(h,b[3]||34));
- let left=small?6:14;const L=[];for(const p of SPOTS){const d=p.v.distanceTo(cam);if(d<Math.min(p.far,near))L.push([p,d*(p.rank<2?.6:1)*(p.on?.8:1)]);else show(p,false)}
+ // Districts: only from some way off
+ let big=small?5:12;for(const p of COMUNAS)p.k=p.v.distanceTo(cam);
+ for(const p of COMUNAS.sort((a,b)=>a.k-b.k)){let on=false;if(big>0&&near>1e6&&p.k>1700&&p.k<16000){q.copy(p.v).project(s.cam);const[x,y]=px(q);on=q.z<1&&free(x,y,p.w)&&!hit(x,y,p.w,small?40:32)&&s.seen(p.v.x,p.v.y,p.v.z);if(on){big--;boxes.push([x,y,p.w]);p.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}show(p,on)}
+ let left=small?6:14;const L=[];for(const p of NEAR){const d=p.v.distanceTo(cam);if(d<Math.min(p.far,near))L.push([p,d*(p.rank<2?.6:1)*(p.on?.8:1)]);else show(p,false)}
  for(const[p]of L.sort((a,b)=>a[1]-b[1])){q.copy(p.v).project(s.cam);const[x,y0]=px(q),y=y0-8,on=left>0&&q.z<1&&free(x,y,p.w)&&!hit(x,y,p.w,small?44:34)&&clear(p.v.x,p.v.y,p.v.z,30);show(p,on);if(on){left--;boxes.push([x,y,p.w]);p.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}
  let room=small?6:16;for(const w of STREETS){let C=null;for(const t of w.tags){let ok=null;if(room>0){
    C??=w.pts.map(p=>[p,Math.hypot(p.x-cam.x,p.y-cam.y,p.z-cam.z)]).filter(c=>c[1]<Math.min(w.far,near));

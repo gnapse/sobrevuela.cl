@@ -56,7 +56,12 @@ for k in('far','near'):
       m=rg.random(len(I))<p*.55;ii,jj=I[m],J[m];P.append(np.stack([E[jj]+rg.uniform(-5,5,len(ii)),zc[ii,jj],-(N[ii]+rg.uniform(-5,5,len(ii))),rg.uniform(3.5,8,len(ii))],1))
     P=np.concatenate(P).astype('<f4')
     ax=np.clip(P[:,0],-4600,600);far=np.hypot(P[:,0]-ax,P[:,2]-(-ax*.68))>4500   # thin out trees far from the Costanera-Centro line
-    far&=rg.random(len(P))>.4;far&=~contains_xy(park(),P[:,0],-P[:,2]);P=P[~far];P.tofile('data/scene/trees_all.bin');print('trees',len(P))
+    far&=rg.random(len(P))>.4;far&=~contains_xy(park(),P[:,0],-P[:,2]);P=P[~far]
+    # The south, down to La Florida. Its own random numbers, so that the trees above stay where they are
+    rg=np.random.default_rng(4);I,J=np.nonzero((E[None]>-13000)&(E[None]<11000)&(N[:,None]>-14000)&(N[:,None]<=-9500)&(z<1150));p=np.clip((ndvi[I,J]-.22)/.35,0,1)*np.clip(1-pres[I,J],0,1)
+    for _ in range(2):
+      m=rg.random(len(I))<p*.55*.4;ii,jj=I[m],J[m];P=np.concatenate([P,np.stack([E[jj]+rg.uniform(-5,5,len(ii)),zc[ii,jj],-(N[ii]+rg.uniform(-5,5,len(ii))),rg.uniform(3.5,8,len(ii))],1).astype('<f4')])
+    P.tofile('data/scene/trees_all.bin');print('trees',len(P))
 import json
 def info(k):
   x0,y0,x1,y1,r=G[k];st=r*2;return dict(cols=((x1-x0)//r+1)//2,rows=((y1-y0)//r+1)//2,e0=x0+r/2-C[0],n0=y1-r/2-C[1],step=st)

@@ -2,11 +2,11 @@
 
 A 3D view of Santiago, Chile: Costanera Center in front of the Andes, Cerro San Cristóbal and downtown. Built from open map data with three.js.
 
-- `pnpm run view`: open the page at http://localhost:5180/santiago/. It plays the flyover. The menu at the top left shows 43 places with pictures, and the labels on the map also fly there. The train button adds metro and train lines, with a switch for the lines that are not open yet. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
+- `pnpm run view`: open the page at http://localhost:5180/santiago/. It plays the flyover. The menu at the top left shows 44 places with pictures, and the labels on the map also fly there. The train button adds metro and train lines, with a switch for the lines that are not open yet. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
 - `CHROMIUM=/path/to/chrome pnpm santiago:video`: render `renders/santiago-from-the-sky.mp4`. Needs ffmpeg.
 
 - `CHROMIUM=/path/to/chrome pnpm santiago:promo`: render `renders/santiago-promo.mp4`, a 52-second flight past the main landmarks. The route is in `promo.mjs`. Takes about 9 minutes on an M4 Pro.
-- `pnpm build`: write `dist/santiago/`, about 54 MB, of which a computer downloads about 43 MB and a phone about 26 MB.
+- `pnpm build`: write `dist/santiago/`, about 59 MB, of which a computer downloads about 47 MB and a phone about 28 MB.
 
 ## How the page stays small
 
@@ -27,7 +27,7 @@ Then make the pictures of the menu, from the repository root: `CHROMIUM=/path/to
 
 ## Phones
 
-Phones get the same scene with less graphics memory: about 0.7 GB instead of 2.8 GB. `pack.py` writes the phone images (`*-m.avif`); `phones()` writes only those.
+Phones get the same scene with less graphics memory: about 0.75 GB instead of 3 GB. `pack.py` writes the phone images (`*-m.avif`); `phones()` writes only those.
 
 - Ground images at half size: the city at 2 m per pixel instead of 1 m.
 - Terrain mesh with every second point: 40 m near the city, 120 m far away.
@@ -42,9 +42,11 @@ Phones get the same scene with less graphics memory: about 0.7 GB instead of 2.8
 - **Metro and trains** (`metro.js`): lines and stations from the public timetable, downloaded only when asked for. Lines are drawn over the city, because the data has no depths. Each station dot is moved onto its line, 83 m at most.
 - **Future metro lines** (`metro_future.py`): lines 7, 8 and 9 and both extensions of line 6, dashed. Tracks and stations are drawn by OpenStreetMap volunteers, and can change until the lines are built. The opening years come from the press, checked on 22 December 2026: line 7 after the 14-month delay that Metro announced on 21 December 2026. The year for Isidora Goyenechea (2028) is from before that delay, so it is probably late too. Lines A and 10 and the longer extensions of lines 6 and 7 are left out: they are only plans.
 - **Names that are not in the menu** (`MARKS` in `places.mjs`): peaks, hills, ski villages and a few city spots. A name hides when a hill blocks it or another name is in the way. Valle Nevado is missing because mountains hide it from the city.
-- **Names near the camera:** a second level of places (`SPOTS` in `places.mjs`) and the names of about 150 streets show only close up. At most 14 places and 16 streets show at a time, or 6 and 6 on a phone. Streets that show at a distance are in `BIG` in `streets.py`, the others in `MID` and `SMALL`. It writes `data/web/streets.json`: points along each street where the name can stand. Names behind a building or a hill are hidden. That check uses 20 m cells, so a name can sit partly over a roof. Barrios have no exact edge: their position is approximate.
+- **Names near the camera:** a second level of places (`SPOTS` in `places.mjs`) and the names of about 165 streets show only close up. At most 14 places and 16 streets show at a time, or 6 and 6 on a phone. Streets that show at a distance are in `BIG` in `streets.py`, the others in `MID` and `SMALL`. It writes `data/web/streets.json`: points along each street where the name can stand. Names behind a building or a hill are hidden. That check uses 20 m cells, so a name can sit partly over a roof. Barrios have no exact edge: their position is approximate.
+- **Districts, universities and health:** the names of the districts show from 1.7 to 16 km away, at most 12 at a time (5 on a phone). Universities are purple and hospitals dark red, and show closer. Their positions come from OpenStreetMap and Overture, and are a point near the middle, not a border.
+- **The south:** the camera can go as far as La Florida and La Cisterna (`SOUTH` in `main.js`). The fine ground image ends 14 km south of Costanera. Beyond that there are buildings, but the ground is a blurred satellite image without streets.
 - **Touched up:** Parque Intercomunal has greener grass than the winter satellite image. Its footpaths are real.
-- **Left out:** in the outer districts, buildings under 100 m². Elsewhere, buildings under 40 m².
+- **Left out:** in the outer districts, buildings under 100 m², or under 60 m² from San Miguel to La Florida. Elsewhere, buildings under 40 m².
 - **Invented:** facades, windows, wall colours, which untagged towers are glass, roof boxes, and the shape and exact position of trees.
 
 See [CREDITS.md](CREDITS.md) for sources and licences.

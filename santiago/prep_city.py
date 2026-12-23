@@ -6,7 +6,7 @@ from pyproj import Transformer
 from ground import G
 from park import park
 Image.MAX_IMAGE_PIXELS=None
-C=(350602,6301337);X0,X1,Y0,Y1=-13500,10500,-9500,6500;W,H=X1-X0,Y1-Y0
+C=(350602,6301337);X0,X1,Y0,Y1=-13500,10500,-14000,6500;W,H=X1-X0,Y1-Y0
 T=Transformer.from_crs(4326,32719,always_xy=True).transform
 q=duckdb.connect();q.execute('load spatial')
 def load(sql):

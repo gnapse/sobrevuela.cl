@@ -69,10 +69,11 @@ if __name__=='__main__':
   pa={}
   for n,r in enumerate(P):pa[r[0]]=pa.get(r[0],0)+ar[len(B)+n]
   ax=np.clip(cx,-4600,600);dist=np.hypot(cx-ax,cy-ax*.68);tx,ty=np.floor(cx/2500),np.floor(cy/2500);core=[g[n] for n,r in enumerate(R) if n>=len(B) and r[2]==300 and r[3]==64][0]
-  J={};top=np.zeros((1120,1200),'f4');src={'known':0,'osm height':0,'osm floors':0,'open buildings':0,'default':0}
+  J={};top=np.zeros((1320,1200),'f4');src={'known':0,'osm height':0,'osm floors':0,'open buildings':0,'default':0}
   for n,r in enumerate(R):
     full=dist[n]<5500 or(0<cx[n]<11500 and abs(cy[n])<7000)       # the rest of the city keeps larger buildings only
-    if not(-17500<cx[n]<12000 and -20000<cy[n]<11500) or n<len(B) and(ar[n]<(40 if full else 100) or r[5] and pa.get(r[0],0)>.7*ar[n]):continue
+    mid=-8000<cx[n]<7000 and -13500<cy[n]<-4000                  # San Miguel to La Florida: a little more detail
+    if not(-17500<cx[n]<12000 and -20000<cy[n]<11500) or n<len(B) and(ar[n]<(40 if full else 60 if mid else 100) or r[5] and pa.get(r[0],0)>.7*ar[n]):continue
     if landmarks.replaces(r,n>=len(B),g[n],cx[n],cy[n]):continue
     rg=np.random.default_rng(zlib.crc32(bytes(r[8])))
     if r[1] in KNOWN:h=KNOWN[r[1]];s='known'
@@ -94,9 +95,9 @@ if __name__=='__main__':
     st=landmarks.style(r,n>=len(B))
     if st:col,gl=st
     from shapely import to_wkb
-    T_=J.setdefault((tx[n],ty[n]),[]);k_,l_=int((cx[n]+14000)/20),int((cy[n]+10000)/20)
-    if 0<=k_<1200 and 0<=l_<1120:
-      b=(g[n].bounds+np.array([14000,10000,14000,10000]))//20;b=b.astype(int);w=top[max(b[1],0):b[3]+1,max(b[0],0):b[2]+1];np.maximum(w,z[n]+h,out=w)
+    T_=J.setdefault((tx[n],ty[n]),[]);k_,l_=int((cx[n]+14000)/20),int((cy[n]+14000)/20)
+    if 0<=k_<1200 and 0<=l_<1320:
+      b=(g[n].bounds+np.array([14000,14000,14000,14000]))//20;b=b.astype(int);w=top[max(b[1],0):b[3]+1,max(b[0],0):b[2]+1];np.maximum(w,z[n]+h,out=w)
     T_.append((to_wkb(g[n]),float(h),float(r[4]),float(z[n]),tuple(col),gl,int(rg.integers(1e6)),tw,core_,.6 if full else 2.2))
     if full and h>22 and h<190 and ar[n]>150 and n<len(B):       # lift housing on the roof (invented)
       k=affinity.scale(g[n].minimum_rotated_rectangle,.38,.38)
@@ -119,8 +120,8 @@ if __name__=='__main__':
   # Costanera and the hand-made landmarks: finished meshes, in units of 2 mm
   M=[o[0] for o in O if o[0]]+[landmarks.build(zat)];write('heroes.bin',dict(meshes=[[len(v),len(i)] for v,i in M]),
     [s for v,i in M for s in(*[diff(np.round(v[:,j]*500),3) for j in(0,1,2)],*[planes(np.round(v[:,j]*127).astype('i8')&255,1) for j in(3,4,5)],*[diff(np.round(v[:,j]*100),3) for j in(6,7)],*[planes(np.round(v[:,j].clip(0,1)*255),1) for j in(8,9,10,11)],diff(i,3))])
-  for x,y,h in landmarks.TOPS:top[int((y+10000)/20)-1:int((y+10000)/20)+3,int((x+14000)/20)-1:int((x+14000)/20)+3]=zat(x,y)+h
-  gy,gx=np.mgrid[0:1120,0:1200]*20.+10
+  for x,y,h in landmarks.TOPS:top[int((y+14000)/20)-1:int((y+14000)/20)+3,int((x+14000)/20)-1:int((x+14000)/20)+3]=zat(x,y)+h
+  gy,gx=np.mgrid[0:1320,0:1200]*20.+10
   for x,y,r,h in landmarks.HIGH:
-    k=np.hypot(gx-14000-x,gy-10000-y)<r+8;top[k]=np.maximum(top[k],zat(x,y)+h)
-  write('top.bin',dict(rows=1120,cols=1200,unit=.5),[grid(np.ceil(top*2)/2,.5)]);print('corners',nv,'heroes',sum(len(v) for v,_ in M),'tiles',len(tiles));manifest()
+    k=np.hypot(gx-14000-x,gy-14000-y)<r+8;top[k]=np.maximum(top[k],zat(x,y)+h)
+  write('top.bin',dict(rows=1320,cols=1200,unit=.5),[grid(np.ceil(top*2)/2,.5)]);print('corners',nv,'heroes',sum(len(v) for v,_ in M),'tiles',len(tiles));manifest()
