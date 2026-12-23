@@ -1,19 +1,53 @@
 // morning: this view looks best with the sun in the east.
-// Views for the landmark buttons. x east and z south of Costanera Center, in metres.
-// h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance, y: camera altitude above sea level, sun: direction and height of the sun if not the usual one, near: [how far around, closest zoom] for places drawn in enough detail.
+// Views to visit, in the order of the menu. Thumbnails come from the same views: node thumbs.mjs
+// x east and z south of Costanera Center, in metres. h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance,
+// y: camera altitude above sea level, or up: camera height above the ground at the aim point. sun: direction and height of the sun if not the usual one, near: [how far around, closest zoom] for places drawn in enough detail.
+// label: always on the map, at that point. cat: group in the menu
+export const CATS={vistas:'Vistas',centro:'Centro',iglesias:'Iglesias',verde:'Cerros y parques',barrios:'Barrios',cultura:'Cultura y deporte'};
+const AM=[110,30],SW=[248,20],PM=[325,42];
 export const PLACES=[
- {id:'costanera',name:'Costanera Center',x:10,z:0,h:165,a:-60,d:1650,y:845,f:24.5,label:[0,310,0]},
- {id:'cristobal',name:'Cerro San Cristóbal',x:-1500,z:300,h:60,a:-72,d:4300,y:1650,f:30,label:[-2437,34,966]},
- {id:'telefonica',name:'Torre Telefónica',x:-2366,z:2270,h:62,a:186,d:760,y:760,f:25,label:[-2388,152,2280]},
- {id:'moneda',name:'La Moneda',x:-4340,z:2890,h:7,a:202,d:92,y:592,f:44,sun:[318,40],near:[140,85],label:[-4338,22,2889]},
- {id:'entel',name:'Torre Entel',x:-4534,z:3146,h:72,a:-50,d:640,y:745,f:26,label:[-4534,140,3146]},
- {id:'ohiggins',name:'Parque O’Higgins',x:-4950,z:5350,h:5,a:-20,d:1500,y:960,f:36,label:[-4907,30,5331]},
- {id:'nacional',name:'Estadio Nacional',x:-276,z:5277,h:4,a:-35,d:400,y:790,f:34,label:[-276,30,5277],near:[260,150]},
- {id:'bahai',name:'Templo Bahá’í',x:8937,z:6459,h:16,a:100,d:170,y:1035,f:32,morning:true,label:[8937,38,6459],near:[200,110]},
- {id:'intercomunal',name:'Parque Intercomunal',x:5750,z:1560,h:5,a:-75,d:1050,y:1010,f:36,label:[5750,30,1560]},
- {id:'andes',name:'Los Andes',x:2000,z:1500,h:500,a:-85,d:7000,y:1350,f:36},
- {id:'centro',name:'Centro',x:-3300,z:2300,h:0,a:60,d:3600,y:1250,f:28,morning:true},
- {id:'city',name:'Toda la ciudad',x:-2600,z:1500,h:0,a:-78,d:7000,y:2500,f:34}
+ {id:'costanera',cat:'vistas',name:'Costanera Center',x:10,z:0,h:165,a:-60,d:1650,y:845,f:24.5,label:[0,310,0]},
+ {id:'andes',cat:'vistas',name:'Los Andes',x:2000,z:1500,h:500,a:-85,d:7000,y:1350,f:36},
+ {id:'city',cat:'vistas',name:'Toda la ciudad',x:-2600,z:1500,h:0,a:-78,d:7000,y:2500,f:34},
+ {id:'centro',cat:'vistas',name:'El centro',x:-3300,z:2300,h:0,a:60,d:3600,y:1250,f:28,morning:true},
+ {id:'sanhattan',cat:'vistas',name:'Sanhattan',x:150,z:-250,h:90,a:20,d:1500,up:420,f:28,sun:SW},
+ {id:'armas',cat:'centro',name:'Plaza de Armas',x:-4029,z:2381,h:5,a:135,d:280,up:190,f:36,sun:AM},
+ {id:'moneda',cat:'centro',name:'La Moneda',x:-4340,z:2890,h:7,a:202,d:92,y:592,f:44,sun:[318,40],near:[140,85],label:[-4338,22,2889]},
+ {id:'lucia',cat:'centro',name:'Cerro Santa Lucía',x:-3380,z:2634,h:25,a:-60,d:620,up:280,f:34},
+ {id:'biblioteca',cat:'centro',name:'Biblioteca Nacional',x:-3576,z:2845,h:8,a:-25,d:330,up:170,f:34,sun:SW},
+ {id:'mapocho',cat:'centro',name:'Estación Mapocho',x:-4412,z:1765,h:10,a:160,d:360,up:170,f:34,sun:PM},
+ {id:'bellasartes',cat:'centro',name:'Museo de Bellas Artes',x:-3415,z:2086,h:8,a:200,d:340,up:150,sun:PM,f:34},
+ {id:'baquedano',cat:'centro',name:'Plaza Baquedano',x:-2525,z:2236,h:10,a:-70,d:620,up:260,f:34},
+ {id:'telefonica',cat:'centro',name:'Torre Telefónica',x:-2366,z:2270,h:62,a:186,d:760,y:760,f:25,label:[-2388,152,2280]},
+ {id:'entel',cat:'centro',name:'Torre Entel',x:-4534,z:3146,h:72,a:-50,d:640,y:745,f:26,label:[-4534,140,3146]},
+ {id:'catedral',cat:'iglesias',name:'Catedral Metropolitana',x:-4130,z:2358,h:20,a:80,d:150,up:75,f:40,sun:AM,near:[110,110]},
+ {id:'sacramentinos',cat:'iglesias',name:'Basílica de los Sacramentinos',x:-3885,z:3874,h:26,a:72,d:165,up:75,f:40,sun:AM,near:[120,120]},
+ {id:'sanfrancisco',cat:'iglesias',name:'Iglesia de San Francisco',x:-3760,z:3003,h:18,a:260,d:120,up:70,sun:PM,f:38,near:[100,100]},
+ {id:'santodomingo',cat:'iglesias',name:'Iglesia de Santo Domingo',x:-4015,z:2170,h:14,a:50,d:130,up:80,f:36,sun:AM,near:[90,110]},
+ {id:'lourdes',cat:'iglesias',name:'Basílica de Lourdes',x:-7304,z:2502,h:20,a:22,d:170,up:70,f:34,sun:SW,near:[120,110]},
+ {id:'bahai',cat:'iglesias',name:'Templo Bahá’í',x:8937,z:6459,h:16,a:100,d:170,y:1035,f:32,morning:true,label:[8937,38,6459],near:[200,110]},
+ {id:'cristobal',cat:'verde',name:'Cerro San Cristóbal',x:-1500,z:300,h:60,a:-72,d:4300,y:1650,f:30,label:[-2437,34,966]},
+ {id:'virgen',cat:'verde',name:'Virgen del San Cristóbal',x:-2437,z:966,h:17,a:-22,d:88,up:34,f:30,sun:SW,near:[70,66]},
+ {id:'bicentenario',cat:'verde',name:'Parque Bicentenario',x:418,z:-1923,h:5,a:-150,d:1000,up:330,f:36},
+ {id:'ohiggins',cat:'verde',name:'Parque O’Higgins',x:-4950,z:5350,h:5,a:-20,d:1500,y:960,f:36,label:[-4907,30,5331]},
+ {id:'quinta',cat:'verde',name:'Quinta Normal',x:-7100,z:2900,h:5,a:-70,d:900,up:340,f:36},
+ {id:'forestal',cat:'verde',name:'Parque Forestal',x:-3000,z:2085,h:5,a:-75,d:800,up:300,f:32},
+ {id:'bustamante',cat:'verde',name:'Parque Bustamante',x:-2299,z:2760,h:5,a:10,d:800,up:320,f:34,sun:SW},
+ {id:'araucano',cat:'verde',name:'Parque Araucano',x:2982,z:-1592,h:5,a:-110,d:850,up:330,f:36},
+ {id:'intercomunal',cat:'verde',name:'Parque Intercomunal',x:5750,z:1560,h:5,a:-75,d:1050,y:1010,f:36,label:[5750,30,1560]},
+ {id:'lastarria',cat:'barrios',name:'Lastarria',x:-3173,z:2450,h:8,a:35,d:520,up:240,f:34,sun:SW},
+ {id:'bellavista',cat:'barrios',name:'Bellavista',x:-2660,z:1780,h:10,a:-35,d:700,up:280,f:34},
+ {id:'yungay',cat:'barrios',name:'Barrio Yungay',x:-6215,z:2382,h:5,a:-60,d:520,up:250,f:36},
+ {id:'londres',cat:'barrios',name:'París-Londres',x:-3823,z:3134,h:8,a:-60,d:330,up:190,f:36},
+ {id:'italia',cat:'barrios',name:'Barrio Italia',x:-1640,z:3300,h:5,a:-50,d:650,up:280,f:36},
+ {id:'nunoa',cat:'barrios',name:'Plaza Ñuñoa',x:1283,z:4323,h:5,a:-60,d:480,up:230,f:36},
+ {id:'golf',cat:'barrios',name:'El Golf',x:1100,z:-200,h:30,a:-120,d:1000,up:380,f:32},
+ {id:'nacional',cat:'cultura',name:'Estadio Nacional',x:-276,z:5277,h:4,a:-35,d:400,y:790,f:34,label:[-276,30,5277],near:[260,150]},
+ {id:'arena',cat:'cultura',name:'Santander Arena',x:-5035,z:5160,h:8,a:-40,d:420,up:190,f:34},
+ {id:'hipico',cat:'cultura',name:'Club Hípico',x:-5760,z:5259,h:5,a:-60,d:1100,up:400,f:36},
+ {id:'estacion',cat:'cultura',name:'Estación Central',x:-6654,z:3998,h:10,a:180,d:600,up:250,f:34,sun:PM},
+ {id:'cementerio',cat:'cultura',name:'Cementerio General',x:-3907,z:-383,h:5,a:-30,d:900,up:380,f:36},
+ {id:'dominicos',cat:'cultura',name:'Los Dominicos',x:6060,z:-1089,h:5,a:-70,d:520,up:230,f:36}
 ];
 // Names shown on the map only. Lower rank wins when two names collide; far: hide beyond this distance in metres.
 // Peaks from Overture Maps (OpenStreetMap), Cerro Nancagua from andeshandbook.org, moved to the highest point of the terrain nearby.

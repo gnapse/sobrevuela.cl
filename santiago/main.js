@@ -1,16 +1,16 @@
-import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{path}from'./path.mjs';import{PLACES,MARKS,SPOTS}from'./places.mjs';import{unpack}from'./unpack.js';
+import{createScene}from'./scene.js';import{lite,guard,fail,touchHelp}from'../portada/lite.js';import{path}from'./path.mjs';import{PLACES,CATS,MARKS,SPOTS}from'./places.mjs';import{unpack}from'./unpack.js';
 const $=i=>document.getElementById(i),c=$('c'),dpr=Math.min(devicePixelRatio||1,1.5),size=()=>[Math.round(innerWidth*dpr),Math.round(innerHeight*dpr)];
 guard(c);touchHelp();
 let s,top,ways;try{[s,top,ways]=await Promise.all([createScene(c,...size(),v=>{$('load').textContent=v<1?`Cargando Santiago… ${Math.floor(v*100)}%`:'Construyendo la ciudad…'},{lite}),fetch('data/web/top.bin').then(r=>r.blob()).then(unpack).then(({head:h,r})=>r.grid(h.rows,h.cols,h.unit)),fetch('data/web/streets.json').then(r=>r.ok?r.json():[]).catch(()=>[])])}catch(e){if(lite)fail();$('load').textContent='No se pudo cargar la escena: '+e.message;throw e}
 const tall=()=>innerHeight>innerWidth,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),RAD=Math.PI/180,DUR=24000;
-// Highest roof or ground near a point, so the camera stays above it. Looks less far around in the open square by La Moneda and at the temple
-const over=(x,z)=>{let m=s.ground(x,z);const c=Math.floor((x+14000)/20),r=Math.floor((10000-z)/20);const k=Math.hypot(x+4350,z-2770)<120||Math.hypot(x-8937,z-6459)<400?1:2;for(let i=-k;i<=k;i++)for(let j=-k;j<=k;j++)if(r+i>=0&&r+i<1120&&c+j>=0&&c+j<1200)m=Math.max(m,top[(r+i)*1200+c+j]);return m};
-const at=p=>({x:p.x,z:p.z,h:p.h,a:p.a*RAD,d:p.d,y:p.y,f:p.f}),eye=o=>[o.x+Math.sin(o.a)*o.d,o.y,o.z+Math.cos(o.a)*o.d];
+// Highest roof or ground near a point, so the camera stays above it. Looks less far around at the places with a close view
+const over=(x,z)=>{let m=s.ground(x,z);const c=Math.floor((x+14000)/20),r=Math.floor((10000-z)/20);const k=PLACES.some(p=>p.near&&Math.hypot(x-p.x,z-p.z)<p.near[0]+p.near[1])?1:2;for(let i=-k;i<=k;i++)for(let j=-k;j<=k;j++)if(r+i>=0&&r+i<1120&&c+j>=0&&c+j<1200)m=Math.max(m,top[(r+i)*1200+c+j]);return m};
+const at=p=>({x:p.x,z:p.z,h:p.h,a:p.a*RAD,d:p.d,y:p.y??s.ground(p.x,p.z)+p.up,f:p.f}),eye=o=>[o.x+Math.sin(o.a)*o.d,o.y,o.z+Math.cos(o.a)*o.d];
 let now=at(PLACES[0]),goal={...now},flying=true,trip=null,t0=performance.now(),dirty=true,drag=new Map(),pinch=null;
 const lim=o=>{o.x=clamp(o.x,-9500,9400);o.z=clamp(o.z,-3500,8900);o.d=clamp(o.d,PLACES.find(p=>p.near&&Math.hypot(o.x-p.x,o.z-p.z)<p.near[0])?.near[1]??300,7000);const[ex,,ez]=eye(o);o.y=clamp(o.y,Math.max(over(ex,ez)+35,s.ground(o.x,o.z)+(o.d<200?30:45)),Math.max(3200,s.ground(ex,ez)+500));return o};
 const playing=on=>{$('play').classList.toggle('on',on);$('play').setAttribute('aria-label',on?'Pausar el vuelo':'Ver el vuelo')};
 const free=()=>{if(flying){flying=false;const[p,t,f]=path(clamp((performance.now()-t0)/DUR,0,1),tall());now={x:t[0],z:t[2],h:t[1]-s.ground(t[0],t[2]),a:Math.atan2(p[0]-t[0],p[2]-t[2]),d:Math.hypot(p[0]-t[0],p[2]-t[2]),y:p[1],f};goal=lim({...now});playing(false)}if(trip){trip=null;goal=lim({...now})}mark()};
-const mark=id=>{for(const b of $('places').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);$('where').textContent=PLACES.find(p=>p.id===id)?.name??'Ir a un lugar'};
+const mark=id=>{for(const b of $('places').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===id);$('where').textContent=PLACES.find(p=>p.id===id)?.name??'Explorar lugares'};
 let am=false,sunAt='300,21';const light=(m,at=m?[62,24]:[300,21])=>{am=m;$('sun').setAttribute('aria-pressed',m);if(''+at===sunAt)return;sunAt=''+at;s.setSun(...at);dirty=true};
 const go=p=>{free();light(!!p.morning,p.sun);const b=lim(at(p)),a={...now};let da=(b.a-a.a)%(2*Math.PI);if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;b.a=a.a+da;const[ax,,az]=eye(a),[bx,,bz]=eye(b),l=Math.hypot(ax-bx,az-bz);trip={a,b,t:performance.now(),ms:matchMedia('(prefers-reduced-motion:reduce)').matches?1:clamp(1600+l*.55,1800,5200),up:Math.min(700,l*.09)};mark(p.id)};
 const zoom=k=>{free();goal.d*=k;const g=s.ground(goal.x,goal.z)+goal.h;goal.y=g+(goal.y-g)*k;lim(goal)};
@@ -27,9 +27,12 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const m=
 // Close the menu and the help panel with Escape or a click elsewhere
 for(const m of[$('cr'),$('go')]){addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;m.firstChild.focus()}});addEventListener('pointerdown',e=>{if(!m.contains(e.target))m.open=false},true)}
 addEventListener('resize',()=>{s.resize(...size());dirty=true});
-// The menu: wide views first, then the places that have a label on the map
-for(const[t,wide]of[['Vistas',true],['Lugares',false]]){const h=document.createElement('h2');h.textContent=t;$('places').append(h);for(const p of PLACES)if(!p.label===wide){const b=document.createElement('button');b.textContent=p.name;b.dataset.id=p.id;b.onclick=()=>{$('go').open=false;$('go').firstChild.focus({focusVisible:false});go(p)};$('places').append(b)}}
-$('go').addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d||!$('go').open)return;e.preventDefault();e.stopPropagation();const l=[...$('places').querySelectorAll('button')],i=l.indexOf(document.activeElement);l[i<0?(d>0?0:l.length-1):(i+d+l.length)%l.length].focus()});
+// The explorer: a grid of pictures, with a filter by group. The pictures load when the menu opens
+const cards=PLACES.map(p=>{const b=document.createElement('button'),i=new Image(400,250),t=document.createElement('span');i.loading='lazy';i.alt='';i.src=`data/web/places/${p.id}.webp`;t.textContent=p.name;b.append(i,t);b.dataset.id=p.id;b.setAttribute('aria-pressed',false);
+ b.onclick=()=>{$('go').open=false;$('go').firstChild.focus({focusVisible:false});go(p)};$('places').append(b);return[b,p.cat]});
+for(const[k,t]of[['','Todos'],...Object.entries(CATS)]){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',!k);b.onclick=()=>{for(const c of $('cats').children)c.setAttribute('aria-pressed',c===b);for(const[c,cat]of cards)c.hidden=!!k&&cat!==k;$('places').scrollTop=0};$('cats').append(b)}
+$('go').addEventListener('keydown',e=>{if(!$('go').open||!e.key.startsWith('Arrow'))return;e.preventDefault();e.stopPropagation();const at=document.activeElement,cats=$('cats').contains(at),l=cats?[...$('cats').children]:cards.map(c=>c[0]).filter(b=>!b.hidden),i=l.indexOf(at),cols=cats?1:getComputedStyle($('places')).gridTemplateColumns.split(' ').length,n=i+({ArrowRight:1,ArrowLeft:-1,ArrowDown:cols,ArrowUp:-cols})[e.key];
+ if(cats&&e.key==='ArrowDown')cards.find(c=>!c[0].hidden)[0].focus();else if(i<0)l[0].focus();else if(!cats&&n<0&&e.key==='ArrowUp')$('cats').querySelector('[aria-pressed=true]').focus();else l[n]?.focus()});
 for(const p of PLACES){if(p.label){const l=document.createElement('span');l.textContent=p.name;l.className='go';l.onclick=()=>go(p);$('labels').append(l);p.el=l;p.v=new s.T.Vector3(p.label[0],s.ground(p.label[0],p.label[2])+p.label[1],p.label[2])}}
 for(const m of MARKS){const l=m.el=document.createElement('span');l.className='mark';l.textContent=m.name;if(m.ele){const e=document.createElement('small');e.textContent=m.ele.toLocaleString('es-CL',{useGrouping:'always'})+' m';l.append(e)}$('labels').append(l);m.v=new s.T.Vector3(m.x,s.height(m.x,m.z)+(m.h||0),m.z)}MARKS.sort((a,b)=>a.rank-b.rank);
 // Names that show only near the camera. Streets have points where the name can stand: x, height, z, direction. The widest streets can show their name twice
@@ -38,20 +41,29 @@ const tag=(cl,name)=>{const l=document.createElement('span');l.className=cl;l.te
 for(const p of SPOTS){p.el=tag(p.kind||'spot',p.name);p.v=new s.T.Vector3(p.x,p.kind?s.ground(p.x,p.z)+25:Math.max(roof(p.x,p.z),s.ground(p.x,p.z)+8)+3,p.z);p.far=p.kind?3200:p.rank<2?2800:1500}
 const STREETS=ways.map(([name,rank,a])=>{const pts=[];for(let i=0;i<a.length;i+=3){const t=a[i+2]*RAD;pts.push({x:a[i],y:s.ground(a[i],a[i+1])+3,z:a[i+1],dx:Math.cos(t)*60,dz:Math.sin(t)*60})}return{rank,pts,far:[0,4500,2400,1000][rank],tags:Array.from({length:rank<2?2:1},()=>({el:tag('street',name)}))}});
 for(const o of[...SPOTS,...STREETS.flatMap(w=>w.tags)])o.w=o.el.offsetWidth;
+// A click on a name goes to its view if the menu has one, or else to a plain view from the side the camera is on
+const visit=(l,name,x,z,wide)=>{l.classList.add('go');l.onclick=()=>go(PLACES.find(p=>p.name===name)??{x,z,h:8,a:Math.round(now.a/RAD),d:wide?750:480,up:wide?320:230,f:36})};
+for(const p of SPOTS)visit(p.el,p.name,p.x,p.z,p.kind);for(const m of MARKS)if(m.x>-9500&&m.x<9400&&m.z>-3500&&m.z<8900)visit(m.el,m.name,m.x,m.z,true);
 const show=(o,on)=>{if(o.on!==on){o.on=on;o.el.style.visibility=on?'':'hidden';o.el.classList.toggle('on',on)}};
 // No roof or hill between a point and the camera. The first metres do not count: the roof grid has 20 m cells, so the houses next to a street would hide it
 const clear=(x,y,z,skip)=>{const p=s.cam.position,X=p.x-x,Y=p.y-y,Z=p.z-z,l=Math.hypot(X,Z);for(let d=skip;d<l;d+=18){const h=y+Y*d/l;if(h>y+420)break;if(roof(x+X*d/l,z+Z*d/l)>h)return false}return true};
 $('play').onclick=()=>{if(flying)return free();trip=null;mark();light(am);flying=true;t0=performance.now();playing(true)};
 $('sun').onclick=()=>light(!am);
+// Metro: downloaded the first time. The city loses most of its colour under it
+let metro=null,rail=false;$('metro').onclick=async()=>{const b=$('metro'),on=!rail;if(b.disabled)return;if(!metro){b.disabled=true;b.setAttribute('aria-busy',true);try{const{createMetro}=await import('./metro.js');metro=await createMetro(s,dpr,tag);for(const p of metro.stations){p.w=p.el.offsetWidth;visit(p.el,null,p.x,p.z,true)}$('legend').append(metro.legend)}catch(e){console.error(e);b.setAttribute('aria-label','No se pudo cargar el metro. Probar de nuevo');return}finally{b.disabled=false;b.removeAttribute('aria-busy')}}
+ rail=on;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label','Metro y trenes');$('legend').hidden=!on;metro.group.visible=on;s.saturation(on?.35:1.25);for(const o of on?[...SPOTS,...STREETS.flatMap(w=>w.tags)]:metro.stations)show(o,false);dirty=true};
 $('lab').onclick=()=>{const m=$('lab').getAttribute('aria-pressed')!=='true';$('lab').setAttribute('aria-pressed',m);$('labels').hidden=!m};
-playing(true);for(const i of['ui','cr','go'])$(i).hidden=false;$('load').className='off';window.view={get now(){return now},get busy(){return!!trip||flying}};
+playing(true);for(const i of['ui','cr','go'])$(i).hidden=false;$('load').className='off';window.view={go:p=>go(PLACES.find(q=>q.id===p)??p),get now(){return now},get busy(){return!!trip||flying}};
 const q=new s.T.Vector3(),labels=()=>{const put=[],boxes=[],top0=40,bar=$('go').firstChild.getBoundingClientRect(),under=(x,y,w)=>x-w/2<bar.right+6&&y<bar.bottom+30;for(const p of PLACES)if(p.el){q.copy(p.v).project(s.cam);const y=(1-q.y)/2*innerHeight-16,on=q.z<1&&Math.abs(q.x)<1.1&&q.y>-1.1&&y>top0&&!under((q.x+1)/2*innerWidth,y,p.w||120);p.el.style.visibility=on?'':'hidden';if(on)put.push([p,(q.x+1)/2*innerWidth,y])}
  put.sort((a,b)=>b[2]-a[2]);put.forEach((l,i)=>{for(let j=0;j<i;j++)if(Math.abs(put[j][1]-l[1])<120&&Math.abs(put[j][2]-l[2])<28)l[2]=put[j][2]-28;l[0].el.style.transform=`translate(${l[1]}px,${l[2]}px) translate(-50%,-100%)`;boxes.push([l[1],l[2],l[0].w||=l[0].el.offsetWidth])});
  // Mountains and other names: only when no hill hides them, and never on top of another label
  for(const m of MARKS){q.copy(m.v).project(s.cam);const x=(q.x+1)/2*innerWidth,y=(1-q.y)/2*innerHeight-8,w=m.w||=m.el.offsetWidth;
-  const on=q.z<1&&x>w/2&&x<innerWidth-w/2&&y>top0&&!under(x,y,w)&&y<innerHeight-60&&!(m.far&&(now.d<300||m.v.distanceTo(s.cam.position)>m.far))&&!boxes.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2+8&&Math.abs(b[1]-y)<38)&&s.seen(m.v.x,m.v.y+30,m.v.z);
+  const on=!(rail&&m.rank>4)&&q.z<1&&x>w/2&&x<innerWidth-w/2&&y>top0&&!under(x,y,w)&&y<innerHeight-60&&!(m.far&&(now.d<300||m.v.distanceTo(s.cam.position)>m.far))&&!boxes.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2+8&&Math.abs(b[1]-y)<38)&&s.seen(m.v.x,m.v.y+30,m.v.z);
   m.el.style.visibility=on?'':'hidden';if(on){boxes.push([x,y,w]);m.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}
- close(boxes,(x,y,w)=>x>w/2+4&&x<innerWidth-w/2-4&&y>top0&&y<innerHeight-60&&!under(x,y,w))};
+ (rail?stops:close)(boxes,(x,y,w)=>x>w/2+4&&x<innerWidth-w/2-4&&y>top0&&y<innerHeight-60&&!under(x,y,w))};
+// Stations: the ones with several lines first, then the nearest
+const stops=(boxes,free)=>{let left=Math.min(innerWidth,innerHeight)<600?9:28;const cam=s.cam.position;for(const p of metro.stations)p.k=p.v.distanceTo(cam)*(p.on?.8:1)*(p.lines>1?.45:1);
+ for(const p of[...metro.stations].sort((a,b)=>a.k-b.k)){let on=false;if(left>0){q.copy(p.v).project(s.cam);const x=(q.x+1)/2*innerWidth,y=(1-q.y)/2*innerHeight-11;on=q.z<1&&free(x,y,p.w)&&!boxes.some(b=>Math.abs(b[0]-x)<(b[2]+p.w)/2+8&&Math.abs(b[1]-y)<30);if(on){left--;boxes.push([x,y,p.w]);p.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}show(p,on)}};
 // Streets and the second level of places. What is on screen already goes first, so that names do not flicker
 const close=(boxes,free)=>{const cam=s.cam.position,W=innerWidth,H=innerHeight,small=Math.min(W,H)<600,near=now.d<300&&!flying?900:1e9,px=v=>[(v.x+1)/2*W,(1-v.y)/2*H];
  const hit=(x,y,w,h=26)=>boxes.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2+8&&Math.abs(b[1]-y)<Math.max(h,b[3]||34));

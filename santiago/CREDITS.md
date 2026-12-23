@@ -8,6 +8,7 @@
 | Snow, ground colour, tree positions | [Sentinel-2 L2A](https://registry.opendata.aws/sentinel-2-l2a-cogs/), 25 August 2025 | Copernicus Sentinel terms, free use | Contains modified Copernicus Sentinel data 2025 |
 | Name and height of Cerro Nancagua | [Andeshandbook](https://www.andeshandbook.org/montanismo/cerro/3435/nancagua) | Facts only | None |
 | Heights of six known towers | [Wikipedia](https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chile) | Facts only | None |
+| Metro and train lines and stations | [DTPM timetable (GTFS)](https://www.dtpm.cl/index.php/gtfs-vigente), 14 November 2026 | Public data; no licence text checked | Directorio de Transporte Público Metropolitano (DTPM) |
 | Rendering | [three.js](https://threejs.org) | MIT | © three.js authors |
 
 Terrain notice: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.

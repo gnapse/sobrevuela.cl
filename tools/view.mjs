@@ -1,5 +1,5 @@
-// Local viewer: pnpm view, then open the printed address. Reachable from this computer only.
-// HOST=0.0.0.0 pnpm view: also reachable from other devices on the same network, such as a phone, at this computer's address.
+// Local viewer: pnpm run view, then open the printed address. Reachable from this computer only.
+// HOST=0.0.0.0 pnpm run view: also reachable from other devices on the same network, such as a phone, at this computer's address.
 import http from'node:http';import os from'node:os';import fs from'node:fs';import path from'node:path';import{pages}from'./pages.mjs';
 const root=path.join(import.meta.dirname,'..'),ty={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.mp4':'video/mp4','.avif':'image/avif','.webp':'image/webp','.json':'application/json'};
 // The home page, the flyovers, their data/web folders and three.js. Nothing else

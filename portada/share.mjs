@@ -1,4 +1,4 @@
-// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs. The page must be running (pnpm view)
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs. The page must be running (pnpm run view)
 import{chromium}from'playwright-core';
 const base=`http://localhost:${process.env.PORT||5180}/`,out='portada/data/web/';
 const b=await chromium.launch({executablePath:process.env.CHROMIUM}),p=await b.newPage({viewport:{width:1200,height:630}}),shot=n=>p.screenshot({path:`${out}share-${n}.jpg`,type:'jpeg',quality:84});

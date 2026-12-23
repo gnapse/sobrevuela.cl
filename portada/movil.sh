@@ -1,5 +1,5 @@
 #!/bin/sh
-# Flights for phones, into portada/data/web/movil-*. Needs the flyovers with their data, and pnpm view running. Takes about 5 minutes.
+# Flights for phones, into portada/data/web/movil-*. Needs the flyovers with their data, and pnpm run view running. Takes about 5 minutes.
 set -e
 cd "$(dirname "$0")/.."
 : "${CHROMIUM:?Set CHROMIUM to a Chrome or Chromium executable}"

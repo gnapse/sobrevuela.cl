@@ -1,4 +1,4 @@
-// Frames of one shot: node film/shoot.mjs clip wide|tall outdir [from to step]. The site must be running (pnpm view)
+// Frames of one shot: node film/shoot.mjs clip wide|tall outdir [from to step]. The site must be running (pnpm run view)
 // Opens the real page, stops its clock and moves the camera by hand. Drawn at twice the final size.
 import{chromium}from'playwright-core';import fs from'node:fs';import{CLIPS}from'./clips.mjs';
 const[id,format,out,from=0,to=1e9,step=1]=process.argv.slice(2),FPS=60,tall=format=='tall',C=CLIPS.find(c=>c.id==id),n=Math.round(C.dur*FPS),base=`http://localhost:${process.env.PORT||5180}/`;fs.mkdirSync(out,{recursive:true});

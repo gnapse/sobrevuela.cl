@@ -1,4 +1,4 @@
-// Frames for the Rapa Nui panel, from the real page: node portada/isla.mjs outdir from to total. The page must be running (pnpm view)
+// Frames for the Rapa Nui panel, from the real page: node portada/isla.mjs outdir from to total. The page must be running (pnpm run view)
 // A slow glide along the fifteen moai of Ahu Tongariki
 import{chromium}from'playwright-core';import fs from'node:fs';
 const[out,from,to,n]=process.argv.slice(2),mix=(a,b,t)=>a+(b-a)*t,at=t=>({x:mix(6771,6775,t),z:mix(540,548,t),h:8,a:mix(-53,-59,t),d:mix(80,72,t),y:mix(20,18.5,t),f:36});fs.mkdirSync(out,{recursive:true});

@@ -1,14 +1,14 @@
-"""Landmarks modelled by hand from photos: Torre Entel, Torre Telefonica, La Moneda, the San Cristobal statue and masts.
+"""Landmarks modelled by hand from photos: Torre Entel, Torre Telefonica, La Moneda, Estadio Nacional, the Bahai Temple and masts. The churches and the San Cristobal statue are in churches.py.
 Coordinates are metres east and north of Costanera Center."""
-import numpy as np
+import numpy as np,churches
 TEL='f3046704-1f49-480a-942c-695670cbcdc2';MON='574b185f-4272-46be-b263-9c7f60d1cfff';NAC='604f7f03-bc39-4439-8b20-e394bb7a02e6';BAH='ebb667e0-b822-4b0f-9d5c-ac5badd86d30'
 ENTEL=(-4534,-3146)                      # Overture infrastructure layer, 127.35 m; not in the buildings layer
 WHITE=(.62,.65,.70);STONE=(.70,.68,.62);CONC=(.46,.42,.36);STEEL=(.55,.57,.60)
-TOPS=[(*ENTEL,128),(-2385,-2280,144),(-2366,-2270,126),(-2437,-966,25),(8937,-6459,32),*[(-276+a,-5277+b,18) for a in(-80,0,80) for b in(-120,-60,0,60,120)],*[(-4390+.989*x-.148*y,-2892+.148*x+.989*y,22) for x in(15,52,90) for y in(-15,-55,-95)]]   # x, y, height, to keep the camera out
+TOPS=[(*ENTEL,128),(-2385,-2280,144),(-2366,-2270,126),(-2437,-966,30),(8937,-6459,32),*[(-276+a,-5277+b,18) for a in(-80,0,80) for b in(-120,-60,0,60,120)],*[(-4390+.989*x-.148*y,-2892+.148*x+.989*y,22) for x in(15,52,90) for y in(-15,-55,-95)]]   # x, y, height, to keep the camera out
 def replaces(r,part,g,x,y):
   """True if the mapped shape must be left out because build() draws it."""
   if part and r[0]==TEL and(r[2] or 0)>=100:return True
-  if r[0] in(MON,NAC,BAH):return True
+  if r[0] in(MON,NAC,BAH) or r[0] in churches.IDS:return True
   return np.hypot(x-ENTEL[0],y-ENTEL[1])<14 and g.area<900
 def style(r,part):
   if r[0]==TEL:return WHITE,0
@@ -32,7 +32,7 @@ class Mesh:
     o,u,v=(np.asarray(q,float) for q in(o,u,v));c=[o,o+u,o+u+v,o+v];d=0
     for k in range(4):
       p,q=c[k],c[(k+1)%4];l=np.hypot(*(q-p));s.quad([(*p,z0),(*q,z0),(*q,z1),(*p,z1)],col,a,[(d,z0-s.z),(d+l,z0-s.z),(d+l,z1-s.z),(d,z1-s.z)]);d+=l
-    s.quad([(*q,z1) for q in c],top or col)
+    s.quad([(*q,z1) for q in c],col if top is None else top)
   def bar(s,p,q,w,col):
     """Thin square bar between two 3D points."""
     p,q=np.asarray(p,float),np.asarray(q,float);d=(q-p)/np.linalg.norm(q-p);a=np.cross(d,(0,0,1) if abs(d[2])<.9 else(1,0,0));a/=np.linalg.norm(a);b=np.cross(d,a);w/=2
@@ -253,10 +253,6 @@ def plaza(m,zat):
     for d,y in((6,72),(13,65.5),(19.5,59),(26,52),(33,43.5),(41,36.8)):
       x,y=loc(51.7+s*d,y);z=zat(x,y);m.lathe(x,y,z,[(.55,-.5,IRON,0),(.5,1.2,IRON,0),(.22,1.6,IRON,0),(.14,12.5,IRON,0),(0,12.6,IRON,0)],8);flag(m,x,y,z,12.3,3.6,.9+s*.12,IRON,.12)
     x,y=loc(51.7+s*26,26);z=zat(x,y);G=(.36,.33,.27);m.lathe(x,y,z,[(4.6,-1,G,0),(4.6,.8,G,0),(4.2,.85,G,0),(4.1,.6,(.10,.16,.16),0),(2.2,.6,G,0),(2.2,1.5,G,0),(1.9,1.55,G,0),(.7,1.6,G,0),(.5,2.6,G,0),(.8,3.2,G,0),(.3,3.8,G,0),(.45,4.3,G,0),(0,5.2,G,0)],24)
-def virgin(m,x,y,z):
-  W=(.86,.86,.84);m.z=z
-  m.lathe(x,y,z,[(9,-4,STONE,0),(9,0.3,STONE,0),(4.6,.4,W,0),(4.2,1.2,W,0),(3.9,6.6,W,0),(4.4,7,W,0),(4.4,7.8,W,0),(2.7,8,W,0),(2.6,9,W,0),(2.2,13,W,0),(1.75,16.5,W,0),(1.85,18.6,W,0),(1.2,19.7,W,0),(.6,20.1,W,0),(.95,20.8,W,0),(.95,21.7,W,0),(.5,22.3,W,0),(0,22.4,W,0)],24)
-  for s in(-1,1):m.bar((x+s*1.2,y-.4,z+18.6),(x+s*3.4,y-2.2,z+17.2),.8,W)
 def nacional(m,z):
   """Estadio Nacional: a rounded oval, 281 by 190 m. Every ring is a pair of straights joined by half circles."""
   C=np.array([-276.,-5277]);A=np.array([.112,.9937]);B=np.array([A[1],-A[0]]);m.z=z;W=(.74,.73,.70);RED=(.30,.045,.05);BLUE=(.05,.09,.27);GREY=(.40,.39,.37);TRACK=(.05,.15,.36)
@@ -320,7 +316,7 @@ def square(e,n):
 def build(zat):
   from pyproj import Transformer
   T=Transformer.from_crs(4326,32719,always_xy=True).transform;P=lambda lo,la:np.array(T(lo,la))-(350602,6301337)
-  m=Mesh();entel(m,zat(*ENTEL)+1);telefonica(m,zat(-2366,-2270));moneda(m,zat(-4340,-2885));plaza(m,zat);x,y=P(-70.6331649,-33.4252982);virgin(m,x,y,zat(x,y)+1);nacional(m,zat(-276,-5277)+.2);bahai(m,zat(8937,-6459)+.2)
+  m=Mesh();entel(m,zat(*ENTEL)+1);telefonica(m,zat(-2366,-2270));moneda(m,zat(-4340,-2885));plaza(m,zat);x,y=P(-70.6331649,-33.4252982);churches.virgin(m,x,y,zat(x,y)+5.5);nacional(m,zat(-276,-5277)+.2);bahai(m,zat(8937,-6459)+.2);churches.build(m,zat)
   for lo,la,h in((-70.63139,-33.42139,56),(-70.62977,-33.42029,56),(-70.63042,-33.42068,50)):
     a,b=P(lo,la);m.mast(a,b,zat(a,b)-2,zat(a,b)+h,6,1.6,[(.62,.10,.06),(.72,.70,.68)],5,.4)
   return m.done()

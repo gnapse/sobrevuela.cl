@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pictures and hover loops for the home page, into portada/data/web/. Needs the three flyovers with their data, and pnpm view running.
+# Pictures and hover loops for the home page, into portada/data/web/. Needs the three flyovers with their data, and pnpm run view running.
 # Each clip is 13 s; the last second fades into the first, so that it repeats without a jump. The still is the first frame.
 set -e
 cd "$(dirname "$0")/.."

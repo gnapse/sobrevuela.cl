@@ -2,7 +2,7 @@
 
 A 3D view of the whole island (Rapa Nui), built from open data with three.js.
 
-- `pnpm view`: open http://localhost:5180/rapa-nui/. It plays a 26 s flight from the ocean, past Rano Kau, up to a view of the whole island. The menu at the top left flies to the places, and so do their labels.
+- `pnpm run view`: open http://localhost:5180/rapa-nui/. It plays a 26 s flight from the ocean, past Rano Kau, up to a view of the whole island. The menu at the top left flies to the places, and so do their labels.
 - `pnpm build`: write `dist/rapa-nui/`, about 9 MB.
 
 ## How close you can go

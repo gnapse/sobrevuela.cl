@@ -2,7 +2,7 @@
 
 A prototype of one flight over the whole country, from Arica to Cape Horn, on a curved Earth. It takes 115 seconds and starts 130 km up, stays about 80 to 100 km up, and climbs to 250 km at the end. The Pacific coast stays in the picture all the way.
 
-- `pnpm view`, then open `/chile/`. The play button pauses and continues the flight from the place you are looking at. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
+- `pnpm run view`, then open `/chile/`. The play button pauses and continues the flight from the place you are looking at. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
 - The route is in `path.mjs`. Menu views, names and cities are in `places.mjs`. Neighbouring cities share one label.
 
 ## How it works

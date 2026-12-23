@@ -1,4 +1,4 @@
-// Frames for the phone videos: node portada/movil.mjs santiago|chile|rapa-nui outdir from to [step]. The page must be running (pnpm view)
+// Frames for the phone videos: node portada/movil.mjs santiago|chile|rapa-nui outdir from to [step]. The page must be running (pnpm run view)
 // It opens the real page in a tall window and moves its clock by hand, so every frame is drawn in full and the place names are in the picture.
 import{chromium}from'playwright-core';import fs from'node:fs';
 export const SPEED={santiago:1,chile:1.5,'rapa-nui':1};// Chile flies faster than on the page: 77 s instead of 115 s

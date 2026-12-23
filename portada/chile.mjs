@@ -1,4 +1,4 @@
-// Frames for the Chile panel, from the real page: node portada/chile.mjs outdir from to total. The page must be running (pnpm view)
+// Frames for the Chile panel, from the real page: node portada/chile.mjs outdir from to total. The page must be running (pnpm run view)
 import{chromium}from'playwright-core';import fs from'node:fs';
 const[out,from,to,n]=process.argv.slice(2),at=t=>({lat:-49.3-.75*t,lon:-73.4,d:260,a:172,p:28,f:40});fs.mkdirSync(out,{recursive:true});
 const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--use-angle=metal','--ignore-gpu-blocklist','--enable-gpu']});

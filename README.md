@@ -9,7 +9,7 @@ Chile from the air: one website with a folder for each flyover. Each page loads 
 | [chile](chile/README.md) | `/chile/` | The whole country from north to south, seen from about 80 km up. Prototype |
 | [rapa-nui](rapa-nui/README.md) | `/rapa-nui/` | The whole of Rapa Nui, with closer views of the moai |
 
-- `pnpm view`: serve every page at http://localhost:5180, on this computer only.
+- `pnpm run view`: serve every page at http://localhost:5180, on this computer only.
 - `pnpm build`: write `dist/`, with the home page and one folder per flyover. Any static web host can serve it.
 - `pnpm run deploy`: build and upload to Cloudflare, with the settings in `wrangler.jsonc`. Needs `pnpm wrangler login` once. It uploads the data on this computer, so all the `data/web/` folders must be complete.
 - `pnpm wrangler deploy -c tools/www.jsonc`: upload the redirect from `www.sobrevuela.cl` to `sobrevuela.cl`. Only needed if `tools/www.js` changes.
@@ -20,7 +20,7 @@ Create a folder with `index.html`, `main.js` and any `*.worker.js`. Put the file
 
 ## Home page
 
-`index.html` shows a still picture per flyover. On a computer, pointing at a panel plays a 12-second loop, which is only downloaded then. The pictures and loops are in `portada/data/web/`, not in Git. To make them again, run `pnpm view`, and in another terminal:
+`index.html` shows a still picture per flyover. On a computer, pointing at a panel plays a 12-second loop, which is only downloaded then. The pictures and loops are in `portada/data/web/`, not in Git. To make them again, run `pnpm run view`, and in another terminal:
 
 ```sh
 CHROMIUM=/path/to/chromium sh portada/media.sh
@@ -40,13 +40,13 @@ Each flyover then loads a lighter 3D scene: about 0.35 GB for Rapa Nui, 0.6 GB f
 
 If the lighter scene fails, or Safari closed the page on the last visit, the phone gets `portada/movil.js` in the place of `main.js`: a recorded vertical flight with the place names, and a button to try 3D again. `portada/lite.js` keeps this in `localStorage` under `3d-<page>`.
 
-`CHROMIUM=/path/to/chromium sh portada/movil.sh` records the flights from the real pages, with `pnpm view` running. Each page's `path.mjs` has a camera path for tall screens, used on any phone held upright and in these recordings. Record again after a visible change to a flyover.
+`CHROMIUM=/path/to/chromium sh portada/movil.sh` records the flights from the real pages, with `pnpm run view` running. Each page's `path.mjs` has a camera path for tall screens, used on any phone held upright and in these recordings. Record again after a visible change to a flyover.
 
-To try a page on a phone, run `HOST=0.0.0.0 pnpm view`. It prints this computer's addresses on the local network. Open one on a phone on the same Wi-Fi.
+To try a page on a phone, run `HOST=0.0.0.0 pnpm run view`. It prints this computer's addresses on the local network. Open one on a phone on the same Wi-Fi.
 
 ## Film
 
-`film/` makes a 45-second film of the whole site, horizontal (1920×1080) and vertical (1080×1920). The shots, captions and camera paths are in `film/clips.mjs`. `film/sound.py` makes the sound tracks from noise and sine waves: `viento` (wind and waves at Rapa Nui), `acorde` (a slow chord, no melody) and `acorde-viento` (both). It also makes `santiago`, the track of the Santiago film (`pnpm santiago:promo`). `sh film/mux.sh <track>` puts one on the films without recording the picture again, and `sh film/mux.sh none` takes the sound off. `film.sh` uses `SOUND=<track>`, by default `acorde-viento`. With `pnpm view` running:
+`film/` makes a 45-second film of the whole site, horizontal (1920×1080) and vertical (1080×1920). The shots, captions and camera paths are in `film/clips.mjs`. `film/sound.py` makes the sound tracks from noise and sine waves: `viento` (wind and waves at Rapa Nui), `acorde` (a slow chord, no melody) and `acorde-viento` (both). It also makes `santiago`, the track of the Santiago film (`pnpm santiago:promo`). `sh film/mux.sh <track>` puts one on the films without recording the picture again, and `sh film/mux.sh none` takes the sound off. `film.sh` uses `SOUND=<track>`, by default `acorde-viento`. With `pnpm run view` running:
 
 ```sh
 CHROMIUM=/path/to/chromium sh film/film.sh wide

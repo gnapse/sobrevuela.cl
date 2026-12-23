@@ -1,5 +1,5 @@
 #!/bin/sh
-# The film for the whole site, with sound (film/sound.py, chosen with SOUND=, see film/mux.sh), wide (1920 x 1080) and tall (1080 x 1920), 60 frames a second, into film/renders/. Needs pnpm view running and the data of every page.
+# The film for the whole site, with sound (film/sound.py, chosen with SOUND=, see film/mux.sh), wide (1920 x 1080) and tall (1080 x 1920), 60 frames a second, into film/renders/. Needs pnpm run view running and the data of every page.
 # About 15 GB of temporary frames for each format.   sh film/film.sh [wide|tall]
 set -e
 cd "$(dirname "$0")/.."

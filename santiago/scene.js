@@ -119,4 +119,4 @@ const resize=(w,h)=>{R.setSize(w,h,false);cam.aspect=w/h};
 // Terrain height anywhere, and whether hills hide a point from the camera
 const height=(x,z)=>field.near(x,z)??field.far(x,z)??0;
 const seen=(x,y,z)=>{const p=cam.position,d=Math.hypot(x-p.x,z-p.z),e=Math.max(.9,1-700/d);for(let i=1;i<=220;i++){const t=e*(i/220)**1.5;if(height(p.x+(x-p.x)*t,p.z+(z-p.z)*t)>p.y+(y-p.y)*t)return false}return true};
-return{R,S,height,seen,cam,shot,resize,ground,setSun,T};}
+return{R,S,height,seen,cam,shot,resize,ground,setSun,T,saturation:v=>{U.uSat.value=v}};}
