@@ -54,7 +54,8 @@ let metro=null,rail=false;$('metro').onclick=async()=>{const b=$('metro'),on=!ra
  rail=on;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label','Metro y trenes');$('legend').hidden=!on;metro.group.visible=on;s.saturation(on?.35:1.25);for(const o of on?[...SPOTS,...STREETS.flatMap(w=>w.tags)]:metro.stations)show(o,false);dirty=true};
 $('lab').onclick=()=>{const m=$('lab').getAttribute('aria-pressed')!=='true';$('lab').setAttribute('aria-pressed',m);$('labels').hidden=!m};
 playing(true);for(const i of['ui','cr','go'])$(i).hidden=false;$('load').className='off';window.view={go:p=>go(PLACES.find(q=>q.id===p)??p),get now(){return now},get busy(){return!!trip||flying}};
-const q=new s.T.Vector3(),labels=()=>{const put=[],boxes=[],top0=40,bar=$('go').firstChild.getBoundingClientRect(),under=(x,y,w)=>x-w/2<bar.right+6&&y<bar.bottom+30;for(const p of PLACES)if(p.el){q.copy(p.v).project(s.cam);const y=(1-q.y)/2*innerHeight-16,on=q.z<1&&Math.abs(q.x)<1.1&&q.y>-1.1&&y>top0&&!under((q.x+1)/2*innerWidth,y,p.w||120);p.el.style.visibility=on?'':'hidden';if(on)put.push([p,(q.x+1)/2*innerWidth,y])}
+const q=new s.T.Vector3(),labels=()=>{const put=[],boxes=[],top0=40,bar=$('go').firstChild.getBoundingClientRect(),under=(x,y,w)=>x-w/2<bar.right+6&&y<bar.bottom+30;// A place hides when a hill is in front of the point its label stands on
+ for(const p of PLACES)if(p.el){q.copy(p.v).project(s.cam);const y=(1-q.y)/2*innerHeight-16,on=q.z<1&&Math.abs(q.x)<1.1&&q.y>-1.1&&y>top0&&!under((q.x+1)/2*innerWidth,y,p.w||120)&&s.seen(p.v.x,p.v.y+(p.hill?60:0),p.v.z);show(p,on);if(on)put.push([p,(q.x+1)/2*innerWidth,y])}
  put.sort((a,b)=>b[2]-a[2]);put.forEach((l,i)=>{for(let j=0;j<i;j++)if(Math.abs(put[j][1]-l[1])<120&&Math.abs(put[j][2]-l[2])<28)l[2]=put[j][2]-28;l[0].el.style.transform=`translate(${l[1]}px,${l[2]}px) translate(-50%,-100%)`;boxes.push([l[1],l[2],l[0].w||=l[0].el.offsetWidth])});
  // Mountains and other names: only when no hill hides them, and never on top of another label
  for(const m of MARKS){q.copy(m.v).project(s.cam);const x=(q.x+1)/2*innerWidth,y=(1-q.y)/2*innerHeight-8,w=m.w||=m.el.offsetWidth;
@@ -63,7 +64,7 @@ const q=new s.T.Vector3(),labels=()=>{const put=[],boxes=[],top0=40,bar=$('go').
  (rail?stops:close)(boxes,(x,y,w)=>x>w/2+4&&x<innerWidth-w/2-4&&y>top0&&y<innerHeight-60&&!under(x,y,w))};
 // Stations: the ones with several lines first, then the nearest
 const stops=(boxes,free)=>{let left=Math.min(innerWidth,innerHeight)<600?9:28;const cam=s.cam.position;for(const p of metro.stations)p.k=p.v.distanceTo(cam)*(p.on?.8:1)*(p.lines>1?.45:1);
- for(const p of[...metro.stations].sort((a,b)=>a.k-b.k)){let on=false;if(left>0){q.copy(p.v).project(s.cam);const x=(q.x+1)/2*innerWidth,y=(1-q.y)/2*innerHeight-11;on=q.z<1&&free(x,y,p.w)&&!boxes.some(b=>Math.abs(b[0]-x)<(b[2]+p.w)/2+8&&Math.abs(b[1]-y)<30);if(on){left--;boxes.push([x,y,p.w]);p.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}show(p,on)}};
+ for(const p of[...metro.stations].sort((a,b)=>a.k-b.k)){let on=false;if(left>0){q.copy(p.v).project(s.cam);const x=(q.x+1)/2*innerWidth,y=(1-q.y)/2*innerHeight-11;on=q.z<1&&free(x,y,p.w)&&!boxes.some(b=>Math.abs(b[0]-x)<(b[2]+p.w)/2+8&&Math.abs(b[1]-y)<30)&&s.seen(p.v.x,p.v.y+15,p.v.z);if(on){left--;boxes.push([x,y,p.w]);p.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}}show(p,on)}};
 // Streets and the second level of places. What is on screen already goes first, so that names do not flicker
 const close=(boxes,free)=>{const cam=s.cam.position,W=innerWidth,H=innerHeight,small=Math.min(W,H)<600,near=now.d<300&&!flying?900:1e9,px=v=>[(v.x+1)/2*W,(1-v.y)/2*H];
  const hit=(x,y,w,h=26)=>boxes.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2+8&&Math.abs(b[1]-y)<Math.max(h,b[3]||34));

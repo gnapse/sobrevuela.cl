@@ -2,7 +2,7 @@
 // Views to visit, in the order of the menu. Thumbnails come from the same views: node thumbs.mjs
 // x east and z south of Costanera Center, in metres. h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance,
 // y: camera altitude above sea level, or up: camera height above the ground at the aim point. sun: direction and height of the sun if not the usual one, near: [how far around, closest zoom] for places drawn in enough detail.
-// label: always on the map, at that point. cat: group in the menu
+// label: on the map from any distance, at that point, unless a hill hides it. hill: the name is for the whole hill, so another of its summits does not hide it. cat: group in the menu
 export const CATS={vistas:'Vistas',centro:'Centro',iglesias:'Iglesias',verde:'Cerros y parques',barrios:'Barrios',cultura:'Cultura y deporte'};
 const AM=[110,30],SW=[248,20],PM=[325,42];
 export const PLACES=[
@@ -26,7 +26,7 @@ export const PLACES=[
  {id:'santodomingo',cat:'iglesias',name:'Iglesia de Santo Domingo',x:-4015,z:2170,h:14,a:50,d:130,up:80,f:36,sun:AM,near:[90,110]},
  {id:'lourdes',cat:'iglesias',name:'Basílica de Lourdes',x:-7304,z:2502,h:20,a:22,d:170,up:70,f:34,sun:SW,near:[120,110]},
  {id:'bahai',cat:'iglesias',name:'Templo Bahá’í',x:8937,z:6459,h:16,a:100,d:170,y:1035,f:32,morning:true,label:[8937,38,6459],near:[200,110]},
- {id:'cristobal',cat:'verde',name:'Cerro San Cristóbal',x:-1500,z:300,h:60,a:-72,d:4300,y:1650,f:30,label:[-2437,34,966]},
+ {id:'cristobal',cat:'verde',name:'Cerro San Cristóbal',x:-1500,z:300,h:60,a:-72,d:4300,y:1650,f:30,label:[-2437,34,966],hill:true},
  {id:'virgen',cat:'verde',name:'Virgen del San Cristóbal',x:-2437,z:966,h:17,a:-22,d:88,up:34,f:30,sun:SW,near:[70,66]},
  {id:'bicentenario',cat:'verde',name:'Parque Bicentenario',x:418,z:-1923,h:5,a:-150,d:1000,up:330,f:36},
  {id:'ohiggins',cat:'verde',name:'Parque O’Higgins',x:-4950,z:5350,h:5,a:-20,d:1500,y:960,f:36,label:[-4907,30,5331]},

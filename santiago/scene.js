@@ -42,7 +42,7 @@ const tex=async(n,srgb)=>{const o={imageOrientation:'flipY',premultiplyAlpha:'no
  const t=new T.Texture(im);t.flipY=false;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=Math.min(16,aniso);t.needsUpdate=true;t.onUpdate=()=>{im.close();t.onUpdate=null};return t};
 // Fine noise for the streets and yards: 3 m cells, repeated
 const grain=(()=>{const n=512,a=new Uint8Array(n*n);let v=7;for(let i=0;i<a.length;i++){v=Math.imul(v,1664525)+1013904223>>>0;a[i]=108+(v>>>16)%40}const t=new T.DataTexture(a,n,n,T.RedFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(16,aniso);t.needsUpdate=true;return t})();
-let ground;const field={};
+let ground;const field={},land=[];
 async function terrain(k,z,skip){const{rows,cols,e0,n0,step:st}=TM[k];field[k]=(x,y)=>{const c=(x-e0)/st,r=(n0+y)/st,i=Math.floor(r),j=Math.floor(c),a=c-j,b=r-i,q=i*cols+j;return i<0||j<0||i>=rows-1||j>=cols-1?null:(z[q]*(1-a)+z[q+1]*a)*(1-b)+(z[q+cols]*(1-a)+z[q+cols+1]*a)*b};
  // The mesh takes every k-th point: 2 on phones. Heights for the camera and the labels still use all of them
  const K=lite?2:1,R0=Math.floor((rows-1)/K)+1,C0=Math.floor((cols-1)/K)+1,p=new Float32Array(R0*C0*3),uv=new Float32Array(R0*C0*2),I=[];
@@ -53,7 +53,7 @@ async function terrain(k,z,skip){const{rows,cols,e0,n0,step:st}=TM[k];field[k]=(
  g.computeBoundingSphere();for(const n in g.attributes)g.attributes[n].onUpload(free);g.index.onUpload(free);
  const m=patch(new T.MeshLambertMaterial({map}),{f:'uniform sampler2D uNe,uNn;'+(nr?'uniform sampler2D uCity,uGrain;':''),nor:'vec3 tn;tn.x=texture2D(uNe,vMapUv).r*2.-1.;tn.y=texture2D(uNn,vMapUv).r*2.-1.;tn.z=sqrt(max(0.,1.-dot(tn.xy,tn.xy)));normal=normalize((viewMatrix*vec4(tn.x,tn.z,-tn.y,0.)).xyz);',
   col:nr?`vec2 cu=vec2((vW.x-(${CM.city[0]}.))/${CM.city[1]-CM.city[0]}.,(-vW.z-(${CM.city[2]}.))/${CM.city[3]-CM.city[2]}.);vec2 ed=smoothstep(vec2(0.),vec2(.03),cu)*smoothstep(vec2(0.),vec2(.03),1.-cu);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(uCity,cu).rgb*pow(texture2D(uGrain,vW.xz/1536.).r*1.9922,2.2),ed.x*ed.y);float gm=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,gm*vec3(1.12,1.,.72),.55*smoothstep(690.,850.,vW.y)*(1.-smoothstep(1500.,2000.,vW.y)));`:'',sat:'(1.-.75*smoothstep(900.,1500.,vW.y))'},ex);
- const o=new T.Mesh(g,m);o.receiveShadow=true;o.frustumCulled=false;S.add(o);if(nr)ground=(x,y)=>{const c=Math.round((x-e0)/st),r=Math.round((n0+y)/st);return r<0||c<0||r>=rows||c>=cols?600:z[r*cols+c]}}
+ const o=new T.Mesh(g,m);o.receiveShadow=true;o.frustumCulled=false;S.add(o);land.push(g);if(nr)ground=(x,y)=>{const c=Math.round((x-e0)/st),r=Math.round((n0+y)/st);return r<0||c<0||r>=rows||c>=cols?600:z[r*cols+c]}}
 const q=TM.near,nb=[q.e0,-q.n0,q.e0+(q.cols-1)*q.step,-q.n0+(q.rows-1)*q.step],inside=(x,y,m)=>x>nb[0]-m&&x<nb[2]+m&&y>nb[1]-m&&y<nb[3]+m;
 // Outlines go to workers, which return walls and roofs per map tile. Landmarks arrive as finished meshes
 const buildings=async()=>{const[{head,r},hero]=await Promise.all([file('buildings.bin'),file('heroes.bin')]),BT=head.tiles,sum=k=>BT.reduce((a,t)=>a+t[k],0),nb=sum(0),nr=sum(1),np=sum(2);
@@ -119,4 +119,4 @@ const resize=(w,h)=>{R.setSize(w,h,false);cam.aspect=w/h};
 // Terrain height anywhere, and whether hills hide a point from the camera
 const height=(x,z)=>field.near(x,z)??field.far(x,z)??0;
 const seen=(x,y,z)=>{const p=cam.position,d=Math.hypot(x-p.x,z-p.z),e=Math.max(.9,1-700/d);for(let i=1;i<=220;i++){const t=e*(i/220)**1.5;if(height(p.x+(x-p.x)*t,p.z+(z-p.z)*t)>p.y+(y-p.y)*t)return false}return true};
-return{R,S,height,seen,cam,shot,resize,ground,setSun,T,saturation:v=>{U.uSat.value=v}};}
+return{R,S,height,seen,cam,shot,resize,ground,setSun,T,land,saturation:v=>{U.uSat.value=v}};}
