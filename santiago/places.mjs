@@ -551,6 +551,7 @@ export const SPOTS = [
     ['Sanhattan', 238, -361],
     ['Barrio Las Lilas', 972, 1110],
     ['Nueva Las Condes', 3158, -1338],
+    ['Ciudad Empresarial', -1122, -2991],
     ['Barrio Suecia', -184, 320],
   ].map(spot(1, 'barrio')),
   // Districts and other large areas

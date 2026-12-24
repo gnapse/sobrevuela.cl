@@ -9,6 +9,7 @@
 | Name and height of Cerro Nancagua | [Andeshandbook](https://www.andeshandbook.org/montanismo/cerro/3435/nancagua) | Facts only | None |
 | Heights of six known towers | [Wikipedia](https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Chile) | Facts only | None |
 | Metro and train lines and stations | [DTPM timetable (GTFS)](https://www.dtpm.cl/index.php/gtfs-vigente), 14 November 2026 | Public data; no licence text checked | Directorio de Transporte Público Metropolitano (DTPM) |
+| Cable cars | [OpenStreetMap](https://www.openstreetmap.org/copyright), 23 December 2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors |
 | Metro lines that are not open yet | [OpenStreetMap](https://www.openstreetmap.org/copyright), 22 December 2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors |
 | Rendering | [three.js](https://threejs.org) | MIT | © three.js authors |
 
