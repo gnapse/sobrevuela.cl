@@ -134,9 +134,10 @@ ok = (i >= 0) & (i < H) & (j >= 0) & (j < W)
 bad = np.zeros(len(t), bool)
 bad[ok] = M[i[ok], j[ok]] > 0
 bad |= np.hypot(t[:, 0] + 2437, t[:, 2] - 966) < 26  # the clearing round the San Cristobal statue
-import landmarks
+import landmarks, river
 
 bad |= landmarks.bare(t[:, 0], -t[:, 2])
+bad |= contains_xy(river.outline().buffer(1), t[:, 0], -t[:, 2])
 bad |= contains_xy(park('Club Hípico de Santiago').buffer(-45), t[:, 0], -t[:, 2])  # a racecourse: grass, not forest
 t = t[~bad]
 S = 1500

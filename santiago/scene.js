@@ -2,6 +2,16 @@
 import * as T from 'three';
 import { unpack } from './unpack.js';
 const D = 'data/web/';
+// river.bin: one mesh, and for each ground mesh (whole, every second point) the squares to leave out (L) and what is left of them
+const openRiver = ({ head: h, r }) => {
+  const o = { X: r.diff(h.v, 3), Z: r.diff(h.v, 3), Y: r.diff(h.v, 3), A: r.raw(h.v, 1) };
+  o.C = [0, 1, 2].map(() => r.raw(h.v, 1));
+  o.S = r.diff(h.v, 3);
+  o.U = r.diff(h.v, 3);
+  o.I = new Uint32Array(r.diff(h.i, 3));
+  o.cut = h.cut.map(([l, v, i]) => ({ L: r.diff(l, 3), X: r.diff(v, 3), Z: r.diff(v, 3), I: r.diff(i, 3) }));
+  return o;
+};
 let FILM = globalThis.FILM; // FILM: slower, finer settings for rendered video
 // lite: for phones, which have far less graphics memory. Ground images at half size, terrain with half the points, smaller shadow and reflection maps
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
@@ -14,7 +24,10 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       ...['near', 'near_ne', 'near_nn', 'far', 'far_ne', 'far_nn', 'city'].map(n => n + sfx + '.avif'),
     ];
   const sizes = await (await fetch(D + 'index.json')).json(),
-    total = files.reduce((a, n) => a + sizes[n], 0),
+    // The river came later: data downloaded before it has no file, and the river stays flat
+    cutFile = sizes['river.bin'] ? 'river.bin' : null;
+  if (cutFile) files.push(cutFile);
+  const total = files.reduce((a, n) => a + sizes[n], 0),
     got = {};
   const get = async n => {
     const q = await fetch(D + n);
@@ -48,6 +61,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   R.shadowMap.autoUpdate = false;
   const heights = file('terrain.bin'),
     forest = file('trees.bin'),
+    channel = cutFile && file(cutFile).then(openRiver),
     TM = (await heights).head,
     CM = (await forest).head;
   const S = new T.Scene(),
@@ -216,7 +230,9 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   let ground;
   const field = {},
     land = [];
-  async function terrain(k, z, skip) {
+  // Height of the ground as drawn, on its triangles. Only for the near ground
+  let drape;
+  async function terrain(k, z, skip, cut) {
     const { rows, cols, e0, n0, step: st } = TM[k];
     field[k] = (x, y) => {
       const c = (x - e0) / st,
@@ -234,9 +250,11 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     const K = lite ? 2 : 1,
       R0 = Math.floor((rows - 1) / K) + 1,
       C0 = Math.floor((cols - 1) / K) + 1,
-      p = new Float32Array(R0 * C0 * 3),
-      uv = new Float32Array(R0 * C0 * 2),
+      NV = R0 * C0 + (cut ? cut.X.length : 0),
+      p = new Float32Array(NV * 3),
+      uv = new Float32Array(NV * 2),
       I = [];
+    let gone = 0;
     for (let r = 0, i = 0; r < R0; r++)
       for (let c = 0; c < C0; c++, i++) {
         const x = e0 + c * K * st,
@@ -246,13 +264,37 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
         p[i * 3 + 2] = y;
         uv[i * 2] = (c * K + 0.25) / cols;
         uv[i * 2 + 1] = 1 - (r * K + 0.25) / rows;
-        if (r < R0 - 1 && c < C0 - 1 && !(skip && skip(x, y, -400)))
+        if (cut && cut.L[gone] === i) gone++;
+        else if (r < R0 - 1 && c < C0 - 1 && !(skip && skip(x, y, -400)))
           I.push(i, i + C0, i + 1, i + 1, i + C0, i + C0 + 1);
       }
+    if (cut) {
+      const W = K * st;
+      drape = (x, y) => {
+        const u = (x - e0) / W,
+          v = (n0 + y) / W,
+          j = Math.min(C0 - 2, Math.floor(u)),
+          i = Math.min(R0 - 2, Math.floor(v)),
+          a = u - j,
+          b = v - i,
+          h = (r, c) => z[r * K * cols + c * K];
+        return a + b < 1
+          ? h(i, j) + a * (h(i, j + 1) - h(i, j)) + b * (h(i + 1, j) - h(i, j))
+          : h(i + 1, j + 1) + (1 - a) * (h(i + 1, j) - h(i + 1, j + 1)) + (1 - b) * (h(i, j + 1) - h(i + 1, j + 1));
+      };
+      // What is left of the squares along the river, after those of the grid
+      for (let i = 0, o = R0 * C0; i < cut.X.length; i++, o++) {
+        const x = e0 + cut.X[i] / 100,
+          y = cut.Z[i] / 100 - n0;
+        p.set([x, drape(x, y), y], o * 3);
+        uv.set([(cut.X[i] / 100 / st + 0.25) / cols, 1 - (cut.Z[i] / 100 / st + 0.25) / rows], o * 2);
+      }
+      for (const i of cut.I) I.push(R0 * C0 + i);
+    }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(p, 3));
     g.setAttribute('uv', new T.BufferAttribute(uv, 2));
-    g.setAttribute('normal', new T.BufferAttribute(new Int8Array(R0 * C0 * 3).fill(127), 3, true));
+    g.setAttribute('normal', new T.BufferAttribute(new Int8Array(NV * 3).fill(127), 3, true));
     g.setIndex(new T.BufferAttribute(new Uint32Array(I), 1));
     const nr = k == 'near',
       [map, ne, nn, city] = await Promise.all([tex(k, true), tex(k + '_ne'), tex(k + '_nn'), nr && tex('city', true)]),
@@ -415,6 +457,67 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       }
     });
   };
+  // The river: walls and banks, bed, water and bridges, made by river.py. s, t: metres along the river and across it, or up from the water on the walls
+  const river = ({ X, Y, Z, A, C, S: along, U, I }) => {
+    const n = X.length,
+      { e0, n0 } = TM.near,
+      P = new Float32Array(n * 3),
+      N = new Float32Array(n * 3),
+      Q = new Int8Array(n * 4),
+      B = new Uint8Array(n * 4),
+      F = new Float32Array(n * 2);
+    for (let i = 0; i < n; i++) {
+      const x = e0 + X[i] / 100,
+        z = Z[i] / 100 - n0;
+      P.set([x, Y[i] / 100 + (A[i] & 128 ? drape(x, z) : 0), z], i * 3);
+      B.set([C[0][i], C[1][i], C[2][i], (A[i] & 127) * 32], i * 4);
+      F.set([along[i] / 10, U[i] / 10], i * 2);
+    }
+    for (let k = 0; k < I.length; k += 3) {
+      const [a, b, c] = [I[k] * 3, I[k + 1] * 3, I[k + 2] * 3],
+        u = [0, 1, 2].map(j => P[b + j] - P[a + j]),
+        v = [0, 1, 2].map(j => P[c + j] - P[a + j]),
+        m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      for (const o of [a, b, c]) for (let j = 0; j < 3; j++) N[o + j] += m[j];
+    }
+    for (let i = 0; i < n; i++) {
+      const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1;
+      for (let j = 0; j < 3; j++) Q[i * 4 + j] = Math.round((N[i * 3 + j] / l) * 127);
+    }
+    const g = new T.BufferGeometry(),
+      at = (k, a, s, u) => g.setAttribute(k, new T.BufferAttribute(a, s, u).onUpload(free));
+    at('position', P, 3);
+    at('normal', Q, 4, true);
+    at('rc', B, 4, true);
+    at('fuv', F, 2);
+    g.setIndex(new T.BufferAttribute(I, 1).onUpload(free));
+    g.computeBoundingSphere();
+    const m = patch(new T.MeshLambertMaterial({ side: T.DoubleSide }), {
+      v: 'attribute vec4 rc;attribute vec2 fuv;varying vec4 vR;varying vec2 vF;',
+      vm: 'vR=rc;vF=fuv;',
+      f: `varying vec4 vR;varying vec2 vF;float h1(vec2 p){p=mod(p,vec2(991.,997.));return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}
+ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),f.x),f.y);return mix(.5,a,1.-smoothstep(.4,1.2,max(fwidth(p.x),fwidth(p.y))));}
+ float kd,wn,wf;`,
+      // 1 stone wall, 2 water, 3 gravel, 4 bank with plants, 5 path
+      col: `kd=floor(vR.a*7.97+.5);wn=0.;wf=0.;vec3 k=vR.rgb;
+ if(kd==1.){vec2 b=vec2(vF.x/1.3,vF.y/.62);b.x+=.5*mod(floor(b.y),2.);vec2 fw=fwidth(b),fb=abs(fract(b)-.5);float sharp=1.-smoothstep(.3,.9,max(fw.x,fw.y));
+  k*=1.+sharp*(.5*(h1(floor(b))-.5)-.35*smoothstep(.40,.48,max(fb.x,fb.y)));k*=.75+.5*vn(vec2(vF.x*.09,vF.y*.12));
+  k=mix(k,vec3(.05,.075,.028),smoothstep(.56,.70,vn(vec2(vF.x*.07,7.))+.09*(vF.y-3.)+.25*(vn(vF*.8)-.5)));k*=mix(.42,1.,smoothstep(-.4,4.2,vF.y));}
+ else if(kd==2.){vec2 q=vF;q.y+=1.6*(vn(q*vec2(.05,.11))-.5);float a=vn(q*vec2(.045,.42)),b=vn(q*vec2(.22,.85)+17.),c=vn(q*vec2(.8,1.9)+31.),e=vn(q*vec2(2.1,3.7)+5.);wn=a*.34+b*.28+c*.22+e*.16;wn=clamp((wn-.5)*1.5+.5,0.,1.);
+  float town=smoothstep(-5200.,-5000.,vW.x)*(1.-smoothstep(-50.,150.,vW.x)),d=mod(vF.x+3.*vn(vec2(vF.y*.25,floor(vF.x/62.))),62.);
+  wf=town*(exp(-d*.30)*.75*(.45+.9*c))+.62*smoothstep(.60,.92,wn);k*=.60+.34*wn;k=mix(k,vec3(.42,.38,.31),clamp(wf,0.,.7));}
+ else if(kd==3.)k*=.60+.55*vn(vW.xz*.16)+.45*vn(vW.xz*.9);
+ else if(kd==4.){float g=vn(vW.xz*.13)*.6+vn(vW.xz*.6)*.4;k=mix(vec3(.19,.155,.10),vec3(.055,.085,.028),smoothstep(.32,.62,g))*(.7+.6*vn(vW.xz*1.1));k*=mix(.6,1.,smoothstep(0.,3.,vF.y));}
+ else if(kd==5.)k*=.85+.3*vn(vW.xz*.5);
+ diffuseColor.rgb=k;`,
+      nor: `if(kd==2.){vec3 g=vec3(vn(vF*vec2(.5,1.2)+3.)-.5,3.2,vn(vF*vec2(.6,1.5)+40.)-.5);normal=normalize((viewMatrix*vec4(g,0.)).xyz);}`,
+      em: `if(kd==2.){vec3 V=normalize(cameraPosition-vW),n=normalize(vec3((wn-.5)*.30,1.,(vn(vF*vec2(.3,1.1)+9.)-.5)*.30));vec3 r=reflect(-V,n);r.y=abs(r.y);
+ float F=(.05+.5*pow(1.-max(dot(V,n),0.),5.))*(1.-.8*clamp(wf,0.,1.));vec3 e=min(skyc(r),vec3(1.2));outgoingLight=outgoingLight*(1.-F)+F*mix(vec3(dot(e,vec3(.3,.6,.1))),e,.45);}`,
+    });
+    const o = new T.Mesh(g, m);
+    o.castShadow = o.receiveShadow = true;
+    S.add(o);
+  };
   const tiles = [];
   const trees = async () => {
     const f = (await forest).r,
@@ -507,8 +610,15 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     const { r } = await heights,
       z = {};
     for (const k in TM) z[k] = r.grid(TM[k].rows, TM[k].cols, TM[k].unit);
-    const near = terrain('near', z.near);
-    await Promise.all([near, terrain('far', z.far, inside), buildings(), near.then(trees)]);
+    const cut = await channel,
+      near = terrain('near', z.near, null, cut?.cut[lite ? 1 : 0]);
+    await Promise.all([
+      near,
+      terrain('far', z.far, inside),
+      buildings(),
+      near.then(trees),
+      cut && near.then(() => river(cut)),
+    ]);
   }
   const sky = new T.Mesh(
     new T.SphereGeometry(110000, 64, 48),

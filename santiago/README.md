@@ -2,7 +2,7 @@
 
 A 3D view of Santiago, Chile: Costanera Center in front of the Andes, Cerro San Cristóbal and downtown. Built from open map data with three.js.
 
-- `pnpm run view`: open the page at http://localhost:5180/santiago/. It plays the flyover. The menu at the top left shows 44 places with pictures, and the labels on the map also fly there. The Vista menu at the top turns on the morning light, metro and train lines, the borders of the districts and the names. Once the metro is on, a second switch adds the lines that are not open yet. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
+- `pnpm run view`: open the page at http://localhost:5180/santiago/. It plays the flyover. The menu at the top left shows 45 places with pictures, and the labels on the map also fly there. The Vista menu at the top turns on the morning light, metro and train lines, the borders of the districts and the names. Once the metro is on, a second switch adds the lines that are not open yet. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
 - `CHROMIUM=/path/to/chrome pnpm santiago:video`: render `renders/santiago-from-the-sky.mp4`. Needs ffmpeg.
 
 - `CHROMIUM=/path/to/chrome pnpm santiago:promo`: render `renders/santiago-promo.mp4`, a 52-second flight past the main landmarks. The route is in `promo.mjs`. Takes about 9 minutes on an M4 Pro.
@@ -20,7 +20,7 @@ Only needed to change the scene itself. To run the page, `pnpm data:get` is enou
 
 ```sh
 uv venv .venv && uv pip install -r requirements.txt && pnpm install
-cd santiago && for s in fetch heights calib ground prep_ground prep_buildings prep_city pack streets metro metro_future teleferico comunas; do ../.venv/bin/python $s.py || break; done
+cd santiago && for s in fetch heights calib ground prep_ground prep_buildings prep_city pack river streets metro metro_future teleferico comunas; do ../.venv/bin/python $s.py || break; done
 ```
 
 Then make the pictures of the menu, from the repository root: `CHROMIUM=/path/to/chrome node tools/thumbs.mjs santiago`. Run it again after a change to the scene, or with an id (`node tools/thumbs.mjs santiago virgen`) after a change to one view. The views are in `PLACES` in `places.mjs`.
@@ -41,6 +41,13 @@ Phones get the same scene with less graphics memory: about 0.75 GB instead of 3 
 - **Real:** terrain (no height exaggeration), snow cover on 25 August 2025, building footprints, streets, the river.
 - **Estimated:** most building heights. The order is: known towers, OSM height, OSM floors, then Google Open Buildings 2.5D corrected against the tagged buildings. The average error on held-back buildings is about 3 m, but untagged towers above about 70 m come out too low.
 - **Modelled by hand from photos** (`landmarks.py`): Torre Entel, Torre Telefónica, La Moneda (both fronts, sides, courtyards and roofs) with its square, flags and fountains, Estadio Nacional, the Bahá’í Temple, the masts on San Cristóbal. In `churches.py`: the statue on San Cristóbal, the Cathedral, Sacramentinos, San Francisco, Santo Domingo and Basílica de Lourdes. In `civic.py`: the Palacio de Bellas Artes, with both museums, and Terraza Neptuno at the foot of Cerro Santa Lucía. In `heritage.py`: the Biblioteca Nacional, Estación Central and the Museo Nacional de Historia Natural. In `centro.py`: the Ex Congreso Nacional, the Palacio de Tribunales, the Mercado Central and Estación Mapocho. The outlines of these buildings are mapped. Except for the Cathedral towers and the hall of Estación Central (21 m, from Memoria Chilena), the heights are estimated from photos, and so is the direction the statue faces. Their positions, and the heights of the two towers, come from the map data.
+- **The Mapocho** (`river.py`): the ground is cut open along the river, for about 28 km.
+  - Mapped: the outline of the water and the place and length of every bridge. In the centre and Providencia the walls stand on that outline.
+  - Reported, not surveyed: the walled channel is 5 m deep (an engineer quoted by Emol, 27 September 2026). The water stands about there everywhere between Autopista Central and the Canal San Carlos.
+  - Estimated: beyond that stretch, the depth (3.8 m) and the sloping banks, up to 14 m past the water. The width of bridges without a mapped outline (from their lanes), their thickness, rails, arching and piers. The path beside the water stands 1.2 m above it, from photos.
+  - Modelled by hand from photos, with estimated heights: Los Carros, both Purísima bridges, Vicente Huidobro (the theatre), Arzobispo and Racamalac (the Condell footbridge).
+  - Invented: the stones, the plants on the walls, the ripples, and a low step in the water every 62 m. Steps like these exist, but their places are not mapped.
+  - Long viaducts, such as Centenario and General Velásquez, are drawn at street level and only over the river.
 - **Metro and trains** (`metro.js`): lines and stations from the public timetable, downloaded only when asked for. Lines are drawn over the city, because the data has no depths. Each station dot is moved onto its line, 83 m at most.
 - **Future metro lines** (`metro_future.py`): lines 7, 8 and 9 and both extensions of line 6, dashed. Tracks and stations are drawn by OpenStreetMap volunteers, and can change until the lines are built. The opening years come from the press, checked on 22 December 2026: line 7 after the 14-month delay that Metro announced on 21 December 2026. The year for Isidora Goyenechea (2028) is from before that delay, so it is probably late too. Lines A and 10 and the longer extensions of lines 6 and 7 are left out: they are only plans.
 - **Cable cars** (`teleferico.py`): Bicentenario (Tobalaba to Ciudad Empresarial in Huechuraba), Pío Nono and the old one in Parquemet, with the metro. Cables, towers and stations from OpenStreetMap. The cable hangs 22 m above the ground at each tower and runs straight between them, without the sag. Bicentenario shows with the open lines, with 2027 on its stations: it was in test runs from 10 November 2026, and opens to the public in January or February 2027 (checked on 23 December 2026). Remove the year in `LINES` once it opens. The colour is not an official one.
