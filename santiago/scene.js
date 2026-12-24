@@ -21,7 +21,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       'trees.bin',
       'buildings.bin',
       'heroes.bin',
-      ...['near', 'near_ne', 'near_nn', 'far', 'far_ne', 'far_nn', 'city'].map(n => n + sfx + '.avif'),
+      ...['near', 'near_ne', 'near_nn', 'far', 'far_ne', 'far_nn', 'city', 'roads'].map(n => n + sfx + '.avif'),
     ];
   const sizes = await (await fetch(D + 'index.json')).json(),
     // The river came later: data downloaded before it has no file, and the river stays flat
@@ -180,7 +180,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   };
   const aniso = R.capabilities.getMaxAnisotropy(),
     most = R.capabilities.maxTextureSize;
-  const tex = async (n, srgb) => {
+  const tex = async (n, srgb, format) => {
     const o = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' },
       b = await get(n + sfx + '.avif');
     let im = await createImageBitmap(b, o);
@@ -197,6 +197,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       });
     }
     const t = new T.Texture(im);
+    if (format) t.format = format; // one or two channels instead of four
     t.flipY = false;
     t.generateMipmaps = true;
     t.minFilter = T.LinearMipmapLinearFilter;
@@ -297,10 +298,17 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     g.setAttribute('normal', new T.BufferAttribute(new Int8Array(NV * 3).fill(127), 3, true));
     g.setIndex(new T.BufferAttribute(new Uint32Array(I), 1));
     const nr = k == 'near',
-      [map, ne, nn, city] = await Promise.all([tex(k, true), tex(k + '_ne'), tex(k + '_nn'), nr && tex('city', true)]),
+      [map, ne, nn, city, roads] = await Promise.all([
+        tex(k, true),
+        tex(k + '_ne', false, T.RedFormat),
+        tex(k + '_nn', false, T.RedFormat),
+        nr && tex('city', true),
+        nr && tex('roads', false, T.RGFormat),
+      ]),
       ex = { uNe: { value: ne }, uNn: { value: nn } };
     if (nr) {
       ex.uCity = { value: city };
+      ex.uRoad = { value: roads };
       ex.uGrain = { value: grain };
     }
     g.computeBoundingSphere();
@@ -309,10 +317,16 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     const m = patch(
       new T.MeshLambertMaterial({ map }),
       {
-        f: 'uniform sampler2D uNe,uNn;' + (nr ? 'uniform sampler2D uCity,uGrain;' : ''),
+        f: 'uniform sampler2D uNe,uNn;' + (nr ? 'uniform sampler2D uCity,uGrain,uRoad;' : ''),
         nor: 'vec3 tn;tn.x=texture2D(uNe,vMapUv).r*2.-1.;tn.y=texture2D(uNn,vMapUv).r*2.-1.;tn.z=sqrt(max(0.,1.-dot(tn.xy,tn.xy)));normal=normalize((viewMatrix*vec4(tn.x,tn.z,-tn.y,0.)).xyz);',
         col: nr
-          ? `vec2 cu=vec2((vW.x-(${CM.city[0]}.))/${CM.city[1] - CM.city[0]}.,(-vW.z-(${CM.city[2]}.))/${CM.city[3] - CM.city[2]}.);vec2 ed=smoothstep(vec2(0.),vec2(.03),cu)*smoothstep(vec2(0.),vec2(.03),1.-cu);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(uCity,cu).rgb*pow(texture2D(uGrain,vW.xz/1536.).r*1.9922,2.2),ed.x*ed.y);float gm=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,gm*vec3(1.12,1.,.72),.55*smoothstep(690.,850.,vW.y)*(1.-smoothstep(1500.,2000.,vW.y)));`
+          ? `vec2 cu=vec2((vW.x-(${CM.city[0]}.))/${CM.city[1] - CM.city[0]}.,(-vW.z-(${CM.city[2]}.))/${CM.city[3] - CM.city[2]}.);vec2 ed=smoothstep(vec2(0.),vec2(.03),cu)*smoothstep(vec2(0.),vec2(.03),1.-cu);
+ vec3 cg=texture2D(uCity,cu).rgb;
+ // Metres to the edge of the roadway and of the pavement (prep_roads.py), and the metres one pixel covers
+ vec2 rw=texture2D(uRoad,cu).rg*14.-6.;float px=max(length(dFdx(vW.xz)),length(dFdy(vW.xz)));vec2 sw=max(vec2(.3),min(fwidth(rw)*.8,vec2(5.))+px*.12);
+ vec2 on=clamp(.5-rw/sw,0.,1.);cg=mix(cg,vec3(.27,.25,.225),on.y);cg=mix(cg,mix(vec3(.082,.081,.084),vec3(.062,.063,.069),smoothstep(-2.8,-4.2,rw.x)),on.x);
+ ${lite ? '' : 'cg=mix(cg,vec3(.42),(1.-smoothstep(.07,.07+sw.x*.5,abs(rw.x+3.4)))*.6*(1.-smoothstep(.25,.9,px)));' /* lanes: too coarse on phones */}
+ diffuseColor.rgb=mix(diffuseColor.rgb,cg*pow(texture2D(uGrain,vW.xz/1536.).r*1.9922,2.2),ed.x*ed.y);float gm=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,gm*vec3(1.12,1.,.72),.55*smoothstep(690.,850.,vW.y)*(1.-smoothstep(1500.,2000.,vW.y)));`
           : '',
         sat: '(1.-.75*smoothstep(900.,1500.,vW.y))',
       },

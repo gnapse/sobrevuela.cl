@@ -1,4 +1,4 @@
-"""City ground texture at 2 m: Sentinel-2 base, OSM streets, river and pools. Also drops trees that stand on them."""
+"""City ground texture at 2 m: Sentinel-2 base, river and pools. Also drops trees that stand on them or on streets. The streets themselves come from prep_roads.py."""
 
 import numpy as np, duckdb, json
 from PIL import Image, ImageDraw, ImageFilter
@@ -6,6 +6,7 @@ from shapely import contains_xy, from_wkb, transform as sht
 from pyproj import Transformer
 from ground import G
 from park import park
+from prep_roads import WD
 
 Image.MAX_IMAGE_PIXELS = None
 C = (350602, 6301337)
@@ -64,40 +65,22 @@ for (c, name), g in load("select class,name,ST_AsWKB(geom) from 'data/overture/w
         elif p.geom_type == 'LineString' and c in ('river', 'canal'):
             if c == 'canal':
                 d.line(px(p.coords), (128, 108, 84), 5)
-WD = dict(
-    motorway=15,
-    trunk=14,
-    primary=13,
-    secondary=11,
-    tertiary=9.5,
-    residential=7.5,
-    unclassified=7.5,
-    living_street=6,
-    unknown=5,
-    service=4.5,
-    pedestrian=5,
-)
 R = [
     (c, g)
     for (c, f), g in load("select class,flags,ST_AsWKB(geom) from 'data/overture/roads.parquet'")
     if not (f and 'is_tunnel' in f) and c in WD
 ]
-R.sort(key=lambda a: WD[a[0]])
 
 
-def draw(g, w, col, D=d):
+def draw(g, w, col, D=md):
     for p in flat(g):
         e = px(p.coords)
         D.line(e, col, int(round(w)), joint='curve')
 
 
 for c, g in R:
-    if c not in ('service', 'motorway'):
-        draw(g, WD[c] + 5, (158, 152, 141))
-for c, g in R:
-    draw(g, WD[c], (120, 110, 98) if c == 'pedestrian' else (66, 67, 72) if WD[c] > 9 else (80, 79, 81))
     if WD[c] > 7:
-        draw(g, WD[c], 255, md)
+        draw(g, WD[c], 255)
 for g in [
     g
     for _, g in load(
@@ -108,8 +91,7 @@ for g in [
         k = g.intersection(PK)
         for p in flat(k):
             if p.geom_type == 'LineString':
-                draw(p, 3, (176, 160, 132))
-                draw(p, 3, 255, md)
+                draw(p, 3, 255)
 for g in [
     g
     for _, g in load(
@@ -119,9 +101,6 @@ for g in [
     if PK.intersects(g):
         for p in flat(g):
             md.polygon(px(p.buffer(3).exterior.coords), 255)
-for c, g in R:
-    if WD[c] >= 11:
-        draw(g, 1, (168, 166, 158))
 a = np.asarray(base.resize((W // 2, H // 2), Image.BOX)).astype('f4')  # the page adds fine noise
 m = a.mean(2, keepdims=True)
 a = (m + (a - m) * 1.15).clip(0, 255)

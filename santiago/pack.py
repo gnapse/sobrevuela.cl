@@ -81,7 +81,6 @@ def ground():
             *e.map(
                 img,
                 [
-                    ('city', None, 70),
                     ('near', None, 80),
                     ('far', None, 80),
                     ('near_n', 0, 88),
@@ -91,6 +90,7 @@ def ground():
                 ],
             )
         )
+    city()
     trees()
     phones()
 
@@ -117,6 +117,36 @@ def trees():
     )
 
 
+def city():
+    """The ground of the city without streets, at 3 m (4.8 m on phones), and the distances to the streets, at 2 m (4 m on phones)."""
+    from concurrent.futures import ThreadPoolExecutor
+    from PIL import Image
+
+    Image.MAX_IMAGE_PIXELS = None
+
+    def img(a):
+        src, out, size, q = a
+        im = Image.open(f'data/scene/{src}.png').convert('RGB')
+        if size:
+            im = im.resize(size, Image.LANCZOS)
+        im.save(f'{WEB}{out}.avif', quality=q, speed=5, subsampling='4:4:4')
+        return out, im.size, os.path.getsize(f'{WEB}{out}.avif')
+
+    with ThreadPoolExecutor(4) as e:
+        print(
+            *e.map(
+                img,
+                [
+                    ('city', 'city', (8000, 6833), 70),
+                    ('city', 'city-m', (5000, 4271), 70),
+                    ('roads', 'roads', None, 60),
+                    ('roads-m', 'roads-m', None, 70),
+                ],
+            )
+        )
+    manifest()
+
+
 def phones():
     """Half-size copies of the ground images for phones, which have less graphics memory: name-m.avif"""
     from concurrent.futures import ThreadPoolExecutor
@@ -140,7 +170,6 @@ def phones():
             *e.map(
                 img,
                 [
-                    ('city', None, 70),
                     ('near', None, 80),
                     ('far', None, 80),
                     ('near_n', 0, 88),
