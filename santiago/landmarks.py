@@ -1,9 +1,9 @@
-"""Landmarks modelled by hand from photos: Torre Entel, Torre Telefonica, La Moneda, Estadio Nacional, the Bahai Temple and masts. The churches and the San Cristobal statue are in churches.py, the Palacio de Bellas Artes and Terraza Neptuno in civic.py.
+"""Landmarks modelled by hand from photos: Torre Entel, Torre Telefonica, La Moneda, Estadio Nacional, the Bahai Temple and masts. The churches and the San Cristobal statue are in churches.py, the Palacio de Bellas Artes and Terraza Neptuno in civic.py, the Biblioteca Nacional, Estación Central and the Museo de Historia Natural in heritage.py.
 Coordinates are metres east and north of Costanera Center."""
 
-import numpy as np, churches, civic
+import numpy as np, churches, civic, heritage
 
-HIGH = churches.TOPS + civic.TOPS  # east, north, radius, height: for the camera and the labels
+HIGH = churches.TOPS + civic.TOPS + heritage.TOPS  # east, north, radius, height: for the camera and the labels
 TEL = 'f3046704-1f49-480a-942c-695670cbcdc2'
 MON = '574b185f-4272-46be-b263-9c7f60d1cfff'
 NAC = '604f7f03-bc39-4439-8b20-e394bb7a02e6'
@@ -32,7 +32,7 @@ def replaces(r, part, g, x, y):
     """True if the mapped shape must be left out because build() draws it."""
     if part and r[0] == TEL and (r[2] or 0) >= 100:
         return True
-    if r[0] in (MON, NAC, BAH) or r[0] in churches.IDS | civic.IDS:
+    if r[0] in (MON, NAC, BAH) or r[0] in churches.IDS | civic.IDS | heritage.IDS:
         return True
     return np.hypot(x - ENTEL[0], y - ENTEL[1]) < 14 and g.area < 900
 
@@ -921,6 +921,7 @@ def build(zat):
     bahai(m, zat(8937, -6459) + 0.2)
     churches.build(m, zat)
     civic.build(m, zat)
+    heritage.build(m, zat)
     for lo, la, h in ((-70.63139, -33.42139, 56), (-70.62977, -33.42029, 56), (-70.63042, -33.42068, 50)):
         a, b = P(lo, la)
         m.mast(a, b, zat(a, b) - 2, zat(a, b) + h, 6, 1.6, [(0.62, 0.10, 0.06), (0.72, 0.70, 0.68)], 5, 0.4)
