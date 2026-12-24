@@ -250,6 +250,20 @@ export const PLACES = [
     near: [90, 110],
   },
   {
+    id: 'merced',
+    cat: 'iglesias',
+    name: 'Basílica de la Merced',
+    x: -3680,
+    z: 2422,
+    h: 14,
+    a: -132,
+    d: 72,
+    up: 78,
+    f: 40,
+    sun: PM,
+    near: [100, 70],
+  },
+  {
     id: 'lourdes',
     cat: 'iglesias',
     name: 'Basílica de Lourdes',
@@ -424,6 +438,14 @@ export const PLACES = [
   },
   { id: 'dominicos', cat: 'cultura', name: 'Los Dominicos', x: 6060, z: -1089, h: 5, a: -70, d: 520, up: 230, f: 36 },
 ];
+// Where the camera may also come close, without a view in the menu: [x, z, how far around, closest zoom]
+export const CLOSE = [
+  [-4063, 3110, 90, 100], // Casa Central of the Universidad de Chile
+  [-3142, 2705, 110, 110], // Casa Central of the Universidad Católica
+  [-3750, 2735, 90, 95], // Teatro Municipal
+  [-4110, 2965, 90, 95], // Bolsa de Comercio and Club de la Unión
+  [-2690, 1955, 100, 100], // Universidad San Sebastián
+];
 // Names shown on the map only. Lower rank wins when two names collide; far: hide beyond this distance in metres.
 // Peaks from Overture Maps (OpenStreetMap), Cerro Nancagua from andeshandbook.org, moved to the highest point of the terrain nearby.
 export const MARKS = [
@@ -520,8 +542,8 @@ export const SPOTS = [
     ['Palacio de Tribunales', -4260, 2534],
     ['Museo de Arte Precolombino', -4182, 2504],
     ['Bolsa de Comercio', -4118, 2926],
+    ['Club de la Unión', -4098, 3008],
     ['Casa Central U. de Chile', -4059, 3128],
-    ['Basílica de la Merced', -3659, 2418],
     ['Tirso de Molina', -4033, 1717],
     ['Parque San Borja', -2811, 2658],
     ['Palacio Pereira', -4745, 2640],

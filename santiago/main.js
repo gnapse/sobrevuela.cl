@@ -2,7 +2,7 @@ import { createScene } from './scene.js';
 import { lite, guard, fail, touchHelp } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
 import { path } from './path.mjs';
-import { PLACES, CATS, MARKS, SPOTS } from './places.mjs';
+import { PLACES, CLOSE, CATS, MARKS, SPOTS } from './places.mjs';
 import { unpack } from './unpack.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
@@ -34,6 +34,8 @@ try {
   $('load').textContent = 'No se pudo cargar la escena: ' + e.message;
   throw e;
 }
+// Where the camera may come close: x, z, how far around, closest zoom
+const NEARBY = [...PLACES.filter(p => p.near).map(p => [p.x, p.z, ...p.near]), ...CLOSE];
 const tall = () => innerHeight > innerWidth,
   clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
   RAD = Math.PI / 180,
@@ -43,7 +45,7 @@ const over = (x, z) => {
   let m = s.ground(x, z);
   const c = Math.floor((x + 14000) / 20),
     r = Math.floor((14000 - z) / 20);
-  const k = PLACES.some(p => p.near && Math.hypot(x - p.x, z - p.z) < p.near[0] + p.near[1]) ? 1 : 2;
+  const k = NEARBY.some(n => Math.hypot(x - n[0], z - n[1]) < n[2] + n[3]) ? 1 : 2;
   for (let i = -k; i <= k; i++)
     for (let j = -k; j <= k; j++)
       if (r + i >= 0 && r + i < 1320 && c + j >= 0 && c + j < 1200) m = Math.max(m, top[(r + i) * 1200 + c + j]);
@@ -63,7 +65,7 @@ const SOUTH = 12400,
   lim = o => {
     o.x = clamp(o.x, -9500, 9400);
     o.z = clamp(o.z, -3500, SOUTH);
-    o.d = clamp(o.d, PLACES.find(p => p.near && Math.hypot(o.x - p.x, o.z - p.z) < p.near[0])?.near[1] ?? 300, 7000);
+    o.d = clamp(o.d, NEARBY.find(n => Math.hypot(o.x - n[0], o.z - n[1]) < n[2])?.[3] ?? 300, 7000);
     const [ex, , ez] = eye(o);
     o.y = clamp(
       o.y,
