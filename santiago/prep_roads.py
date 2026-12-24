@@ -11,7 +11,7 @@ X0, X1, Y0, Y1 = -13500, 10500, -14000, 6500
 RES = 2
 LOW, SPAN = -6, 14  # metres: the byte 0, and from 0 to 255
 WALK = 2.5
-# Widths by class, estimated: the map has only centre lines
+# Widths by class, for prep_city.py. Here the width comes from the lanes (lanes.py)
 WD = {
     'motorway': 15,
     'trunk': 14,
@@ -25,13 +25,13 @@ WD = {
     'service': 4.5,
     'pedestrian': 5,
 }
-NARROW = -2.8  # streets under 11 m never go below this, so that the page can tell which ones have lanes
 
 
 def segments():
     """x0, y0, x1, y1, half width of the roadway (or 0) and of the roadway with its pavements (or 0)."""
     import duckdb
     from pyproj import Transformer
+    from lanes import load
     from park import park
 
     T = Transformer.from_crs(4326, 32719, always_xy=True).transform
@@ -43,21 +43,21 @@ def segments():
     )
     PK = park()
     S = []
-    for (c, f, _), g in zip(rows, geo):
-        if c in ('footway', 'path', 'cycleway', 'track'):
-            if not PK.intersects(g):
-                continue
-            g, w = g.intersection(PK), (0, 1.5)
-        elif c not in WD or (f and 'is_tunnel' in f):
-            continue
-        elif c == 'pedestrian':
-            w = (0, WD[c] / 2)
-        else:
-            w = (WD[c] / 2, 0 if c in ('service', 'motorway') else WD[c] / 2 + WALK)
+
+    def add(g, w):
         for p in getattr(g, 'geoms', [g]):
             if p.geom_type == 'LineString':
                 a = np.asarray(p.segmentize(60).coords)[:, :2]
                 S.append(np.column_stack([a[:-1], a[1:], np.full((len(a) - 1, 2), w)]))
+
+    for (c, f, _), g in zip(rows, geo):
+        if c in ('footway', 'path', 'cycleway', 'track'):
+            if PK.intersects(g):
+                add(g.intersection(PK), (0, 1.5))
+        elif c == 'pedestrian' and not (f and 'is_tunnel' in f):
+            add(g, (0, WD[c] / 2))
+    for w in load()[0].values():
+        add(w.g, (w.half, w.half + WALK if w.walk else 0))
     return np.concatenate(S)
 
 
@@ -82,7 +82,7 @@ def strip(a):
         d = np.hypot(x - t * dx, y - t * dy)
         if h:
             v = D[0, i0 - r0 : i1 - r0, j0:j1]
-            np.minimum(v, d - h if h >= 5.5 else np.maximum(d - h, NARROW), out=v)
+            np.minimum(v, d - h, out=v)
         if k:
             v = D[1, i0 - r0 : i1 - r0, j0:j1]
             np.minimum(v, d - k, out=v)

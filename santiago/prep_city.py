@@ -6,7 +6,6 @@ from shapely import contains_xy, from_wkb, transform as sht
 from pyproj import Transformer
 from ground import G
 from park import park
-from prep_roads import WD
 
 Image.MAX_IMAGE_PIXELS = None
 C = (350602, 6301337)
@@ -65,11 +64,6 @@ for (c, name), g in load("select class,name,ST_AsWKB(geom) from 'data/overture/w
         elif p.geom_type == 'LineString' and c in ('river', 'canal'):
             if c == 'canal':
                 d.line(px(p.coords), (128, 108, 84), 5)
-R = [
-    (c, g)
-    for (c, f), g in load("select class,flags,ST_AsWKB(geom) from 'data/overture/roads.parquet'")
-    if not (f and 'is_tunnel' in f) and c in WD
-]
 
 
 def draw(g, w, col, D=md):
@@ -78,9 +72,6 @@ def draw(g, w, col, D=md):
         D.line(e, col, int(round(w)), joint='curve')
 
 
-for c, g in R:
-    if WD[c] > 7:
-        draw(g, WD[c], 255)
 for g in [
     g
     for _, g in load(
@@ -112,6 +103,8 @@ j = (t[:, 0] - X0).astype(int)
 ok = (i >= 0) & (i < H) & (j >= 0) & (j < W)
 bad = np.zeros(len(t), bool)
 bad[ok] = M[i[ok], j[ok]] > 0
+street = np.asarray(Image.open('data/scene/roads.png'))[..., 0]  # from prep_roads.py: 109 is the edge of the roadway
+bad[ok] |= street[i[ok] // 2, j[ok] // 2] < 109
 bad |= np.hypot(t[:, 0] + 2437, t[:, 2] - 966) < 26  # the clearing round the San Cristobal statue
 import baquedano, landmarks, river
 
@@ -129,4 +122,4 @@ t.tofile('data/scene/trees.bin')
 json.dump(
     dict(city=[X0, X1, Y0, Y1], trees=[[int(a), int(b)] for a, b in zip(st, ct)]), open('data/scene/city.json', 'w')
 )
-print('roads', len(R), 'trees', len(t), 'tiles', len(u))
+print('trees', len(t), 'tiles', len(u))

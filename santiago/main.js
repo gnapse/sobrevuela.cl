@@ -704,7 +704,7 @@ t0 = performance.now();
       now[i] += d * k;
       m += Math.abs(d) * (i == 'a' ? 1000 : 1);
     }
-    if (m > 0.2 || dirty) {
+    if (m > 0.2 || dirty || s.lanes?.fresh()) {
       draw(now);
       dirty = false;
     }

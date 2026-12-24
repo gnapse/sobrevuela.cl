@@ -19,7 +19,11 @@ def write(name, head, parts):
 def manifest():
     """File sizes, for the loading bar."""
     json.dump(
-        {f: os.path.getsize(WEB + f) for f in sorted(os.listdir(WEB)) if f != 'index.json' and f[0] != '.'},
+        {
+            f: os.path.getsize(WEB + f)
+            for f in sorted(os.listdir(WEB))
+            if f != 'index.json' and f[0] != '.' and os.path.isfile(WEB + f)
+        },
         open(WEB + 'index.json', 'w'),
     )
 

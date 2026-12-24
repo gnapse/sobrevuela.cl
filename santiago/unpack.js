@@ -1,10 +1,14 @@
 // Reads the files written by pack.py
-export const unpack = async blob => {
+export const unpackRaw = async blob => {
   let b = new Uint8Array(await blob.arrayBuffer());
   // Some servers undo the gzip themselves
   if (b[0] === 31 && b[1] === 139)
     b = new Uint8Array(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-  const n = new DataView(b.buffer).getUint32(0, true);
+  return b;
+};
+export const unpack = async blob => {
+  const b = await unpackRaw(blob),
+    n = new DataView(b.buffer).getUint32(0, true);
   return { head: JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), r: reader(b, 4 + n) };
 };
 const un = v => (v >>> 1) ^ -(v & 1);

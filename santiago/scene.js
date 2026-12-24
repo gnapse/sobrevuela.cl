@@ -1,5 +1,6 @@
 // Santiago scene. Metres from Costanera Center: x east, y altitude above sea level, z south.
 import * as T from 'three';
+import { createLanes } from './lanes.js';
 import { unpack } from './unpack.js';
 const D = 'data/web/';
 // river.bin: one mesh, and for each ground mesh (whole, every second point) the squares to leave out (L) and what is left of them
@@ -228,6 +229,12 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     t.needsUpdate = true;
     return t;
   })();
+  const lanes = await createLanes(R, { lite }),
+    PAINT = lanes
+      ? `uniform sampler2D uPaint,uPaint4;uniform vec3 uAt,uAt4;
+ float paint(vec2 p){vec2 a=(p-uAt.xy)/uAt.z,b=(p-uAt4.xy)/uAt4.z;float i=smoothstep(.5,.46,max(abs(a.x),abs(a.y))),j=smoothstep(.5,.4,max(abs(b.x),abs(b.y)));
+ float m=texture2D(uPaint,a+.5).r,n=texture2D(uPaint4,b+.5).r;return mix(n*j,m,i);}`
+      : 'float paint(vec2 p){return 0.;}';
   let ground;
   const field = {},
     land = [];
@@ -309,6 +316,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     if (nr) {
       ex.uCity = { value: city };
       ex.uRoad = { value: roads };
+      Object.assign(ex, lanes?.U);
       ex.uGrain = { value: grain };
     }
     g.computeBoundingSphere();
@@ -317,7 +325,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     const m = patch(
       new T.MeshLambertMaterial({ map }),
       {
-        f: 'uniform sampler2D uNe,uNn;' + (nr ? 'uniform sampler2D uCity,uGrain,uRoad;' : ''),
+        f: 'uniform sampler2D uNe,uNn;' + (nr ? 'uniform sampler2D uCity,uGrain,uRoad;' + PAINT : ''),
         nor: 'vec3 tn;tn.x=texture2D(uNe,vMapUv).r*2.-1.;tn.y=texture2D(uNn,vMapUv).r*2.-1.;tn.z=sqrt(max(0.,1.-dot(tn.xy,tn.xy)));normal=normalize((viewMatrix*vec4(tn.x,tn.z,-tn.y,0.)).xyz);',
         col: nr
           ? `vec2 cu=vec2((vW.x-(${CM.city[0]}.))/${CM.city[1] - CM.city[0]}.,(-vW.z-(${CM.city[2]}.))/${CM.city[3] - CM.city[2]}.);vec2 ed=smoothstep(vec2(0.),vec2(.03),cu)*smoothstep(vec2(0.),vec2(.03),1.-cu);
@@ -325,7 +333,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
  // Metres to the edge of the roadway and of the pavement (prep_roads.py), and the metres one pixel covers
  vec2 rw=texture2D(uRoad,cu).rg*14.-6.;float px=max(length(dFdx(vW.xz)),length(dFdy(vW.xz)));vec2 sw=max(vec2(.3),min(fwidth(rw)*.8,vec2(5.))+px*.12);
  vec2 on=clamp(.5-rw/sw,0.,1.);cg=mix(cg,vec3(.27,.25,.225),on.y);cg=mix(cg,mix(vec3(.082,.081,.084),vec3(.062,.063,.069),smoothstep(-2.8,-4.2,rw.x)),on.x);
- ${lite ? '' : 'cg=mix(cg,vec3(.42),(1.-smoothstep(.07,.07+sw.x*.5,abs(rw.x+3.4)))*.6*(1.-smoothstep(.25,.9,px)));' /* lanes: too coarse on phones */}
+ cg=mix(cg,vec3(.5),paint(vW.xz)*on.x*.8);
  diffuseColor.rgb=mix(diffuseColor.rgb,cg*pow(texture2D(uGrain,vW.xz/1536.).r*1.9922,2.2),ed.x*ed.y);float gm=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,gm*vec3(1.12,1.,.72),.55*smoothstep(690.,850.,vW.y)*(1.-smoothstep(1500.,2000.,vW.y)));`
           : '',
         sat: '(1.-.75*smoothstep(900.,1500.,vW.y))',
@@ -693,6 +701,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       o.hi.visible = near;
       o.lo.visible = !near;
     }
+    lanes?.update(p, t, p[1] - height(p[0], p[2]));
     R.render(S, cam);
   };
   const resize = (w, h) => {
@@ -723,6 +732,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     setSun,
     T,
     land,
+    lanes,
     saturation: v => {
       U.uSat.value = v;
     },
