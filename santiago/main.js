@@ -347,6 +347,8 @@ $('play').onclick = () => {
   playing(true);
 };
 $('sun').onclick = () => light(!am);
+// The metro and the cycle lanes are never on together
+const off = id => $(id).getAttribute('aria-pressed') === 'true' && $(id).click();
 // Metro: downloaded the first time. The city loses most of its colour under it
 let metro = null,
   rail = false;
@@ -387,6 +389,7 @@ $('metro').onclick = async () => {
       b.removeAttribute('aria-busy');
     }
   }
+  if (on) off('bikes');
   rail = on;
   b.setAttribute('aria-pressed', on);
   b.querySelector('.t').textContent = 'Metro y trenes';
@@ -424,6 +427,41 @@ $('borders').onclick = async () => {
   if (!on) for (const p of COMUNAS) show(p, false);
   dirty = true;
 };
+// Cycle lanes and bike stations: downloaded the first time
+let bikes = null;
+$('bikes').onclick = async () => {
+  const b = $('bikes');
+  if (b.disabled) return;
+  if (!bikes) {
+    b.disabled = true;
+    b.setAttribute('aria-busy', true);
+    try {
+      const { createBikes } = await import('./ciclovias.js');
+      bikes = await createBikes(s, dpr, tag, text => {
+        $('bikenote').textContent = text;
+        dirty = true;
+      });
+      for (const p of bikes.stations) visit(p.el, null, p.x, p.z);
+    } catch (e) {
+      console.error(e);
+      b.querySelector('.t').textContent = 'No se pudieron cargar las ciclovías. Probar de nuevo';
+      return;
+    } finally {
+      b.disabled = false;
+      b.removeAttribute('aria-busy');
+    }
+    b.querySelector('.t').textContent = 'Ciclovías y Bike Santiago';
+  }
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  if (on) off('metro');
+  b.setAttribute('aria-pressed', on);
+  $('bikeleg').hidden = !on;
+  bikes.group.visible = on;
+  if (on) bikes.ask();
+  else for (const p of bikes.stations) show(p, false);
+  dirty = true;
+};
+$('bikex').onclick = () => off('bikes');
 $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
@@ -448,9 +486,10 @@ const q = new s.T.Vector3(),
       top0 = 40,
       bord = !!borders?.group.visible,
       bar = $('top').getBoundingClientRect(),
-      leg = $('legend').getBoundingClientRect(),
+      leg = $(rail ? 'legend' : 'bikeleg').getBoundingClientRect(),
       under = (x, y, w) =>
-        (x - w / 2 < bar.right + 6 && y < bar.bottom + 30) || (rail && x - w / 2 < leg.right + 6 && y > leg.top - 4),
+        (x - w / 2 < bar.right + 6 && y < bar.bottom + 30) ||
+        (leg.width && x - w / 2 < leg.right + 6 && y > leg.top - 4),
       free = (x, y, w) =>
         x > w / 2 + 4 && x < innerWidth - w / 2 - 4 && y > top0 && y < innerHeight - 60 && !under(x, y, w);
     // With the borders on, every district name on screen shows, before anything else
@@ -504,7 +543,34 @@ const q = new s.T.Vector3(),
       }
     }
     (rail ? stops : close)(boxes, free, bord);
+    if (bikes?.group.visible) racks(boxes, free);
   };
+// Bike stations: the nearest few that no roof hides
+const racks = (boxes, free) => {
+  let left = Math.min(innerWidth, innerHeight) < 600 ? 3 : 8;
+  const cam = s.cam.position;
+  for (const p of bikes.stations) p.k = p.v.distanceTo(cam) * (p.on ? 0.8 : 1);
+  for (const p of [...bikes.stations].sort((a, b) => a.k - b.k)) {
+    let on = false;
+    if (left > 0 && p.k < bikes.far * 0.7) {
+      p.w ||= p.el.offsetWidth;
+      q.copy(p.v).project(s.cam);
+      const x = ((q.x + 1) / 2) * innerWidth,
+        y = ((1 - q.y) / 2) * innerHeight - 11;
+      on =
+        q.z < 1 &&
+        free(x, y, p.w) &&
+        !boxes.some(b => Math.abs(b[0] - x) < (b[2] + p.w) / 2 + 8 && Math.abs(b[1] - y) < 30) &&
+        clear(p.v.x, p.v.y, p.v.z, 30);
+      if (on) {
+        left--;
+        boxes.push([x, y, p.w]);
+        p.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+      }
+    }
+    show(p, on);
+  }
+};
 // Stations: the ones with several lines first, then the nearest
 const stops = (boxes, free) => {
   let left = Math.min(innerWidth, innerHeight) < 600 ? 9 : 28;
