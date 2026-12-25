@@ -74,7 +74,7 @@ The data in `puntos.mjs` was checked on 25 December 2026. Whatever ages carries 
   - Ojos del Salado: 6,893 m, the number used in Chile. The GVP says 6,879, the book 6,887, and a measurement with GPS in 2007 6,891.
   - Lautaro: «unos 3.600 m». The GVP says 3,542, the terrain data at least 3,587, other sources 3,607.
 - **Left out for doubtful heights:** Corcovado (1,826, 2,300 or 2,960 m), Maipo (5,264 or 5,323 m) and Monte Burney (1,758 m, but 1,483 m in the terrain data). The first two keep their plain names on the map.
-- **Labels in `places.mjs`:** Parinacota (6,342), Nevados de Chillán (3,212) and Lanín (3,776) still have their older heights, because the recordings show them.
+- **Labels in `places.mjs`:** a volcano with a name on the map and a point in the layer must have the same height in both.
 - **Observatories:** ESO for Paranal, La Silla, the ELT and ALMA; NOIRLab for Cerro Tololo; the NSF and Rubin for Rubin; Pesquisa FAPESP for the opening of Gemini South; Carnegie Science for Las Campanas; Wikipedia for most coordinates, all checked against the terrain data. Rubin and Gemini South are 1.3 km apart and share a point. So do Las Campanas and the Giant Magellan Telescope, 4 km apart. ESO gives 3,046 m and 3,060 m for the ELT; the card has the first.
 
 See [CREDITS.md](CREDITS.md) for sources and licences.
