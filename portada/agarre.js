@@ -3,6 +3,7 @@
 const RAD = Math.PI / 180,
   FAR = 3,
   START = 1.5,
+  STEEP = 0.2,
   dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
   cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
   mix = (a, x, b, y) => a.map((v, i) => v * x + b[i] * y);
@@ -11,7 +12,8 @@ export const unit = a => mix(a, 1 / Math.hypot(...a), a, 0);
 // edge(rig, level, tan): the widest angle from straight down at which the ground is still seen at that slope
 // hit(rig, direction, level): where a direction meets the ground at that height. pick(rig, direction): the same on the real ground, as { at, level }, or null
 // shift(from, to, first): moves the goal so that the first point comes to where the second one is
-export const holder = ({ state, rig, edge, hit, pick, shift, ...more }) => {
+// steep: for ground with high walls. The way moved comes only from the cursor and from the view at the start, not from the ground that passes under the view: that changes by hundreds of metres in one step, and the view would jump back and forth
+export const holder = ({ state, rig, edge, hit, pick, shift, steep, ...more }) => {
   let held = null;
   const ray = (r, x, y) => {
       const f = unit(mix(r.to, 1, r.eye, -1)),
@@ -45,6 +47,21 @@ export const holder = ({ state, rig, edge, hit, pick, shift, ...more }) => {
         held = { ...p, dx: 0, dy: 0, from: { ...goal } };
         return true;
       }
+      if (steep) {
+        // A wall, a far hill or the sky: hold a point as far away as what is there, but as if seen from higher up. So it follows the cursor to the sides, and a small move up or down is not kilometres
+        const far = Math.min(FAR * goal.d, p ? Math.hypot(p.at[0] - seen.eye[0], p.at[1] - seen.eye[2]) : goal.d),
+          want = edge(r, r.level, STEEP);
+        let a = -innerHeight,
+          b = innerHeight * 3;
+        for (let i = 0; i < 16; i++) {
+          const m = (a + b) / 2;
+          if (angle(r, ray(r, x, m)) > want) a = m;
+          else b = m;
+        }
+        const level = r.eye[1] - far * STEEP;
+        held = { level, at: hit(r, ray(r, x, b), level), dx: 0, dy: b - y, from: { ...goal } };
+        return false;
+      }
       // Go from the cursor to the middle of the view, or to the bottom if the view looks up, until the ground is near enough
       const max = edge(r, r.level, r.slope / START),
         ok = (a, b) => angle(r, ray(r, a, b)) <= max,
@@ -73,6 +90,14 @@ export const holder = ({ state, rig, edge, hit, pick, shift, ...more }) => {
     drag(x, y, fresh) {
       if (!held) return;
       if (fresh) held.from = { ...state().goal };
+      if (steep) {
+        const r = rig(held.from),
+          to = hit(r, limit(r, ray(r, x + held.dx, y + held.dy), held.level), held.level),
+          { goal } = state();
+        goal.x = held.from.x;
+        goal.z = held.from.z;
+        return shift(to, held.at, held.from);
+      }
       for (let i = 0; i < 5; i++) {
         const r = rig(state().goal),
           d = limit(r, ray(r, x + held.dx, y + held.dy), held.level);
@@ -90,12 +115,14 @@ export const holder = ({ state, rig, edge, hit, pick, shift, ...more }) => {
 };
 // Ground on a flat plane, for a view { x, z, h, a, d, y, f }: a point h metres over the ground, and a camera at height y, at a distance d in the direction a. x to the east, z to the south
 // state(): { now, goal }. ground(x, z): what h counts from. surface(x, z): what the cursor touches, such as roofs. lim: keeps a view within the limits of the page
-export const plane = ({ state, ground, surface = ground, lim }) => {
+// steep: see holder
+export const plane = ({ state, ground, surface = ground, lim, steep }) => {
   const over = o => ground(o.x, o.z) + o.h,
     rig = o => {
       const to = [o.x, over(o), o.z],
         eye = [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d],
-        level = Math.min(ground(o.x, o.z), o.y - 5),
+        // On steep ground the middle of the view can be a peak as high as the camera. The view would then count as level with the ground, and one pixel as many kilometres
+        level = Math.min(ground(o.x, o.z), o.y - (steep ? o.d * STEEP : 5)),
         H = o.y - level;
       return {
         eye,
@@ -128,6 +155,7 @@ export const plane = ({ state, ground, surface = ground, lim }) => {
   return holder({
     state,
     rig,
+    steep,
     edge: (r, level, tan) => Math.PI / 2 - Math.atan(tan),
     hit: (r, d, level) => {
       const t = (level - r.eye[1]) / d[1];
@@ -137,8 +165,8 @@ export const plane = ({ state, ground, surface = ground, lim }) => {
       const t = march(r, d, r.far * (FAR + 0.5));
       if (!t) return null;
       const p = mix(r.eye, 1, d, t);
-      // Not a roof or a hill as high as the camera
-      return p[1] > r.eye[1] - (r.eye[1] - r.level) * 0.25 ? null : { at: [p[0], p[2]], level: p[1] };
+      // Not a roof or a hill as high as the camera. On steep ground grab() already leaves out what is seen too much from the side
+      return !steep && p[1] > r.eye[1] - (r.eye[1] - r.level) * 0.25 ? null : { at: [p[0], p[2]], level: p[1] };
     },
     // The height of the camera and of the point looked at stay the same, whatever the ground does under them
     shift: (a, b, from) => {
@@ -149,6 +177,8 @@ export const plane = ({ state, ground, surface = ground, lim }) => {
       o.y = from.y;
       o.d = from.d;
       lim(o);
+      // The highest that lim allows depends on the ground in the middle of the view, so it would go down and up at each wall
+      if (steep) o.y = Math.max(o.y, from.y);
       o.h = top - ground(o.x, o.z);
     },
     follow: (before, zoomed) => {

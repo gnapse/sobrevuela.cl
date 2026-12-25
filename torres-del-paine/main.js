@@ -33,10 +33,10 @@ const tall = () => innerHeight > innerWidth,
   RAD = Math.PI / 180,
   DUR = 26000;
 const MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
-// Highest ground near a point, so the camera stays above it
-const over = (x, z) => {
+// Highest ground near a point, so the camera stays above it. step: metres between the 25 places it looks at
+const over = (x, z, step = 12) => {
   let m = 0;
-  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) m = Math.max(m, s.ground(x + i * 12, z + j * 12));
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) m = Math.max(m, s.ground(x + i * step, z + j * step));
   return m;
 };
 const at = p => ({ x: p.x, z: p.z, h: p.h, a: p.a * RAD, d: p.d, y: p.y, f: p.f }),
@@ -153,6 +153,7 @@ const state = () => ({ now, goal }),
       state,
       ground: s.ground,
       lim,
+      steep: true,
     }),
     move,
     turn,
@@ -368,7 +369,8 @@ const draw = o => {
   s.shot(eye(o), [o.x, g, o.z], o.f);
   labels();
 };
-let last = 0,
+let was = null, // where the camera was in the last frame, unless that was part of the flight or of a trip
+  last = 0,
   n = 0,
   tick = performance.now();
 t0 = performance.now();
@@ -377,6 +379,7 @@ t0 = performance.now();
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
   if (MOVE) s.time((fixed ?? t) / 1000);
+  if (flying || trip) was = null;
   if (flying) {
     const u = clamp((t - t0) / DUR, 0, 1);
     s.shot(...path(u, tall()));
@@ -407,6 +410,12 @@ t0 = performance.now();
   } else {
     const k = 1 - Math.exp(-dt / 140);
     const m = ease(now, goal, k, s.ground);
+    // A drag moves the camera at once, but its height follows more slowly: without this it would go through the hills, and a frame inside one is a flash
+    // The faster it goes, the more room it leaves around: a hilltop right in front for one frame is a flash too
+    const [ex, , ez] = eye(now),
+      way = was ? Math.hypot(ex - was[0], ez - was[1]) : 0;
+    now.y = Math.max(now.y, over(ex, ez, clamp(way * 0.15, 12, 400)) + 60);
+    was = [ex, ez];
     if (hands.fresh() || m > 0.02 || dirty || MOVE) {
       draw(now);
       dirty = false;
