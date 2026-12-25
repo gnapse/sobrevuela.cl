@@ -64,8 +64,8 @@ def take(kind, west, north, px, py, W, H, ch=1):
     return out
 
 
-def pack(z, f):
-    q = np.round(z / UNIT).astype('i4')
+def pack(z, f, unit=UNIT):
+    q = np.round(z / unit).astype('i4')
     d = np.zeros_like(q)
     p = np.pad(q, ((1, 0), (1, 0)))
     d = p[1:, 1:] - p[1:, :-1] - p[:-1, 1:] + p[:-1, :-1]

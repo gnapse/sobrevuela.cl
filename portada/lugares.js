@@ -1,4 +1,4 @@
-// The explorer of places, shared by the flyovers: a grid of pictures inside #go, with a filter by group if the page has groups (cats). Places with a zone get a heading per zone when their group is chosen. Its styles are in lugares.css.
+// The explorer of places, shared by the flyovers: a grid of pictures inside #go, with a filter by group if the page has groups (cats). Places with a zone get a heading per zone when their group is chosen. A place with href opens that page instead. Its styles are in lugares.css.
 // The pictures come from tools/thumbs.mjs and load when the menu opens. Returns mark(id): shows which place the camera is at, or none
 const $ = i => document.getElementById(i);
 export const explorer = (places, go, cats) => {
@@ -30,7 +30,7 @@ export const explorer = (places, go, cats) => {
       t = document.createElement('span');
     i.loading = 'lazy';
     i.alt = '';
-    i.src = `data/web/places/${p.id}.webp`;
+    i.src = p.img ?? `data/web/places/${p.id}.webp`;
     t.textContent = p.name;
     b.append(i, t);
     b.dataset.id = p.id;
@@ -38,7 +38,8 @@ export const explorer = (places, go, cats) => {
     b.onclick = () => {
       $('go').open = false;
       $('go').firstChild.focus({ focusVisible: false });
-      go(p);
+      if (p.href) location.href = p.href;
+      else go(p);
     };
     grid.append(b);
     return [b, p.cat];

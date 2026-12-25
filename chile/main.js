@@ -46,7 +46,9 @@ let now = view(at(0)),
   drag = new Map(),
   pinch = null;
 const lim = o => {
-  o.d = clamp(o.d, 30, 12000);
+  // The islands have sharper ground than the rest, so the camera can go nearer
+  const isle = PLACES.some(p => p.isle && Math.hypot(o.lat - p.lat, o.lon - p.lon) < 0.3);
+  o.d = clamp(o.d, isle ? 12 : 30, 12000);
   // From far away there is room to look at the islands and the Antarctic
   const far = clamp((o.d - 2500) / 3000, 0, 1);
   o.lat = clamp(o.lat, -60 - 12 * far, -12);
@@ -200,6 +202,11 @@ const addTag = m => {
     l.innerHTML = `<a href="${m.href}">${m.name}</a>`;
     l.className += ' go';
   }
+  if (m.to) {
+    l.innerHTML = `<u>${m.name}</u>`;
+    l.className += ' go';
+    l.onclick = () => go(PLACES.find(p => p.id === m.to));
+  }
   const n = m.ele ? m.ele.toLocaleString('es-CL', { useGrouping: 'always' }) + ' m' : m.note;
   if (n && !m.go) {
     const e = document.createElement('small');
@@ -232,7 +239,7 @@ const labels = () => {
     // The name of a river, region or province moves to another spot only when it has no room at its own
     for (const v of m.hide ? [] : m.spots ? [m.v, ...m.spots.filter(p => p !== m.v)] : [m.v]) {
       const q = (arc ? !near : !whole || m.kind === 'region') && s.project(v);
-      if (!q || q[2] >= (m.far ?? far[m.rank]) || q[2] <= 14) continue;
+      if (!q || q[2] >= (m.far ?? far[m.rank]) || q[2] <= (m.min ?? 14)) continue;
       const w = (m.w ||= m.el.offsetWidth),
         h = (m.h ||= m.el.offsetHeight),
         x = ((q[0] + 1) / 2) * innerWidth + ({ region: -w / 2 - 28, left: -w / 2 - 10, right: w / 2 + 10 }[side] ?? 0),

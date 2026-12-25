@@ -27,7 +27,7 @@ try {
   await p.waitForFunction('window.view', null, { timeout: 90000 });
   let n = 0;
   // Chile loads its fine tiles after the camera arrives, and fades them in
-  for (const { id } of PLACES.filter(p => !only.length || only.includes(p.id))) {
+  for (const { id } of PLACES.filter(p => !p.href && (!only.length || only.includes(p.id)))) {
     await p.evaluate(id => view.go(id), id);
     await p.waitForFunction('!view.busy');
     await p.waitForTimeout(250);

@@ -43,8 +43,10 @@ export const CITIES = [
   p,
 }));
 // Views in the menu. lat, lon: point looked at; d: distance in km; a: direction of view (180 = south); p: angle above the horizon; label: [lat, lon] of the name on the map
+// tall: what changes on a tall screen; min: the name shows from this distance on (km); isle: an island with its own sharper ground, see islas.py
+// href: the card opens another flyover, with the picture img
 // cat: group in the menu
-export const CATS = { paisajes: 'Paisajes', ciudades: 'Ciudades' };
+export const CATS = { paisajes: 'Paisajes', islas: 'Islas', ciudades: 'Ciudades' };
 export const PLACES = [
   {
     id: 'completo',
@@ -60,6 +62,41 @@ export const PLACES = [
   { id: 'pais', name: 'Chile continental', lat: -37, lon: -70, d: 6200, a: 0, p: 86 },
   { id: 'norte', name: 'El desierto y el altiplano', lat: -22.5, lon: -68.6, d: 420, a: 165, p: 32 },
   { id: 'curva', name: 'Los Andes hasta el horizonte', lat: -31.5, lon: -70, d: 330, a: 172, p: 15 },
+  {
+    id: 'rapanui',
+    cat: 'islas',
+    name: 'Rapa Nui ↗',
+    href: '../rapa-nui/',
+    img: '../rapa-nui/data/web/places/isla.webp',
+  },
+  {
+    id: 'crusoe',
+    cat: 'islas',
+    name: 'Isla Robinson Crusoe',
+    lat: -33.652,
+    lon: -78.855,
+    d: 19,
+    a: 215,
+    p: 24,
+    tall: { d: 42 },
+    label: [-33.65, -78.86],
+    min: 45,
+    isle: true,
+  },
+  {
+    id: 'selkirk',
+    cat: 'islas',
+    name: 'Isla Alejandro Selkirk',
+    lat: -33.768,
+    lon: -80.795,
+    d: 18,
+    a: 235,
+    p: 24,
+    tall: { d: 30 },
+    label: [-33.768, -80.795],
+    min: 45,
+    isle: true,
+  },
   { id: 'patagonia', name: 'La Patagonia', lat: -49.5, lon: -73.4, d: 520, a: 172, p: 36 },
   { id: 'atacama', name: 'Salar de Atacama', lat: -23.45, lon: -68.25, d: 130, a: 140, p: 28, label: [-23.5, -68.3] },
   {
@@ -95,7 +132,17 @@ export const PLACES = [
     label: [-41.1, -72.493],
     ele: 2652,
   },
-  { id: 'chiloe', name: 'Chiloé', lat: -42.6, lon: -73.8, d: 230, a: 165, p: 38, label: [-42.65, -73.95] },
+  {
+    id: 'chiloe',
+    cat: 'islas',
+    name: 'Chiloé',
+    lat: -42.6,
+    lon: -73.8,
+    d: 230,
+    a: 165,
+    p: 38,
+    label: [-42.65, -73.95],
+  },
   {
     id: 'hielonorte',
     name: 'Campo de Hielo Norte',
@@ -134,7 +181,7 @@ export const ARCS = [
 // Names at the ends of the arcs. side: where the name stands, above its point if not given
 export const ENDS = [
   { name: 'Rapa Nui', note: 'Isla de Pascua', lat: -27.15, lon: -109.43, href: '../rapa-nui/' },
-  { name: 'Juan Fernández', note: 'a 760 km de Santiago', lat: -33.637, lon: -78.83, side: 'below' },
+  { name: 'Juan Fernández', note: 'a 760 km de Santiago', lat: -33.637, lon: -78.83, side: 'below', to: 'crusoe' },
   { name: 'Antártica', note: 'Base Frei', lat: -62.2, lon: -58.96, side: 'left' },
   { name: 'Santiago', lat: SCL[0], lon: SCL[1], side: 'right' },
   { name: 'Punta Arenas', lat: -53.163, lon: -70.917, side: 'left' },
@@ -143,6 +190,14 @@ export const ENDS = [
 ];
 // Names that are not in the menu. ele: metres; far: hidden beyond this distance in km; rank: 1 shows first
 export const MARKS = [
+  // Juan Fernández. min: the name shows from this distance on (km), 14 if not given
+  { name: 'San Juan Bautista', lat: -33.6357, lon: -78.8313, city: true, rank: 1, far: 110, min: 3 },
+  { name: 'El Yunque', lat: -33.6549, lon: -78.8493, ele: 915, rank: 1, far: 110, min: 3 },
+  { name: 'Isla Santa Clara', lat: -33.7059, lon: -78.9393, rank: 1.5, far: 110, min: 3 },
+  { name: 'Aeródromo', lat: -33.6653, lon: -78.929, rank: 2, far: 60, min: 3 },
+  { name: 'Bahía Cumberland', lat: -33.631, lon: -78.8206, rank: 2, far: 60, min: 3 },
+  { name: 'Cerro de los Inocentes', lat: -33.7841, lon: -80.8034, ele: 1319, rank: 1, far: 110, min: 3 },
+  { name: 'Rada La Colonia', lat: -33.7636, lon: -80.7573, rank: 1.5, far: 110, min: 3 },
   { name: 'Volcán Parinacota', lat: -18.166, lon: -69.142, ele: 6342, rank: 1 },
   { name: 'Volcán Isluga', lat: -19.158, lon: -68.82, ele: 5550, rank: 3 },
   { name: 'Salar de Uyuni', note: 'Bolivia', lat: -20.2, lon: -67.6, rank: 2 },

@@ -3,7 +3,8 @@ import * as T from 'three';
 import { R, RAD, point, axes, latlon, heights, patch, sampler } from './geo.mjs';
 const D = 'data/web/',
   NEAR = 850,
-  DROP = 1250, // fine tiles: load within, drop beyond (km)
+  // fine tiles load within this distance (km), and go 400 km beyond it
+  ISLE = 500, // the islands load within this distance (km)
   ROWS = 256; // rows of a fine image given to the graphics card per frame
 // lite: for phones, which have far less graphics memory. At most 14 fine tiles at once instead of 30
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
@@ -65,7 +66,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
  through=exp(-(br*od.x+bm*od.y));return L*uHaze;}`;
   const OUT =
     '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor.rgb+=(hash(gl_FragCoord.xy)-.5)/255.;}';
-  // kind: 0 the rest of the globe, 1 coarse layer, 2 fine tile
+  // kind: 0 the rest of the globe, 1 coarse layer, 2 fine tile, 3 island in the open sea
   const { west: ww, south: ws, east: we, north: wn } = X.wide,
     f1 = v => v.toFixed(4);
   const ground = (kind, extra = {}) =>
@@ -73,13 +74,13 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
       uniforms: { ...U, ...extra },
       vertexShader: `attribute float base;uniform float uFade;uniform vec3 uC;uniform vec4 uEdge;varying vec3 vP;varying vec2 vU;varying float vK;
  float edge(vec2 u){vec4 e=mix(vec4(1.),smoothstep(vec4(0.),vec4(.16),vec4(u.x,1.-u.x,u.y,1.-u.y)),uEdge);return e.x*e.y*e.z*e.w;}
- void main(){vU=uv;vec3 p=position;vP=(modelMatrix*vec4(p,1.)).xyz;${kind == 2 ? 'vK=uFade*edge(uv);vP+=normalize(vP-uC)*base*(1.-vK);' : 'vK=1.;'}gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
+ void main(){vU=uv;vec3 p=position;vP=(modelMatrix*vec4(p,1.)).xyz;${kind >= 2 ? 'vK=uFade*edge(uv);vP+=normalize(vP-uC)*base*(1.-vK);' : 'vK=1.;'}gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
       fragmentShader:
         `#define N 14\nvarying vec3 vP;varying vec2 vU;varying float vK;uniform sampler2D uGlobe,uWide,uMask,uMap;uniform float uWhite,uGlint;uniform vec4 uBox;` +
         AIR +
         `
  vec3 tex(sampler2D t,vec2 u){return texture2D(t,u).rgb*uWhite;}
- void main(){float dist=length(vP);vec3 d=vP/dist,n=normalize(vP-uC),c;
+ void main(){float dist=length(vP);vec3 d=vP/dist,n=normalize(vP-uC),c;${kind == 0 ? '// The mesh is coarse and cuts below the sphere: measure to the sphere itself\nvec2 e=hit(d,RE);if(e.x>0.)dist=mix(dist,e.x,smoothstep(.05,.15,dot(n,-d)));' : ''}
  ${
    kind == 0
      ? `vec2 g=vec2(vU.x*360.-180.,vU.y*180.-90.);if(g.x>${f1(ww + 0.3)}&&g.x<${f1(we - 0.3)}&&g.y>${f1(ws + 0.3)}&&g.y<${f1(wn - 0.3)})discard;c=tex(uGlobe,vU);`
@@ -87,7 +88,10 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
        ? `vec2 g=mix(vec2(${f1(ww)},${f1(ws)}),vec2(${f1(we)},${f1(wn)}),vU);// Far away and on the sea, let the coarse layer show a pixel past each tile edge, or the gaps glitter
   vec2 m=vec2((g.x+78.)/2.,(${f1(X.top)}-g.y)/1.5),e=.5-abs(fract(m)-.5);float far=1.5*max(smoothstep(220.,420.,dist),step(length(vP-uC),RE+.02));if(min(e.x-fwidth(m.x)*far,e.y-fwidth(m.y)*far)>0.&&texture2D(uMask,vec2((g.x+78.)/16.,(${f1(X.top)}-g.y)/40.5)).r>.5&&g.x>-78.&&g.x<-62.&&g.y<${f1(X.top)}&&g.y>${f1(X.top - 40.5)})discard;
   vec2 q=min(vU,1.-vU)*vec2(${f1(we - ww)},${f1(wn - ws)});float k=smoothstep(.3,2.5,min(q.x,q.y));c=mix(tex(uGlobe,vec2((g.x+180.)/360.,(g.y+90.)/180.)),tex(uWide,vU),k);`
-       : `c=mix(tex(uWide,uBox.xy+vU*uBox.zw),tex(uMap,vU),vK);`
+       : kind == 2
+         ? `c=mix(tex(uWide,uBox.xy+vU*uBox.zw),tex(uMap,vU),vK);`
+         : `vec2 g=uBox.xy+vU*uBox.zw,w=(g-vec2(${f1(ww)},${f1(ws)}))/vec2(${f1(we - ww)},${f1(wn - ws)});
+  c=mix(mix(tex(uGlobe,vec2((g.x+180.)/360.,(g.y+90.)/180.)),tex(uWide,w),smoothstep(.3,2.5,g.x-(${f1(ww)}))),tex(uMap,vU),vK);`
  }
  // Glitter of the sun on dark water
  float l=dot(c,vec3(.3,.6,.1)),wet=smoothstep(3.5,7.,c.b/max(c.r,.001))*(1.-smoothstep(.05,.13,l));vec3 hv=normalize(uSun-d);float nh=max(dot(n,hv),0.),fr=.02+.98*pow(1.-max(dot(n,-d),0.),5.);
@@ -143,6 +147,12 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
         const e = Math.min(r, c, rows - 1 - r, cols - 1 - c);
         if (e < 40) wz[r * cols + c] *= e / 40;
       }
+    // The islands have their own ground, so the coarse layer is open sea there
+    for (const { a, b, w: iw, h } of X.islands ?? []) {
+      const k = (X.wide.east - ww) / (cols - 1);
+      for (let r = Math.floor((wn - b - h) / k) - 1; r <= (wn - b) / k + 1; r++)
+        for (let c = Math.max(0, Math.floor((a - ww) / k) - 1); c <= (a + iw - ww) / k + 1; c++) wz[r * cols + c] = 0;
+    }
   }
   X.top = X.top ?? -17;
   const mask = new Uint8Array(8 * 27),
@@ -198,9 +208,27 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
         +!has.has(key(a, b - X.h)),
         +!has.has(key(a, b + X.h)),
       ),
+      near: NEAR,
+      w: X.w,
+      h: X.h,
       state: 0,
       try: 0,
     }));
+  for (const { name, a, b, w, h, grid, unit } of X.islands ?? [])
+    tiles.push({
+      id: tiles.length,
+      a,
+      b,
+      name,
+      c: point(b + h / 2, a + w / 2),
+      edge: new T.Vector4(1, 1, 1, 1),
+      near: ISLE,
+      w,
+      h,
+      isle: { grid, unit },
+      state: 0,
+      try: 0,
+    });
   const base = sampler(wz, w),
     workers = [0, 1].map(() => {
       const k = new Worker(new URL('./tile.worker.js', import.meta.url), { type: 'module' });
@@ -226,7 +254,8 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
       workers[t.id % 2].postMessage({
         id: t.id,
         url: new URL(D + t.name, location.href).href,
-        tile: [t.a, t.b],
+        tile: [t.a, t.b, t.w, t.h],
+        isle: t.isle,
       });
       const { g, map } = await m;
       bytes += X.sizes[t.name + '.bin'] + X.sizes[t.name + '.avif'];
@@ -266,23 +295,31 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     px.buffer.transfer?.(0); // gives the memory back now, not when the browser gets to it
     busy--;
     t.map = map;
-    t.mat = ground(2, {
+    t.mat = ground(t.isle ? 3 : 2, {
       uMap: { value: map },
       uFade: { value: 0 },
       uEdge: { value: t.edge },
       uBox: {
-        value: new T.Vector4(
-          (t.a - w.west) / (w.east - w.west),
-          (t.b - w.south) / (w.north - w.south),
-          X.w / (w.east - w.west),
-          X.h / (w.north - w.south),
-        ),
+        value: t.isle
+          ? new T.Vector4(t.a, t.b, t.w, t.h)
+          : new T.Vector4(
+              (t.a - w.west) / (w.east - w.west),
+              (t.b - w.south) / (w.north - w.south),
+              X.w / (w.east - w.west),
+              X.h / (w.north - w.south),
+            ),
       },
     });
+    if (t.isle) {
+      // In front of the coarse sea, which is at the same height
+      t.mat.polygonOffset = true;
+      t.mat.polygonOffsetFactor = -1;
+      t.mat.polygonOffsetUnits = -4;
+    }
     t.o = mesh(g, t.mat);
     t.state = 2;
     t.t0 = performance.now();
-    mask[cell(t)] = 255;
+    if (!t.isle) mask[cell(t)] = 255;
     MT.needsUpdate = true;
     return true;
   };
@@ -293,7 +330,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     t.map.dispose();
     t.o = t.map = t.mat = null;
     t.state = 0;
-    mask[cell(t)] = 0;
+    if (!t.isle) mask[cell(t)] = 0;
     MT.needsUpdate = true;
   };
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -304,11 +341,11 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     const by = [...tiles].sort((a, b) => a.d - b.d),
       now = performance.now();
     by.forEach((t, i) => {
-      if (t.state === 2 && (t.d > DROP || i >= MOST + 3)) drop(t);
+      if (t.state === 2 && (t.d > t.near + 400 || i >= MOST + 3)) drop(t);
     });
     for (let i = 0; i < Math.min(MOST, by.length) && busy < BUSY; i++) {
       const t = by[i];
-      if (!t.state && t.d < NEAR && t.try < now) load(t);
+      if (!t.state && t.d < t.near && t.try < now) load(t);
     }
   };
   const height = (lat, lon) => base(lat, lon);

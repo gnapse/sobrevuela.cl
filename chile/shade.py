@@ -67,8 +67,8 @@ def light(h, dx, dy):
     return d * vis, np.clip(ao, 0.25, 1.15)
 
 
-def grade(c, h, dx, dy, big=4000, salt=False):
-    """c: reflectance x 10000 with 0 for no data, h: metres. Returns linear colour"""
+def grade(c, h, dx, dy, big=4000, salt=False, coast=5):
+    """c: reflectance x 10000 with 0 for no data, h: metres, coast: how far the water of the satellite image reaches from land, in km. Returns linear colour"""
     ok = (c > 0).all(0) & (c < 20000).all(0)
     sea = sea_mask(h, big)
     hole = ~ok & ~sea
@@ -123,7 +123,7 @@ def grade(c, h, dx, dy, big=4000, salt=False):
             )
             near = np.clip(near, 0.002, 0.5) * np.array([0.8, 1.25, 1.5], f4)[:, None, None]
             near = np.maximum(near, deep[:, None, None])
-            k = np.clip(m * 3, 0, 1) * np.exp(-d / 5)
+            k = np.clip(m * 3, 0, 1) * np.exp(-d / coast)
         else:
             near = 0
             k = np.zeros_like(h, f4)
