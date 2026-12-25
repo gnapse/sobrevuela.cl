@@ -79,6 +79,15 @@
 #places:first-child {
   padding-top: 10px;
 }
+#places h3 {
+  grid-column: 1/-1;
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+#places h3:first-of-type {
+  margin-top: 0;
+}
 #places button {
   position: relative;
   display: block;

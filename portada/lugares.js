@@ -1,4 +1,4 @@
-// The explorer of places, shared by the flyovers: a grid of pictures inside #go, with a filter by group if the page has groups (cats). Its styles are in lugares.css.
+// The explorer of places, shared by the flyovers: a grid of pictures inside #go, with a filter by group if the page has groups (cats). Places with a zone get a heading per zone when their group is chosen. Its styles are in lugares.css.
 // The pictures come from tools/thumbs.mjs and load when the menu opens. Returns mark(id): shows which place the camera is at, or none
 const $ = i => document.getElementById(i);
 export const explorer = (places, go, cats) => {
@@ -16,7 +16,15 @@ export const explorer = (places, go, cats) => {
   }
   menu.append(grid);
   $('go').append(menu);
+  const heads = [];
   const cards = places.map(p => {
+    if (p.zone && !heads.some(h => h[1] === p.cat && h[0].textContent === p.zone)) {
+      const h = document.createElement('h3');
+      h.textContent = p.zone;
+      h.hidden = true;
+      heads.push([h, p.cat]);
+      grid.append(h);
+    }
     const b = document.createElement('button'),
       i = new Image(400, 250),
       t = document.createElement('span');
@@ -43,6 +51,7 @@ export const explorer = (places, go, cats) => {
       b.onclick = () => {
         for (const c of bar.children) c.setAttribute('aria-pressed', c === b);
         for (const [c, cat] of cards) c.hidden = !!k && cat !== k;
+        for (const [h, cat] of heads) h.hidden = cat !== k;
         grid.scrollTop = 0;
       };
       bar.append(b);
@@ -55,12 +64,25 @@ export const explorer = (places, go, cats) => {
       top = !!bar?.contains(at),
       l = top ? [...bar.children] : cards.map(c => c[0]).filter(b => !b.hidden),
       i = l.indexOf(at),
-      cols = top ? 1 : getComputedStyle(grid).gridTemplateColumns.split(' ').length,
-      n = i + { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+      n = i + { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    // The nearest card in the row above or below: rows can be short before a heading
+    const row = s => {
+      const near = l.filter(b => (b.offsetTop - at.offsetTop) * s > 0),
+        y = Math.min(...near.map(b => b.offsetTop * s)) * s;
+      return near
+        .filter(b => b.offsetTop === y)
+        .sort((a, b) => Math.abs(a.offsetLeft - at.offsetLeft) - Math.abs(b.offsetLeft - at.offsetLeft))[0];
+    };
     if (top && e.key === 'ArrowDown') cards.find(c => !c[0].hidden)[0].focus();
     else if (i < 0) l[0].focus();
-    else if (bar && !top && n < 0 && e.key === 'ArrowUp') bar.querySelector('[aria-pressed=true]').focus();
-    else l[n]?.focus();
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      if (!top)
+        (
+          row(e.key === 'ArrowUp' ? -1 : 1) ||
+          (e.key === 'ArrowUp' && bar?.querySelector('[aria-pressed=true]')) ||
+          at
+        ).focus();
+    } else l[n]?.focus();
   });
   return id => {
     for (const [b] of cards) b.setAttribute('aria-pressed', b.dataset.id === id);

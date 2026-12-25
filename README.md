@@ -48,7 +48,7 @@ See [NEW-PLACE.md](NEW-PLACE.md) for how to add another city or place, data incl
 
 ## Menu of places
 
-The menu with pictures is the same code in every flyover: `portada/lugares.js` and `portada/lugares.css`. `pnpm build` puts both inside each page. Each page passes its `PLACES` from `places.mjs`, and may pass groups to filter by, as Santiago does. The pictures are in `<page>/data/web/places/`, not in Git, and download when the menu opens. To make them, from the repository root:
+The menu with pictures is the same code in every flyover: `portada/lugares.js` and `portada/lugares.css`. `pnpm build` puts both inside each page. Each page passes its `PLACES` from `places.mjs`, and may pass groups to filter by, as Santiago and Chile do. The pictures are in `<page>/data/web/places/`, not in Git, and download when the menu opens. To make them, from the repository root:
 
 ```sh
 CHROMIUM=/path/to/chromium node tools/thumbs.mjs <page> [id ...]

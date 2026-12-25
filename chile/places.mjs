@@ -1,4 +1,50 @@
+// zone: heading in the menu. Norte: Arica to Coquimbo, Centro: Valparaíso to Maule, Sur: Ñuble to Los Lagos, Austral: Aysén and Magallanes
+// Cities, from north to south: id, name, latitude, longitude, big, and the view in the menu (d, a, p as below). big: shown before anything else and from further away. Neighbours share one label
+export const CITIES = [
+  ['arica', 'Arica', -18.478, -70.321, 1, 34, 50, 32],
+  ['iquique', 'Iquique', -20.214, -70.152, 1, 34, 20, 32],
+  ['calama', 'Calama', -22.456, -68.929, 1, 38, 60, 36],
+  ['antofagasta', 'Antofagasta', -23.65, -70.4, 1, 38, 20, 34],
+  ['copiapo', 'Copiapó', -27.366, -70.332, 1, 32, 110, 42],
+  ['vallenar', 'Vallenar', -28.576, -70.759, 0, 32, 110, 40],
+  ['laserena', 'La Serena – Coquimbo', -29.93, -71.3, 1, 38, 150, 34],
+  ['ovalle', 'Ovalle', -30.601, -71.2, 0, 32, 90, 40],
+  ['valparaiso', 'Valparaíso – Viña del Mar', -33.035, -71.585, 1, 36, 30, 34],
+  ['santiago', 'Santiago', -33.448, -70.669, 1, 60, 80, 34],
+  ['sanantonio', 'San Antonio', -33.593, -71.607, 0, 32, 20, 34],
+  ['rancagua', 'Rancagua', -34.17, -70.741, 1, 38, 95, 34],
+  ['curico', 'Curicó', -34.983, -71.239, 0, 34, 110, 32],
+  ['talca', 'Talca', -35.426, -71.655, 1, 36, 110, 34],
+  ['linares', 'Linares', -35.846, -71.593, 0, 32, 110, 32],
+  ['chillan', 'Chillán', -36.607, -72.103, 1, 36, 110, 32],
+  ['concepcion', 'Concepción', -36.827, -73.05, 1, 44, 150, 38],
+  ['losangeles', 'Los Ángeles', -37.47, -72.354, 0, 34, 110, 32],
+  ['temuco', 'Temuco', -38.739, -72.59, 1, 36, 90, 34],
+  ['ciudadvillarrica', 'Villarrica – Pucón', -39.284, -72.09, 1, 46, 115, 27],
+  ['valdivia', 'Valdivia', -39.814, -73.246, 1, 36, 150, 36],
+  ['ciudadosorno', 'Osorno', -40.574, -73.135, 1, 36, 95, 30],
+  ['puertovaras', 'Puerto Varas – Puerto Montt', -41.394, -72.964, 1, 52, 60, 28],
+  ['castro', 'Castro', -42.48, -73.762, 0, 34, 60, 36],
+  ['coyhaique', 'Coyhaique', -45.571, -72.068, 1, 32, 20, 36],
+  ['puertonatales', 'Puerto Natales', -51.729, -72.506, 1, 34, 100, 30],
+  ['puntaarenas', 'Punta Arenas', -53.163, -70.917, 1, 36, 200, 36],
+  ['puertowilliams', 'Puerto Williams', -54.935, -67.604, 0, 36, 280, 28],
+].map(([id, name, lat, lon, big, d, a, p]) => ({
+  id,
+  cat: 'ciudades',
+  zone: lat > -32 ? 'Norte' : lat > -36.2 ? 'Centro' : lat > -43.5 ? 'Sur' : 'Austral',
+  name,
+  lat,
+  lon,
+  big: !!big,
+  city: true,
+  d,
+  a,
+  p,
+}));
 // Views in the menu. lat, lon: point looked at; d: distance in km; a: direction of view (180 = south); p: angle above the horizon; label: [lat, lon] of the name on the map
+// cat: group in the menu
+export const CATS = { paisajes: 'Paisajes', ciudades: 'Ciudades' };
 export const PLACES = [
   { id: 'pais', name: 'Todo Chile', lat: -37, lon: -70, d: 6200, a: 0, p: 86 },
   { id: 'norte', name: 'El desierto y el altiplano', lat: -22.5, lon: -68.6, d: 420, a: 165, p: 32 },
@@ -63,7 +109,9 @@ export const PLACES = [
   },
   { id: 'fuego', name: 'Tierra del Fuego', lat: -54.4, lon: -69.3, d: 220, a: 160, p: 34, label: [-53.9, -69.2] },
   { id: 'hornos', name: 'Cabo de Hornos', lat: -55.8, lon: -67.4, d: 150, a: 172, p: 32, label: [-55.98, -67.27] },
-];
+]
+  .map(p => ({ cat: 'paisajes', ...p }))
+  .concat(CITIES);
 // Names that are not in the menu. ele: metres; far: hidden beyond this distance in km; rank: 1 shows first
 export const MARKS = [
   { name: 'Volcán Parinacota', lat: -18.166, lon: -69.142, ele: 6342, rank: 1 },
@@ -109,37 +157,6 @@ export const MARKS = [
   { name: 'Océano Pacífico', lat: -30, lon: -74.5, rank: 2 },
 ];
 
-// Cities. big: shown before anything else and from further away. Neighbours share one label
-export const CITIES = [
-  ['Arica', -18.478, -70.321, 1],
-  ['Iquique', -20.214, -70.152, 1],
-  ['Calama', -22.456, -68.929, 1],
-  ['Antofagasta', -23.65, -70.4, 1],
-  ['Copiapó', -27.366, -70.332, 1],
-  ['Vallenar', -28.576, -70.759],
-  ['La Serena – Coquimbo', -29.93, -71.3, 1],
-  ['Ovalle', -30.601, -71.2],
-  ['Valparaíso – Viña del Mar', -33.035, -71.585, 1],
-  ['Santiago', -33.448, -70.669, 1],
-  ['San Antonio', -33.593, -71.607],
-  ['Rancagua', -34.17, -70.741, 1],
-  ['Curicó', -34.983, -71.239],
-  ['Talca', -35.426, -71.655, 1],
-  ['Linares', -35.846, -71.593],
-  ['Chillán', -36.607, -72.103, 1],
-  ['Concepción', -36.827, -73.05, 1],
-  ['Los Ángeles', -37.47, -72.354],
-  ['Temuco', -38.739, -72.59, 1],
-  ['Villarrica – Pucón', -39.284, -72.09, 1],
-  ['Valdivia', -39.814, -73.246, 1],
-  ['Osorno', -40.574, -73.135, 1],
-  ['Puerto Varas – Puerto Montt', -41.394, -72.964, 1],
-  ['Castro', -42.48, -73.762],
-  ['Coyhaique', -45.571, -72.068, 1],
-  ['Puerto Natales', -51.729, -72.506, 1],
-  ['Punta Arenas', -53.163, -70.917, 1],
-  ['Puerto Williams', -54.935, -67.604],
-].map(([name, lat, lon, big]) => ({ name, lat, lon, big: !!big, city: true }));
 // Smaller cities and towns, from north to south. Shown only near the camera, where the names above leave room
 export const TOWNS = [
   ['Putre', -18.196, -69.559],

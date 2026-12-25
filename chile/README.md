@@ -3,7 +3,7 @@
 A prototype of one flight over the whole country, from Arica to Cape Horn, on a curved Earth. It takes 115 seconds and starts 130 km up, stays about 80 to 100 km up, and climbs to 250 km at the end. The Pacific coast stays in the picture all the way.
 
 - `pnpm run view`, then open `/chile/`. The play button pauses and continues the flight from the place you are looking at. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
-- The menu «Explorar» shows 15 places with pictures. The menu «Vista» shows or hides the border, Ruta 5 and the names.
+- The menu «Explorar» shows places with pictures in two groups: 15 landscapes and the 28 cities of `CITIES`, from north to south under four headings. The name of a city on the map also opens its view. The menu «Vista» shows or hides the border, Ruta 5 and the names.
 - The route is in `path.mjs`. Menu views, names and cities are in `places.mjs`. Neighbouring cities share one label. Smaller towns (`TOWNS`) show only within 330 km of the camera, where the other names leave room.
 
 ## How it works

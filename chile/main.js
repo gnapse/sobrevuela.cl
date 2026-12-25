@@ -2,7 +2,7 @@ import { createScene } from './scene.js';
 import { lite, guard, fail, touchHelp } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
 import { at, when, DUR } from './path.mjs';
-import { PLACES, MARKS, CITIES, TOWNS } from './places.mjs';
+import { PLACES, CATS, MARKS, CITIES, TOWNS } from './places.mjs';
 import { point, latlon, R } from './geo.mjs';
 const $ = i => document.getElementById(i),
   c = $('c'),
@@ -51,7 +51,7 @@ const playing = on => {
   $('play').classList.toggle('on', on);
   $('play').setAttribute('aria-label', on ? 'Pausar el vuelo' : 'Ver el vuelo');
 };
-const mark = explorer(PLACES, p => go(p));
+const mark = explorer(PLACES, p => go(p), CATS);
 const free = () => {
   if (flying || trip) {
     flying = false;
@@ -177,13 +177,13 @@ addEventListener('resize', () => {
 const tags = [
   ...PLACES.filter(p => p.label).map(p => ({ ...p, lat: p.label[0], lon: p.label[1], rank: 0, go: p })),
   ...MARKS,
-  ...CITIES.map(m => ({ ...m, rank: m.big ? -1 : 1.5, far: m.big ? 800 : 520 })),
+  ...CITIES.map(m => ({ ...m, go: m, rank: m.big ? -1 : 1.5, far: m.big ? 800 : 520 })),
   ...TOWNS,
 ].sort((a, b) => a.rank - b.rank);
 for (const m of tags) {
   const l = (m.el = document.createElement('span'));
   l.textContent = m.name;
-  l.className = m.go ? 'go' : m.city ? 'city' : 'mark';
+  l.className = m.city ? (m.go ? 'city go' : 'city') : m.go ? 'go' : 'mark';
   if (m.go) l.onclick = () => go(m.go);
   const n = m.ele ? m.ele.toLocaleString('es-CL', { useGrouping: 'always' }) + ' m' : m.note;
   if (n && !m.go) {
