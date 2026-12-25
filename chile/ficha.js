@@ -1,4 +1,4 @@
-// The card with the data of a point or a park. All layers share one, so that two are never open: show({ name, type, rows: [[label, value]], text, note, link: [text, address] }, options)
+// The card with the data of a point, a park or an earthquake. All layers share one, so that two are never open: show({ name, type, rows: [[label, value]], text, note, link: [text, address] }, options)
 // By default it is at the top right, or at the bottom on a phone. It moves aside when it would cover its own point
 let one;
 export const createCard = () => (one ??= build());
@@ -60,5 +60,11 @@ const build = () => {
   addEventListener('keydown', e => {
     if (e.key === 'Escape') close();
   });
-  return { show, close };
+  return {
+    show,
+    close,
+    get open() {
+      return !el.hidden;
+    },
+  };
 };

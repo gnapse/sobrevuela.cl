@@ -27,20 +27,25 @@ try {
   await p.waitForFunction('window.view', null, { timeout: 90000 });
   let n = 0;
   // Chile loads its fine tiles after the camera arrives, and fades them in
-  for (const { id, park } of PLACES.filter(p => !p.href && (!only.length || only.includes(p.id)))) {
+  for (const { id, park, quake } of PLACES.filter(p => !p.href && (!only.length || only.includes(p.id)))) {
     await p.evaluate(id => view.go(id), id);
     await p.waitForFunction('!view.busy');
     await p.waitForTimeout(250);
     await p.waitForFunction('!view.scene?.moving', null, { timeout: 60000 });
     await p.waitForTimeout(100);
-    // The parks show their outline, not the white one of the open card. The other views have no layers
+    // The parks show their outline, not the white one of the open card. The earthquakes keep their zone without the card. The other views have no layers
     if (page === 'chile') {
-      await p.evaluate(park => {
-        document.querySelector('#card:not([hidden]) button')?.click();
-        const b = document.getElementById('parques');
-        if (!park && b.getAttribute('aria-pressed') === 'true') b.click();
-      }, park);
-      await p.waitForTimeout(200);
+      await p.evaluate(
+        on => {
+          document.querySelector('#card:not([hidden]) button')?.click();
+          for (const i in on) {
+            const b = document.getElementById(i);
+            if (!on[i] && b.getAttribute('aria-pressed') === 'true') b.click();
+          }
+        },
+        { parques: !!park, terremotos: !!quake },
+      );
+      await p.waitForTimeout(600);
     }
     const d = await p.evaluate(() => {
       const c = document.createElement('canvas');

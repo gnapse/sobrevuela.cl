@@ -44,11 +44,12 @@ let now = view(at(0)),
   sec = 0,
   trip = null,
   dirty = true,
-  visit = null, // the park that the camera goes to, until something else moves it
+  visit = null, // the park or earthquake that the camera goes to, until something else moves it
   drag = new Map(),
   pinch = null,
   pts = null, // the points that open a card, see puntos.js
   parks = null, // the national parks, see parques.js
+  quakes = null, // the historic earthquakes, see terremotos.js
   tap = null; // where a touch or click began, until it turns into a drag
 const lim = o => {
   // The islands have sharper ground than the rest, so the camera can go nearer
@@ -90,22 +91,28 @@ const travel = (b, then, done) => {
     up: Math.log(Math.max(1, (km * 0.55) / Math.max(now.d, b.d))),
   };
 };
+// A place that belongs to a layer: the layer, and what opens its card
+const LAYER = p => (p.park ? 'parques' : p.quake ? 'terremotos' : null);
 const go = p => {
   free();
   createCard().close();
-  travel(lim(view(p)), null, p.park && (() => arrive(p)));
+  quakes?.choose(null);
+  travel(lim(view(p)), null, LAYER(p) && (() => arrive(p)));
   mark(p.id);
   showArcs(!!p.arcs);
-  if (p.park) {
+  if (LAYER(p)) {
     visit = p;
-    showLines('parques', true);
+    showLines(LAYER(p), true).then(() => {
+      if (visit === p && p.quake) quakes?.choose(p.quake);
+    });
   }
   if (p.lat < -58) s.goSouth();
 };
 // The layer may still be on its way, and the visitor already somewhere else
 const arrive = async p => {
-  await got.parques;
-  if (visit === p && pressed('parques')) parks?.visit(p.park);
+  const i = LAYER(p);
+  await got[i];
+  if (visit === p && pressed(i)) p.park ? parks?.visit(p.park) : quakes?.visit(p.quake);
 };
 const zoom = k => {
     free();
@@ -128,10 +135,14 @@ const move = (r, f) => {
 };
 // How near a point a touch or click must be, in pixels
 const reach = e => (e.pointerType === 'mouse' ? 14 : 24);
-// A point comes before the park it stands in
+// A point comes before the park it stands in, and both before the bar or zone of an earthquake. A touch anywhere else closes the card, and the next one lets go of the chosen earthquake
 const touch = (x, y, r) => {
-  if (!parks || pts?.near(x, y, r)) pts?.tap(x, y, r);
-  else parks.tap(x, y);
+  const card = createCard();
+  if (pts?.near(x, y, r)) pts.tap(x, y, r);
+  else if (parks?.under(x, y)) parks.tap(x, y);
+  else if (quakes?.near(x, y, r)) quakes.tap(x, y, r);
+  else if (card.open) card.close();
+  else quakes?.choose(null);
 };
 c.oncontextmenu = e => e.preventDefault();
 c.onpointerdown = e => {
@@ -150,7 +161,9 @@ c.onpointerup = c.onpointercancel = e => {
 c.onpointermove = e => {
   const l = drag.get(e.pointerId);
   if (!l) {
-    c.style.cursor = pts?.near(e.clientX, e.clientY, reach(e)) || parks?.under(e.clientX, e.clientY) ? 'pointer' : '';
+    const at = [e.clientX, e.clientY];
+    c.style.cursor =
+      pts?.near(...at, reach(e)) || parks?.under(...at) || quakes?.near(...at, reach(e)) ? 'pointer' : '';
     return;
   }
   if (tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 6) tap = null;
@@ -231,8 +244,8 @@ const addTag = m => {
   l.className = m.kind ?? (m.base ? 'mark base' : m.city ? (m.go ? 'city go' : 'city') : m.go ? 'go' : 'mark');
   if (m.go) l.onclick = () => go(m.go);
   if (m.open) l.onclick = m.open;
-  // The points have their own buttons for the keyboard
-  if (m.open && !m.point) {
+  // The points have their own buttons for the keyboard, and so the earthquakes with a bar
+  if (m.open && !m.point && !m.bar) {
     l.tabIndex = 0;
     l.setAttribute('role', 'button');
     l.onkeydown = e => {
@@ -264,11 +277,11 @@ const addTag = m => {
 tags.forEach(addTag);
 let whole = false;
 const labels = () => {
-  // With the whole country in view, only regions and arcs have names. Those of regions are small and over the sea, so that they do not cover the country
+  // With the whole country in view, only regions, arcs and the bars of earthquakes have names. Those of regions are small and over the sea, so that they do not cover the country
   if (whole !== now.d >= 2200) {
     whole = !whole;
     $('labels').classList.toggle('whole', whole);
-    for (const m of tags) if (m.kind === 'region') m.w = m.h = m.x = null;
+    for (const m of tags) if (m.kind === 'region' || m.bar) m.w = m.h = m.x = null;
   }
   const near = now.d < ARC_MIN,
     boxes = [],
@@ -288,7 +301,7 @@ const labels = () => {
     // The name of a river, region or province moves to another spot only when it has no room at its own
     for (const [v, side] of gone ? [] : tries) {
       const level = side && side !== 'below'; // beside its point, not above it
-      const q = (arc ? !near : !whole || m.kind === 'region') && s.project(v);
+      const q = (arc ? !near : !whole || m.kind === 'region' || m.bar) && s.project(v);
       if (!q || q[2] >= (m.far ?? far[m.rank]) || q[2] <= (m.min ?? 14)) continue;
       const w = (m.w ||= m.el.offsetWidth),
         h = (m.h ||= m.el.offsetHeight),
@@ -338,13 +351,14 @@ $('play').onclick = () => {
   playing(true);
   showArcs(false);
   createCard().close();
+  quakes?.choose(null);
 };
 $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = !m;
 };
-// Lines and points on the map, with their names: one file for the border and Ruta 5, one for the rivers, one for regions and provinces, one for the points, one for the parks. Downloaded the first time
+// Lines and points on the map, with their names: one file for the border and Ruta 5, one for the rivers, one for regions and provinces, one for the points, one for the parks, one for the earthquakes. Downloaded the first time
 const loads = {
     lineas: async () => (await import('./lineas.js')).createLines(s, dpr),
     rios: async () => (await import('./lineas.js')).createRivers(s, dpr),
@@ -352,6 +366,11 @@ const loads = {
     arcos: async () => (await import('./lineas.js')).createArcs(s, dpr),
     puntos: async () => (pts = (await import('./puntos.js')).createPoints(s)),
     parques: async () => (parks = await (await import('./parques.js')).createParks(s, dpr, () => (dirty = true))),
+    terremotos: async () => {
+      const m = await import('./terremotos.js'),
+        p = await (got.puntos ??= loadLines('puntos'));
+      return (quakes = await m.createQuakes(s, dpr, p, () => (dirty = true)));
+    },
   },
   got = {};
 const loadLines = async f => {
@@ -392,6 +411,7 @@ const LINES = {
   observatorios: 'puntos',
   parques: 'parques',
   ruta: 'parques',
+  terremotos: 'terremotos',
 };
 // Options that show only together with another one
 const SUB = { regiones: 'provincias', parques: 'ruta' },
@@ -466,6 +486,7 @@ let last = 0,
 const paint = () => {
   for (const o of arcLines) o.visible = arcs && now.d >= ARC_MIN;
   pts?.next();
+  quakes?.follow(now.lat);
   read(s.draw(now, aim));
   pts?.place();
   labels();

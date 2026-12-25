@@ -120,6 +120,30 @@ const ISLES = [
   },
   { park: 'rapanui', name: 'Rapa Nui', href: '../rapa-nui/', img: '../rapa-nui/data/web/places/isla.webp' },
 ].map(p => ({ ...p, zone: 'Islas del Pacífico' }));
+// Historic earthquakes, from the oldest to the newest: id as in terremotos.mjs, name, and the view in the menu, from above and with the whole zone in sight
+const QUAKES = [
+  ['valparaiso1730', 'Valparaíso 1730', -33.4, -73.3, 1500],
+  ['iquique1877', 'Iquique 1877', -21.3, -71.4, 960],
+  ['valparaiso1906', 'Valparaíso 1906', -33.8, -72.9, 780],
+  ['vallenar1922', 'Vallenar 1922', -28.1, -71.9, 880],
+  ['chillan1939', 'Chillán 1939', -36.3, -72.2, 260],
+  ['valdivia1960', 'Valdivia 1960', -41.7, -74.8, 1800],
+  ['algarrobo1985', 'Algarrobo 1985', -33.5, -72.5, 600],
+  ['maule2010', 'Maule 2010', -36.3, -73.6, 1200],
+  ['iquique2014', 'Iquique 2014', -19.7, -70.8, 420],
+  ['illapel2015', 'Illapel 2015', -31.1, -72.1, 560],
+].map(([quake, name, lat, lon, d]) => ({
+  id: 'te-' + quake,
+  cat: 'terremotos',
+  quake,
+  name,
+  lat,
+  lon,
+  d,
+  a: 0,
+  p: 62,
+  tall: higher(lat, lon, d * 1.5, 0),
+}));
 // Views in the menu. lat, lon: point looked at; d: distance in km; a: direction of view (180 = south); p: angle above the horizon; label: [lat, lon] of the name on the map
 // tall: what changes on a tall screen; min: the name shows from this distance on (km); isle: an island with its own sharper ground, see islas.py
 // href: the card opens another flyover, with the picture img
@@ -128,6 +152,7 @@ const ISLES = [
 export const CATS = {
   paisajes: 'Paisajes',
   parques: 'Parques nacionales',
+  terremotos: 'Terremotos',
   islas: 'Islas',
   antartica: 'Antártica',
   ciudades: 'Ciudades',
@@ -296,6 +321,7 @@ export const PLACES = [
       short: p.name,
       name: `PN ${p.name}${p.href ? ' ↗' : ''}`,
     })),
+    QUAKES,
     CITIES,
   );
 // Arcs of the view «Chile completo»: from, to, and the distance in km on the real shape of the Earth (WGS84), to the nearest 10. bare: too short for its own number, which stands with the name instead

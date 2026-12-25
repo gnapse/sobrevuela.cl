@@ -52,6 +52,10 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     uHaze: { value: 9 },
     uGlint: { value: 1 },
     uParks: { value: 0 },
+    // The zone of an earthquake, see terremotos.js. uZone: how strongly to paint each place. uZnBox: its west, south, width and height, uZnOn: shown or not
+    uZone: { value: null },
+    uZnBox: { value: new T.Vector4(0, 0, 1, 1) },
+    uZnOn: { value: 0 },
   };
   // Single scattering in an 8 km (air) and 1.2 km (dust) atmosphere. o is the camera, at the origin; uC is the centre of the Earth
   const AIR = `uniform vec3 uC,uSun;uniform float uHaze;const float RE=6371.,TOP=6451.;const vec3 BR=vec3(5.8e-3,13.5e-3,33.1e-3);const float BM=1.2e-3;
@@ -77,6 +81,8 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
   const PARK = `if(uParks>0.){vec2 pu=(gp-uPkBox.xy)/uPkBox.zw;float km=texture2D(uPark,pu).r*(uPkKm.x+uPkKm.y)-uPkKm.x,on=step(0.,pu.x)*step(pu.x,1.)*step(0.,pu.y)*step(pu.y,1.);
   float land=1.-smoothstep(2.2,3.4,c.b/max(c.r,.001))*(1.-smoothstep(.05,.13,l)),edge=1.-smoothstep(0.,clamp(dist*.014,.6,6.),km),far=smoothstep(500.,1800.,dist);
   c=mix(c,vec3(.16,.66,.07)*(.17+.8*min(l,.9)),on*land*uParks*smoothstep(-.1,.1,km)*min(mix(.3,.55,far)+.34*edge+.3*smoothstep(.5,1.1,l),.9));}`;
+  // On land and on water alike. The ground keeps its light and shade
+  const ZONE = `if(uZnOn>0.){vec2 zu=(gp-uZnBox.xy)/uZnBox.zw,zi=step(0.,zu)*step(zu,vec2(1.));c=mix(c,vec3(.95,.13,.66)*(.24+.8*min(l,.9)),texture2D(uZone,zu).r*zi.x*zi.y*uZnOn*.66);}`;
   // A region has a coarse layer and a grid of fine tiles over it. mask: which tiles are showing. soft: over how many degrees the coarse layer blends into the globe
   const region = ({ wide, west, top, w, h, cols, rows }, more) => {
     const mask = new Uint8Array(cols * rows),
@@ -109,7 +115,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
  float edge(vec2 u){vec4 e=mix(vec4(1.),smoothstep(vec4(0.),vec4(.16),vec4(u.x,1.-u.x,u.y,1.-u.y)),uEdge);return e.x*e.y*e.z*e.w;}
  void main(){vU=uv;vec3 p=position;vP=(modelMatrix*vec4(p,1.)).xyz;${kind >= 2 ? 'vK=uFade*edge(uv);vP+=normalize(vP-uC)*base*(1.-vK);' : 'vK=1.;'}gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
       fragmentShader:
-        `#define N 14\nvarying vec3 vP;varying vec2 vU;varying float vK;uniform sampler2D uGlobe,uWide,uMask,uMap;uniform float uWhite,uGlint;uniform vec4 uBox;${parks ? 'uniform float uParks;uniform sampler2D uPark;uniform vec4 uPkBox;uniform vec2 uPkKm;' : ''}` +
+        `#define N 14\nvarying vec3 vP;varying vec2 vU;varying float vK;uniform sampler2D uGlobe,uWide,uMask,uMap;uniform float uWhite,uGlint;uniform vec4 uBox;${parks ? 'uniform float uParks;uniform sampler2D uPark,uZone;uniform vec4 uPkBox,uZnBox;uniform vec2 uPkKm;uniform float uZnOn;' : ''}` +
         AIR +
         `
  vec3 tex(sampler2D t,vec2 u){return texture2D(t,u).rgb*uWhite;}
@@ -127,7 +133,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
   c=mix(mix(tex(uGlobe,vec2((g.x+180.)/360.,(g.y+90.)/180.)),tex(uWide,w),smoothstep(.3,2.5,g.x-(${f1(ww)}))),tex(uMap,vU),vK);`
  }
  // Glitter of the sun on dark water
- float l=dot(c,vec3(.3,.6,.1)),wet=smoothstep(3.5,7.,c.b/max(c.r,.001))*(1.-smoothstep(.05,.13,l));${parks ? (kind == 2 ? `vec2 gp=mix(vec2(${f1(ww)},${f1(ws)}),vec2(${f1(we)},${f1(wn)}),uBox.xy+vU*uBox.zw);` : 'vec2 gp=g;') + PARK : ''}vec3 hv=normalize(uSun-d);float nh=max(dot(n,hv),0.),fr=.02+.98*pow(1.-max(dot(n,-d),0.),5.);
+ float l=dot(c,vec3(.3,.6,.1)),wet=smoothstep(3.5,7.,c.b/max(c.r,.001))*(1.-smoothstep(.05,.13,l));${parks ? (kind == 2 ? `vec2 gp=mix(vec2(${f1(ww)},${f1(ws)}),vec2(${f1(we)},${f1(wn)}),uBox.xy+vU*uBox.zw);` : 'vec2 gp=g;') + PARK + ZONE : ''}vec3 hv=normalize(uSun-d);float nh=max(dot(n,hv),0.),fr=.02+.98*pow(1.-max(dot(n,-d),0.),5.);
  c+=wet*(vec3(1.,.86,.66)*(pow(nh,300.)*.5+pow(nh,60.)*.10)*uGlint+vec3(.16,.25,.42)*fr*.5);
  c*=smoothstep(-.12,.38,dot(n,uSun));vec3 t,a=air(d,dist,.42,t);gl_FragColor=vec4(c*t+a,1.);` +
         OUT,
@@ -424,7 +430,8 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     return [0, 1, 2].map(i => t[i] + v.d * (u * x.up[i] - q * (s * x.east[i] + c * x.north[i])));
   };
   const V = a => new T.Vector3(...a);
-  let moving = false;
+  let moving = false,
+    zoneAt = 0; // when the zone of an earthquake began to show
   // still: the camera does not move, so a slow frame does not show
   const draw = (v, ahead, still) => {
     if (v.lat < -52 || v.d > 5000) goSouth();
@@ -470,6 +477,10 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
         q.mat.uniforms.uFade.value = f * f * (3 - 2 * f);
         if (f < 1) moving = true;
       }
+    if (zoneAt) {
+      U.uZnOn.value = Math.min(1, (now - zoneAt) / 400);
+      if (U.uZnOn.value < 1) moving = true;
+    }
     for (const o of S.children)
       if (o.userData.c) {
         const c = o.userData.c;
@@ -533,10 +544,24 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
       u.uPkKm.value.set(...km);
     });
   };
+  // z: { data, W, H, box }, or null for none. It fades in
+  const showZone = z => {
+    U.uZone.value?.dispose();
+    U.uZone.value = null;
+    U.uZnOn.value = 0;
+    zoneAt = z ? performance.now() : 0;
+    if (!z) return;
+    const t = (U.uZone.value = new T.DataTexture(z.data, z.W, z.H, T.RedFormat));
+    t.unpackAlignment = 1;
+    t.magFilter = t.minFilter = T.LinearFilter;
+    t.needsUpdate = true;
+    U.uZnBox.value.set(...z.box);
+  };
   return {
     X,
     pick,
     setParks,
+    showZone,
     showParks: v => {
       U.uParks.value = v ? 1 : 0;
     },

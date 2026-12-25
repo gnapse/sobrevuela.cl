@@ -1,10 +1,12 @@
-// Points on the map that open a card: volcanoes and observatories, from puntos.mjs. Loaded when asked for
+// Points on the map that open a card: volcanoes and observatories, from puntos.mjs, and the epicentres that terremotos.js adds. Loaded when asked for
 import * as T from 'three';
 import { point } from './geo.mjs';
 import { createCard } from './ficha.js';
 import { VOLCANES, OBSERVATORIOS } from './puntos.mjs';
 const ICONS = {
   volcano: '<path d="M2.5 20.5 9 5.5l3 2.2 3-2.2 6.5 15z"/>',
+  quake:
+    '<circle class=back cx=12 cy=12 r=9 /><circle class=slit cx=12 cy=12 r=9 /><circle class=mid cx=12 cy=12 r=4 />',
   observatory: '<path d="M4 20.5V13a8 8 0 0 1 16 0v7.5z"/><path class=slit d="M12 5v8"/>',
 };
 export const createPoints = s => {
@@ -65,15 +67,17 @@ export const createPoints = s => {
     });
     open = q;
     q.el.setAttribute('aria-expanded', true);
+    q.onshow?.(q.data);
   };
-  const layer = ({ points, kind, ...common }) => {
+  // title: the name on the map, if it is not that of the card. onshow: called with the data when the card opens
+  const layer = ({ points, kind, title, onshow, ...common }) => {
     const list = points.map(p => {
       const v = point(p.lat, p.lon, ((p.z ?? p.ele) * s.X.lift) / 1000 + 0.1),
-        q = { v, data: { ...common, ...p }, seen: false, known: 0, asked: 0 };
+        q = { v, onshow, data: { ...common, ...p }, seen: false, known: 0, asked: 0 };
       q.o = probe(q);
       // For the keyboard and screen readers. A finger or the mouse goes through it to the map, which calls tap(), so that a drag can start on a point
       const b = (q.el = document.createElement('button'));
-      b.className = 'pt ' + kind;
+      b.className = `pt ${kind} ${p.look ?? ''}`;
       b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden=true>${ICONS[kind]}</svg>`;
       b.setAttribute('aria-label', p.name);
       b.setAttribute('aria-expanded', false);
@@ -81,7 +85,15 @@ export const createPoints = s => {
       b.onclick = () => show(q, true);
       box.append(b);
       all.push(q);
-      q.name = { name: p.name, kind: kind + ' go', rank: 0.4, far: 900, spots: [v], point: q, open: () => show(q) };
+      q.name = {
+        name: title?.(p) ?? p.name,
+        kind: kind + ' go',
+        rank: 0.4,
+        far: kind === 'quake' ? 2100 : 900,
+        spots: [v],
+        point: q,
+        open: () => show(q),
+      };
       return q;
     });
     return { objects: list.map(q => q.o), names: list.map(q => q.name) };
@@ -104,6 +116,11 @@ export const createPoints = s => {
     observatorios: o.objects,
     names: { volcanes: v.names, observatorios: o.names },
     all,
+    // More points of the same kind as above
+    add: layer,
+    // Opens the card of a point that has an id
+    open: id => show(all.find(q => q.data.id === id)),
+    isOpen: id => card.open && open?.data.id === id,
     close: card.close,
     near,
     // Opens the card of the point there, or closes the open one
