@@ -180,10 +180,10 @@ const tags = [
   ...CITIES.map(m => ({ ...m, go: m, rank: m.big ? -1 : 1.5, far: m.big ? 800 : 520 })),
   ...TOWNS,
 ].sort((a, b) => a.rank - b.rank);
-for (const m of tags) {
+const addTag = m => {
   const l = (m.el = document.createElement('span'));
   l.textContent = m.name;
-  l.className = m.city ? (m.go ? 'city go' : 'city') : m.go ? 'go' : 'mark';
+  l.className = m.river ? 'river' : m.city ? (m.go ? 'city go' : 'city') : m.go ? 'go' : 'mark';
   if (m.go) l.onclick = () => go(m.go);
   const n = m.ele ? m.ele.toLocaleString('es-CL', { useGrouping: 'always' }) + ' m' : m.note;
   if (n && !m.go) {
@@ -192,18 +192,21 @@ for (const m of tags) {
     l.append(e);
   }
   $('labels').append(l);
-  m.v = point(m.lat, m.lon, ((m.ele ?? s.height(m.lat, m.lon)) * s.X.lift) / 1000);
+  m.v ??= point(m.lat, m.lon, ((m.ele ?? s.height(m.lat, m.lon)) * s.X.lift) / 1000);
   m.x = null;
-}
+};
+tags.forEach(addTag);
 const labels = () => {
   const boxes = [],
     bar = $('layers').firstChild.getBoundingClientRect(),
     far = [1500, 1100, 750, 420];
   // A name that is already showing keeps its place, so that names do not flicker
   for (const m of [...tags].sort((a, b) => a.rank - b.rank || (b.x !== null) - (a.x !== null))) {
-    const q = now.d < 2200 && s.project(m.v);
     let on = false;
-    if (q && q[2] < (m.far ?? far[m.rank]) && q[2] > 14) {
+    // The name of a river moves to another spot only when it has no room at its own
+    for (const v of m.hide ? [] : m.spots ? [m.v, ...m.spots.filter(p => p !== m.v)] : [m.v]) {
+      const q = now.d < 2200 && s.project(v);
+      if (!q || q[2] >= (m.far ?? far[m.rank]) || q[2] <= 14) continue;
       const x = ((q[0] + 1) / 2) * innerWidth,
         y = ((1 - q[1]) / 2) * innerHeight - 16,
         w = (m.w ||= m.el.offsetWidth),
@@ -219,7 +222,9 @@ const labels = () => {
       if (on) {
         boxes.push([x, y, w, h]);
         m.x = x;
+        m.v = v;
         m.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+        break;
       }
     }
     if (!on) m.x = null;
@@ -247,9 +252,31 @@ $('lab').onclick = () => {
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = !m;
 };
-// The border and Ruta 5: one file for both, downloaded the first time
-let lines = null;
-for (const i of ['frontera', 'ruta5']) {
+// The border and Ruta 5 (one file for both) and the rivers with their names, downloaded the first time
+const loads = {
+    lineas: () => import('./lineas.js').then(m => m.createLines(s, dpr)),
+    rios: async () => {
+      const l = await (await import('./lineas.js')).createRivers(s, dpr);
+      rivers = l.names.map(r => ({
+        name: r.name,
+        river: true,
+        rank: r.big ? 0.5 : 1.2,
+        far: r.big ? 800 : 400,
+        spots: r.spots,
+        v: r.spots[0],
+      }));
+      rivers.forEach(addTag);
+      tags.push(...rivers);
+      return l;
+    },
+  },
+  got = {};
+let rivers = [];
+for (const [i, f] of [
+  ['frontera', 'lineas'],
+  ['ruta5', 'lineas'],
+  ['rios', 'rios'],
+]) {
   const b = $(i),
     t = b.querySelector('.t'),
     name = t.textContent;
@@ -258,16 +285,16 @@ for (const i of ['frontera', 'ruta5']) {
     b.disabled = true;
     b.setAttribute('aria-busy', true);
     try {
-      lines ??= import('./lineas.js').then(m => m.createLines(s, dpr));
-      const l = await lines,
+      const l = await (got[f] ??= loads[f]()),
         on = b.getAttribute('aria-pressed') !== 'true';
       for (const o of l[i]) o.visible = on;
+      if (i === 'rios') for (const m of rivers) m.hide = !on;
       b.setAttribute('aria-pressed', on);
       t.textContent = name;
       dirty = true;
     } catch (e) {
       console.error(e);
-      lines = null;
+      got[f] = null;
       t.textContent = 'No se pudo cargar. Probar de nuevo';
     } finally {
       b.disabled = false;

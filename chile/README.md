@@ -3,7 +3,7 @@
 A prototype of one flight over the whole country, from Arica to Cape Horn, on a curved Earth. It takes 115 seconds and starts 130 km up, stays about 80 to 100 km up, and climbs to 250 km at the end. The Pacific coast stays in the picture all the way.
 
 - `pnpm run view`, then open `/chile/`. The play button pauses and continues the flight from the place you are looking at. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
-- The menu «Explorar» shows places with pictures in two groups: 15 landscapes and the 28 cities of `CITIES`, from north to south under four headings. The name of a city on the map also opens its view. The menu «Vista» shows or hides the border, Ruta 5 and the names.
+- The menu «Explorar» shows places with pictures in two groups: 15 landscapes and the 28 cities of `CITIES`, from north to south under four headings. The name of a city on the map also opens its view. The menu «Vista» shows or hides the border, Ruta 5, the rivers and the names.
 - The route is in `path.mjs`. Menu views, names and cities are in `places.mjs`. Neighbouring cities share one label. Smaller towns (`TOWNS`) show only within 330 km of the camera, where the other names leave room.
 
 ## How it works
@@ -11,7 +11,7 @@ A prototype of one flight over the whole country, from Arica to Cape Horn, on a 
 - `scene.js` draws a sphere in kilometres. The camera stays at the origin and the Earth moves round it, which avoids shaking from rounded numbers.
 - Three layers: a world map (10 km per pixel), southern South America (0.9 km) and 88 fine tiles of 2° by 1.5° over Chile (81 m north to south). Only the fine tiles near the camera are loaded, at most 33 at once.
 - `tile.worker.js` turns each fine image into plain pixels, and `scene.js` gives the graphics card 256 rows per frame. A whole image at once stopped the picture for about 40 ms.
-- `lineas.js` draws the border and Ruta 5, downloaded when first asked for. They count as a little nearer than they are, so that only large mountains and the horizon hide them.
+- `lineas.js` draws the border, Ruta 5 and the rivers, downloaded when first asked for. They count as a little nearer than they are, so that only large mountains and the horizon hide them.
 - Sunlight and shadows are painted into the ground images by `shade.py`. The sun therefore cannot move without running `prep.py` again.
 - The air, the blue edge and the glitter on the sea are computed in the browser.
 
@@ -42,6 +42,7 @@ The download takes a few minutes. If it says that some files failed, run it agai
 - **Filled in:** the source has gaps where salt flats and snow are too bright. Flat gaps in the north are painted as salt, the others with the colours around them.
 - **Border:** the land border, the Beagle Channel and the mouth of the Strait of Magellan. It has a gap in the Campo de Hielo Sur, from Fitz Roy to about 49.8° S, where Chile and Argentina have not agreed on a line.
 - **Ruta 5:** one line from the border with Peru to Quellón, 3,368 km. The dashed part is the ferry across the channel of Chacao.
+- **Rivers:** 40 of them, listed in `lineas.py`. Each is one line of constant width, from its end up to the furthest point with the same name in OpenStreetMap. Side arms are left out, and small gaps are closed with a straight line. The Palena includes its upper part in Argentina, the Carrenleufú.
 - **Not shown:** cities have a name but no buildings. Rapa Nui, Juan Fernández and the Antarctic claim are outside the flight.
 - **Weak spots:** thin towers such as Torres del Paine and Fitz Roy come out rounded, because ground points are about 500 m apart. Below about 25 km the image turns soft.
 
