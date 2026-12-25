@@ -28,6 +28,9 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     // The river came later: data downloaded before it has no file, and the river stays flat
     cutFile = sizes['river.bin'] ? 'river.bin' : null;
   if (cutFile) files.push(cutFile);
+  // A mural, painted on a tower (campvs.py). Data downloaded before it has no files
+  const muralFiles = sizes['mural.json'] && sizes['mural.avif'] ? ['mural.json', 'mural.avif'] : [];
+  files.push(...muralFiles);
   const total = files.reduce((a, n) => a + sizes[n], 0),
     got = {};
   const get = async n => {
@@ -628,6 +631,37 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       tiles.push({ lo, hi, c: bs.center, r: bs.radius });
     }
   };
+  const mural = async () => {
+    const [j, b] = await Promise.all(muralFiles.map(get)),
+      { pos, uv, idx, normal } = JSON.parse(await j.text()),
+      map = new T.Texture(
+        await createImageBitmap(b, {
+          imageOrientation: 'flipY',
+          premultiplyAlpha: 'none',
+          colorSpaceConversion: 'none',
+        }),
+      );
+    map.flipY = false;
+    map.colorSpace = T.SRGBColorSpace;
+    map.anisotropy = Math.min(16, aniso);
+    map.needsUpdate = true;
+    const g = new T.BufferGeometry(),
+      at = (k, a, n) => g.setAttribute(k, new T.Float32BufferAttribute(a.flat(), n));
+    at('position', pos, 3);
+    at('uv', uv, 2);
+    at(
+      'normal',
+      pos.map(() => normal),
+      3,
+    );
+    g.setIndex(idx);
+    // Toned down: the photos already carry the light of the day
+    const m = new T.MeshLambertMaterial({ map, side: T.DoubleSide });
+    m.color.setScalar(0.62);
+    const o = new T.Mesh(g, patch(m));
+    o.receiveShadow = true;
+    S.add(o);
+  };
   {
     const { r } = await heights,
       z = {};
@@ -640,6 +674,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       buildings(),
       near.then(trees),
       cut && near.then(() => river(cut)),
+      muralFiles.length && mural(),
     ]);
   }
   const sky = new T.Mesh(

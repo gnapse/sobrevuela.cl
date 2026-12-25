@@ -1,7 +1,7 @@
-"""Landmarks modelled by hand from photos: Torre Entel, Torre Telefonica, La Moneda, Estadio Nacional, the Bahai Temple and masts. The churches and the San Cristobal statue are in churches.py, the Palacio de Bellas Artes and Terraza Neptuno in civic.py, the Biblioteca Nacional, Estación Central and the Museo de Historia Natural in heritage.py, the Ex Congreso, Tribunales, Mercado Central and Estación Mapocho in centro.py, Derecho, the north side of the Plaza de Armas and the GAM in downtown.py, and both Casas Centrales, the Teatro Municipal, the Bolsa, the Club de la Unión, La Merced, Titanium and the Universidad San Sebastián in alameda.py, Plaza Baquedano with the Edificios Turri in baquedano.py, and the north side of Agustinas across from the Teatro Municipal (the Palacio Subercaseaux, the corner at Mac Iver and two towers) in agustinas.py, Mall Plaza Egaña in egana.py, and the World Trade Center, the low parts of Costanera Center, Torre 1 and the footbridge over Vitacura in costanera.py.
+"""Landmarks modelled by hand from photos: Torre Entel, Torre Telefonica, La Moneda, Estadio Nacional, the Bahai Temple and masts. The churches and the San Cristobal statue are in churches.py, the Palacio de Bellas Artes and Terraza Neptuno in civic.py, the Biblioteca Nacional, Estación Central and the Museo de Historia Natural in heritage.py, the Ex Congreso, Tribunales, Mercado Central and Estación Mapocho in centro.py, Derecho, the north side of the Plaza de Armas and the GAM in downtown.py, and both Casas Centrales, the Teatro Municipal, the Bolsa, the Club de la Unión, La Merced, Titanium and the Universidad San Sebastián in alameda.py, Plaza Baquedano with the Edificios Turri in baquedano.py, and the north side of Agustinas across from the Teatro Municipal (the Palacio Subercaseaux, the corner at Mac Iver and two towers) in agustinas.py, Mall Plaza Egaña in egana.py, and the World Trade Center, the low parts of Costanera Center, Torre 1 and the footbridge over Vitacura in costanera.py, and the Edificio Campvs 80 with its mural in campvs.py.
 Coordinates are metres east and north of Costanera Center."""
 
-import numpy as np, churches, civic, heritage, centro, downtown, alameda, baquedano, agustinas, egana, costanera
+import numpy as np, churches, civic, heritage, centro, downtown, alameda, baquedano, agustinas, egana, costanera, campvs
 
 # East, north, radius, height: for the camera and the labels
 HIGH = (
@@ -15,6 +15,7 @@ HIGH = (
     + agustinas.TOPS
     + egana.TOPS
     + costanera.TOPS
+    + campvs.TOPS
 )
 TEL = 'f3046704-1f49-480a-942c-695670cbcdc2'
 MON = '574b185f-4272-46be-b263-9c7f60d1cfff'
@@ -59,6 +60,7 @@ def replaces(r, part, g, x, y):
         | agustinas.IDS
         | egana.IDS
         | costanera.IDS
+        | campvs.IDS
     ):
         return True
     return np.hypot(x - ENTEL[0], y - ENTEL[1]) < 14 and g.area < 900
@@ -957,6 +959,7 @@ def build(zat):
     agustinas.build(m, zat)
     egana.build(m, zat)
     costanera.build(m, zat)
+    campvs.build(m, zat)
     for lo, la, h in ((-70.63139, -33.42139, 56), (-70.62977, -33.42029, 56), (-70.63042, -33.42068, 50)):
         a, b = P(lo, la)
         m.mast(a, b, zat(a, b) - 2, zat(a, b) + h, 6, 1.6, [(0.62, 0.10, 0.06), (0.72, 0.70, 0.68)], 5, 0.4)
