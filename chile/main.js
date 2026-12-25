@@ -2,7 +2,7 @@ import { createScene } from './scene.js';
 import { lite, guard, fail, touchHelp } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
 import { at, when, DUR } from './path.mjs';
-import { PLACES, MARKS, CITIES } from './places.mjs';
+import { PLACES, MARKS, CITIES, TOWNS } from './places.mjs';
 import { point, latlon, R } from './geo.mjs';
 const $ = i => document.getElementById(i),
   c = $('c'),
@@ -154,7 +154,7 @@ addEventListener('keydown', e => {
   })[e.key.length > 1 ? e.key : e.key.toLowerCase()]?.();
 });
 // Close the menu and the help panel with Escape or a click elsewhere
-for (const m of [$('cr'), $('go')]) {
+for (const m of [$('cr'), $('go'), $('layers')]) {
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && m.open) {
       m.open = false;
@@ -178,6 +178,7 @@ const tags = [
   ...PLACES.filter(p => p.label).map(p => ({ ...p, lat: p.label[0], lon: p.label[1], rank: 0, go: p })),
   ...MARKS,
   ...CITIES.map(m => ({ ...m, rank: m.big ? -1 : 1.5, far: m.big ? 800 : 520 })),
+  ...TOWNS,
 ].sort((a, b) => a.rank - b.rank);
 for (const m of tags) {
   const l = (m.el = document.createElement('span'));
@@ -196,7 +197,7 @@ for (const m of tags) {
 }
 const labels = () => {
   const boxes = [],
-    bar = $('go').firstChild.getBoundingClientRect(),
+    bar = $('layers').firstChild.getBoundingClientRect(),
     far = [1500, 1100, 750, 420];
   // A name that is already showing keeps its place, so that names do not flicker
   for (const m of [...tags].sort((a, b) => a.rank - b.rank || (b.x !== null) - (a.x !== null))) {
@@ -246,6 +247,34 @@ $('lab').onclick = () => {
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = !m;
 };
+// The border and Ruta 5: one file for both, downloaded the first time
+let lines = null;
+for (const i of ['frontera', 'ruta5']) {
+  const b = $(i),
+    t = b.querySelector('.t'),
+    name = t.textContent;
+  b.onclick = async () => {
+    if (b.disabled) return;
+    b.disabled = true;
+    b.setAttribute('aria-busy', true);
+    try {
+      lines ??= import('./lineas.js').then(m => m.createLines(s, dpr));
+      const l = await lines,
+        on = b.getAttribute('aria-pressed') !== 'true';
+      for (const o of l[i]) o.visible = on;
+      b.setAttribute('aria-pressed', on);
+      t.textContent = name;
+      dirty = true;
+    } catch (e) {
+      console.error(e);
+      lines = null;
+      t.textContent = 'No se pudo cargar. Probar de nuevo';
+    } finally {
+      b.disabled = false;
+      b.removeAttribute('aria-busy');
+    }
+  };
+}
 // Hold the first frame, over Arica, until the sharp ground under it has arrived
 for (
   const t = performance.now();
@@ -253,11 +282,11 @@ for (
 
 ) {
   const h = at(4);
-  s.draw(now, [h.lat, h.lon]);
+  s.draw(now, [h.lat, h.lon], true);
   await new Promise(requestAnimationFrame);
 }
 playing(true);
-for (const i of ['ui', 'cr', 'go', 'at']) $(i).hidden = false;
+for (const i of ['ui', 'cr', 'go', 'layers', 'at']) $(i).hidden = false;
 $('load').className = 'off';
 const num = (v, k) => v.toLocaleString('es-CL', { maximumFractionDigits: k, minimumFractionDigits: k }),
   read = alt => {

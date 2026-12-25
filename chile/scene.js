@@ -3,10 +3,12 @@ import * as T from 'three';
 import { R, RAD, point, axes, latlon, heights, patch, sampler } from './geo.mjs';
 const D = 'data/web/',
   NEAR = 850,
-  DROP = 1250; // fine tiles: load within, drop beyond (km)
+  DROP = 1250, // fine tiles: load within, drop beyond (km)
+  ROWS = 256; // rows of a fine image given to the graphics card per frame
 // lite: for phones, which have far less graphics memory. At most 14 fine tiles at once instead of 30
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
-  const MOST = lite ? 14 : 30;
+  const MOST = lite ? 14 : 30,
+    BUSY = lite ? 3 : 5;
   const X = await (await fetch(D + 'index.json')).json(),
     first = ['wide.avif', 'wide.bin', 'globe.avif'],
     total = first.reduce((a, n) => a + X.sizes[n], 0),
@@ -222,24 +224,45 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
       });
       workers[t.id % 2].postMessage({
         id: t.id,
-        url: new URL(D + t.name + '.bin', location.href).href,
+        url: new URL(D + t.name, location.href).href,
         tile: [t.a, t.b],
       });
-      const [map, g] = await Promise.all([texture(t.name + '.avif'), m]);
-      bytes += X.sizes[t.name + '.bin'];
-      ready.push([t, map, g]);
+      const { g, map } = await m;
+      bytes += X.sizes[t.name + '.bin'] + X.sizes[t.name + '.avif'];
+      ready.push({ t, g, map, row: 0 });
     } catch (e) {
       t.state = 0;
       t.try = performance.now() + 3000 * 2 ** Math.min(4, (t.n = (t.n || 0) + 1));
       busy--;
     }
   };
-  const show = () => {
-    const e = ready.shift();
+  // Gives the oldest waiting tile its next rows, and shows it when it has them all. A whole image at once would stop the picture for 40 ms
+  const show = rows => {
+    const e = ready[0];
     if (!e) return false;
-    const [t, map, g] = e;
+    const { t, g } = e,
+      { px, w: W, h: H } = e.map;
+    if (!e.tex) {
+      const x = (e.tex = new T.DataTexture(null, W, H));
+      x.colorSpace = T.SRGBColorSpace;
+      x.magFilter = T.LinearFilter;
+      x.minFilter = T.LinearMipmapLinearFilter;
+      x.generateMipmaps = true;
+      x.anisotropy = aniso;
+      x.source.dataReady = false; // only the room for it
+      x.needsUpdate = true;
+      G.initTexture(x);
+    }
+    const n = Math.min(rows, H - e.row),
+      part = new T.DataTexture(px.subarray(e.row * W * 4, (e.row + n) * W * 4), W, n);
+    part.colorSpace = T.SRGBColorSpace;
+    e.tex.mipmapsAutoUpdate = e.row + n === H; // the smaller sizes once, with the last rows
+    G.copyTextureToTexture(part, e.tex, null, new T.Vector2(0, e.row));
+    e.row += n;
+    if (e.row < H) return true;
+    const map = e.tex;
+    ready.shift();
     busy--;
-    G.initTexture(map);
     t.map = map;
     t.mat = ground(2, {
       uMap: { value: map },
@@ -281,7 +304,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     by.forEach((t, i) => {
       if (t.state === 2 && (t.d > DROP || i >= MOST + 3)) drop(t);
     });
-    for (let i = 0; i < Math.min(MOST, by.length) && busy < 5; i++) {
+    for (let i = 0; i < Math.min(MOST, by.length) && busy < BUSY; i++) {
       const t = by[i];
       if (!t.state && t.d < NEAR && t.try < now) load(t);
     }
@@ -300,7 +323,8 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
   };
   const V = a => new T.Vector3(...a);
   let moving = false;
-  const draw = (v, ahead) => {
+  // still: the camera does not move, so a slow frame does not show
+  const draw = (v, ahead, still) => {
     eye = camera(v);
     const x = axes(v.lat, v.lon),
       g = (height(v.lat, v.lon) * X.lift) / 1000,
@@ -331,7 +355,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
       .multiply(new T.Matrix4().copy(cam.matrixWorldInverse).setPosition(0, 0, 0))
       .invert();
     stream(ahead ? point(...ahead) : t);
-    const popped = show();
+    const popped = show(still ? 1e9 : ROWS);
     moving = popped || busy > 0;
     const now = performance.now();
     for (const q of tiles)
@@ -364,6 +388,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     };
   return {
     X,
+    S,
     draw,
     camera,
     project,
