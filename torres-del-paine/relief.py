@@ -6,6 +6,7 @@ from scipy import ndimage as nd
 from grid import *
 from fetch0 import dem
 from stack import BOX
+from outlines import GREY, RETREAT, cells
 
 A = (-9996, -4998, 4998, 8004)
 R = 6
@@ -39,7 +40,36 @@ def pull(v, w, n=9):
     return o
 
 
+def around():
+    """The ground around the massif, 10 m. Copernicus is the sharpest open model, but it has gaps on the walls filled with nonsense: where it is far from the other two, the middle one of the three."""
+    z = dem('cop', *BOX, 10)
+    t = np.stack([z, dem('aw', *BOX, 10), dem('nasa', *BOX, 10)])
+    m = nd.median_filter(np.median(t, 0), 3)
+    wat = np.load(WORK / 'water.npy')
+    b = nd.binary_opening((np.abs(z - m) > 45) & ~wat, iterations=2)
+    b = nd.gaussian_filter(nd.binary_dilation(b, iterations=9).astype('f4'), 4)
+    z = z * (1 - b) + m * b
+    # the front of the Grey glacier has moved back: water where it was, and a wall of ice some 30 m high
+    g = cells(RETREAT) & wat
+    d = nd.distance_transform_edt(~g) * 10
+    ice = (
+        (d < 1400)
+        & (
+            (nd.gaussian_filter(np.load(WORK / 's2c.npy')[:3].mean(0), 3) > 0.2)
+            | nd.binary_dilation(cells(RETREAT), iterations=12)
+        )
+        & ~wat
+    )
+    w = nd.gaussian_filter(ice.astype('f4'), 1)
+    z = z * (1 - w) + np.minimum(z, GREY + 30 + d * 0.11) * w
+    z = np.where(g, GREY, z)
+    # the shore: flat for two cells, so that the steep banks do not cut the water in teeth
+    d, i = nd.distance_transform_edt(~nd.binary_opening(wat, iterations=3), return_indices=True)
+    return np.where(d < 2.9, z[tuple(i)], z).astype('f4')
+
+
 def main():
+    mid = around()
     H = np.load(WORK / 'hull.npz')
     zb, ok, h = (
         sample(H['z'], -14000, 12000, 10),
@@ -88,12 +118,18 @@ def main():
     np.save(WORK / 'near0.npy', c.astype('f4'))
     # under the walls of the Cuernos the matching leaves lumps: a calm slope, with gullies that run down to the lake
     X, Y = np.meshgrid(np.arange(A[0] + R / 2, A[2], R), np.arange(A[3] - R / 2, A[1], -R))
-    b = np.exp(-((((X + 350) / 1150) ** 2 + ((Y + 2750) / 800) ** 2) ** 2)) * (
-        1 - 0.6 * nd.gaussian_filter(q.astype('f4'), 6)
+    b = np.exp(-((((X + 350) / 1250) ** 2 + ((Y + 2800) / 850) ** 2) ** 2)) * (
+        1 - 0.25 * nd.gaussian_filter(q.astype('f4'), 6)
     )
-    n = nd.gaussian_filter(np.random.default_rng(2).standard_normal(c.shape), (28, 5))
-    n = 0.8 - np.abs(n / n.std())
-    c = c * (1 - b) + (nd.gaussian_filter(c, 9) + 9 * n) * b
+    G = np.random.default_rng(2)
+    n = 0
+    for size, deep in (((60, 11), 26), ((30, 4.5), 9)):
+        v = nd.gaussian_filter(G.standard_normal(c.shape), size)
+        n = n + deep * (0.8 - np.abs(v / v.std()))
+    c = c * (1 - b) + (nd.gaussian_filter(c, 24) + n) * b
+    # north of the lake Torres the matching leaves fins
+    b = nd.gaussian_filter(((X > 2550) & (X < 3650) & (Y > 4480) & (Y < 5250)).astype('f4'), 8)
+    c = c * (1 - b) + nd.gaussian_filter(nd.median_filter(c, 25), 2) * b
     c = solids.add(c.astype('f4').copy(), A, R, ok, sample(H['Z'].min(0), -14000, 12000, 10))
     c = grande.add(c, A, R, h)
     # still water is flat
@@ -105,8 +141,7 @@ def main():
             c[o][m] = np.percentile(zb[o][m], 20)
     np.save(WORK / 'near_w.npy', (g | q | wat))
     # the grid around it
-    z10 = dem('cop', *BOX, 10)
-    b = np.zeros_like(z10)
+    z10 = mid.copy()
     x = np.arange(BOX[0] + 5, BOX[2], 10)
     y = np.arange(BOX[3] - 5, BOX[1], -10)
     ii = np.where((y < A[3]) & (y > A[1]))[0]
@@ -127,7 +162,7 @@ def main():
     x = np.arange(A[0] + R / 2, A[2], R)
     y = np.arange(A[3] - R / 2, A[1], -R)
     e = np.clip(np.minimum(np.minimum(A[3] - y, y - A[1])[:, None], np.minimum(x - A[0], A[2] - x)[None]) / 300, 0, 1)
-    o = sample(dem('cop', *BOX, 10), BOX[0], BOX[3], 10)
+    o = sample(mid, BOX[0], BOX[3], 10)
     np.save(WORK / 'near.npy', (c * e + o * (1 - e)).astype('f4'))
     print('measured', g.mean(), 'open', q.mean(), 'guessed', (~(g | q | wat)).mean())
 

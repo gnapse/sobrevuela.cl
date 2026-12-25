@@ -55,7 +55,7 @@ def terrain():
 
 
 def images():
-    c = np.load(WORK / 's2c.npy')[:3]
+    c = np.load(WORK / 'mid_c.npy')  # 10 m over BOX
     n = np.load(WORK / 'near_c.npy')  # 4 m over A, made by paint.py
     f = np.load(WORK / 'far_c.npy') / 10000
     f = np.where((f.max(0) <= 0)[None], np.array([0.85, 0.88, 0.92])[:, None, None], f)

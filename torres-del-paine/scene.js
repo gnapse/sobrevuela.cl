@@ -236,7 +236,7 @@ vec3 ct=vec3(9.,-9.,1.);float nm=0.;
 #ifdef NEAR
 {vec2 nu=(vW.xz-uNb.xy)/uNb.zw;nm=edge(nu,uNb,20.,400.);gc=mix(gc,texture2D(uNear,nu).rgb,nm);mk=mix(mk,texture2D(uNearM,nu).rgb,nm);ct=texture2D(uGeo,nu).rgb*vec3(3200.,3200.,1.);}
 #endif
-wat=smoothstep(.44,.56,mk.r);ice=mk.g;
+wat=smoothstep(.44,.56,mk.r);ice=mk.g;float gla=smoothstep(.3,.7,mk.b)*(1.-wat)*(1.-smoothstep(.20,.38,1.-normalize(vTN).y)*smoothstep(300.,500.,vW.y));
 float n1=nz(vW.xz/67.)-.5,n2=nz(vW.zx/17.3+.3)-.5,n3=nz(vW.xz/410.)-.5,nf=1.-smoothstep(1500.,9000.,dc),nr=1.-smoothstep(120.,900.,dc);
 float lum=dot(gc,vec3(.3,.6,.1));
 gc*=1.+n3*.22+(n1*.55+n2*.4)*nf*(1.-.75*smoothstep(.35,.7,lum));
@@ -245,13 +245,15 @@ gc*=1.+n3*.22+(n1*.55+n2*.4)*nf*(1.-.75*smoothstep(.35,.7,lum));
 vec2 wd=normalize(tn.xz+1e-4);float wm=smoothstep(.35,.65,wd.x*wd.x),wv=vW.y;
 float jt=nz(vW.xz/1300.+vW.y/2100.)*2.4;vec4 t1=wt(83.,760.,.6+jt,wm),t2=wt(29.,310.,jt*1.7,wm),t3=wt(300.,31.,.4,wm),t4=wt(420.,420.,.1,wm);
 float a1=wt(210.,1500.,.2,wm).r,a2=t1.r,a3=t2.r,b1=wt(900.,95.,0.,wm).r,b2=t3.r,bl=t4.r;
-rk=smoothstep(.30,.50,sl+n1*.10)*(1.-wat);
+rk=smoothstep(.30,.50,sl+n1*.10)*(1.-wat)*(1.-gla);
 float wob=(nz(vW.xz/900.)-.5)*110.+(bl-.5)*70.+(a2-.5)*9.,up=smoothstep(-12.,12.,vW.y-ct.x+wob),dn=smoothstep(14.,-14.,vW.y-ct.y+wob*1.6),dk=max(up,dn);
 #ifdef NEAR
 vec3 gr=mix(vec3(.345,.312,.28),vec3(.255,.235,.22),smoothstep(.35,.75,a1))*(.80+.42*bl);gr=mix(gr,vec3(.42,.32,.225),smoothstep(.52,.78,wt(520.,700.,.8,wm).r)*.55);
 gr*=.66+.5*a2;gr*=1.-.5*(1.-smoothstep(.0,.09,abs(a2-.47)))*(1.-smoothstep(4000.,16000.,dc));gr*=1.-.30*(1.-smoothstep(.0,.10,abs(a3-.5)))*nf;
+// The wall above the lake Torres has dark streaks of water
+{vec2 wq=(vW.xz-vec2(2420.,-4000.))/vec2(260.,460.);float wl=1.-smoothstep(.7,1.1,dot(wq,wq));gr*=1.-wl*(.25+.55*smoothstep(.38,.60,wt(700.,5200.,.45,wm).r));}
 vec3 sd=mix(vec3(.060,.054,.054),vec3(.125,.108,.098),b1)*(.70+.6*b2)*(.8+.4*a2);
-vec3 rc=mix(gr,sd,dk);
+sd*=1.+.9*dn;vec3 rc=mix(gr,sd,dk);
 // Where the sun reaches the wall in the satellite image and it is not too steep, its own colour, with the cracks of the rock
 float lgt=smoothstep(.12,.24,lum),rel=ct.z*(1.-smoothstep(.40,.64,sl));vec3 rs=min(gc,vec3(.62))*(.70+.6*mix(b2,a2,lgt))*(.84+.32*mix(b1,a1,lgt))*(1.-.35*smoothstep(.60,.80,a3)*nf);rc=mix(rc,rs,rel);
 #else
@@ -261,6 +263,11 @@ float sn=smoothstep(.34,.55,lum)*smoothstep(.12,.03,abs(gc.r-gc.b));
 float led=smoothstep(.60,.84,wt(520.,170.,0.,wm).r*.6+a1*.4)*smoothstep(.35,.6,bl)*sn;
 float rm=smoothstep(430.,250.,length(vW.xz-vec2(-6270.,1530.)))*smoothstep(2380.,2560.,vW.y);rm*=.35+.65*smoothstep(.30,.55,a2+.25*bl);gc=mix(gc,vec3(.74,.79,.87),rm);sn=max(sn,rm);rk*=1.-.85*rm;
 gc=mix(gc,rc,rk*(1.-.55*sn*(1.-smoothstep(.45,.62,sl))));gc=mix(gc,vec3(.80,.84,.90),led*rk*.6);
+// The ice of the glaciers: crevasses across the flow, wider and darker near, and blue walls at the front
+float crk=0.;if(gla>.01){vec2 ip=mat2(.88,-.47,.47,.88)*vW.xz+(nz(vW.xz/900.)-.5)*220.;float zn=smoothstep(.36,.60,nz(vW.zx/2300.+.2))*.7+.3,s0=1.-smoothstep(5000.,16000.,dc),s1=1.-smoothstep(1500.,5500.,dc);
+float w1=textureLod(uN,vW.xz/4200.,4.).r*7.+textureLod(uN,vW.zx/1500.+.6,4.).r*1.7,k1=abs(fract(ip.y/75.+w1)-.5)*2.,k2=abs(fract(ip.y/24.+w1*2.6+textureLod(uN,ip/700.,3.).r*3.)-.5)*2.,g1=textureLod(uN,ip/vec2(1500.,520.),2.).r,g2=textureLod(uN,ip/vec2(620.,170.)+.4,2.).r;
+crk=max(smoothstep(.55,.95,k1)*smoothstep(.44,.56,g1)*s0,smoothstep(.45,.95,k2)*smoothstep(.42,.56,g2)*.85*s1)*zn*gla;
+float fr=smoothstep(.10,.30,sl)*gla;gc=mix(gc,gc*vec3(.93,1.,1.06),gla);gc=mix(gc,vec3(.15,.25,.34),crk*.8);gc=mix(gc,mix(vec3(.30,.52,.66),vec3(.66,.78,.86),smoothstep(.3,.7,wt(120.,900.,.1,wm).r)),fr*.8);}
 diffuseColor.rgb=gc;`;
   const GN = `{float k1=(1.-smoothstep(3000.,14000.,dc)),k2=1.-smoothstep(400.,2500.,dc);vec2 a=(texture2D(uN,vW.xz/67.).gb-.5)*.34*k1+(texture2D(uN,vW.xz/11.).gb-.5)*.40*k2+(texture2D(uN,vW.xz/410.).gb-.5)*.30;a*=1.-wat;
 vec3 n=normalize(tn-vec3(a.x,0.,a.y)*(1.-rk));vec2 w1=t1.gb-.5,w2=t2.gb-.5,w3=t3.gb-.5;

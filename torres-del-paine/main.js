@@ -1,14 +1,17 @@
 import { createScene } from './scene.js';
-import { lite, guard, fail, touchHelp } from '../portada/lite.js';
+import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
+import { controls } from '../portada/controles.js';
+import { plane, ease } from '../portada/agarre.js';
+import { createCard } from '../chile/ficha.js';
 import { path } from './path.mjs';
 import { PLACES, MARKS } from './places.mjs';
+import { CAMPS, TRAILS } from './senderos.mjs';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
 guard(c);
-touchHelp();
 let s;
 try {
   s = await createScene(
@@ -43,26 +46,22 @@ let now = at(PLACES[0]),
   flying = true,
   trip = null,
   t0 = performance.now(),
-  dirty = true,
-  drag = new Map(),
-  pinch = null;
-const lim = o => {
-  o.x = clamp(o.x, -28000, 28000);
-  o.z = clamp(o.z, -18000, 27000);
-  o.d = clamp(o.d, 500, 45000);
-  const [ex, , ez] = eye(o),
-    g = s.ground(o.x, o.z);
-  o.y = clamp(
-    o.y,
-    over(ex, ez) + 60, // from the valleys the peaks are seen from below
-    Math.max(400, g + o.d * 2.2),
-  );
-  return o;
-};
-const playing = on => {
-  $('play').classList.toggle('on', on);
-  $('play').setAttribute('aria-label', on ? 'Pausar el vuelo' : 'Ver el vuelo');
-};
+  dirty = true;
+// How close the camera may come: the satellite image is 10 m sharp, and the shape of the walls about the same
+const NEAREST = 1100,
+  lim = o => {
+    o.x = clamp(o.x, -28000, 28000);
+    o.z = clamp(o.z, -18000, 27000);
+    o.d = clamp(o.d, NEAREST, 45000);
+    const [ex, , ez] = eye(o),
+      g = s.ground(o.x, o.z);
+    o.y = clamp(
+      o.y,
+      over(ex, ez) + 90, // from the valleys the peaks are seen from below
+      Math.max(400, g + o.d * 2.2),
+    );
+    return o;
+  };
 const free = () => {
   if (flying) {
     flying = false;
@@ -77,7 +76,7 @@ const free = () => {
       f,
     };
     goal = lim({ ...now });
-    playing(false);
+    hands.playing(false);
   }
   if (trip) {
     trip = null;
@@ -98,6 +97,7 @@ const light = (m, at = m ? [100, 14] : [62, 33]) => {
 };
 const go = p => {
   free();
+  card.close();
   light(!!p.morning, p.sun);
   const b = lim(at(p)),
     a = { ...now };
@@ -124,94 +124,51 @@ const zoom = k => {
   goal.y = g + (goal.y - g) * k;
   lim(goal);
 };
+// r to the right and f forward, as a part of the distance
 const move = (r, f) => {
   free();
   const sn = Math.sin(goal.a),
     cs = Math.cos(goal.a),
-    g0 = s.ground(goal.x, goal.z);
-  goal.x += cs * r - sn * f;
-  goal.z += -sn * r - cs * f;
+    g0 = s.ground(goal.x, goal.z),
+    k = goal.d;
+  goal.x += (cs * r - sn * f) * k;
+  goal.z += (-sn * r - cs * f) * k;
   lim(goal);
   goal.y += s.ground(goal.x, goal.z) - g0;
   lim(goal);
 };
-const turn = (a, y) => {
+// Degrees. The camera goes up and down, 10 m for a degree when it is 1,650 m away
+const turn = (a, p) => {
   free();
-  goal.a += a;
-  goal.y += y * Math.max(0.05, goal.d / 1650);
+  goal.a -= a * RAD;
+  goal.y += p * 10 * Math.max(0.05, goal.d / 1650);
   lim(goal);
 };
-c.oncontextmenu = e => e.preventDefault();
-c.onpointerdown = e => {
-  c.setPointerCapture(e.pointerId);
-  drag.set(e.pointerId, [e.clientX, e.clientY]);
-  pinch = null;
-  free();
-};
-c.onpointerup = c.onpointercancel = e => {
-  drag.delete(e.pointerId);
-  pinch = null;
-};
-c.onpointermove = e => {
-  const l = drag.get(e.pointerId);
-  if (!l) return;
-  const dx = e.clientX - l[0],
-    dy = e.clientY - l[1],
-    k = (goal.d * goal.f * RAD) / innerHeight;
-  drag.set(e.pointerId, [e.clientX, e.clientY]);
-  if (drag.size > 1) {
-    const [a, b] = [...drag.values()],
-      q = [Math.hypot(a[0] - b[0], a[1] - b[1]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    if (pinch) {
-      zoom(pinch[0] / q[0]);
-      move(-(q[1] - pinch[1]) * k, (q[2] - pinch[2]) * k * 2);
-    }
-    pinch = q;
-  } else if (e.shiftKey || e.buttons & 6) move(-dx * k, dy * k * 2);
-  else turn(-dx * 0.0042, dy * 1.6);
-};
-for (const e of [c, $('labels')])
-  e.addEventListener(
-    'wheel',
-    e => {
-      e.preventDefault();
-      zoom(Math.exp(clamp(e.deltaY, -80, 80) * 0.0016));
+// Mouse, touch, keyboard and buttons, see portada/controles.js
+const state = () => ({ now, goal }),
+  hands = controls({
+    state,
+    free,
+    hold: plane({
+      state,
+      ground: s.ground,
+      lim,
+    }),
+    move,
+    turn,
+    zoom,
+    north: () => {
+      free();
+      goal.a = Math.round(goal.a / 2 / Math.PI) * 2 * Math.PI;
+      lim(goal);
     },
-    { passive: false },
-  );
-addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const m = goal.d * 0.06;
-  ({
-    ArrowLeft: () => turn(-0.08, 0),
-    ArrowRight: () => turn(0.08, 0),
-    ArrowUp: () => turn(0, 50),
-    ArrowDown: () => turn(0, -50),
-    w: () => move(0, m),
-    s: () => move(0, -m),
-    a: () => move(-m, 0),
-    d: () => move(m, 0),
-    '+': () => zoom(0.9),
-    '=': () => zoom(0.9),
-    '-': () => zoom(1.1),
-  })[e.key.length > 1 ? e.key : e.key.toLowerCase()]?.();
-});
-// Close the menu and the help panel with Escape or a click elsewhere
-for (const m of [$('cr'), $('go')]) {
-  addEventListener('keydown', e => {
-    if (e.key === 'Escape' && m.open) {
-      m.open = false;
-      m.firstChild.focus();
-    }
+    // Also right during the flight, which has a path of its own
+    heading: () => {
+      const e = s.cam.matrixWorld.elements;
+      return Math.atan2(-e[8], e[10]) / RAD;
+    },
+    tap: () => card.close(),
   });
-  addEventListener(
-    'pointerdown',
-    e => {
-      if (!m.contains(e.target)) m.open = false;
-    },
-    true,
-  );
-}
 addEventListener('resize', () => {
   s.resize(...size());
   dirty = true;
@@ -227,19 +184,34 @@ for (const p of PLACES) {
     p.v = new s.T.Vector3(p.label[0], s.ground(p.label[0], p.label[2]) + p.label[1], p.label[2]);
   }
 }
-for (const m of MARKS) {
+// Names of peaks, lakes and the like, and later those of the trails and their camps
+const tags = [];
+const addTag = m => {
   const l = (m.el = document.createElement('span'));
-  l.className = 'mark';
+  l.className = m.kind;
   l.textContent = m.name;
   if (m.ele) {
     const e = document.createElement('small');
     e.textContent = m.ele.toLocaleString('es-CL', { useGrouping: 'always' }) + ' m';
     l.append(e);
   }
+  if (m.open) {
+    l.className += ' go';
+    l.tabIndex = 0;
+    l.setAttribute('role', 'button');
+    l.onclick = () => m.open();
+    l.onkeydown = e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      m.open(true);
+    };
+  }
   $('labels').append(l);
-  m.v = new s.T.Vector3(m.x, s.height(m.x, m.z) + (m.h || 0), m.z);
-}
-MARKS.sort((a, b) => a.rank - b.rank);
+  m.spots = (m.spots ?? [[m.x, m.z]]).map(([x, z]) => new s.T.Vector3(x, s.height(x, z), z));
+  tags.push(m);
+  tags.sort((a, b) => a.rank - b.rank);
+};
+MARKS.forEach(addTag);
 $('play').onclick = () => {
   if (flying) return free();
   trip = null;
@@ -247,16 +219,70 @@ $('play').onclick = () => {
   light(am);
   flying = true;
   t0 = performance.now();
-  playing(true);
+  hands.playing(true);
 };
 $('sun').onclick = () => light(!am);
+// The trails and the camps, in the menu «Vista». The lines load the first time
+const card = createCard(),
+  pressed = i => $(i).getAttribute('aria-pressed') === 'true',
+  open = (m, data) => focus => {
+    card.show(data, { at: m.at, focus, onclose: inside => inside && m.el.focus() });
+  };
+let lines;
+const camps = CAMPS.map(c => {
+    const m = { ...c, kind: 'camp', rank: 0.1, far: 40000 };
+    m.open = open(m, c.data);
+    return m;
+  }),
+  routes = Object.entries(TRAILS).map(([k, t]) => {
+    const m = { ...t, trails: k, kind: 'route ' + k, rank: -1, far: 60000 };
+    m.open = open(m, t.data);
+    return m;
+  }),
+  names = Object.fromEntries(['w', 'o', 'camps'].map(i => [i, $(i).querySelector('.t').textContent]));
+const showTrails = () => {
+  for (const k in TRAILS) for (const l of lines?.[k] ?? []) l.visible = pressed(k);
+  for (const m of routes) m.hide = !pressed(m.trails);
+  // With one trail in sight, only its own camps
+  const on = [...'wo'].filter(pressed);
+  for (const m of camps) m.hide = !pressed('camps') || (on.length && !on.some(k => m.trails.includes(k)));
+  dirty = true;
+};
+for (const m of [...routes, ...camps]) addTag(m);
+showTrails();
+const choose = async (i, on) => {
+  const b = $(i),
+    t = b.querySelector('.t');
+  if (b.disabled) return;
+  if (i !== 'camps' && !lines) {
+    b.disabled = true;
+    b.setAttribute('aria-busy', true);
+    try {
+      lines = await (await import('./senderos.js')).createTrails(s, dpr);
+    } catch (e) {
+      console.error(e);
+      t.textContent = 'No se pudo cargar. Probar de nuevo';
+      return;
+    } finally {
+      b.disabled = false;
+      b.removeAttribute('aria-busy');
+    }
+  }
+  t.textContent = names[i];
+  b.setAttribute('aria-pressed', on);
+  // The camps come with the first trail
+  if (on && i !== 'camps' && [...'wo'].filter(pressed).length === 1) $('camps').setAttribute('aria-pressed', true);
+  if (!on) card.close();
+  showTrails();
+};
+for (const i in names) $(i).onclick = () => choose(i, !pressed(i));
 $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = !m;
 };
-playing(true);
-for (const i of ['ui', 'cr', 'go']) $(i).hidden = false;
+hands.playing(true);
+for (const i of ['ui', 'cr', 'go', 'layers']) $(i).hidden = false;
 $('load').className = 'off';
 window.view = {
   scene: s,
@@ -282,8 +308,8 @@ const q = new s.T.Vector3(),
     const put = [],
       boxes = [],
       top0 = 40,
-      bar = $('go').firstChild.getBoundingClientRect(),
-      under = (x, y, w) => x - w / 2 < bar.right + 6 && y < bar.bottom + 30;
+      bar = $('top').getBoundingClientRect(),
+      under = (x, y, w) => (x - w / 2 < bar.right + 6 && y < bar.bottom + 30) || !hands.room(x, y, w);
     // A place hides when a hill is in front of the point its label stands on
     for (const p of PLACES)
       if (p.el) {
@@ -308,26 +334,33 @@ const q = new s.T.Vector3(),
       boxes.push([l[1], l[2], (l[0].w ||= l[0].el.offsetWidth)]);
     });
     // Mountains and other names: only when no hill hides them, and never on top of another label
-    for (const m of MARKS) {
-      q.copy(m.v).project(s.cam);
-      const x = ((q.x + 1) / 2) * innerWidth,
-        y = ((1 - q.y) / 2) * innerHeight - 8,
-        w = (m.w ||= m.el.offsetWidth);
-      const on =
-        q.z < 1 &&
-        x > w / 2 &&
-        x < innerWidth - w / 2 &&
-        y > top0 &&
-        !under(x, y, w) &&
-        y < innerHeight - 60 &&
-        !(m.far && m.v.distanceTo(s.cam.position) > m.far) &&
-        !boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 38) &&
-        s.seen(m.v.x, m.v.y + 30, m.v.z);
-      m.el.style.visibility = on ? '' : 'hidden';
-      if (on) {
+    for (const m of tags) {
+      let on = false;
+      for (const v of m.hide ? [] : m.spots) {
+        const far = v.distanceTo(s.cam.position);
+        if (far > m.far) continue;
+        // The ground falls with the curve of the Earth, as in scene.js
+        q.copy(v).setY(v.y - far * far * 6.7e-8);
+        q.project(s.cam);
+        const x = ((q.x + 1) / 2) * innerWidth,
+          y = ((1 - q.y) / 2) * innerHeight - 8,
+          w = (m.w ||= m.el.offsetWidth);
+        on =
+          q.z < 1 &&
+          x > w / 2 &&
+          x < innerWidth - w / 2 &&
+          y > top0 &&
+          !under(x, y, w) &&
+          y < innerHeight - 60 &&
+          !boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 38) &&
+          s.seen(v.x, v.y + 30, v.z);
+        if (!on) continue;
         boxes.push([x, y, w]);
+        m.at = [x, y];
         m.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+        break;
       }
+      m.el.style.visibility = on ? '' : 'hidden';
     }
   };
 const draw = o => {
@@ -373,13 +406,8 @@ t0 = performance.now();
     }
   } else {
     const k = 1 - Math.exp(-dt / 140);
-    let m = 0;
-    for (const i in now) {
-      const d = goal[i] - now[i];
-      now[i] += d * k;
-      m += Math.abs(d) * (i == 'a' ? 1000 : 1);
-    }
-    if (m > 0.02 || dirty || MOVE) {
+    const m = ease(now, goal, k, s.ground);
+    if (hands.fresh() || m > 0.02 || dirty || MOVE) {
       draw(now);
       dirty = false;
     }
