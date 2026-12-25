@@ -46,7 +46,7 @@ export const CITIES = [
 // tall: what changes on a tall screen; min: the name shows from this distance on (km); isle: an island with its own sharper ground, see islas.py
 // href: the card opens another flyover, with the picture img
 // cat: group in the menu
-export const CATS = { paisajes: 'Paisajes', islas: 'Islas', ciudades: 'Ciudades' };
+export const CATS = { paisajes: 'Paisajes', islas: 'Islas', antartica: 'Antártica', ciudades: 'Ciudades' };
 export const PLACES = [
   {
     id: 'completo',
@@ -166,6 +166,40 @@ export const PLACES = [
     label: [-53.25, -70.7],
   },
   { id: 'fuego', name: 'Tierra del Fuego', lat: -54.4, lon: -69.3, d: 220, a: 160, p: 34, label: [-53.9, -69.2] },
+  {
+    id: 'peninsula',
+    cat: 'antartica',
+    name: 'Península Antártica',
+    lat: -63.3,
+    lon: -58.6,
+    d: 430,
+    a: 205,
+    p: 32,
+    tall: { d: 760, lon: -59.4 },
+  },
+  {
+    id: 'frei',
+    cat: 'antartica',
+    name: 'Bases Frei y Escudero',
+    lat: -62.18,
+    lon: -58.88,
+    d: 30,
+    a: 60,
+    p: 26,
+    tall: { d: 48 },
+  },
+  {
+    id: 'prat',
+    cat: 'antartica',
+    name: 'Base Arturo Prat',
+    lat: -62.49,
+    lon: -59.72,
+    d: 45,
+    a: 250,
+    p: 30,
+    tall: { d: 62 },
+  },
+  { id: 'ohiggins', cat: 'antartica', name: 'Base O’Higgins', lat: -63.38, lon: -57.9, d: 60, a: 165, p: 28 },
   { id: 'hornos', name: 'Cabo de Hornos', lat: -55.8, lon: -67.4, d: 150, a: 172, p: 32, label: [-55.98, -67.27] },
 ]
   .map(p => ({ cat: 'paisajes', ...p }))
@@ -182,7 +216,7 @@ export const ARCS = [
 export const ENDS = [
   { name: 'Rapa Nui', note: 'Isla de Pascua', lat: -27.15, lon: -109.43, href: '../rapa-nui/' },
   { name: 'Juan Fernández', note: 'a 760 km de Santiago', lat: -33.637, lon: -78.83, side: 'below', to: 'crusoe' },
-  { name: 'Antártica', note: 'Base Frei', lat: -62.2, lon: -58.96, side: 'left' },
+  { name: 'Antártica', note: 'Base Frei', lat: -62.2, lon: -58.96, side: 'left', to: 'peninsula' },
   { name: 'Santiago', lat: SCL[0], lon: SCL[1], side: 'right' },
   { name: 'Punta Arenas', lat: -53.163, lon: -70.917, side: 'left' },
   { name: 'Arica', lat: -18.478, lon: -70.321 },
@@ -190,6 +224,19 @@ export const ENDS = [
 ];
 // Names that are not in the menu. ele: metres; far: hidden beyond this distance in km; rank: 1 shows first
 export const MARKS = [
+  // The Antarctic: Chilean bases, open all year or only in summer, and a few names to find the way
+  { name: 'Bases Frei y Escudero', note: 'Villa Las Estrellas', lat: -62.2004, lon: -58.9654, base: true, rank: 0 },
+  { name: 'Base Arturo Prat', note: 'Armada', lat: -62.4789, lon: -59.6643, base: true, rank: 0 },
+  { name: 'Base O’Higgins', note: 'Ejército', lat: -63.3208, lon: -57.8999, base: true, rank: 0 },
+  { name: 'Base Risopatrón', note: 'solo en verano', lat: -62.3779, lon: -59.7003, base: true, rank: 1, far: 160 },
+  { name: 'Base González Videla', note: 'solo en verano', lat: -64.824, lon: -62.857, base: true, rank: 1, far: 500 },
+  { name: 'Base Yelcho', note: 'solo en verano', lat: -64.8759, lon: -63.5837, base: true, rank: 1, far: 300 },
+  { name: 'Isla Rey Jorge', lat: -62.03, lon: -58.35, rank: 1, far: 700 },
+  { name: 'Isla Livingston', lat: -62.62, lon: -60.4, rank: 2, far: 600 },
+  { name: 'Isla Decepción', lat: -62.96, lon: -60.64, rank: 1, far: 700 },
+  { name: 'Isla Elefante', lat: -61.13, lon: -55.1, rank: 2, far: 700 },
+  { name: 'Estrecho Bransfield', lat: -63.0, lon: -59.0, rank: 2, far: 700 },
+  { name: 'Mar de Weddell', lat: -64.4, lon: -55.6, rank: 2, far: 700 },
   // Juan Fernández. min: the name shows from this distance on (km), 14 if not given
   { name: 'San Juan Bautista', lat: -33.6357, lon: -78.8313, city: true, rank: 1, far: 110, min: 3 },
   { name: 'El Yunque', lat: -33.6549, lon: -78.8493, ele: 915, rank: 1, far: 110, min: 3 },

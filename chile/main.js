@@ -51,8 +51,8 @@ const lim = o => {
   o.d = clamp(o.d, isle ? 12 : 30, 12000);
   // From far away there is room to look at the islands and the Antarctic
   const far = clamp((o.d - 2500) / 3000, 0, 1);
-  o.lat = clamp(o.lat, -60 - 12 * far, -12);
-  o.lon = clamp(o.lon, -84 - 28 * far, -58);
+  o.lat = clamp(o.lat, -65 - 7 * far, -12);
+  o.lon = clamp(o.lon, -84 - 28 * far, o.lat < -57 ? -54 : -58);
   o.p = clamp(o.p, o.d > 1500 ? 25 : 9, 89);
   return o;
 };
@@ -87,6 +87,7 @@ const go = p => {
   travel(lim(view(p)));
   mark(p.id);
   showArcs(!!p.arcs);
+  if (p.lat < -58) s.goSouth();
 };
 const zoom = k => {
     free();
@@ -195,7 +196,7 @@ const addTag = m => {
   l.textContent = m.name;
   // From far away only the last part of the name of a region shows
   if (m.kind === 'region') l.innerHTML = m.name.replace(/^Región (del? )?/, '<i>$&</i>');
-  l.className = m.kind ?? (m.city ? (m.go ? 'city go' : 'city') : m.go ? 'go' : 'mark');
+  l.className = m.kind ?? (m.base ? 'mark base' : m.city ? (m.go ? 'city go' : 'city') : m.go ? 'go' : 'mark');
   if (m.go) l.onclick = () => go(m.go);
   if (m.side) l.className += ' flat';
   if (m.href) {

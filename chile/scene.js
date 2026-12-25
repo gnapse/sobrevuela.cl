@@ -49,8 +49,6 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     uSun: { value: new T.Vector3(0, 1, 0) },
     uWhite: { value: X.white },
     uGlobe: { value: null },
-    uWide: { value: null },
-    uMask: { value: null },
     uHaze: { value: 9 },
     uGlint: { value: 1 },
   };
@@ -67,11 +65,34 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
   const OUT =
     '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor.rgb+=(hash(gl_FragCoord.xy)-.5)/255.;}';
   // kind: 0 the rest of the globe, 1 coarse layer, 2 fine tile, 3 island in the open sea
-  const { west: ww, south: ws, east: we, north: wn } = X.wide,
-    f1 = v => v.toFixed(4);
-  const ground = (kind, extra = {}) =>
-    new T.ShaderMaterial({
-      uniforms: { ...U, ...extra },
+  const f1 = v => v.toFixed(4);
+  // A region has a coarse layer and a grid of fine tiles over it. mask: which tiles are showing. soft: over how many degrees the coarse layer blends into the globe
+  const region = ({ wide, west, top, w, h, cols, rows }, more) => {
+    const mask = new Uint8Array(cols * rows),
+      MT = new T.DataTexture(mask, cols, rows, T.RedFormat);
+    MT.unpackAlignment = 1;
+    MT.needsUpdate = true;
+    return {
+      ...{ wide, west, top, w, h, cols, rows },
+      ...more,
+      U: { uWide: { value: null }, uMask: { value: MT } },
+      set: (t, on) => {
+        mask[Math.round((top - t.b - h) / h) * cols + Math.round((t.a - west) / w)] = on ? 255 : 0;
+        MT.needsUpdate = true;
+      },
+    };
+  };
+  X.top = X.top ?? -17;
+  const main = region(
+      { wide: X.wide, west: -78, top: X.top, w: X.w, h: X.h, cols: 8, rows: 27 },
+      { soft: [0.3, 2.5], ramp: 40 },
+    ),
+    south = X.south && region(X.south, { soft: [0.1, 1.2], ramp: 20 });
+  const { west: ww, south: ws, east: we, north: wn } = X.wide;
+  const ground = (kind, extra = {}, r = main) => {
+    const { west: ww, south: ws, east: we, north: wn } = r.wide;
+    return new T.ShaderMaterial({
+      uniforms: { ...U, ...r.U, ...extra },
       vertexShader: `attribute float base;uniform float uFade;uniform vec3 uC;uniform vec4 uEdge;varying vec3 vP;varying vec2 vU;varying float vK;
  float edge(vec2 u){vec4 e=mix(vec4(1.),smoothstep(vec4(0.),vec4(.16),vec4(u.x,1.-u.x,u.y,1.-u.y)),uEdge);return e.x*e.y*e.z*e.w;}
  void main(){vU=uv;vec3 p=position;vP=(modelMatrix*vec4(p,1.)).xyz;${kind >= 2 ? 'vK=uFade*edge(uv);vP+=normalize(vP-uC)*base*(1.-vK);' : 'vK=1.;'}gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
@@ -86,8 +107,8 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
      ? `vec2 g=vec2(vU.x*360.-180.,vU.y*180.-90.);if(g.x>${f1(ww + 0.3)}&&g.x<${f1(we - 0.3)}&&g.y>${f1(ws + 0.3)}&&g.y<${f1(wn - 0.3)})discard;c=tex(uGlobe,vU);`
      : kind == 1
        ? `vec2 g=mix(vec2(${f1(ww)},${f1(ws)}),vec2(${f1(we)},${f1(wn)}),vU);// Far away and on the sea, let the coarse layer show a pixel past each tile edge, or the gaps glitter
-  vec2 m=vec2((g.x+78.)/2.,(${f1(X.top)}-g.y)/1.5),e=.5-abs(fract(m)-.5);float far=1.5*max(smoothstep(220.,420.,dist),step(length(vP-uC),RE+.02));if(min(e.x-fwidth(m.x)*far,e.y-fwidth(m.y)*far)>0.&&texture2D(uMask,vec2((g.x+78.)/16.,(${f1(X.top)}-g.y)/40.5)).r>.5&&g.x>-78.&&g.x<-62.&&g.y<${f1(X.top)}&&g.y>${f1(X.top - 40.5)})discard;
-  vec2 q=min(vU,1.-vU)*vec2(${f1(we - ww)},${f1(wn - ws)});float k=smoothstep(.3,2.5,min(q.x,q.y));c=mix(tex(uGlobe,vec2((g.x+180.)/360.,(g.y+90.)/180.)),tex(uWide,vU),k);`
+  vec2 m=vec2((g.x-(${f1(r.west)}))/${f1(r.w)},(${f1(r.top)}-g.y)/${f1(r.h)}),n0=m/vec2(${f1(r.cols)},${f1(r.rows)}),e=.5-abs(fract(m)-.5);float far=1.5*max(smoothstep(220.,420.,dist),step(length(vP-uC),RE+.02));if(min(e.x-fwidth(m.x)*far,e.y-fwidth(m.y)*far)>0.&&n0.x>0.&&n0.x<1.&&n0.y>0.&&n0.y<1.&&texture2D(uMask,n0).r>.5)discard;
+  vec2 q=min(vU,1.-vU)*vec2(${f1(we - ww)},${f1(wn - ws)});float k=smoothstep(${f1(r.soft[0])},${f1(r.soft[1])},min(q.x,q.y));c=mix(tex(uGlobe,vec2((g.x+180.)/360.,(g.y+90.)/180.)),tex(uWide,vU),k);`
        : kind == 2
          ? `c=mix(tex(uWide,uBox.xy+vU*uBox.zw),tex(uMap,vU),vK);`
          : `vec2 g=uBox.xy+vU*uBox.zw,w=(g-vec2(${f1(ww)},${f1(ws)}))/vec2(${f1(we - ww)},${f1(wn - ws)});
@@ -99,6 +120,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
  c*=smoothstep(-.12,.38,dot(n,uSun));vec3 t,a=air(d,dist,.42,t);gl_FragColor=vec4(c*t+a,1.);` +
         OUT,
     });
+  };
   const texture = async (n, o = {}) => {
     const im = await createImageBitmap(await get(n), {
         imageOrientation: 'flipY',
@@ -135,18 +157,22 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     S.add(o);
     return o;
   };
-  const [wz] = await Promise.all([
-    get('wide.bin').then(b => heights(b, X.wide.rows, X.wide.cols, X.unit)),
-    texture('wide.avif').then(t => (U.uWide.value = t)),
-    texture('globe.avif', { wrapS: T.RepeatWrapping }).then(t => (U.uGlobe.value = t)),
-  ]);
-  {
-    const { rows, cols } = X.wide;
+  // Lowers the edges of a coarse layer to the sea, so that it joins the globe
+  const taper = (z, { rows, cols }, n) => {
     for (let r = 0; r < rows; r++)
       for (let c = 0; c < cols; c++) {
         const e = Math.min(r, c, rows - 1 - r, cols - 1 - c);
-        if (e < 40) wz[r * cols + c] *= e / 40;
+        if (e < n) z[r * cols + c] *= e / n;
       }
+  };
+  const [wz] = await Promise.all([
+    get('wide.bin').then(b => heights(b, X.wide.rows, X.wide.cols, X.unit)),
+    texture('wide.avif').then(t => (main.U.uWide.value = t)),
+    texture('globe.avif', { wrapS: T.RepeatWrapping }).then(t => (U.uGlobe.value = t)),
+  ]);
+  {
+    const { cols } = X.wide;
+    taper(wz, X.wide, main.ramp);
     // The islands have their own ground, so the coarse layer is open sea there
     for (const { a, b, w: iw, h } of X.islands ?? []) {
       const k = (X.wide.east - ww) / (cols - 1);
@@ -154,26 +180,15 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
         for (let c = Math.max(0, Math.floor((a - ww) / k) - 1); c <= (a + iw - ww) / k + 1; c++) wz[r * cols + c] = 0;
     }
   }
-  X.top = X.top ?? -17;
-  const mask = new Uint8Array(8 * 27),
-    MT = (U.uMask.value = new T.DataTexture(mask, 8, 27, T.RedFormat));
-  MT.needsUpdate = true;
-  const w = X.wide,
-    none = { uFade: { value: 1 }, uEdge: { value: new T.Vector4() } };
+  const none = { uFade: { value: 1 }, uEdge: { value: new T.Vector4() } };
   mesh(patch(new Float32Array(181 * 361), 181, 361, -180, 90, 1, 1, 1), ground(0, none));
-  mesh(
-    patch(
-      wz,
-      w.rows,
-      w.cols,
-      w.west,
-      w.north,
-      (w.east - w.west) / (w.cols - 1),
-      (w.north - w.south) / (w.rows - 1),
-      X.lift,
-    ),
-    ground(1, none),
-  );
+  const coarse = (z, r) => {
+    const { rows, cols, west, east, south, north } = r.wide,
+      m = ground(1, none, r);
+    mesh(patch(z, rows, cols, west, north, (east - west) / (cols - 1), (north - south) / (rows - 1), X.lift), m);
+    return m;
+  };
+  coarse(wz, main);
   // The sky: air above the horizon, black space beyond it
   const sky = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -194,26 +209,35 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
   sky.renderOrder = -1;
   S.add(sky);
   // Fine tiles come and go with the camera
-  const key = (a, b) => a + ',' + b,
-    has = new Set(X.tiles.map(t => key(...t))),
-    tiles = X.tiles.map(([a, b], id) => ({
-      id,
-      a,
-      b,
-      name: `${-a}_${Math.round(-b * 10)}`,
-      c: point(b + X.h / 2, a + X.w / 2),
-      edge: new T.Vector4(
-        +!has.has(key(a - X.w, b)),
-        +!has.has(key(a + X.w, b)),
-        +!has.has(key(a, b - X.h)),
-        +!has.has(key(a, b + X.h)),
-      ),
-      near: NEAR,
-      w: X.w,
-      h: X.h,
-      state: 0,
-      try: 0,
-    }));
+  const tiles = [];
+  const add = (list, r, name) => {
+    const key = (a, b) => a + ',' + b,
+      has = new Set(list.map(([a, b]) => key(a, b))),
+      { w, h } = r;
+    // big: the image has twice the pixels per side. Phones load it at half size
+    for (const [a, b, big] of list)
+      tiles.push({
+        id: tiles.length,
+        a,
+        b,
+        name: name(a, b),
+        c: point(b + h / 2, a + w / 2),
+        edge: new T.Vector4(
+          +!has.has(key(a - w, b)),
+          +!has.has(key(a + w, b)),
+          +!has.has(key(a, b - h)),
+          +!has.has(key(a, b + h)),
+        ),
+        near: NEAR,
+        r,
+        w,
+        h,
+        half: big && lite,
+        state: 0,
+        try: 0,
+      });
+  };
+  add(X.tiles, main, (a, b) => `${-a}_${Math.round(-b * 10)}`);
   for (const { name, a, b, w, h, grid, unit } of X.islands ?? [])
     tiles.push({
       id: tiles.length,
@@ -229,7 +253,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
       state: 0,
       try: 0,
     });
-  const base = sampler(wz, w),
+  const base = sampler(wz, X.wide),
     workers = [0, 1].map(() => {
       const k = new Worker(new URL('./tile.worker.js', import.meta.url), { type: 'module' });
       k.postMessage({ index: X, wide: wz });
@@ -242,7 +266,30 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     });
   let busy = 0,
     ready = [];
-  const cell = t => Math.round((X.top - t.b - X.h) / X.h) * 8 + (t.a + 78) / 2;
+  // The Antarctic, downloaded only when the camera goes there
+  let far = null,
+    asked = null;
+  const goSouth = () =>
+    (asked ??= (async () => {
+      if (!south) return;
+      try {
+        const { rows, cols } = south.wide,
+          [z, t] = await Promise.all([
+            get('ant_wide.bin').then(b => heights(b, rows, cols, X.unit)),
+            texture('ant_wide.avif'),
+          ]);
+        taper(z, south.wide, south.ramp);
+        for (const k of workers) k.postMessage({ south: z });
+        south.U.uWide.value = t;
+        far = sampler(z, south.wide);
+        // In front of the globe, which is at the same height
+        Object.assign(coarse(z, south), { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+        add(X.south.tiles, south, (a, b) => `ant_${-a}_${-b}`);
+      } catch (e) {
+        console.error(e);
+        setTimeout(() => (asked = null), 5000);
+      }
+    })());
   const load = async t => {
     t.state = 1;
     busy++;
@@ -256,6 +303,8 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
         url: new URL(D + t.name, location.href).href,
         tile: [t.a, t.b, t.w, t.h],
         isle: t.isle,
+        south: t.r === south,
+        half: t.half,
       });
       const { g, map } = await m;
       bytes += X.sizes[t.name + '.bin'] + X.sizes[t.name + '.avif'];
@@ -295,7 +344,8 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     px.buffer.transfer?.(0); // gives the memory back now, not when the browser gets to it
     busy--;
     t.map = map;
-    t.mat = ground(t.isle ? 3 : 2, {
+    const { wide: w } = t.r ?? main;
+    const own = {
       uMap: { value: map },
       uFade: { value: 0 },
       uEdge: { value: t.edge },
@@ -305,11 +355,12 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
           : new T.Vector4(
               (t.a - w.west) / (w.east - w.west),
               (t.b - w.south) / (w.north - w.south),
-              X.w / (w.east - w.west),
-              X.h / (w.north - w.south),
+              t.w / (w.east - w.west),
+              t.h / (w.north - w.south),
             ),
       },
-    });
+    };
+    t.mat = ground(t.isle ? 3 : 2, own, t.r);
     if (t.isle) {
       // In front of the coarse sea, which is at the same height
       t.mat.polygonOffset = true;
@@ -319,8 +370,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     t.o = mesh(g, t.mat);
     t.state = 2;
     t.t0 = performance.now();
-    if (!t.isle) mask[cell(t)] = 255;
-    MT.needsUpdate = true;
+    t.r?.set(t, true);
     return true;
   };
   const drop = t => {
@@ -330,8 +380,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     t.map.dispose();
     t.o = t.map = t.mat = null;
     t.state = 0;
-    if (!t.isle) mask[cell(t)] = 0;
-    MT.needsUpdate = true;
+    t.r?.set(t, false);
   };
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   let eye = [0, 0, 0];
@@ -348,7 +397,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
       if (!t.state && t.d < t.near && t.try < now) load(t);
     }
   };
-  const height = (lat, lon) => base(lat, lon);
+  const height = (lat, lon) => (lat < -58 ? (far?.(lat, lon) ?? 0) : base(lat, lon));
   // v: {lat,lon of the point looked at, d distance km, a compass direction of view, p angle of the camera above the horizon, f lens}
   const camera = v => {
     const x = axes(v.lat, v.lon),
@@ -364,6 +413,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
   let moving = false;
   // still: the camera does not move, so a slow frame does not show
   const draw = (v, ahead, still) => {
+    if (v.lat < -52 || v.d > 5000) goSouth();
     eye = camera(v);
     const x = axes(v.lat, v.lon),
       g = (height(v.lat, v.lon) * X.lift) / 1000,
@@ -398,7 +448,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
       .invert();
     stream(ahead ? point(...ahead) : t);
     const popped = show(still ? 1e9 : ROWS);
-    moving = popped || busy > 0;
+    moving = popped || busy > 0 || (!!asked && !far && !!south);
     const now = performance.now();
     for (const q of tiles)
       if (q.o) {
@@ -435,6 +485,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     camera,
     project,
     height,
+    goSouth,
     resize: (a, b) => {
       G.setSize(a, b, false);
       cam.aspect = a / b;
