@@ -19,7 +19,8 @@ try {
       v => {
         $('load').textContent = v < 1 ? `Cargando Santiago… ${Math.floor(v * 100)}%` : 'Construyendo la ciudad…';
       },
-      { lite },
+      // Scripts that record the page need the whole city from the start
+      { lite, staged: !lite && !globalThis.KEEP && !globalThis.FILM },
     ),
     fetch('data/web/top.bin')
       .then(r => r.blob())
@@ -475,6 +476,9 @@ window.view = {
   get now() {
     return now;
   },
+  get done() {
+    return s.done;
+  },
   get busy() {
     return !!trip || flying;
   },
@@ -738,6 +742,7 @@ t0 = performance.now();
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
+  if (flying || trip) s.step(trip?.b, false);
   if (flying) {
     const u = clamp((t - t0) / DUR, 0, 1);
     s.shot(...path(u, tall()));
@@ -770,6 +775,7 @@ t0 = performance.now();
       now[i] += d * k;
       m += Math.abs(d) * (i == 'a' ? 1000 : 1);
     }
+    if (s.step(null, m < 0.2 && !drag.size)) dirty = true;
     if (m > 0.2 || dirty || s.lanes?.fresh()) {
       draw(now);
       dirty = false;

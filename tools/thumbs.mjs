@@ -19,7 +19,7 @@ const b = await chromium.launch({
 try {
   const p = await b.newPage({ viewport: { width: 1120, height: 700 }, reducedMotion: 'reduce' });
   p.on('pageerror', e => console.log('ERR', e.message));
-  // KEEP: Chile only keeps its picture for reading back if asked
+  // KEEP: Chile only keeps its picture for reading back if asked, and Santiago loads whole instead of in stages
   await p.addInitScript(() => {
     globalThis.KEEP = true;
   });

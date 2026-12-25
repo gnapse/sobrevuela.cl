@@ -60,6 +60,13 @@ def morton(x, y):
     return r
 
 
+def images(*names):
+    """The small copies for the first stage of the page."""
+    import stages
+
+    stages.images(*names)
+
+
 def ground():
     from concurrent.futures import ThreadPoolExecutor
     from PIL import Image
@@ -97,6 +104,7 @@ def ground():
     city()
     trees()
     phones()
+    images('near', 'near_ne', 'near_nn', 'far', 'far_ne', 'far_nn')
 
 
 def trees():
@@ -148,7 +156,7 @@ def city():
                 ],
             )
         )
-    manifest()
+    images('city', 'roads')
 
 
 def phones():

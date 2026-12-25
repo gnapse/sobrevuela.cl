@@ -8,7 +8,8 @@ from shapely import affinity
 from pyproj import Transformer
 from ground import G
 import landmarks
-from pack import manifest, write, planes, diff, grid, morton
+import stages
+from pack import write, planes, diff, grid, morton
 import mapbox_earcut as ec
 
 C = (350602, 6301337)
@@ -373,4 +374,4 @@ if __name__ == '__main__':
         top[k] = np.maximum(top[k], zat(x, y) + h)
     write('top.bin', dict(rows=1320, cols=1200, unit=0.5), [grid(np.ceil(top * 2) / 2, 0.5)])
     print('corners', nv, 'heroes', sum(len(v) for v, _ in M), 'tiles', len(tiles))
-    manifest()
+    stages.buildings()

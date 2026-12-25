@@ -18,6 +18,7 @@ p.on('pageerror', e => {
   process.exit(1);
 });
 await p.addInitScript(() => {
+  globalThis.KEEP = true; // Santiago whole from the start, not in stages
   const now = performance.now.bind(performance),
     raf = requestAnimationFrame.bind(window);
   let q = [],

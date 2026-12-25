@@ -6,11 +6,20 @@ A 3D view of Santiago, Chile: Costanera Center in front of the Andes, Cerro San 
 - `CHROMIUM=/path/to/chrome pnpm santiago:video`: render `renders/santiago-from-the-sky.mp4`. Needs ffmpeg.
 
 - `CHROMIUM=/path/to/chrome pnpm santiago:promo`: render `renders/santiago-promo.mp4`, a 52-second flight past the main landmarks. The route is in `promo.mjs`. Takes about 9 minutes on an M4 Pro.
-- `pnpm build`: write `dist/santiago/`, about 59 MB, of which a computer downloads about 47 MB and a phone about 28 MB.
+- `pnpm build`: write `dist/santiago/`, about 75 MB. A computer downloads about 20 MB before the city shows and 30 MB after. A phone downloads about 32 MB.
 
 ## How the page stays small
 
 The page loads `data/web/`, not the full data. Buildings are sent as outlines with a height and a colour, and `build.worker.js` builds the walls and roofs in the browser. Building corners are rounded to 5 cm, terrain to 10 cm (50 cm in the far mountains). Images are AVIF.
+
+## Loading in two stages
+
+On a computer the city shows after about 20 MB. The rest comes while the camera already moves. `stages.py` makes the files from the finished ones in `data/web/`; `pack.py` and `prep_buildings.py` call it. To make them alone: `cd santiago && ../.venv/bin/python stages.py`.
+
+- **First:** terrain, trees, landmarks, the river, the buildings from 9 m high or 250 m² (`buildings-1.bin`, 28% of them) and small ground images (`*-s.avif`).
+- **Then:** the other buildings, one file per map tile (`rest/`), and the full images. Four downloads at a time, the tiles nearest to the camera first, or to the place it flies to. They enter the scene in small pieces, a few milliseconds per frame (`step` in `scene.js`).
+- **At the end:** the reflections in the glass are made again, once the camera is still.
+- Without these files the page loads everything at once, as before. So do phones, and the scripts that record the page (`KEEP`, `FILM`).
 
 ## Rebuild the data
 
