@@ -208,6 +208,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
       k.onmessage = ({ data: d }) => {
         const t = tiles[d.id];
         d.error ? t.fail(Error(d.error)) : t.done(d);
+        t.done = t.fail = null; // Safari keeps the answer, 17 MB of pixels, for as long as these exist
       };
       return k;
     });
@@ -262,6 +263,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     if (e.row < H) return true;
     const map = e.tex;
     ready.shift();
+    px.buffer.transfer?.(0); // gives the memory back now, not when the browser gets to it
     busy--;
     t.map = map;
     t.mat = ground(2, {
