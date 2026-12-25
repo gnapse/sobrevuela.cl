@@ -183,7 +183,9 @@ const tags = [
 const addTag = m => {
   const l = (m.el = document.createElement('span'));
   l.textContent = m.name;
-  l.className = m.river ? 'river' : m.city ? (m.go ? 'city go' : 'city') : m.go ? 'go' : 'mark';
+  // From far away only the last part of the name of a region shows
+  if (m.kind === 'region') l.innerHTML = m.name.replace(/^Región (del? )?/, '<i>$&</i>');
+  l.className = m.kind ?? (m.city ? (m.go ? 'city go' : 'city') : m.go ? 'go' : 'mark');
   if (m.go) l.onclick = () => go(m.go);
   const n = m.ele ? m.ele.toLocaleString('es-CL', { useGrouping: 'always' }) + ' m' : m.note;
   if (n && !m.go) {
@@ -196,22 +198,29 @@ const addTag = m => {
   m.x = null;
 };
 tags.forEach(addTag);
+let whole = false;
 const labels = () => {
+  // With the whole country in view, only regions have names, small and over the sea, so that they do not cover the country
+  if (whole !== now.d >= 2200) {
+    whole = !whole;
+    $('labels').classList.toggle('whole', whole);
+    for (const m of tags) if (m.kind === 'region') m.w = m.h = m.x = null;
+  }
   const boxes = [],
     bar = $('layers').firstChild.getBoundingClientRect(),
     far = [1500, 1100, 750, 420];
   // A name that is already showing keeps its place, so that names do not flicker
   for (const m of [...tags].sort((a, b) => a.rank - b.rank || (b.x !== null) - (a.x !== null))) {
     let on = false;
-    // The name of a river moves to another spot only when it has no room at its own
+    // The name of a river, region or province moves to another spot only when it has no room at its own
     for (const v of m.hide ? [] : m.spots ? [m.v, ...m.spots.filter(p => p !== m.v)] : [m.v]) {
-      const q = now.d < 2200 && s.project(v);
+      const q = (!whole || m.kind === 'region') && s.project(v);
       if (!q || q[2] >= (m.far ?? far[m.rank]) || q[2] <= 14) continue;
-      const x = ((q[0] + 1) / 2) * innerWidth,
-        y = ((1 - q[1]) / 2) * innerHeight - 16,
-        w = (m.w ||= m.el.offsetWidth),
+      const w = (m.w ||= m.el.offsetWidth),
         h = (m.h ||= m.el.offsetHeight),
-        g = m.x === null ? 10 : 2;
+        x = ((q[0] + 1) / 2) * innerWidth - (whole ? w / 2 + 28 : 0),
+        y = ((1 - q[1]) / 2) * innerHeight + (whole ? h / 2 : -16),
+        g = whole ? -8 : m.x === null ? 10 : 2;
       on =
         x > w / 2 + 4 &&
         x < innerWidth - w / 2 - 4 &&
@@ -252,56 +261,65 @@ $('lab').onclick = () => {
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = !m;
 };
-// The border and Ruta 5 (one file for both) and the rivers with their names, downloaded the first time
+// Lines on the map, with their names: one file for the border and Ruta 5, one for the rivers, one for regions and provinces. Downloaded the first time
 const loads = {
-    lineas: () => import('./lineas.js').then(m => m.createLines(s, dpr)),
-    rios: async () => {
-      const l = await (await import('./lineas.js')).createRivers(s, dpr);
-      rivers = l.names.map(r => ({
-        name: r.name,
-        river: true,
-        rank: r.big ? 0.5 : 1.2,
-        far: r.big ? 800 : 400,
-        spots: r.spots,
-        v: r.spots[0],
-      }));
-      rivers.forEach(addTag);
-      tags.push(...rivers);
-      return l;
-    },
+    lineas: m => m.createLines(s, dpr),
+    rios: m => m.createRivers(s, dpr),
+    divisiones: m => m.createDivisions(s, dpr),
   },
   got = {};
-let rivers = [];
-for (const [i, f] of [
-  ['frontera', 'lineas'],
-  ['ruta5', 'lineas'],
-  ['rios', 'rios'],
-]) {
+const loadLines = async f => {
+  const l = await loads[f](await import('./lineas.js'));
+  for (const g of Object.values(l.names ?? {}))
+    for (const m of g) {
+      m.v = m.spots[0];
+      m.hide = true;
+      addTag(m);
+      tags.push(m);
+    }
+  return l;
+};
+const pressed = i => $(i).getAttribute('aria-pressed') === 'true';
+const LINES = { frontera: 'lineas', regiones: 'divisiones', provincias: 'divisiones', ruta5: 'lineas', rios: 'rios' };
+const names = Object.fromEntries(Object.keys(LINES).map(i => [i, $(i).querySelector('.t').textContent]));
+const showLines = async (i, on) => {
   const b = $(i),
     t = b.querySelector('.t'),
-    name = t.textContent;
-  b.onclick = async () => {
-    if (b.disabled) return;
-    b.disabled = true;
-    b.setAttribute('aria-busy', true);
-    try {
-      const l = await (got[f] ??= loads[f]()),
-        on = b.getAttribute('aria-pressed') !== 'true';
-      for (const o of l[i]) o.visible = on;
-      if (i === 'rios') for (const m of rivers) m.hide = !on;
-      b.setAttribute('aria-pressed', on);
-      t.textContent = name;
-      dirty = true;
-    } catch (e) {
-      console.error(e);
-      got[f] = null;
-      t.textContent = 'No se pudo cargar. Probar de nuevo';
-    } finally {
-      b.disabled = false;
-      b.removeAttribute('aria-busy');
+    f = LINES[i];
+  if (b.disabled) return;
+  b.disabled = true;
+  b.setAttribute('aria-busy', true);
+  try {
+    const l = await (got[f] ??= loadLines(f));
+    b.setAttribute('aria-pressed', on);
+    // Provinces show only together with the regions
+    if (i === 'regiones') $('provincias').hidden = !on;
+    for (const k of i === 'regiones' ? [i, 'provincias'] : [i]) {
+      const v = pressed(k) && (k !== 'provincias' || pressed('regiones'));
+      for (const o of l[k]) o.visible = v;
+      for (const m of l.names?.[k] ?? []) m.hide = !v;
     }
+    t.textContent = names[i];
+    dirty = true;
+  } catch (e) {
+    console.error(e);
+    got[f] = null;
+    t.textContent = 'No se pudo cargar. Probar de nuevo';
+  } finally {
+    b.disabled = false;
+    b.removeAttribute('aria-busy');
+  }
+};
+for (const i in LINES)
+  $(i).onclick = () => {
+    const on = !pressed(i);
+    showLines(i, on);
+    // The border closes the regions to the east, so regions never show without it
+    if (i === 'regiones' && on && !pressed('frontera')) showLines('frontera', true);
+    if (i === 'frontera' && !on && pressed('regiones')) showLines('regiones', false);
   };
-}
+// The border shows from the start, but not in the pictures and recordings that the scripts make
+if (!navigator.webdriver) showLines('frontera', true);
 // Hold the first frame, over Arica, until the sharp ground under it has arrived
 for (
   const t = performance.now();

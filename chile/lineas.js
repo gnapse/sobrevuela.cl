@@ -1,4 +1,4 @@
-// The land border and Ruta 5 (data/web/lineas.json) and the rivers (data/web/rios.json), loaded when asked for. Made by lineas.py
+// The land border and Ruta 5 (data/web/lineas.json), the rivers (data/web/rios.json) and the regions and provinces (data/web/divisiones.json), loaded when asked for. Made by lineas.py
 import { LineSegments2 } from '../node_modules/three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from '../node_modules/three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from '../node_modules/three/examples/jsm/lines/LineMaterial.js';
@@ -36,7 +36,8 @@ const tools = ({ S, X }, dpr) => {
   };
   // The ground is drawn from points 500 m apart, or 5 km far away, so a line at the true height sinks into it here and there.
   // Lines count as up to 12 km nearer than they are, so that only large mountains and the horizon hide them. They fade with distance, as the ground does
-  const look = m => {
+  // marks: [length of a dash and its gap as a part of the distance to the camera, part of it that is drawn]. The length doubles in steps with distance, so that dashes look alike near and far
+  const look = (m, marks) => {
     m.onBeforeCompile = s => {
       s.vertexShader = s.vertexShader
         .replace('void main() {', 'varying float vFar;\nvoid main() {')
@@ -55,10 +56,15 @@ const tools = ({ S, X }, dpr) => {
           'gl_FragColor = vec4( diffuseColor.rgb, alpha );',
           'gl_FragColor = vec4( diffuseColor.rgb, alpha*mix(1.,.45,smoothstep(250.,900.,vFar)*(1.-smoothstep(1200.,2500.,vFar))) );',
         );
+      if (marks)
+        s.fragmentShader = s.fragmentShader.replace(
+          'if ( mod( vLineDistance + dashOffset, dashSize + gapSize ) > dashSize ) discard;',
+          `if(fract(vLineDistance/(${marks[0].toFixed(4)}*exp2(ceil(log2(vFar)))))>${marks[1].toFixed(2)})discard;`,
+        );
     };
     return m;
   };
-  const line = (g, order, color, w, opacity, dash) => {
+  const line = (g, order, color, w, opacity, dash, marks) => {
     const o = new LineSegments2(
       g,
       look(
@@ -71,6 +77,7 @@ const tools = ({ S, X }, dpr) => {
           toneMapped: false,
           ...dash,
         }),
+        marks,
       ),
     );
     if (dash) o.computeLineDistances();
@@ -105,10 +112,35 @@ export async function createRivers(s, dpr) {
     { g, all } = shape(data.map(r => r.line));
   return {
     rios: [line(g, 1, 0x04202e, 4.4, 0.5), line(g, 2, 0x5ccbff, 2.2, 1)],
-    names: data.map((r, i) => ({
-      name: r.name,
-      big: r.big,
-      spots: [0.45, 0.3, 0.6, 0.15, 0.75].map(k => all[i][Math.round(k * (all[i].length - 1))]),
-    })),
+    names: {
+      rios: data.map((r, i) => ({
+        name: r.name,
+        kind: 'river',
+        rank: r.big ? 0.5 : 1.2,
+        far: r.big ? 800 : 400,
+        spots: [0.45, 0.3, 0.6, 0.15, 0.75].map(k => all[i][Math.round(k * (all[i].length - 1))]),
+      })),
+    },
+  };
+}
+// Dashed lines between regions, thin dotted ones between the provinces of a region, and where their names may stand
+export async function createDivisions(s, dpr) {
+  const { regiones, provincias } = await load('divisiones.json'),
+    { shape, line } = tools(s, dpr),
+    r = shape(regiones.lines).g,
+    p = shape(provincias.lines).g,
+    tags = (d, o) =>
+      d.names.map(n => ({
+        ...o,
+        name: n.name,
+        spots: n.spots.map(([lon, lat]) => point(lat, lon, (s.height(lat, lon) * s.X.lift) / 1000)),
+      }));
+  return {
+    regiones: [line(r, 1, 0x2a0814, 5, 0.6), line(r, 2, 0xfff1dc, 2.6, 1, { dashed: true }, [0.022, 0.64])],
+    provincias: [line(p, 1, 0x2a0814, 3.4, 0.4), line(p, 2, 0xfff1dc, 1.9, 0.95, { dashed: true }, [0.009, 0.45])],
+    names: {
+      regiones: tags(regiones, { kind: 'region', rank: -2, far: 9000 }),
+      provincias: tags(provincias, { kind: 'province', rank: 1.1, far: 420 }),
+    },
   };
 }

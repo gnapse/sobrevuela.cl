@@ -1,14 +1,16 @@
-"""The land border and Ruta 5 (data/web/lineas.json) and 40 rivers (data/web/rios.json), from OpenStreetMap. Needs the finished tiles in data/web/, for the heights.
+"""The land border and Ruta 5 (data/web/lineas.json), 40 rivers (data/web/rios.json) and the regions and provinces (data/web/divisiones.json), from OpenStreetMap. Needs the finished tiles in data/web/, for the heights.
 python chile/lineas.py   downloads into data/raw/ the first time"""
 
 import gzip, json, urllib.parse, urllib.request
 from pathlib import Path
 import numpy as np
+import shapely
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, MultiLineString
 from shapely.ops import linemerge
+from grid import chile
 
 D = Path(__file__).parent / 'data'
 RAW, WEB = D / 'raw', D / 'web'
@@ -72,15 +74,33 @@ PUCLARO = (
     1459445274,
 )  # the Elqui through its reservoir, without a name in the source
 
+DIVISIONS = 'area["ISO3166-1"="CL"][admin_level=2]->.a;rel(area.a)["boundary"="administrative"]["admin_level"~"^[46]$"];out body;way(r);'
+SHORT = {  # names of regions that are too long for the map
+    "Región del Libertador General Bernardo O'Higgins": "Región de O'Higgins",
+    'Región Metropolitana de Santiago': 'Región Metropolitana',
+    'Región de la Araucanía': 'Región de La Araucanía',
+    'Región Aysén del General Carlos Ibáñez del Campo': 'Región de Aysén',
+    'Región de Magallanes y de la Antártica Chilena': 'Región de Magallanes',
+    'Provincia de Bío-Bío': 'Provincia de Biobío',
+}
 
-def get(name, query):
+
+def fetch(name, query):
     f = RAW / f'{name}.json'
     if not f.exists():
         RAW.mkdir(parents=True, exist_ok=True)
         q = urllib.parse.urlencode({'data': f'[out:json][timeout:170];{query}out tags geom;'}).encode()
         r = urllib.request.Request('https://overpass-api.de/api/interpreter', q, {'User-Agent': 'map-script/1.0'})
         f.write_bytes(urllib.request.urlopen(r, timeout=200).read())
-    return [(w['tags'], [(p['lon'], p['lat']) for p in w['geometry']]) for w in json.loads(f.read_text())['elements']]
+    return json.loads(f.read_text())['elements']
+
+
+def points(way):
+    return [(p['lon'], p['lat']) for p in way['geometry']]
+
+
+def get(name, query):
+    return [(w['tags'], points(w)) for w in fetch(name, query)]
 
 
 def km(a, b):
@@ -172,6 +192,59 @@ def rivers():
     return out
 
 
+def spots(area, most, apart):
+    """Where a name may stand: the middle of an area, then points far from each other and from its edges, at least some degrees apart"""
+    area = max(getattr(area, 'geoms', [area]), key=lambda g: g.area)
+    k = np.array([np.cos(np.radians(area.centroid.y)), 1])
+    area = shapely.transform(area, lambda p: p * k)
+    c = shapely.maximum_inscribed_circle(area, 0.01)
+    out = [np.array(c.coords[0])]
+    a, b, x, y = area.bounds
+    P = np.stack(np.meshgrid(np.arange(a, x, 0.04), np.arange(b, y, 0.04)), -1).reshape(-1, 2)
+    g = shapely.points(P)
+    P = P[shapely.contains(area, g) & (shapely.distance(area.boundary, g) > 0.35 * c.length)]
+    while len(P) and len(out) < most:
+        d = np.min([np.hypot(*(P - o).T) for o in out], 0)
+        if d.max() < apart:
+            break
+        out.append(P[d.argmax()])
+    return [np.round(o / k, 2).tolist() for o in out]
+
+
+def divisions():
+    """The lines between regions, those between provinces of the same region, and the names of both. The outer edge is left out: it is the coast or the border"""
+    E = fetch('divisiones', DIVISIONS)
+    ways = {w['id']: points(w) for w in E if w['type'] == 'way'}
+    land = chile()
+    near = land.buffer(0.35).buffer(-0.27)  # the lines go on far into the sea. Channels between islands count as land
+    owners, names = {'4': {}, '6': {}}, {'4': [], '6': []}
+    for r in E:
+        # The search also finds Santa Cruz, in Argentina
+        if r['type'] != 'relation' or r['tags']['name'] == 'Santa Cruz':
+            continue
+        t, level = r['tags']['name'], r['tags']['admin_level']
+        ids = [m['ref'] for m in r['members'] if m['type'] == 'way' and m['role'] in ('outer', 'inner')]
+        for i in ids:
+            owners[level][i] = owners[level].get(i, 0) + 1
+        area = shapely.union_all(shapely.get_parts(shapely.polygonize([LineString(ways[i]) for i in ids])))
+        area = area.intersection(land)
+        if area.is_empty:
+            print('outside the flight:', t)
+            continue
+        most, apart = (8, 0.7) if level == '4' else (3, 0.5)
+        names[level].append(dict(name=SHORT.get(t, t), spots=spots(area, most, apart)))
+    shared = {l: {i for i, n in o.items() if n > 1} for l, o in owners.items()}
+    shared['6'] -= shared['4']
+    out = {}
+    for level, key in ('4', 'regiones'), ('6', 'provincias'):
+        m = linemerge(shapely.union_all([LineString(ways[i]) for i in sorted(shared[level])]).intersection(near))
+        lines = [l for l in getattr(m, 'geoms', [m]) if l.length > 0.005]
+        names[level].sort(key=lambda n: -n['spots'][0][1])
+        out[key] = dict(lines=[pack(l) for l in lines], names=names[level])
+        print(key, len(names[level]), 'names,', len(lines), 'lines,', sum(map(len, out[key]['lines'])) // 3, 'points')
+    return out
+
+
 tiles = {}
 
 
@@ -231,3 +304,6 @@ if __name__ == '__main__':
     f = WEB / 'rios.json'
     f.write_text(json.dumps(rivers(), separators=(',', ':'), ensure_ascii=False))
     print(f.stat().st_size, 'bytes of rivers')
+    f = WEB / 'divisiones.json'
+    f.write_text(json.dumps(divisions(), separators=(',', ':'), ensure_ascii=False))
+    print(f.stat().st_size, 'bytes of regions and provinces')
