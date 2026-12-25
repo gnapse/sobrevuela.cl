@@ -44,6 +44,7 @@ let now = view(at(0)),
   sec = 0,
   trip = null,
   dirty = true,
+  visit = null, // the park that the camera goes to, until something else moves it
   drag = new Map(),
   pinch = null,
   pts = null, // the points that open a card, see puntos.js
@@ -66,6 +67,7 @@ const playing = on => {
 };
 const mark = explorer(PLACES, p => go(p), CATS);
 const free = () => {
+  visit = null;
   if (flying || trip) {
     flying = false;
     trip = null;
@@ -74,13 +76,15 @@ const free = () => {
   }
   mark();
 };
-const travel = (b, then) => {
+// then: goes on with the flight. done: anything else to do on arrival
+const travel = (b, then, done) => {
   b.a = turnTo(now.a, b.a);
   const km = Math.hypot(b.lat - now.lat, (b.lon - now.lon) * Math.cos(b.lat * RAD)) * KM;
   trip = {
     a: { ...now },
     b,
     then,
+    done,
     t: performance.now(),
     ms: calm ? 1 : clamp(1500 + km * 1.6, 1800, 6500),
     up: Math.log(Math.max(1, (km * 0.55) / Math.max(now.d, b.d))),
@@ -88,10 +92,20 @@ const travel = (b, then) => {
 };
 const go = p => {
   free();
-  travel(lim(view(p)));
+  createCard().close();
+  travel(lim(view(p)), null, p.park && (() => arrive(p)));
   mark(p.id);
   showArcs(!!p.arcs);
+  if (p.park) {
+    visit = p;
+    showLines('parques', true);
+  }
   if (p.lat < -58) s.goSouth();
+};
+// The layer may still be on its way, and the visitor already somewhere else
+const arrive = async p => {
+  await got.parques;
+  if (visit === p && pressed('parques')) parks?.visit(p.park);
 };
 const zoom = k => {
     free();
@@ -503,12 +517,13 @@ window.view = {
     aim = [b.lat, b.lon];
     paint();
     if (u >= 1) {
-      const f = trip.then;
+      const { then: f, done } = trip;
       trip = null;
       now = { ...b };
       goal = { ...b };
       dirty = true;
       f?.();
+      done?.();
     }
   } else {
     const k = 1 - Math.exp(-dt / 140);

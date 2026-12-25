@@ -123,6 +123,8 @@ export async function createParks(s, dpr, paint) {
     ruta: [...trail, sign],
     names: { parques: names, ruta: signs },
     under,
+    // Opens the card of a park, by its id
+    visit: id => show(PARKS.find(p => p.id === id)),
     // Opens the card of the park there, or closes the open one
     tap: (x, y) => {
       const p = under(x, y);

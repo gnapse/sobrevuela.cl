@@ -1,13 +1,13 @@
 // The cards of the layer «Parques nacionales», from north to south. Sources and doubts: "National parks" in README.md. The shapes are made by parques.py
-// id: as in parques.py. year: as a national park. since: the year it was first protected, if it was a reserve before. ha: hectares according to CONAF. page: its page there
+// id: as in parques.py. The names are in places.mjs. year: as a national park. since: the year it was first protected, if it was a reserve before. ha: hectares according to CONAF. page: its page there
 // route: one of the 18 parks of the Ruta de los Parques. over: a name in places.mjs that hides while the layer is on, because it says the same
+import { PLACES } from './places.mjs';
 const CONAF = 'https://www.conaf.cl/parque_nacionales/parque-nacional-';
-const VALDIVIA = 'Región de Los Ríos',
-  LAGOS = 'Los Lagos',
+const LAGOS = 'Los Lagos',
   MAG = 'Magallanes';
-const park = ([id, name, region, ha, year, page, text, o]) => ({
+const park = ([id, region, ha, year, page, text, o]) => ({
   id,
-  name,
+  name: PLACES.find(p => p.park === id).short,
   ha,
   type: 'Parque nacional',
   text,
@@ -24,7 +24,6 @@ const park = ([id, name, region, ha, year, page, text, o]) => ({
 export const PARKS = [
   [
     'lauca',
-    'Lauca',
     'Arica y Parinacota',
     137883,
     1970,
@@ -33,7 +32,6 @@ export const PARKS = [
   ],
   [
     'isluga',
-    'Volcán Isluga',
     'Tarapacá',
     174744,
     1967,
@@ -42,7 +40,6 @@ export const PARKS = [
   ],
   [
     'huasco',
-    'Salar del Huasco',
     'Tarapacá',
     110049,
     2023,
@@ -51,7 +48,6 @@ export const PARKS = [
   ],
   [
     'morromoreno',
-    'Morro Moreno',
     'Antofagasta',
     7314,
     2010,
@@ -60,7 +56,6 @@ export const PARKS = [
   ],
   [
     'llullaillaco',
-    'Llullaillaco',
     'Antofagasta',
     268671,
     1995,
@@ -69,7 +64,6 @@ export const PARKS = [
   ],
   [
     'pandeazucar',
-    'Pan de Azúcar',
     'Antofagasta y Atacama',
     43754,
     1985,
@@ -78,7 +72,6 @@ export const PARKS = [
   ],
   [
     'trescruces',
-    'Nevado de Tres Cruces',
     'Atacama',
     59082,
     1994,
@@ -87,16 +80,14 @@ export const PARKS = [
   ],
   [
     'desiertoflorido',
-    'Desierto Florido',
     'Atacama',
     57107,
     2023,
     'desierto-florido',
-    'Llanos y serranías que se cubren de flores en los años de lluvia. En diciembre de 2026 un tribunal ambiental anuló su decreto y ordenó rehacer parte del trámite.',
+    'Llanos y serranías que se cubren de flores en los años de lluvia.',
   ],
   [
     'llanosdechalle',
-    'Llanos de Challe',
     'Atacama',
     45708,
     1994,
@@ -105,7 +96,6 @@ export const PARKS = [
   ],
   [
     'frayjorge',
-    'Bosque Fray Jorge',
     'Coquimbo',
     9959,
     1941,
@@ -114,7 +104,6 @@ export const PARKS = [
   ],
   [
     'lacampana',
-    'La Campana',
     'Valparaíso',
     8000,
     1967,
@@ -123,7 +112,6 @@ export const PARKS = [
   ],
   [
     'juanfernandez',
-    'Archipiélago Juan Fernández',
     'Valparaíso',
     9174,
     1935,
@@ -132,7 +120,6 @@ export const PARKS = [
   ],
   [
     'rapanui',
-    'Rapa Nui',
     'Valparaíso',
     6908,
     1935,
@@ -141,7 +128,6 @@ export const PARKS = [
   ],
   [
     'glaciares',
-    'Glaciares de Santiago',
     'Metropolitana',
     75115,
     2023,
@@ -150,7 +136,6 @@ export const PARKS = [
   ],
   [
     'rioclarillo',
-    'Río Clarillo',
     'Metropolitana',
     13134,
     2019,
@@ -160,7 +145,6 @@ export const PARKS = [
   ],
   [
     'cocalan',
-    'Las Palmas de Cocalán',
     'O’Higgins',
     3709,
     1972,
@@ -169,7 +153,6 @@ export const PARKS = [
   ],
   [
     'radal',
-    'Radal Siete Tazas',
     'Maule',
     4138,
     2008,
@@ -178,7 +161,6 @@ export const PARKS = [
   ],
   [
     'nonguen',
-    'Nonguén',
     'Biobío',
     3037,
     2021,
@@ -188,7 +170,6 @@ export const PARKS = [
   ],
   [
     'laja',
-    'Laguna del Laja',
     'Biobío',
     11600,
     1958,
@@ -197,7 +178,6 @@ export const PARKS = [
   ],
   [
     'nahuelbuta',
-    'Nahuelbuta',
     'Biobío y La Araucanía',
     6832,
     1939,
@@ -206,7 +186,6 @@ export const PARKS = [
   ],
   [
     'tolhuaca',
-    'Tolhuaca',
     'La Araucanía',
     6374,
     1935,
@@ -215,7 +194,6 @@ export const PARKS = [
   ],
   [
     'conguillio',
-    'Conguillío',
     'La Araucanía',
     60832,
     1950,
@@ -224,7 +202,6 @@ export const PARKS = [
   ],
   [
     'huerquehue',
-    'Huerquehue',
     'La Araucanía',
     12500,
     1967,
@@ -233,7 +210,6 @@ export const PARKS = [
   ],
   [
     'villarrica',
-    'Villarrica',
     'La Araucanía y Los Ríos',
     53460,
     1940,
@@ -242,7 +218,6 @@ export const PARKS = [
   ],
   [
     'alercecostero',
-    'Alerce Costero',
     'Los Ríos',
     13975,
     2010,
@@ -251,7 +226,6 @@ export const PARKS = [
   ],
   [
     'puyehue',
-    'Puyehue',
     'Los Ríos y Los Lagos',
     112755,
     1941,
@@ -260,7 +234,6 @@ export const PARKS = [
   ],
   [
     'perezrosales',
-    'Vicente Pérez Rosales',
     LAGOS,
     253568,
     1926,
@@ -270,7 +243,6 @@ export const PARKS = [
   ],
   [
     'alerceandino',
-    'Alerce Andino',
     LAGOS,
     39255,
     1982,
@@ -280,7 +252,6 @@ export const PARKS = [
   ],
   [
     'hornopiren',
-    'Hornopirén',
     LAGOS,
     66196,
     1988,
@@ -290,7 +261,6 @@ export const PARKS = [
   ],
   [
     'chiloe',
-    'Chiloé',
     LAGOS,
     42567,
     1982,
@@ -299,7 +269,6 @@ export const PARKS = [
   ],
   [
     'pumalin',
-    'Pumalín Douglas Tompkins',
     LAGOS,
     402392,
     2018,
@@ -309,7 +278,6 @@ export const PARKS = [
   ],
   [
     'corcovado',
-    'Corcovado',
     'Los Lagos y Aysén',
     400011,
     2005,
@@ -319,7 +287,6 @@ export const PARKS = [
   ],
   [
     'melimoyu',
-    'Melimoyu',
     'Aysén',
     105500,
     2018,
@@ -329,7 +296,6 @@ export const PARKS = [
   ],
   [
     'queulat',
-    'Queulat',
     'Aysén',
     154093,
     1983,
@@ -339,7 +305,6 @@ export const PARKS = [
   ],
   [
     'magdalena',
-    'Isla Magdalena',
     'Aysén',
     249712,
     1983,
@@ -349,7 +314,6 @@ export const PARKS = [
   ],
   [
     'guamblin',
-    'Isla Guamblin',
     'Aysén',
     10625,
     1967,
@@ -358,7 +322,6 @@ export const PARKS = [
   ],
   [
     'cerrocastillo',
-    'Cerro Castillo',
     'Aysén',
     143502,
     2018,
@@ -368,7 +331,6 @@ export const PARKS = [
   ],
   [
     'sanrafael',
-    'Laguna San Rafael',
     'Aysén',
     1742000,
     1959,
@@ -378,7 +340,6 @@ export const PARKS = [
   ],
   [
     'patagonia',
-    'Patagonia',
     'Aysén',
     304528,
     2018,
@@ -388,7 +349,6 @@ export const PARKS = [
   ],
   [
     'ohiggins',
-    'Bernardo O’Higgins',
     'Aysén y Magallanes',
     3525901,
     1969,
@@ -398,7 +358,6 @@ export const PARKS = [
   ],
   [
     'paine',
-    'Torres del Paine',
     MAG,
     227298,
     1959,
@@ -408,7 +367,6 @@ export const PARKS = [
   ],
   [
     'kawesqar',
-    'Kawésqar',
     MAG,
     2842329,
     2018,
@@ -418,7 +376,6 @@ export const PARKS = [
   ],
   [
     'paliaike',
-    'Pali Aike',
     MAG,
     5030,
     1970,
@@ -428,7 +385,6 @@ export const PARKS = [
   ],
   [
     'agostini',
-    'Alberto de Agostini',
     MAG,
     1460000,
     1965,
@@ -438,7 +394,6 @@ export const PARKS = [
   ],
   [
     'yendegaia',
-    'Yendegaia',
     MAG,
     150587,
     2013,
@@ -448,7 +403,6 @@ export const PARKS = [
   ],
   [
     'hornos',
-    'Cabo de Hornos',
     MAG,
     63093,
     1945,

@@ -1,4 +1,5 @@
 // zone: heading in the menu. Norte: Arica to Coquimbo, Centro: Valparaíso to Maule, Sur: Ñuble to Los Lagos, Austral: Aysén and Magallanes
+const zone = lat => (lat > -32 ? 'Norte' : lat > -36.2 ? 'Centro' : lat > -43.5 ? 'Sur' : 'Austral');
 // Cities, from north to south: id, name, latitude, longitude, big, and the view in the menu (d, a, p as below). big: shown before anything else and from further away. Neighbours share one label
 export const CITIES = [
   ['arica', 'Arica', -18.478, -70.321, 1, 34, 50, 32],
@@ -32,7 +33,7 @@ export const CITIES = [
 ].map(([id, name, lat, lon, big, d, a, p]) => ({
   id,
   cat: 'ciudades',
-  zone: lat > -32 ? 'Norte' : lat > -36.2 ? 'Centro' : lat > -43.5 ? 'Sur' : 'Austral',
+  zone: zone(lat),
   name,
   lat,
   lon,
@@ -42,11 +43,95 @@ export const CITIES = [
   a,
   p,
 }));
+// On a tall screen the card covers the lower part. So the camera is further away and looks at a point nearer to it, which moves the park up
+const higher = (lat, lon, d, a) => {
+  const k = (0.16 * d) / 111.2,
+    r = (a * Math.PI) / 180;
+  return { d, lat: lat - k * Math.cos(r), lon: lon - (k * Math.sin(r)) / Math.cos((lat * Math.PI) / 180) };
+};
+// National parks, from north to south: id as in parques.py, name, and the view in the menu (d, a, p as below). Their cards are in parques.mjs
+const PARKS = [
+  ['lauca', 'Lauca', -18.24, -69.32, 95, 150, 34],
+  ['isluga', 'Volcán Isluga', -19.33, -69.0, 100, 150, 36],
+  ['huasco', 'Salar del Huasco', -20.27, -68.84, 108, 150, 38],
+  ['morromoreno', 'Morro Moreno', -23.49, -70.57, 34, 60, 34],
+  ['llullaillaco', 'Llullaillaco', -24.85, -68.85, 124, 135, 34],
+  ['pandeazucar', 'Pan de Azúcar', -26.09, -70.6, 58, 60, 38],
+  ['trescruces', 'Nevado de Tres Cruces', -27.2, -69.08, 90, 165, 36],
+  ['desiertoflorido', 'Desierto Florido', -27.63, -70.53, 72, 140, 40],
+  ['llanosdechalle', 'Llanos de Challe', -28.15, -71.03, 48, 70, 38],
+  ['frayjorge', 'Bosque Fray Jorge', -30.72, -71.66, 38, 60, 38],
+  ['lacampana', 'La Campana', -32.96, -71.09, 32, 70, 32],
+  ['glaciares', 'Glaciares de Santiago', -33.32, -70.02, 82, 60, 36],
+  ['rioclarillo', 'Río Clarillo', -33.76, -70.45, 34, 100, 34],
+  ['cocalan', 'Las Palmas de Cocalán', -34.2, -71.13, 32, 110, 38],
+  ['radal', 'Radal Siete Tazas', -35.48, -70.94, 34, 100, 34],
+  ['nonguen', 'Nonguén', -36.89, -72.98, 32, 130, 40],
+  ['laja', 'Laguna del Laja', -37.41, -71.36, 34, 80, 32],
+  ['nahuelbuta', 'Nahuelbuta', -37.8, -73.0, 34, 110, 38],
+  ['tolhuaca', 'Tolhuaca', -38.21, -71.81, 36, 90, 34],
+  ['conguillio', 'Conguillío', -38.67, -71.69, 54, 120, 34],
+  ['huerquehue', 'Huerquehue', -39.14, -71.66, 34, 90, 36],
+  ['villarrica', 'Villarrica', -39.5, -71.74, 66, 120, 34],
+  ['alercecostero', 'Alerce Costero', -40.07, -73.41, 50, 90, 38],
+  ['puyehue', 'Puyehue', -40.67, -72.08, 82, 120, 36],
+  ['perezrosales', 'Vicente Pérez Rosales', -41.08, -72.2, 98, 110, 34],
+  ['alerceandino', 'Alerce Andino', -41.58, -72.5, 48, 80, 36],
+  ['hornopiren', 'Hornopirén', -41.89, -72.23, 60, 110, 36],
+  ['chiloe', 'Chiloé', -42.4, -74.02, 74, 90, 38],
+  ['pumalin', 'Pumalín Douglas Tompkins', -42.75, -72.4, 175, 150, 42],
+  ['corcovado', 'Corcovado', -43.48, -72.65, 125, 140, 38],
+  ['melimoyu', 'Melimoyu', -44.09, -72.85, 85, 110, 36],
+  ['queulat', 'Queulat', -44.42, -72.38, 92, 130, 38],
+  ['magdalena', 'Isla Magdalena', -44.62, -73.08, 98, 120, 40],
+  ['guamblin', 'Isla Guamblin', -44.85, -75.1, 36, 60, 36],
+  ['cerrocastillo', 'Cerro Castillo', -46.03, -72.2, 84, 150, 36],
+  ['sanrafael', 'Laguna San Rafael', -46.8, -73.8, 210, 120, 38],
+  ['patagonia', 'Patagonia', -46.94, -72.2, 105, 150, 38],
+  ['ohiggins', 'Bernardo O’Higgins', -49.6, -74.1, 440, 160, 48],
+  ['paine', 'Torres del Paine', -51.02, -73.06, 92, 330, 32],
+  ['kawesqar', 'Kawésqar', -52.3, -73.5, 440, 160, 50],
+  ['paliaike', 'Pali Aike', -52.09, -69.72, 32, 160, 36],
+  ['agostini', 'Alberto de Agostini', -54.75, -70.6, 270, 130, 42],
+  ['yendegaia', 'Yendegaia', -54.72, -68.95, 78, 150, 36],
+  ['hornos', 'Cabo de Hornos', -55.73, -67.44, 92, 160, 40],
+].map(([id, name, lat, lon, d, a, p]) => ({
+  park: id,
+  name,
+  zone: zone(lat),
+  lat,
+  lon,
+  d,
+  a,
+  p,
+  tall: higher(lat, lon, d * 2.1, a),
+}));
+// The islands of the open sea go last, under their own heading. Rapa Nui opens its own flyover
+const ISLES = [
+  {
+    park: 'juanfernandez',
+    name: 'Archipiélago Juan Fernández',
+    lat: -33.66,
+    lon: -78.87,
+    d: 30,
+    a: 215,
+    p: 30,
+    tall: higher(-33.66, -78.87, 60, 215),
+  },
+  { park: 'rapanui', name: 'Rapa Nui', href: '../rapa-nui/', img: '../rapa-nui/data/web/places/isla.webp' },
+].map(p => ({ ...p, zone: 'Islas del Pacífico' }));
 // Views in the menu. lat, lon: point looked at; d: distance in km; a: direction of view (180 = south); p: angle above the horizon; label: [lat, lon] of the name on the map
 // tall: what changes on a tall screen; min: the name shows from this distance on (km); isle: an island with its own sharper ground, see islas.py
 // href: the card opens another flyover, with the picture img
 // cat: group in the menu
-export const CATS = { paisajes: 'Paisajes', islas: 'Islas', antartica: 'Antártica', ciudades: 'Ciudades' };
+// park: a national park. Its view turns on the layer and opens the card
+export const CATS = {
+  paisajes: 'Paisajes',
+  parques: 'Parques nacionales',
+  islas: 'Islas',
+  antartica: 'Antártica',
+  ciudades: 'Ciudades',
+};
 export const PLACES = [
   {
     id: 'completo',
@@ -203,7 +288,16 @@ export const PLACES = [
   { id: 'hornos', name: 'Cabo de Hornos', lat: -55.8, lon: -67.4, d: 150, a: 172, p: 32, label: [-55.98, -67.27] },
 ]
   .map(p => ({ cat: 'paisajes', ...p }))
-  .concat(CITIES);
+  .concat(
+    [...PARKS, ...ISLES].map(p => ({
+      ...p,
+      id: 'pn-' + p.park,
+      cat: 'parques',
+      short: p.name,
+      name: `PN ${p.name}${p.href ? ' ↗' : ''}`,
+    })),
+    CITIES,
+  );
 // Arcs of the view «Chile completo»: from, to, and the distance in km on the real shape of the Earth (WGS84), to the nearest 10. bare: too short for its own number, which stands with the name instead
 const SCL = [-33.448, -70.669];
 export const ARCS = [
