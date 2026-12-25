@@ -1,3 +1,5 @@
+"""Reads an open height model of data/raw onto the local grid."""
+
 import rasterio, numpy as np
 from rasterio.merge import merge
 from rasterio.warp import reproject, Resampling

@@ -7,6 +7,7 @@ Chile from the air: one website with a folder for each flyover. Each page loads 
 | [index.html](index.html), `portada/` | `/` | Home page: one panel per flyover |
 | [santiago](santiago/README.md) | `/santiago/` | The city of Santiago in front of the Andes |
 | [chile](chile/README.md) | `/chile/` | The whole country from north to south, seen from about 80 km up. Prototype |
+| [torres-del-paine](torres-del-paine/README.md) | `/torres-del-paine/` | The Paine massif, its lakes and the Grey glacier, with the W and O trails |
 | [rapa-nui](rapa-nui/README.md) | `/rapa-nui/` | The whole of Rapa Nui, with closer views of the moai |
 
 ## Get started
@@ -81,24 +82,25 @@ The same in every flyover, close to Google Maps and Google Earth. The code is in
 `index.html` shows a still picture per flyover. On a computer, pointing at a panel plays a 12-second loop, which is only downloaded then. The pictures and loops are in `portada/data/web/`, not in Git. To make them again, run `pnpm run view`, and in another terminal:
 
 ```sh
-CHROMIUM=/path/to/chromium sh portada/media.sh
+CHROMIUM=/path/to/chromium sh portada/media.sh          # all the panels
+CHROMIUM=/path/to/chromium sh portada/media.sh paine    # only one
 ```
 
-- `portada/santiago.mjs`, `portada/chile.mjs` and `portada/isla.mjs` hold the camera moves. The loops come from the real flyovers.
+- `portada/santiago.mjs`, `portada/chile.mjs`, `portada/isla.mjs` and `portada/paine.mjs` hold the camera moves. The loops come from the real flyovers.
 
 `404.html` is the page for addresses that do not exist. Its picture of the Atacama Desert comes from `portada/desierto.mjs`. It can appear at any path, so its links start with `/`.
 
-`portada/share.mjs` makes the pictures for shared links (`share-*.jpg`) and `apple-touch-icon.png`, from the stills and `favicon.svg`. The tags for shared links in each page need full addresses, so they contain `https://sobrevuela.cl/`.
+`portada/share.mjs` makes the pictures for shared links (`share-*.jpg`) and `apple-touch-icon.png`, from the stills and `favicon.svg`. With names after it, it makes only those. The tags for shared links in each page need full addresses, so they contain `https://sobrevuela.cl/`.
 
 ## Phones and tablets
 
 On computers the 3D scenes need 0.7 to 2.7 GB of graphics memory. Safari on an iPhone closes a page that uses that much. Most of it goes to large ground images and an 8192² shadow map. Each flyover checks for a touch screen without a mouse.
 
-Each flyover then loads a lighter 3D scene: about 0.35 GB for Rapa Nui, 0.6 GB for Chile and 0.7 GB for Santiago. Each README says what is left out. Add `?movil` to the address to see it on a computer.
+Each flyover then loads a lighter 3D scene: about 0.35 GB for Rapa Nui and Torres del Paine, 0.6 GB for Chile and 0.7 GB for Santiago. Each README says what is left out. Add `?movil` to the address to see it on a computer.
 
 If the lighter scene fails, or Safari closed the page on the last visit, the phone gets `portada/movil.js` in the place of `main.js`: a recorded vertical flight with the place names, and a button to try 3D again. `portada/lite.js` keeps this in `localStorage` under `3d-<page>`.
 
-`CHROMIUM=/path/to/chromium sh portada/movil.sh` records the flights from the real pages, with `pnpm run view` running. Each page's `path.mjs` has a camera path for tall screens, used on any phone held upright and in these recordings. Record again after a visible change to a flyover.
+`CHROMIUM=/path/to/chromium sh portada/movil.sh` records the flights from the real pages, with `pnpm run view` running. Each page's `path.mjs` has a camera path for tall screens, used on any phone held upright and in these recordings. With names after it, it records only those. Record again after a visible change to a flyover.
 
 To try a page on a phone, run `HOST=0.0.0.0 pnpm run view`. It prints this computer's addresses on the local network. Open one on a phone on the same Wi-Fi.
 

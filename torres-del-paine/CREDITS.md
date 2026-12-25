@@ -8,8 +8,9 @@
 | Terrain | [ALOS World 3D 30 m](https://www.eorc.jaxa.jp/ALOS/en/dataset/aw3d30/aw3d30_e.htm) | Free use with credit | © JAXA |
 | Terrain | [NASADEM](https://doi.org/10.5067/MEaSUREs/NASADEM/NASADEM_HGT.001) | Public domain | None |
 | Shape of the massif | Photos from the International Space Station, [Gateway to Astronaut Photography of Earth](https://eol.jsc.nasa.gov/) | Public domain | Earth Science and Remote Sensing Unit, NASA Johnson Space Center |
-| Lakes, positions of peaks | [OpenStreetMap](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors |
+| Lakes, glaciers, trails, names and positions | [OpenStreetMap](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors |
 | Heights and outlines of the peaks | Photos on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Cordillera_del_Paine), measured and looked at only. No photo is in the page | Facts only | None |
+| Distances and times of the trails | [CONAF, Parque Nacional Torres del Paine](https://www.conaf.cl/parque_nacionales/parque-nacional-torres-del-paine/) | Facts only | Named in the cards |
 | Rendering | [three.js](https://threejs.org) | MIT | © three.js authors |
 
 Terrain notice: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.

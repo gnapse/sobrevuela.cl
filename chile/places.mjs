@@ -264,7 +264,13 @@ export const PLACES = [
     label: [-47, -73.5],
   },
   { id: 'hielosur', name: 'Campo de Hielo Sur', lat: -49.4, lon: -73.4, d: 260, a: 172, p: 34, label: [-49.6, -73.5] },
-  { id: 'paine', name: 'Torres del Paine', lat: -50.98, lon: -73.05, d: 75, a: 330, p: 25, label: [-50.96, -72.99] },
+  {
+    id: 'paine',
+    name: 'Torres del Paine ↗',
+    href: '../torres-del-paine/',
+    img: '../torres-del-paine/data/web/places/macizo.webp',
+    label: [-50.96, -72.99],
+  },
   {
     id: 'magallanes',
     name: 'Estrecho de Magallanes',

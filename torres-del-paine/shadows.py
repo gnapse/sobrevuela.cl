@@ -7,7 +7,7 @@ from datetime import datetime
 from scipy import ndimage as nd
 from concurrent.futures import ThreadPoolExecutor
 from grid import *
-from fetch0 import dem
+from heights import dem
 
 B = (-14000, -12000, 10000, 12000)
 R = 10

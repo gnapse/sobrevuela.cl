@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from grid import *
 from scipy import ndimage as nd
 from rasterio.warp import Resampling
-from fetch0 import dem
+from heights import dem
 from shadows import sun
 
 BOX = (-32000, -31000, 32000, 21000)

@@ -161,7 +161,14 @@ addEventListener('resize', () => {
 });
 // Names on the map, most important first
 const tags = [
-  ...PLACES.filter(p => p.label).map(p => ({ ...p, lat: p.label[0], lon: p.label[1], rank: 0, go: p })),
+  ...PLACES.filter(p => p.label).map(p => ({
+    ...p,
+    name: p.name.replace(' ↗', ''),
+    lat: p.label[0],
+    lon: p.label[1],
+    rank: 0,
+    ...(p.href ? { kind: '' } : { go: p }), // Torres del Paine opens its own flyover
+  })),
   ...MARKS,
   ...CITIES.map(m => ({ ...m, go: m, rank: m.big ? -1 : 1.5, far: m.big ? 800 : 520 })),
   ...TOWNS,

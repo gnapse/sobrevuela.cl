@@ -293,7 +293,7 @@ window.view = {
   get busy() {
     return !!trip || flying;
   },
-  // For portada/isla.mjs: a fixed camera, and a fixed moment for the waves
+  // For portada/paine.mjs: a fixed camera, and a fixed moment for the waves
   look(o, ms) {
     flying = false;
     trip = null;

@@ -1,5 +1,7 @@
-// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs. The page must be running (pnpm run view)
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-3] [santiago] [chile] [isla] [paine] [icon]. Without names it makes all of them again. The page must be running (pnpm run view)
 import { chromium } from 'playwright-core';
+const only = process.argv.slice(2),
+  want = n => !only.length || only.includes(n);
 const base = `http://localhost:${process.env.PORT || 5180}/`,
   out = 'portada/data/web/';
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM }),
@@ -8,24 +10,28 @@ const b = await chromium.launch({ executablePath: process.env.CHROMIUM }),
 await p.goto(base, { waitUntil: 'networkidle' });
 await p.addStyleTag({
   content:
-    'footer{display:none!important}h1{font-size:44px!important}header p{font-size:22px!important}.p div{bottom:34px!important}.p h2{font-size:42px!important}.p p{font-size:18px!important}',
+    'footer{display:none!important}h1{font-size:44px!important}header p{font-size:22px!important}.p div{bottom:34px!important}.p h2{font-size:35px!important}.p p{font-size:18px!important}',
 });
-await shot('home-2');
+if (want('home-3')) await shot('home-3');
 for (const [n, t, s, y] of [
   ['santiago', 'Santiago', 'La ciudad frente a los Andes', 8],
   ['chile', 'Chile', 'De Arica al cabo de Hornos', 0],
   ['isla', 'Rapa Nui', 'Isla de Pascua', 45],
+  ['paine', 'Torres del Paine', 'Montañas, lagos y glaciares', 45],
 ]) {
+  if (!want(n)) continue;
   await p.setContent(
     `<base href="${base}"><style>body{margin:0;font-family:system-ui;color:#fff}img{position:absolute;width:1200px;height:630px;object-fit:cover;object-position:50% ${y}%}i{position:absolute;inset:50% 0 0;background:linear-gradient(#0b142000,#0b1420e0)}div{position:absolute;left:48px;bottom:40px}h1{margin:0;font-size:76px;line-height:1;font-weight:650;letter-spacing:-.025em}p{margin:12px 0 0;font-size:27px}b{position:absolute;right:48px;bottom:42px;font-size:27px;font-weight:600}</style><img src="${base}portada/data/web/${n}.webp"><i></i><div><h1>${t}</h1><p>${s}</p></div><b>Sobrevuela</b>`,
     { waitUntil: 'networkidle' },
   );
   await shot(n);
 }
-// Phones round the corners themselves, so the icon fills the square
-await p.setViewportSize({ width: 180, height: 180 });
-await p.setContent(
-  `<style>body{margin:0}</style>${(await import('node:fs')).readFileSync('favicon.svg', 'utf8').replace('rx="14"', '').replace('<svg', '<svg width=180 height=180 style="display:block;background:#14263d"')}`,
-);
-await p.screenshot({ path: 'apple-touch-icon.png' });
+if (want('icon')) {
+  // Phones round the corners themselves, so the icon fills the square
+  await p.setViewportSize({ width: 180, height: 180 });
+  await p.setContent(
+    `<style>body{margin:0}</style>${(await import('node:fs')).readFileSync('favicon.svg', 'utf8').replace('rx="14"', '').replace('<svg', '<svg width=180 height=180 style="display:block;background:#14263d"')}`,
+  );
+  await p.screenshot({ path: 'apple-touch-icon.png' });
+}
 await b.close();

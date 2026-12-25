@@ -4,7 +4,7 @@ import numpy as np
 import grande, solids
 from scipy import ndimage as nd
 from grid import *
-from fetch0 import dem
+from heights import dem
 from stack import BOX
 from outlines import GREY, RETREAT, cells
 
