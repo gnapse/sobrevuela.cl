@@ -9,11 +9,14 @@
 | Border, regions, provinces, Ruta 5 and rivers | [OpenStreetMap](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/) | © OpenStreetMap contributors |
 | Which tiles to make, and where lines between regions stop at the sea | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 5.1.2 | Public domain | None |
 | Names, positions and heights of the labels | General knowledge. Summits checked against the terrain data, cities against Natural Earth, towns, Juan Fernández and the Antarctic bases against OpenStreetMap | Facts only | None |
+| Volcanoes: eruptions, and heights not given by Sernageomin | [Global Volcanism Program](https://volcano.si.edu/), Smithsonian Institution. [Volcanoes of the World](https://volcano.si.edu/gvp_votw.cfm) (v. 5.4, 2026), compiled by E. Venzke, doi 10.5479/si.GVP.VOTW5-2026.5.4, read on 25 December 2026 | [Smithsonian terms](https://www.si.edu/termsofuse): non-commercial use. Only facts are used, no text | Citation asked for |
+| Volcanoes: ranking of risk, heights and some facts | [Sernageomin](https://rnvv.sernageomin.cl/volcanes), and its book «Chile: territorio volcánico» (2018) | All rights reserved. Only facts are used, no text or pictures | None |
+| Observatories | [ESO](https://www.eso.org/), [NOIRLab](https://noirlab.edu/), [Rubin](https://rubinobservatory.org/), [NSF](https://www.nsf.gov/), [Carnegie Science](https://carnegiescience.edu/), [Giant Magellan Telescope](https://giantmagellan.org/), [Pesquisa FAPESP](https://revistapesquisa.fapesp.br/es/inauguran-el-telescopio-gemini/) and Wikipedia | Facts only | None |
 | Rendering | [three.js](https://threejs.org) | MIT | © three.js authors |
 
 Terrain notice: Produced using Copernicus WorldDEM-90 and WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-90.
 
-The credits appear in the help panel on the page, in Spanish. None of these licences forbids commercial use or requires the page to use the same licence. `lineas.json`, `rios.json` and `divisiones.json` are databases derived from OpenStreetMap, so they are under the ODbL.
+The credits appear in the help panel on the page, in Spanish. Apart from the terms of the Smithsonian and Sernageomin, from which only facts are taken, none of these licences forbids commercial use or requires the page to use the same licence. `lineas.json`, `rios.json` and `divisiones.json` are databases derived from OpenStreetMap, so they are under the ODbL.
 
 ## Looked at and not used
 

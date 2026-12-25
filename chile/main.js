@@ -44,7 +44,9 @@ let now = view(at(0)),
   trip = null,
   dirty = true,
   drag = new Map(),
-  pinch = null;
+  pinch = null,
+  pts = null, // the points that open a card, see puntos.js
+  tap = null; // where a touch or click began, until it turns into a drag
 const lim = o => {
   // The islands have sharper ground than the rest, so the camera can go nearer
   const isle = PLACES.some(p => p.isle && Math.hypot(o.lat - p.lat, o.lon - p.lon) < 0.3);
@@ -108,20 +110,29 @@ const move = (r, f) => {
   goal.lon += (sn * f + cs * r) / KM / Math.cos(goal.lat * RAD);
   lim(goal);
 };
+// How near a point a touch or click must be, in pixels
+const reach = e => (e.pointerType === 'mouse' ? 14 : 24);
 c.oncontextmenu = e => e.preventDefault();
 c.onpointerdown = e => {
   c.setPointerCapture(e.pointerId);
   drag.set(e.pointerId, [e.clientX, e.clientY]);
   pinch = null;
+  tap = drag.size === 1 && !e.button ? [e.clientX, e.clientY] : null;
   free();
 };
 c.onpointerup = c.onpointercancel = e => {
+  if (tap && e.type === 'pointerup') pts?.tap(...tap, reach(e));
+  tap = null;
   drag.delete(e.pointerId);
   pinch = null;
 };
 c.onpointermove = e => {
   const l = drag.get(e.pointerId);
-  if (!l) return;
+  if (!l) {
+    c.style.cursor = pts?.near(e.clientX, e.clientY, reach(e)) ? 'pointer' : '';
+    return;
+  }
+  if (tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 6) tap = null;
   const dx = e.clientX - l[0],
     dy = e.clientY - l[1],
     k = (goal.d * goal.f * RAD) / innerHeight,
@@ -198,6 +209,7 @@ const addTag = m => {
   if (m.kind === 'region') l.innerHTML = m.name.replace(/^Región (del? )?/, '<i>$&</i>');
   l.className = m.kind ?? (m.base ? 'mark base' : m.city ? (m.go ? 'city go' : 'city') : m.go ? 'go' : 'mark');
   if (m.go) l.onclick = () => go(m.go);
+  if (m.open) l.onclick = m.open;
   if (m.side) l.className += ' flat';
   if (m.href) {
     l.innerHTML = `<a href="${m.href}">${m.name}</a>`;
@@ -231,14 +243,20 @@ const labels = () => {
     boxes = [],
     bar = $('layers').firstChild.getBoundingClientRect(),
     far = [1500, 1100, 750, 420];
+  // Names leave room for the points, all but the name of the point itself
+  for (const q of pts?.all ?? []) if (q.on) boxes.push([q.x, q.y + 3, 6, 6, q]);
   // A name that is already showing keeps its place, so that names do not flicker
   for (const m of [...tags].sort((a, b) => a.rank - b.rank || (b.x !== null) - (a.x !== null))) {
     let on = false;
     const arc = m.arc,
-      side = m.side ?? (whole && !arc ? 'region' : ''),
-      level = side && side !== 'below'; // beside its point, not above it
+      own = m.side ?? (whole && !arc ? 'region' : ''),
+      gone = m.hide || m.twin || (m.point && !m.point.on),
+      spots = m.spots ? [m.v, ...m.spots.filter(p => p !== m.v)] : [m.v],
+      // The name of a point goes under it when there is no room above
+      tries = m.point ? (m.low ? ['below', ''] : ['', 'below']).map(k => [m.v, k]) : spots.map(v => [v, own]);
     // The name of a river, region or province moves to another spot only when it has no room at its own
-    for (const v of m.hide ? [] : m.spots ? [m.v, ...m.spots.filter(p => p !== m.v)] : [m.v]) {
+    for (const [v, side] of gone ? [] : tries) {
+      const level = side && side !== 'below'; // beside its point, not above it
       const q = (arc ? !near : !whole || m.kind === 'region') && s.project(v);
       if (!q || q[2] >= (m.far ?? far[m.rank]) || q[2] <= (m.min ?? 14)) continue;
       const w = (m.w ||= m.el.offsetWidth),
@@ -252,11 +270,18 @@ const labels = () => {
         y - h > 8 &&
         y < innerHeight - 70 &&
         !(x - w / 2 < bar.right + 6 && y - h < bar.bottom + 6) &&
-        !boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + g && y - h < b[1] + g + 8 && b[1] - b[3] < y + g + 8);
+        !boxes.some(
+          b =>
+            !(b[4] && b[4] === m.point) &&
+            Math.abs(b[0] - x) < (b[2] + w) / 2 + g &&
+            y - h < b[1] + g + 8 &&
+            b[1] - b[3] < y + g + 8,
+        );
       if (on) {
         boxes.push([x, y, w, h]);
         m.x = x;
         m.v = v;
+        if (m.point) m.el.classList.toggle('flat', (m.low = !!side));
         m.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
         break;
       }
@@ -281,22 +306,24 @@ $('play').onclick = () => {
   }
   playing(true);
   showArcs(false);
+  pts?.close();
 };
 $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = !m;
 };
-// Lines on the map, with their names: one file for the border and Ruta 5, one for the rivers, one for regions and provinces. Downloaded the first time
+// Lines and points on the map, with their names: one file for the border and Ruta 5, one for the rivers, one for regions and provinces, one for the points. Downloaded the first time
 const loads = {
-    lineas: m => m.createLines(s, dpr),
-    rios: m => m.createRivers(s, dpr),
-    divisiones: m => m.createDivisions(s, dpr),
-    arcos: m => m.createArcs(s, dpr),
+    lineas: async () => (await import('./lineas.js')).createLines(s, dpr),
+    rios: async () => (await import('./lineas.js')).createRivers(s, dpr),
+    divisiones: async () => (await import('./lineas.js')).createDivisions(s, dpr),
+    arcos: async () => (await import('./lineas.js')).createArcs(s, dpr),
+    puntos: async () => (pts = (await import('./puntos.js')).createPoints(s)),
   },
   got = {};
 const loadLines = async f => {
-  const l = await loads[f](await import('./lineas.js'));
+  const l = await loads[f]();
   for (const g of Object.values(l.names ?? {}))
     for (const m of g) {
       m.v = m.spots[0];
@@ -323,7 +350,15 @@ const showArcs = async on => {
   }
 };
 const pressed = i => $(i).getAttribute('aria-pressed') === 'true';
-const LINES = { frontera: 'lineas', regiones: 'divisiones', provincias: 'divisiones', ruta5: 'lineas', rios: 'rios' };
+const LINES = {
+  frontera: 'lineas',
+  regiones: 'divisiones',
+  provincias: 'divisiones',
+  ruta5: 'lineas',
+  rios: 'rios',
+  volcanes: 'puntos',
+  observatorios: 'puntos',
+};
 const names = Object.fromEntries(Object.keys(LINES).map(i => [i, $(i).querySelector('.t').textContent]));
 const showLines = async (i, on) => {
   const b = $(i),
@@ -342,6 +377,9 @@ const showLines = async (i, on) => {
       for (const o of l[k]) o.visible = v;
       for (const m of l.names?.[k] ?? []) m.hide = !v;
     }
+    // A volcano that already has a name on the map keeps only the one of the layer
+    if (f === 'puntos')
+      for (const m of tags) if (!m.point) m.twin = tags.some(p => p.point && !p.hide && p.name === m.name);
     t.textContent = names[i];
     dirty = true;
   } catch (e) {
@@ -389,7 +427,9 @@ let last = 0,
   aim = null;
 const paint = () => {
   for (const o of arcLines) o.visible = arcs && now.d >= ARC_MIN;
+  pts?.next();
   read(s.draw(now, aim));
+  pts?.place();
   labels();
 };
 window.view = {
@@ -455,7 +495,7 @@ window.view = {
       m += Math.abs(d) * (i === 'lat' || i === 'lon' ? (KM / goal.d) * 100 : i === 'd' ? 100 / goal.d : 1);
     }
     aim = null;
-    if (m > 0.01 || dirty || s.moving) {
+    if (m > 0.01 || dirty || s.moving || pts?.waiting()) {
       dirty = false;
       paint();
     }
