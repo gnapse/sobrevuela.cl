@@ -28,6 +28,10 @@ for i in range(3):
     A = np.polyfit(np.log(c[i][m] + 0.004), np.log(small[i][m] + 0.004), 1)
     out[i] = np.exp(A[1]) * (b[i] + 0.004) ** A[0] - 0.004
     print('gain', np.exp(A[1]).round(2), 'gamma', A[0].round(2))
+# The match above comes from land without much snow and turns the Antarctic pink: make it a neutral, slightly blue white
+lat = 90 - (np.arange(2048) + 0.5) / k
+ice = np.clip((-58 - lat) / 2, 0, 1)[:, None] * np.clip(b.min(0) / 0.35, 0, 1)
+out = out * (1 - ice) + out.mean(0) * np.array([0.94, 1.0, 1.08])[:, None, None] * ice
 s = ni.gaussian_filter(sea.astype('f4'), 0.7)
 deep = np.array([0.0045, 0.021, 0.052])[:, None, None]
 image((np.clip(out, 0, shade.WHITE) * (1 - s) + deep * s).astype('f4'), WEB / 'globe.avif', 55)

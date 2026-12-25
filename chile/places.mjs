@@ -46,7 +46,18 @@ export const CITIES = [
 // cat: group in the menu
 export const CATS = { paisajes: 'Paisajes', ciudades: 'Ciudades' };
 export const PLACES = [
-  { id: 'pais', name: 'Todo Chile', lat: -37, lon: -70, d: 6200, a: 0, p: 86 },
+  {
+    id: 'completo',
+    name: 'Chile completo',
+    lat: -47,
+    lon: -86,
+    d: 8000,
+    a: 0,
+    p: 72,
+    tall: { lat: -45, lon: -90, d: 10500, f: 58 },
+    arcs: true,
+  },
+  { id: 'pais', name: 'Chile continental', lat: -37, lon: -70, d: 6200, a: 0, p: 86 },
   { id: 'norte', name: 'El desierto y el altiplano', lat: -22.5, lon: -68.6, d: 420, a: 165, p: 32 },
   { id: 'curva', name: 'Los Andes hasta el horizonte', lat: -31.5, lon: -70, d: 330, a: 172, p: 15 },
   { id: 'patagonia', name: 'La Patagonia', lat: -49.5, lon: -73.4, d: 520, a: 172, p: 36 },
@@ -112,6 +123,24 @@ export const PLACES = [
 ]
   .map(p => ({ cat: 'paisajes', ...p }))
   .concat(CITIES);
+// Arcs of the view «Chile completo»: from, to, and the distance in km on the real shape of the Earth (WGS84), to the nearest 10. bare: too short for its own number, which stands with the name instead
+const SCL = [-33.448, -70.669];
+export const ARCS = [
+  { from: SCL, to: [-27.15, -109.43], km: 3770 },
+  { from: SCL, to: [-33.637, -78.83], km: 760, bare: true },
+  { from: [-53.163, -70.917], to: [-62.2, -58.96], km: 1230 },
+  { from: [-18.478, -70.321], to: [-55.98, -67.27], km: 4170, own: true }, // the length of the mainland, to compare
+];
+// Names at the ends of the arcs. side: where the name stands, above its point if not given
+export const ENDS = [
+  { name: 'Rapa Nui', note: 'Isla de Pascua', lat: -27.15, lon: -109.43, href: '../rapa-nui/' },
+  { name: 'Juan Fernández', note: 'a 760 km de Santiago', lat: -33.637, lon: -78.83, side: 'below' },
+  { name: 'Antártica', note: 'Base Frei', lat: -62.2, lon: -58.96, side: 'left' },
+  { name: 'Santiago', lat: SCL[0], lon: SCL[1], side: 'right' },
+  { name: 'Punta Arenas', lat: -53.163, lon: -70.917, side: 'left' },
+  { name: 'Arica', lat: -18.478, lon: -70.321 },
+  { name: 'Cabo de Hornos', lat: -55.98, lon: -67.27, side: 'right' },
+];
 // Names that are not in the menu. ele: metres; far: hidden beyond this distance in km; rank: 1 shows first
 export const MARKS = [
   { name: 'Volcán Parinacota', lat: -18.166, lon: -69.142, ele: 6342, rank: 1 },

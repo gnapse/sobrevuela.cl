@@ -28,8 +28,13 @@ try {
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
   RAD = Math.PI / 180,
   KM = 111.2,
+  ARC_MIN = 2500, // the arcs show from this distance on
   calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const view = p => ({ lat: p.lat, lon: p.lon, d: p.d, a: p.a, p: p.p, f: p.f || 40 }),
+// tall: what changes in a view on a screen that is higher than wide
+const view = q => {
+    const p = innerHeight > innerWidth ? { ...q, ...q.tall } : q;
+    return { lat: p.lat, lon: p.lon, d: p.d, a: p.a, p: p.p, f: p.f || 40 };
+  },
   turnTo = (a, b) => a + ((((b - a) % 360) + 540) % 360) - 180;
 // now: what is on screen, goal: where free movement is heading. sec: position in the flight, trip: a move from one view to another, which may end in the flight
 let now = view(at(0)),
@@ -41,9 +46,11 @@ let now = view(at(0)),
   drag = new Map(),
   pinch = null;
 const lim = o => {
-  o.lat = clamp(o.lat, -60, -12);
-  o.lon = clamp(o.lon, -84, -58);
-  o.d = clamp(o.d, 30, 9000);
+  o.d = clamp(o.d, 30, 12000);
+  // From far away there is room to look at the islands and the Antarctic
+  const far = clamp((o.d - 2500) / 3000, 0, 1);
+  o.lat = clamp(o.lat, -60 - 12 * far, -12);
+  o.lon = clamp(o.lon, -84 - 28 * far, -58);
   o.p = clamp(o.p, o.d > 1500 ? 25 : 9, 89);
   return o;
 };
@@ -77,6 +84,7 @@ const go = p => {
   free();
   travel(lim(view(p)));
   mark(p.id);
+  showArcs(!!p.arcs);
 };
 const zoom = k => {
     free();
@@ -187,6 +195,11 @@ const addTag = m => {
   if (m.kind === 'region') l.innerHTML = m.name.replace(/^Región (del? )?/, '<i>$&</i>');
   l.className = m.kind ?? (m.city ? (m.go ? 'city go' : 'city') : m.go ? 'go' : 'mark');
   if (m.go) l.onclick = () => go(m.go);
+  if (m.side) l.className += ' flat';
+  if (m.href) {
+    l.innerHTML = `<a href="${m.href}">${m.name}</a>`;
+    l.className += ' go';
+  }
   const n = m.ele ? m.ele.toLocaleString('es-CL', { useGrouping: 'always' }) + ' m' : m.note;
   if (n && !m.go) {
     const e = document.createElement('small');
@@ -200,27 +213,31 @@ const addTag = m => {
 tags.forEach(addTag);
 let whole = false;
 const labels = () => {
-  // With the whole country in view, only regions have names, small and over the sea, so that they do not cover the country
+  // With the whole country in view, only regions and arcs have names. Those of regions are small and over the sea, so that they do not cover the country
   if (whole !== now.d >= 2200) {
     whole = !whole;
     $('labels').classList.toggle('whole', whole);
     for (const m of tags) if (m.kind === 'region') m.w = m.h = m.x = null;
   }
-  const boxes = [],
+  const near = now.d < ARC_MIN,
+    boxes = [],
     bar = $('layers').firstChild.getBoundingClientRect(),
     far = [1500, 1100, 750, 420];
   // A name that is already showing keeps its place, so that names do not flicker
   for (const m of [...tags].sort((a, b) => a.rank - b.rank || (b.x !== null) - (a.x !== null))) {
     let on = false;
+    const arc = m.arc,
+      side = m.side ?? (whole && !arc ? 'region' : ''),
+      level = side && side !== 'below'; // beside its point, not above it
     // The name of a river, region or province moves to another spot only when it has no room at its own
     for (const v of m.hide ? [] : m.spots ? [m.v, ...m.spots.filter(p => p !== m.v)] : [m.v]) {
-      const q = (!whole || m.kind === 'region') && s.project(v);
+      const q = (arc ? !near : !whole || m.kind === 'region') && s.project(v);
       if (!q || q[2] >= (m.far ?? far[m.rank]) || q[2] <= 14) continue;
       const w = (m.w ||= m.el.offsetWidth),
         h = (m.h ||= m.el.offsetHeight),
-        x = ((q[0] + 1) / 2) * innerWidth - (whole ? w / 2 + 28 : 0),
-        y = ((1 - q[1]) / 2) * innerHeight + (whole ? h / 2 : -16),
-        g = whole ? -8 : m.x === null ? 10 : 2;
+        x = ((q[0] + 1) / 2) * innerWidth + ({ region: -w / 2 - 28, left: -w / 2 - 10, right: w / 2 + 10 }[side] ?? 0),
+        y = ((1 - q[1]) / 2) * innerHeight + (side === 'below' ? h + 10 : level || arc === 'km' ? h / 2 : -16),
+        g = side === 'region' ? -8 : arc ? 0 : m.x === null ? 10 : 2;
       on =
         x > w / 2 + 4 &&
         x < innerWidth - w / 2 - 4 &&
@@ -255,6 +272,7 @@ $('play').onclick = () => {
     travel(view(at(sec)), back);
   }
   playing(true);
+  showArcs(false);
 };
 $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
@@ -266,6 +284,7 @@ const loads = {
     lineas: m => m.createLines(s, dpr),
     rios: m => m.createRivers(s, dpr),
     divisiones: m => m.createDivisions(s, dpr),
+    arcos: m => m.createArcs(s, dpr),
   },
   got = {};
 const loadLines = async f => {
@@ -278,6 +297,22 @@ const loadLines = async f => {
       tags.push(m);
     }
   return l;
+};
+// The arcs belong to the view «Chile completo»: they stay while the camera moves freely, and go with the next view. Near the ground they would be lines in the sky
+let arcs = false,
+  arcLines = [];
+const showArcs = async on => {
+  arcs = on;
+  if (!on && !got.arcos) return;
+  try {
+    const l = await (got.arcos ??= loadLines('arcos'));
+    for (const m of l.names.arcos) m.hide = !arcs;
+    arcLines = l.arcos;
+    dirty = true;
+  } catch (e) {
+    console.error(e);
+    got.arcos = null;
+  }
 };
 const pressed = i => $(i).getAttribute('aria-pressed') === 'true';
 const LINES = { frontera: 'lineas', regiones: 'divisiones', provincias: 'divisiones', ruta5: 'lineas', rios: 'rios' };
@@ -345,6 +380,7 @@ let last = 0,
   slow = 0,
   aim = null;
 const paint = () => {
+  for (const o of arcLines) o.visible = arcs && now.d >= ARC_MIN;
   read(s.draw(now, aim));
   labels();
 };

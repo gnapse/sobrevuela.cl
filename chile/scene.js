@@ -333,7 +333,10 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
       t = point(v.lat, v.lon, g),
       r = Math.hypot(...eye),
       alt = r - R,
-      [az, el] = X.sun.map(k => k * RAD);
+      // From far away the sun stands higher, or half of what is in view would be in the dark
+      k0 = Math.min(1, Math.max(0, (alt - 3000) / 3000)),
+      az = X.sun[0] * RAD,
+      el = (X.sun[1] + 33 * k0) * RAD;
     const s = [0, 1, 2].map(
       i => Math.sin(az) * Math.cos(el) * x.east[i] + Math.cos(az) * Math.cos(el) * x.north[i] + Math.sin(el) * x.up[i],
     );

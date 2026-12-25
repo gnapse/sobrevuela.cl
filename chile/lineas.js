@@ -2,7 +2,8 @@
 import { LineSegments2 } from '../node_modules/three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from '../node_modules/three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from '../node_modules/three/examples/jsm/lines/LineMaterial.js';
-import { point } from './geo.mjs';
+import { point, R } from './geo.mjs';
+import { ARCS, ENDS } from './places.mjs';
 const C = point(-36, -70); // positions are kept relative to this point, in kilometres
 const load = async f => {
   const r = await fetch('data/web/' + f);
@@ -103,6 +104,51 @@ export async function createLines(s, dpr) {
       line(r5, 4, 0xffc93c, 2.2, 1),
       line(boat, 4, 0xffc93c, 2, 0.9, { dashed: true, dashSize: 0.9, gapSize: 0.9 }),
     ],
+  };
+}
+// Arcs over the sea with their distances, for the view of the whole of Chile. Each is a great circle that rises in the middle, with its shadow on the ground
+export function createArcs(s, dpr) {
+  const { line } = tools(s, dpr),
+    N = 96,
+    arc = ({ from, to, km }, rise) => {
+      const a = point(...from),
+        b = point(...to),
+        w = Math.acos((a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / R / R);
+      return Array.from({ length: N + 1 }, (_, i) => {
+        const t = i / N,
+          h = 1 + (4 * t * (1 - t) * km * rise + 12) / R;
+        return a.map((v, k) => ((v * Math.sin((1 - t) * w) + b[k] * Math.sin(t * w)) / Math.sin(w)) * h);
+      });
+    },
+    shape = lines =>
+      new LineSegmentsGeometry().setPositions(
+        lines.flatMap(l => l.slice(1).flatMap((q, i) => [...l[i], ...q].map((v, k) => v - C[k % 3]))),
+      ),
+    far = ARCS.filter(a => !a.own),
+    own = ARCS.filter(a => a.own);
+  const o = { kind: 'end', arc: 'end', rank: -4, far: 2e4 };
+  return {
+    arcos: [
+      line(shape(far.map(a => arc(a, 0))), 1, 0x0a1f3c, 6, 1),
+      line(shape(far.map(a => arc(a, 0.13))), 6, 0xffd27a, 5, 1),
+      line(shape(own.map(a => arc(a, 0))), 5, 0xffffff, 4, 0.9, { dashed: true }, [0.016, 0.55]),
+    ],
+    names: {
+      arcos: [
+        ...ENDS.map(e => ({ ...o, ...e, spots: [point(e.lat, e.lon)] })),
+        ...ARCS.filter(a => !a.bare).map(a => {
+          const l = arc(a, a.own ? 0 : 0.13);
+          return {
+            ...o,
+            kind: a.own ? 'km own' : 'km',
+            arc: 'km',
+            rank: -3,
+            name: a.km.toLocaleString('es-CL', { useGrouping: 'always' }) + ' km',
+            spots: (a.own ? [0.62, 0.7, 0.5] : [0.5, 0.4, 0.6, 0.3, 0.7]).map(t => l[Math.round(t * N)]),
+          };
+        }),
+      ],
+    },
   };
 }
 // Rivers, and where their names may stand: from the middle of each river outwards, as [x, y, z] in kilometres
