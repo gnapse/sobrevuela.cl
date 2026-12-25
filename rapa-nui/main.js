@@ -49,7 +49,11 @@ let now = at(PLACES[0]),
 const lim = o => {
   o.x = clamp(o.x, -12500, 11500);
   o.z = clamp(o.z, -8500, 10000);
-  o.d = clamp(o.d, PLACES.find(p => p.near && Math.hypot(o.x - p.x, o.z - p.z) < p.near[0])?.near[1] ?? 420, 24000);
+  o.d = clamp(
+    o.d,
+    Math.min(420, ...PLACES.filter(p => p.near && Math.hypot(o.x - p.x, o.z - p.z) < p.near[0]).map(p => p.near[1])),
+    24000,
+  );
   const [ex, , ez] = eye(o),
     g = s.ground(o.x, o.z);
   o.y = clamp(
@@ -292,7 +296,7 @@ const q = new s.T.Vector3(),
             q.z < 1 &&
             Math.abs(q.x) < 1.1 &&
             q.y > -1.1 &&
-            p.v.distanceTo(s.cam.position) < Math.max(2500, now.d * 4) &&
+            p.v.distanceTo(s.cam.position) < (p.far ?? Math.max(2500, now.d * 4)) &&
             y > top0 &&
             !under(((q.x + 1) / 2) * innerWidth, y, p.w || 120) &&
             s.seen(p.v.x, p.v.y, p.v.z);

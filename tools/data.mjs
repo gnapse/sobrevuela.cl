@@ -9,7 +9,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { pages } from './pages.mjs';
 
-const TAG = 'data-2026-12-24-e';
+const TAG = 'data-2026-12-25';
 const URL = process.env.DATA_URL || `https://github.com/gnapse/sobrevuela.cl/releases/download/${TAG}/data-web.tar.gz`;
 const root = path.join(import.meta.dirname, '..');
 const folders = () => [...pages(), 'portada'].map(p => `${p}/data/web`).filter(d => fs.existsSync(path.join(root, d)));

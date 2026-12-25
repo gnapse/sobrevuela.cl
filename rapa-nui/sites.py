@@ -149,6 +149,27 @@ AHU = [
         ramp=4,
         m=[(0, 3.4, 0.45, '')],
     ),
+    # In the harbour of Hanga Roa
+    dict(
+        id='tautira',
+        name='Ahu Tautira',
+        c=(-8488.5, -2740),
+        face=114,
+        core=(30, 5, 1.5),
+        wing=(54, 6, 0.9),
+        ramp=4,
+        m=[(0, 4.4, 0.45, ''), (6.5, 2.4, 0.6, 't')],
+    ),
+    dict(
+        id='hotake',
+        name='Ahu Hotake',
+        c=(-8474.6, -2706.5),
+        face=110,
+        core=(3, 3, 1.9),
+        wing=(3, 3, 1.0),
+        ramp=1,
+        m=[(0, 4.3, 0.46, '')],
+    ),
 ]
 
 

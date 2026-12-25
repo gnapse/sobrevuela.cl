@@ -40,6 +40,21 @@ def osm():
     )
 
 
+def town():
+    """Names, buildings, walls and sports pitches."""
+    q = (
+        '[out:json][timeout:120];('
+        + ''.join(
+            f'nwr(-27.25,-109.5,-27.0,-109.2)[{k}];'
+            for k in ('name', 'building', 'amenity', 'tourism', 'historic', 'leisure', 'man_made', 'barrier')
+        )
+        + ');out tags geom;'
+    )
+    (RAW / 'town.json').write_bytes(
+        web('https://overpass-api.de/api/interpreter', urllib.parse.urlencode(dict(data=q)).encode())
+    )
+
+
 def overture():
     """Overture removes old releases: change REL if this fails."""
     import duckdb
@@ -209,6 +224,7 @@ if __name__ == '__main__':
     for f, o in (
         (dem, 'dem.tif'),
         (osm, 'osm.json'),
+        (town, 'town.json'),
         (overture, 'use.parquet'),
         (sentinel, 's2_rank.json'),
         (raraku, 'raraku_l5.pkl'),

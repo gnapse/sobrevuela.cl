@@ -1,40 +1,15 @@
 """Houses, trees, statues and stones as lists of numbers. x is east and z is south of the origin, in metres."""
 
 import json, numpy as np
-from shapely import minimum_rotated_rectangle, contains_xy, union_all
 from scipy import ndimage as nd
 from grid import *
 from coast import layer, burn
 from sites import *
 from ground import WD
+from houses import houses, ROOF, WALL
 import pack
 
 g = np.random.default_rng(4)
-
-
-def houses():
-    o = []
-    for (_, h), q in layer('b', 'true', 'id,height'):
-        if q.area < 14:
-            continue
-        c = np.asarray(minimum_rotated_rectangle(q).exterior.coords)
-        a, b = c[1] - c[0], c[2] - c[1]
-        l, w = np.hypot(*a), np.hypot(*b)
-        u = a if l >= w else b
-        l, w = max(l, w), min(l, w)
-        k = min(1, (q.area / (l * w)) ** 0.5)
-        m = c[:4].mean(0)
-        o.append(
-            (
-                m[0],
-                -m[1],
-                np.degrees(np.arctan2(u[1], u[0])) % 180,
-                l * (k + 1) / 2,
-                w * (k + 1) / 2,
-                (5.5 if q.area > 900 else 3.6 if q.area > 250 else 2.7),
-            )
-        )
-    return np.array(o)
 
 
 def trees():
@@ -61,6 +36,7 @@ def trees():
     lake |= np.hypot(E + 8985, N + 7032) < 560
     lake |= np.hypot(E - 5600, N + 60) < 260
     lake |= np.hypot(E - 5790, N + 400) < 330
+    lake |= np.hypot(E + 9755, N + 7425) < 170  # Orongo has no trees
     for a in AHU:
         if a['c']:
             lake |= np.hypot(E - a['c'][0], N - a['c'][1]) < dict(tongariki=230, akivi=110).get(a['id'], 45)
@@ -143,7 +119,7 @@ def moai():
 
 def main():
     h, t, m = houses(), trees(), moai()
-    print('houses', len(h), 'trees', len(t))
+    print('trees', len(t))
     cell = ((t[:, 0] + 13000) // 1200).astype(int) * 100 + ((t[:, 1] + 10000) // 1200).astype(int)
     i = np.lexsort(
         (pack.morton(((t[:, 0] + 13000) % 1200 / 8).astype('i8'), ((t[:, 1] + 10000) % 1200 / 8).astype('i8')), cell)
@@ -166,14 +142,22 @@ def main():
     ]
     pack.write(
         'objects.bin',
-        dict(houses=len(h), trees=len(t), tiles=n.tolist(), moai=[[round(float(v), 2) for v in r] for r in m], ahu=A),
+        dict(
+            houses=len(h),
+            roofs=ROOF,
+            walls=WALL,
+            trees=len(t),
+            tiles=n.tolist(),
+            moai=[[round(float(v), 2) for v in r] for r in m],
+            ahu=A,
+        ),
         [
             pack.diff(np.round(h[:, 0] * 4), 3),
             pack.diff(np.round(h[:, 1] * 4), 3),
             pack.planes(np.round(h[:, 2]), 1),
             pack.planes(np.round(h[:, 3] * 2).clip(0, 65535), 2),
             pack.planes(np.round(h[:, 4] * 2).clip(0, 65535), 2),
-            pack.planes(np.round(h[:, 5] * 10), 1),
+            *(pack.planes(np.round(h[:, k] * (10 if k == 5 else 1)), 1) for k in (5, 6, 7, 8)),
             pack.diff(np.round(t[:, 0] * 2), 3),
             pack.diff(np.round(t[:, 1] * 2), 3),
             pack.planes(np.round(t[:, 2] * 10), 1),

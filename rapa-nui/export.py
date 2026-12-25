@@ -43,6 +43,7 @@ def main():
         c = Image.open(WORK / 'coast.png')
         j.append(e.submit(avif, 'shore', Image.merge('RGB', (c, c, c)), 94))
         j.append(e.submit(avif, 'surf', Image.merge('RGB', (s, s, s)), 88))
+        j.append(e.submit(avif, 'town', Image.open(WORK / 'town.png'), 74))
         for k in PATCH:
             j.append(e.submit(avif, 'p_' + k, Image.open(WORK / f'p_{k}.png').convert('RGB'), 84))
         for i in j:
@@ -51,7 +52,7 @@ def main():
 
 
 def phones():
-    """Smaller copies for phones, which have less graphics memory: ground and coast at half size. Patches and sea stay the same."""
+    """Smaller copies for phones, which have less graphics memory: ground and coast at half size. The town too. Patches and sea stay the same."""
     with ThreadPoolExecutor(8) as e:
         c = Image.open(WORK / 'coast.png')
         w, h = c.width // 2, c.height // 2
@@ -72,6 +73,8 @@ def phones():
             e.submit(avif, 'shore-m', Image.merge('RGB', (c, c, c)), 94),
             e.submit(avif, 'surf-m', Image.merge('RGB', (s, s, s)), 88),
         ]
+        t = Image.open(WORK / 'town.png')
+        j.append(e.submit(avif, 'town-m', t.resize((t.width // 2, t.height // 2), Image.LANCZOS), 74))
         for i in j:
             i.result()
     pack.manifest()

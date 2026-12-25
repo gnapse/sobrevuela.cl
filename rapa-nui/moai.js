@@ -1,4 +1,4 @@
-// Shapes made in code: statues, palms, rocks, houses. Units: 1 = full height, x to the statue's left, z to the front
+// Shapes made in code: statues, palms, rocks, parts of houses. Units: 1 = full height, x to the statue's left, z to the front
 import * as T from 'three';
 const curve = (k, t) => {
   for (let i = 1; i < k.length; i++)
@@ -190,8 +190,27 @@ export const palm = () => {
   g.computeVertexNormals();
   return g;
 };
-// Unit house: walls up to y = 1, gable above. aP: 0 wall, 1 roof
-export const house = () => {
+// Walls of a house: a box one unit wide, long and high. They go down one unit into the ground, for slopes
+export const walls = () => {
+  const g = new T.BoxGeometry(1, 2, 1).toNonIndexed(),
+    p = g.attributes.position;
+  g.deleteAttribute('uv');
+  // No top and bottom: the first 12 corners after both sides
+  const keep = [];
+  for (let i = 0; i < p.count; i++) if (i < 12 || i >= 24) keep.push(i);
+  const h = new T.BufferGeometry();
+  for (const k of ['position', 'normal'])
+    h.setAttribute(
+      k,
+      new T.Float32BufferAttribute(
+        keep.flatMap(i => [0, 1, 2].map(j => g.attributes[k].getComponent(i, j))),
+        3,
+      ),
+    );
+  return h;
+};
+// Roofs one unit wide, long and high. kind 0: gable, 1: hip, 2: one slope. aP: 0 wall under a gable, 1 roof
+export const roof = kind => {
   const P = [],
     K = [];
   const tri = (k, ...p) => {
@@ -201,23 +220,41 @@ export const house = () => {
       }
     },
     q = (k, a, b, c, d) => tri(k, a, b, c, a, c, d),
-    o = 0.54,
-    h = 1.35,
-    e = 0.95;
-  const c = [
-    [-0.5, 0.5],
-    [0.5, 0.5],
-    [0.5, -0.5],
-    [-0.5, -0.5],
-  ];
-  for (let i = 0; i < 4; i++) {
-    const [a, b] = [c[i], c[(i + 1) % 4]];
-    q(0, [a[0], -0.6, a[1]], [b[0], -0.6, b[1]], [b[0], 1, b[1]], [a[0], 1, a[1]]);
+    e = 0.5,
+    r = kind == 1 ? 0.2 : e,
+    lo = -0.1;
+  if (kind == 2) {
+    q(1, [-e, 0, e], [e, 0, e], [e, 0.55, -e], [-e, 0.55, -e]);
+    q(0, [e, lo, -0.44], [-e, lo, -0.44], [-e, 0.52, -0.44], [e, 0.52, -0.44]);
+    for (const s of [-1, 1]) {
+      const t = [
+        [s * 0.46, lo, 0.44],
+        [s * 0.46, lo, -0.44],
+        [s * 0.46, 0.52, -0.44],
+      ];
+      tri(0, ...(s > 0 ? t : t.reverse()));
+    }
+  } else {
+    q(1, [-e, 0, e], [e, 0, e], [r, 1, 0], [-r, 1, 0]);
+    q(1, [e, 0, -e], [-e, 0, -e], [-r, 1, 0], [r, 1, 0]);
+    if (kind == 1) {
+      tri(1, [e, 0, e], [e, 0, -e], [r, 1, 0]);
+      tri(1, [-e, 0, -e], [-e, 0, e], [-r, 1, 0]);
+    } else {
+      tri(0, [0.46, 0, 0.46], [0.46, 0, -0.46], [0.46, 0.94, 0]);
+      tri(0, [-0.46, 0, -0.46], [-0.46, 0, 0.46], [-0.46, 0.94, 0]);
+    }
+    // The edge of the roof, seen from the side
+    for (const s of [-1, 1]) {
+      const f = [
+        [-e, lo, s * e],
+        [e, lo, s * e],
+        [e, 0, s * e],
+        [-e, 0, s * e],
+      ];
+      q(1, ...(s > 0 ? f : f.reverse()));
+    }
   }
-  tri(0, [0.5, 1, 0.5], [0.5, 1, -0.5], [0.5, h, 0]);
-  tri(0, [-0.5, 1, -0.5], [-0.5, 1, 0.5], [-0.5, h, 0]);
-  q(1, [-o, e, o], [o, e, o], [o, h, 0], [-o, h, 0]);
-  q(1, [o, e, -o], [-o, e, -o], [-o, h, 0], [o, h, 0]);
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
   g.setAttribute('aP', new T.Float32BufferAttribute(K, 1));

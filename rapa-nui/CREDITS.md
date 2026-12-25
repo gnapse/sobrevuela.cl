@@ -4,9 +4,10 @@
 |---|---|---|---|
 | Ground and sea colour, surf, trees | [Sentinel-2 L2A](https://registry.opendata.aws/sentinel-2-l2a-cogs/), 44 dates from 2019 to 2026 | Copernicus Sentinel terms, free use | Contains modified Copernicus Sentinel data 2019-2026 |
 | Terrain | [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/) | Copernicus DEM licence, free use with notice | Notice below |
-| Statues, platforms, airport, place names and heights | [OpenStreetMap](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors |
+| Statues, platforms, airport, place names and heights, pitches, walls, outlines of the places drawn one by one | [OpenStreetMap](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors |
 | Houses, roads, coastline, woods | [Overture Maps](https://docs.overturemaps.org/attribution/) 2026-12-16.0 | ODbL 1.0 | © OpenStreetMap contributors, Overture Maps Foundation |
 | Shape and colour of Rano Raraku | Lipo and others (2025), 3D model from drone photos, [Zenodo 10.5281/zenodo.17095895](https://doi.org/10.5281/zenodo.17095895) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | Authors, link, licence, "adapted" |
+| Look of the church, airport, hospital, hotel, market, harbour, cemetery and Orongo | Photos on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Hanga_Roa), looked at only. No photo is in the page | Facts only | None |
 | Number, order and proportions of the restored statues | Photos, looked at only. No photo is in the page | Facts only | None |
 | Rendering | [three.js](https://threejs.org) | MIT | © three.js authors |
 

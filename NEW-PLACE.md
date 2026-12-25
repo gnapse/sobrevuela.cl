@@ -6,7 +6,7 @@ How to make a flyover of another city or place, like Santiago or Rapa Nui. Be wa
 
 | Copy | When | What you get |
 |---|---|---|
-| `rapa-nui/` | A small area, mostly land and terrain: an island, a valley, a park | Terrain, satellite ground colour, roads, a few objects. About 9 MB online |
+| `rapa-nui/` | A small area, mostly land and terrain: an island, a valley, a park | Terrain, satellite ground colour, roads, a small town. About 14 MB online |
 | `santiago/` | A city with many buildings | All of the above, plus every building with a height, streets with names, a city ground image. About 60 MB online |
 | `chile/` | A whole country or region, seen from very high up | Terrain tiles that load as the camera moves. No buildings |
 
