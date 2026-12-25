@@ -51,6 +51,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     uGlobe: { value: null },
     uHaze: { value: 9 },
     uGlint: { value: 1 },
+    uParks: { value: 0 },
   };
   // Single scattering in an 8 km (air) and 1.2 km (dust) atmosphere. o is the camera, at the origin; uC is the centre of the Earth
   const AIR = `uniform vec3 uC,uSun;uniform float uHaze;const float RE=6371.,TOP=6451.;const vec3 BR=vec3(5.8e-3,13.5e-3,33.1e-3);const float BM=1.2e-3;
@@ -66,6 +67,16 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor.rgb+=(hash(gl_FragCoord.xy)-.5)/255.;}';
   // kind: 0 the rest of the globe, 1 coarse layer, 2 fine tile, 3 island in the open sea
   const f1 = v => v.toFixed(4);
+  // The national parks, see parques.js. uParks: shown or not. uPark: a picture of the distance to the edge of the nearest park, uPkBox: its west, south, width and height, uPkKm: the kilometres outside and inside that it covers
+  const area = () => ({
+    uPark: { value: null },
+    uPkBox: { value: new T.Vector4(0, 0, 1, 1) },
+    uPkKm: { value: new T.Vector2(2, 14) },
+  });
+  // Strong at the edge, in a band about as wide on the screen near and far, and faint inside. The ground keeps its light and shade. Not on water
+  const PARK = `if(uParks>0.){vec2 pu=(gp-uPkBox.xy)/uPkBox.zw;float km=texture2D(uPark,pu).r*(uPkKm.x+uPkKm.y)-uPkKm.x,on=step(0.,pu.x)*step(pu.x,1.)*step(0.,pu.y)*step(pu.y,1.);
+  float land=1.-smoothstep(2.2,3.4,c.b/max(c.r,.001))*(1.-smoothstep(.05,.13,l)),edge=1.-smoothstep(0.,clamp(dist*.014,.6,6.),km),far=smoothstep(500.,1800.,dist);
+  c=mix(c,vec3(.16,.66,.07)*(.17+.8*min(l,.9)),on*land*uParks*smoothstep(-.1,.1,km)*min(mix(.3,.55,far)+.34*edge+.3*smoothstep(.5,1.1,l),.9));}`;
   // A region has a coarse layer and a grid of fine tiles over it. mask: which tiles are showing. soft: over how many degrees the coarse layer blends into the globe
   const region = ({ wide, west, top, w, h, cols, rows }, more) => {
     const mask = new Uint8Array(cols * rows),
@@ -75,7 +86,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     return {
       ...{ wide, west, top, w, h, cols, rows },
       ...more,
-      U: { uWide: { value: null }, uMask: { value: MT } },
+      U: { uWide: { value: null }, uMask: { value: MT }, ...area() },
       set: (t, on) => {
         mask[Math.round((top - t.b - h) / h) * cols + Math.round((t.a - west) / w)] = on ? 255 : 0;
         MT.needsUpdate = true;
@@ -90,14 +101,15 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     south = X.south && region(X.south, { soft: [0.1, 1.2], ramp: 20 });
   const { west: ww, south: ws, east: we, north: wn } = X.wide;
   const ground = (kind, extra = {}, r = main) => {
-    const { west: ww, south: ws, east: we, north: wn } = r.wide;
+    const { west: ww, south: ws, east: we, north: wn } = r.wide,
+      parks = kind && r === main;
     return new T.ShaderMaterial({
       uniforms: { ...U, ...r.U, ...extra },
       vertexShader: `attribute float base;uniform float uFade;uniform vec3 uC;uniform vec4 uEdge;varying vec3 vP;varying vec2 vU;varying float vK;
  float edge(vec2 u){vec4 e=mix(vec4(1.),smoothstep(vec4(0.),vec4(.16),vec4(u.x,1.-u.x,u.y,1.-u.y)),uEdge);return e.x*e.y*e.z*e.w;}
  void main(){vU=uv;vec3 p=position;vP=(modelMatrix*vec4(p,1.)).xyz;${kind >= 2 ? 'vK=uFade*edge(uv);vP+=normalize(vP-uC)*base*(1.-vK);' : 'vK=1.;'}gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
       fragmentShader:
-        `#define N 14\nvarying vec3 vP;varying vec2 vU;varying float vK;uniform sampler2D uGlobe,uWide,uMask,uMap;uniform float uWhite,uGlint;uniform vec4 uBox;` +
+        `#define N 14\nvarying vec3 vP;varying vec2 vU;varying float vK;uniform sampler2D uGlobe,uWide,uMask,uMap;uniform float uWhite,uGlint;uniform vec4 uBox;${parks ? 'uniform float uParks;uniform sampler2D uPark;uniform vec4 uPkBox;uniform vec2 uPkKm;' : ''}` +
         AIR +
         `
  vec3 tex(sampler2D t,vec2 u){return texture2D(t,u).rgb*uWhite;}
@@ -115,7 +127,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
   c=mix(mix(tex(uGlobe,vec2((g.x+180.)/360.,(g.y+90.)/180.)),tex(uWide,w),smoothstep(.3,2.5,g.x-(${f1(ww)}))),tex(uMap,vU),vK);`
  }
  // Glitter of the sun on dark water
- float l=dot(c,vec3(.3,.6,.1)),wet=smoothstep(3.5,7.,c.b/max(c.r,.001))*(1.-smoothstep(.05,.13,l));vec3 hv=normalize(uSun-d);float nh=max(dot(n,hv),0.),fr=.02+.98*pow(1.-max(dot(n,-d),0.),5.);
+ float l=dot(c,vec3(.3,.6,.1)),wet=smoothstep(3.5,7.,c.b/max(c.r,.001))*(1.-smoothstep(.05,.13,l));${parks ? (kind == 2 ? `vec2 gp=mix(vec2(${f1(ww)},${f1(ws)}),vec2(${f1(we)},${f1(wn)}),uBox.xy+vU*uBox.zw);` : 'vec2 gp=g;') + PARK : ''}vec3 hv=normalize(uSun-d);float nh=max(dot(n,hv),0.),fr=.02+.98*pow(1.-max(dot(n,-d),0.),5.);
  c+=wet*(vec3(1.,.86,.66)*(pow(nh,300.)*.5+pow(nh,60.)*.10)*uGlint+vec3(.16,.25,.42)*fr*.5);
  c*=smoothstep(-.12,.38,dot(n,uSun));vec3 t,a=air(d,dist,.42,t);gl_FragColor=vec4(c*t+a,1.);` +
         OUT,
@@ -209,7 +221,8 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
   sky.renderOrder = -1;
   S.add(sky);
   // Fine tiles come and go with the camera
-  const tiles = [];
+  const tiles = [],
+    parks = Object.fromEntries((X.islands ?? []).map(i => ['parques_' + i.name, area()]));
   const add = (list, r, name) => {
     const key = (a, b) => a + ',' + b,
       has = new Set(list.map(([a, b]) => key(a, b))),
@@ -346,6 +359,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
     t.map = map;
     const { wide: w } = t.r ?? main;
     const own = {
+      ...(t.isle && parks['parques_' + t.name]),
       uMap: { value: map },
       uFade: { value: 0 },
       uEdge: { value: t.edge },
@@ -478,8 +492,54 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
       q.set(...d).project(cam);
       return q.z < 1 ? [q.x, q.y, l] : null;
     };
+  // The point of the ground at a point of the window, as [lat, lon]. high: another function for the height of the ground
+  const pick = (x, y, high = height) => {
+    const d = new T.Vector3((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2, 0.5).unproject(cam).normalize(),
+      at = l => [eye[0] + d.x * l, eye[1] + d.y * l, eye[2] + d.z * l],
+      b = d.x * eye[0] + d.y * eye[1] + d.z * eye[2],
+      e = Math.hypot(...eye) ** 2,
+      cut = r => Math.sqrt(b * b - e + r * r),
+      above = l => {
+        const p = at(l),
+          [lat, lon] = latlon(p);
+        return Math.hypot(...p) - R - (high(lat, lon) * X.lift) / 1000;
+      },
+      top = cut(R + 12);
+    if (!(b < 0) || isNaN(top)) return null;
+    // From above the highest mountains to the sea, or to the other side of the air over the horizon
+    let near = Math.max(0, -b - top),
+      far = -b - (cut(R) || -top);
+    const step = (far - near) / 200;
+    for (let i = 1; i <= 200; i++)
+      if (above(near + step) <= 1e-3) {
+        far = near + step;
+        for (let k = 0; k < 8; k++) {
+          const m = (near + far) / 2;
+          if (above(m) > 0) near = m;
+          else far = m;
+        }
+        return latlon(at(far));
+      } else near += step;
+    return null;
+  };
+  const setParks = async (maps, km) => {
+    const all = await Promise.all(
+      maps.map(m => texture(m.name + '.webp', { format: T.RedFormat, colorSpace: T.NoColorSpace })),
+    );
+    maps.forEach((m, i) => {
+      const u = m.name === 'parques' ? main.U : parks[m.name];
+      u.uPark.value = all[i];
+      u.uPkBox.value.set(...m.box);
+      u.uPkKm.value.set(...km);
+    });
+  };
   return {
     X,
+    pick,
+    setParks,
+    showParks: v => {
+      U.uParks.value = v ? 1 : 0;
+    },
     S,
     draw,
     camera,

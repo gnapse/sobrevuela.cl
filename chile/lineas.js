@@ -5,12 +5,12 @@ import { LineMaterial } from '../node_modules/three/examples/jsm/lines/LineMater
 import { point, R } from './geo.mjs';
 import { ARCS, ENDS } from './places.mjs';
 const C = point(-36, -70); // positions are kept relative to this point, in kilometres
-const load = async f => {
+export const load = async f => {
   const r = await fetch('data/web/' + f);
   if (!r.ok) throw Error(f + ': ' + r.status);
   return r.json();
 };
-const tools = ({ S, X }, dpr) => {
+export const tools = ({ S, X }, dpr) => {
   // Also returns the points of each line, for the names
   const shape = lines => {
     const p = [],

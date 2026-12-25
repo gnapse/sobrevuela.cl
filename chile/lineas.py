@@ -85,11 +85,11 @@ SHORT = {  # names of regions that are too long for the map
 }
 
 
-def fetch(name, query):
+def fetch(name, query, out='tags'):
     f = RAW / f'{name}.json'
     if not f.exists():
         RAW.mkdir(parents=True, exist_ok=True)
-        q = urllib.parse.urlencode({'data': f'[out:json][timeout:170];{query}out tags geom;'}).encode()
+        q = urllib.parse.urlencode({'data': f'[out:json][timeout:170];{query}out {out} geom;'}).encode()
         r = urllib.request.Request('https://overpass-api.de/api/interpreter', q, {'User-Agent': 'map-script/1.0'})
         f.write_bytes(urllib.request.urlopen(r, timeout=200).read())
     return json.loads(f.read_text())['elements']
@@ -248,11 +248,11 @@ def divisions():
 tiles = {}
 
 
-def ground(name, rows, cols):
+def ground(name, rows, cols, unit=X['unit']):
     """Heights written by pack() in prep.py, in metres"""
     b = np.frombuffer(gzip.decompress((WEB / name).read_bytes()), 'u1').astype('i4')
     v = (b[: rows * cols] | (b[rows * cols :] << 8)).reshape(rows, cols)
-    return np.maximum(0, ((v >> 1) ^ -(v & 1)).cumsum(0).cumsum(1) * X['unit'])
+    return np.maximum(0, ((v >> 1) ^ -(v & 1)).cumsum(0).cumsum(1) * unit)
 
 
 def heights(P):
@@ -261,12 +261,16 @@ def heights(P):
     boxes = [(w['west'], w['south'], w['east'], w['north'], 'wide.bin', w['rows'], w['cols'])] + [
         (a, b, a + X['w'], b + X['h'], f'{-a}_{round(-b * 10)}.bin', X['grid'], X['grid']) for a, b in X['tiles']
     ]
+    for i in X.get('islands', []):
+        boxes.append(
+            (i['a'], i['b'], i['a'] + i['w'], i['b'] + i['h'], i['name'] + '.bin', i['grid'], i['grid'], i['unit'])
+        )
     z = np.zeros(len(P))
-    for a, b, c, d, n, rows, cols in boxes:
+    for a, b, c, d, n, rows, cols, *unit in boxes:
         k = (P[:, 0] >= a) & (P[:, 0] <= c) & (P[:, 1] >= b) & (P[:, 1] <= d)
         if not k.any():
             continue
-        g = tiles[n] = tiles[n] if n in tiles else ground(n, rows, cols)
+        g = tiles[n] = tiles[n] if n in tiles else ground(n, rows, cols, *unit)
         x = (P[k, 0] - a) / (c - a) * (cols - 1)
         y = (d - P[k, 1]) / (d - b) * (rows - 1)
         i, j = np.minimum(y.astype(int), rows - 2), np.minimum(x.astype(int), cols - 2)

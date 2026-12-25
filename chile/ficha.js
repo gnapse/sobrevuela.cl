@@ -1,6 +1,8 @@
-// The card with the data of a point of the map. One for all layers: show({ name, type, rows: [[label, value]], text, note, link: [text, address] }, options)
+// The card with the data of a point or a park. All layers share one, so that two are never open: show({ name, type, rows: [[label, value]], text, note, link: [text, address] }, options)
 // By default it is at the top right, or at the bottom on a phone. It moves aside when it would cover its own point
-export const createCard = () => {
+let one;
+export const createCard = () => (one ??= build());
+const build = () => {
   const el = document.createElement('section'),
     add = (tag, text, to = el) => {
       const e = document.createElement(tag);

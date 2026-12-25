@@ -4,6 +4,7 @@ import { explorer } from '../portada/lugares.js';
 import { at, when, DUR } from './path.mjs';
 import { PLACES, CATS, MARKS, CITIES, TOWNS } from './places.mjs';
 import { point, latlon, R } from './geo.mjs';
+import { createCard } from './ficha.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
@@ -46,6 +47,7 @@ let now = view(at(0)),
   drag = new Map(),
   pinch = null,
   pts = null, // the points that open a card, see puntos.js
+  parks = null, // the national parks, see parques.js
   tap = null; // where a touch or click began, until it turns into a drag
 const lim = o => {
   // The islands have sharper ground than the rest, so the camera can go nearer
@@ -112,6 +114,11 @@ const move = (r, f) => {
 };
 // How near a point a touch or click must be, in pixels
 const reach = e => (e.pointerType === 'mouse' ? 14 : 24);
+// A point comes before the park it stands in
+const touch = (x, y, r) => {
+  if (!parks || pts?.near(x, y, r)) pts?.tap(x, y, r);
+  else parks.tap(x, y);
+};
 c.oncontextmenu = e => e.preventDefault();
 c.onpointerdown = e => {
   c.setPointerCapture(e.pointerId);
@@ -121,7 +128,7 @@ c.onpointerdown = e => {
   free();
 };
 c.onpointerup = c.onpointercancel = e => {
-  if (tap && e.type === 'pointerup') pts?.tap(...tap, reach(e));
+  if (tap && e.type === 'pointerup') touch(...tap, reach(e));
   tap = null;
   drag.delete(e.pointerId);
   pinch = null;
@@ -129,7 +136,7 @@ c.onpointerup = c.onpointercancel = e => {
 c.onpointermove = e => {
   const l = drag.get(e.pointerId);
   if (!l) {
-    c.style.cursor = pts?.near(e.clientX, e.clientY, reach(e)) ? 'pointer' : '';
+    c.style.cursor = pts?.near(e.clientX, e.clientY, reach(e)) || parks?.under(e.clientX, e.clientY) ? 'pointer' : '';
     return;
   }
   if (tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 6) tap = null;
@@ -210,6 +217,16 @@ const addTag = m => {
   l.className = m.kind ?? (m.base ? 'mark base' : m.city ? (m.go ? 'city go' : 'city') : m.go ? 'go' : 'mark');
   if (m.go) l.onclick = () => go(m.go);
   if (m.open) l.onclick = m.open;
+  // The points have their own buttons for the keyboard
+  if (m.open && !m.point) {
+    l.tabIndex = 0;
+    l.setAttribute('role', 'button');
+    l.onkeydown = e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      m.open();
+    };
+  }
   if (m.side) l.className += ' flat';
   if (m.href) {
     l.innerHTML = `<a href="${m.href}">${m.name}</a>`;
@@ -306,20 +323,21 @@ $('play').onclick = () => {
   }
   playing(true);
   showArcs(false);
-  pts?.close();
+  createCard().close();
 };
 $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = !m;
 };
-// Lines and points on the map, with their names: one file for the border and Ruta 5, one for the rivers, one for regions and provinces, one for the points. Downloaded the first time
+// Lines and points on the map, with their names: one file for the border and Ruta 5, one for the rivers, one for regions and provinces, one for the points, one for the parks. Downloaded the first time
 const loads = {
     lineas: async () => (await import('./lineas.js')).createLines(s, dpr),
     rios: async () => (await import('./lineas.js')).createRivers(s, dpr),
     divisiones: async () => (await import('./lineas.js')).createDivisions(s, dpr),
     arcos: async () => (await import('./lineas.js')).createArcs(s, dpr),
     puntos: async () => (pts = (await import('./puntos.js')).createPoints(s)),
+    parques: async () => (parks = await (await import('./parques.js')).createParks(s, dpr, () => (dirty = true))),
   },
   got = {};
 const loadLines = async f => {
@@ -358,7 +376,12 @@ const LINES = {
   rios: 'rios',
   volcanes: 'puntos',
   observatorios: 'puntos',
+  parques: 'parques',
+  ruta: 'parques',
 };
+// Options that show only together with another one
+const SUB = { regiones: 'provincias', parques: 'ruta' },
+  OVER = { provincias: 'regiones', ruta: 'parques' };
 const names = Object.fromEntries(Object.keys(LINES).map(i => [i, $(i).querySelector('.t').textContent]));
 const showLines = async (i, on) => {
   const b = $(i),
@@ -370,16 +393,17 @@ const showLines = async (i, on) => {
   try {
     const l = await (got[f] ??= loadLines(f));
     b.setAttribute('aria-pressed', on);
-    // Provinces show only together with the regions
-    if (i === 'regiones') $('provincias').hidden = !on;
-    for (const k of i === 'regiones' ? [i, 'provincias'] : [i]) {
-      const v = pressed(k) && (k !== 'provincias' || pressed('regiones'));
+    if (SUB[i]) $(SUB[i]).hidden = !on;
+    for (const k of SUB[i] ? [i, SUB[i]] : [i]) {
+      const v = pressed(k) && (!OVER[k] || pressed(OVER[k]));
       for (const o of l[k]) o.visible = v;
       for (const m of l.names?.[k] ?? []) m.hide = !v;
     }
-    // A volcano that already has a name on the map keeps only the one of the layer
-    if (f === 'puntos')
-      for (const m of tags) if (!m.point) m.twin = tags.some(p => p.point && !p.hide && p.name === m.name);
+    // A volcano or park that already has a name on the map keeps only the one of the layer
+    if (f === 'puntos' || f === 'parques')
+      for (const m of tags)
+        if (!m.point && !m.arc)
+          m.twin = tags.some(p => !p.hide && ((p.point && p.name === m.name) || p.over?.includes(m.name)));
     t.textContent = names[i];
     dirty = true;
   } catch (e) {
