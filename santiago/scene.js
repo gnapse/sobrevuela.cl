@@ -1,6 +1,7 @@
 // Santiago scene. Metres from Costanera Center: x east, y altitude above sea level, z south.
 import * as T from 'three';
 import { createLanes } from './lanes.js';
+import { picture } from './picture.js';
 import { unpack } from './unpack.js';
 const D = 'data/web/';
 // river.bin: one mesh, and for each ground mesh (whole, every second point) the squares to leave out (L) and what is left of them
@@ -21,7 +22,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     images = ['near', 'near_ne', 'near_nn', 'far', 'far_ne', 'far_nn', 'city', 'roads'];
   // Data downloaded before the stages has no files for them
   staged &&= !!sizes['buildings-1.bin'] && images.every(n => sizes[n + '-s.avif']);
-  const sfx = lite ? '-m' : staged ? '-s' : '',
+  const full = lite ? '-m' : '',
+    sfx = staged ? '-s' : full,
     houses = staged ? 'buildings-1.bin' : 'buildings.bin',
     files = ['terrain.bin', 'trees.bin', houses, 'heroes.bin', ...images.map(n => n + sfx + '.avif')];
   // The river came later: data downloaded before it has no file, and the river stays flat
@@ -183,25 +185,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   };
   const aniso = R.capabilities.getMaxAnisotropy(),
     most = R.capabilities.maxTextureSize;
-  const plain = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' },
-    slots = {}; // where each image is used, to change it for the full one
-  const picture = async b => {
-    const o = { ...plain, imageOrientation: 'flipY' };
-    let im = await createImageBitmap(b, o);
-    if (Math.max(im.width, im.height) > most) {
-      const k = most / Math.max(im.width, im.height),
-        w = im.width,
-        h = im.height;
-      im.close();
-      im = await createImageBitmap(b, {
-        ...o,
-        resizeWidth: Math.floor(w * k),
-        resizeHeight: Math.floor(h * k),
-        resizeQuality: 'high',
-      });
-    }
-    return im;
-  };
+  const slots = {}; // where each image is used, to change it for the full one
   const dress = (t, srgb, format) => {
     if (format) t.format = format; // one or two channels instead of four
     t.flipY = false;
@@ -214,7 +198,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return t;
   };
   const tex = async (n, srgb, format) => {
-    const im = await picture(await get(n + sfx + '.avif')),
+    const im = await picture(await get(n + sfx + '.avif'), most),
       t = dress(new T.Texture(im), srgb, format);
     t.onUpdate = () => {
       im.close();
@@ -422,7 +406,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   // Outlines go to workers, which return walls and roofs per map tile. Landmarks arrive as finished meshes
   const buildings = async () => {
     const [plan, hero] = await Promise.all([file(houses), file('heroes.bin')]);
-    rest = plan.head.rest;
+    rest = plan.head[lite ? 'rest_m' : 'rest'];
     // vB.a: 0 roof, .5 masonry wall, .75 glass, 1 landmark glass
     const facade = vm =>
       patch(new T.MeshLambertMaterial({ side: T.DoubleSide }), {
@@ -774,7 +758,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     done = !staged,
     stale = false, // new buildings have no shadow yet
     shaded = 0,
-    crew;
+    crew,
+    opener;
   const ready = [];
   // Runs f in one of the next frames, for about 4 ms per frame
   const frame = f =>
@@ -800,21 +785,71 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   };
   if (staged) {
     crew = builder();
-    // One tile at a time in the worker
-    let turn = Promise.resolve();
-    const build = j => (turn = turn.catch(() => {}).then(() => crew.build(j)));
+    opener = new Worker(new URL('./picture.worker.js', import.meta.url), { type: 'module' });
+    // Runs one at a time: tiles in their worker, and images in theirs, because several open at once take too much memory
+    const queue = () => {
+      let last = Promise.resolve();
+      return f => (last = last.catch(() => {}).then(f));
+    };
+    const worker = queue(),
+      single = queue();
     left = rest.map(([id, x, z]) => ({
       x,
       z,
       load: async () => {
-        const [j] = outlines(await unpack(await again(`rest/${id}.bin`))),
-          d = await build(j);
+        const [j] = outlines(await unpack(await again(`${lite ? 'rest-m' : 'rest'}/${id}.bin`))),
+          d = await worker(() => crew.build(j));
         await frame(() => {
           place(d, j.at);
           if (Math.hypot(x - lit.x, z - lit.z) < 6000) stale = true;
         });
       },
     }));
+    // The error may come before the first question
+    let broken, stop;
+    opener.onerror = e => {
+      broken = Error('picture worker: ' + e.message);
+      stop?.(broken);
+    };
+    const ask = d =>
+      new Promise((ok, no) => {
+        if (broken) return no(broken);
+        stop = no;
+        opener.onmessage = ({ data: a }) => (a.error ? no(Error(a.error)) : ok(a));
+        opener.postMessage(d);
+      });
+    const swap = async (n, b) => {
+      const { srgb, format, old, set } = slots[n];
+      let t;
+      try {
+        const { w, h } = await ask({ b, most, area: 2 ** (lite ? 19 : 20) });
+        t = dress(new T.DataTexture(null, w, h), srgb, format);
+        // Only the room for it. The strips fill it, about one million points at a time, or half on phones
+        t.source.dataReady = false;
+        await frame(() => R.initTexture(t));
+        for (let end = false; !end; ) {
+          const { s, y, last } = await ask({});
+          await frame(() => {
+            t.mipmapsAutoUpdate = last; // smaller sizes once, with the last strip
+            R.copyTextureToTexture(new T.Texture(s), t, null, new T.Vector2(0, y));
+            s.close();
+          });
+          end = last;
+        }
+      } catch (e) {
+        // A browser that cannot do this in a worker: here, with a slow frame
+        console.warn(e);
+        t?.dispose();
+        const im = await picture(b, most);
+        t = dress(new T.Texture(im), srgb, format);
+        await frame(() => R.initTexture(t));
+        im.close();
+      }
+      await frame(() => {
+        set(t);
+        old.dispose();
+      });
+    };
     // far: they wait for the tiles nearer than this, in metres
     const far = {
       city: 2500,
@@ -830,27 +865,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       left.push({
         far: far[n],
         load: async () => {
-          const { srgb, format, old, set } = slots[n],
-            im = await picture(await again(n + '.avif')),
-            { width: w, height: h } = im,
-            t = dress(new T.DataTexture(null, w, h), srgb, format),
-            rows = Math.ceil(2 ** 20 / w);
-          // Only the room for it. The strips fill it, about one million points at a time
-          t.source.dataReady = false;
-          await frame(() => R.initTexture(t));
-          for (let y = 0; y < h; y += rows) {
-            const s = new T.Texture(await createImageBitmap(im, 0, y, w, Math.min(rows, h - y), plain));
-            await frame(() => {
-              t.mipmapsAutoUpdate = y + rows >= h; // smaller sizes once, with the last strip
-              R.copyTextureToTexture(s, t, null, new T.Vector2(0, y));
-              s.image.close();
-            });
-          }
-          im.close();
-          await frame(() => {
-            set(t);
-            old.dispose();
-          });
+          const b = await again(n + full + '.avif');
+          await single(() => swap(n, b));
         },
       });
   }
@@ -882,6 +898,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     }
     if (busy || left.length || !calm) return false;
     crew.end();
+    opener.terminate();
     capture();
     return (done = true);
   };

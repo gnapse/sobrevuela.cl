@@ -1,6 +1,6 @@
 """The first and second stage of the page on a computer, made from the finished files in data/web/. pack.py and prep_buildings.py call it.
 First stage: the big buildings (buildings-1.bin) and small ground images (*-s.avif). Second stage, loaded with the city already on screen:
-the other buildings, one file per map tile (rest/), and the full images. Phones load neither: they use buildings.bin and *-m.avif."""
+the other buildings, one file per map tile (rest/), and the full images. Phones load the same first stage, and then rest-m/ and *-m.avif."""
 
 import gzip, json, os, shutil
 import numpy as np
@@ -69,16 +69,24 @@ def buildings(high=9, wide=250):
         )
 
     first = (h / 20 >= high) | (area >= wide)
-    shutil.rmtree(WEB + 'rest', ignore_errors=True)
-    os.makedirs(WEB + 'rest')
-    rest = []
-    for t in np.unique(tile[~first]):
-        k = ~first & (tile == t)
-        q = k[of_point]
-        save(f'rest/{t}.bin', k)
-        # Number, and centre in metres from Costanera
-        rest.append([int(t), round(T[t, 3] + X[q].mean() / 20), round(T[t, 4] + Z[q].mean() / 20)])
-    save('buildings-1.bin', first, rest=rest)
+    # Phones leave out the small buildings far from Costanera: the same rule as cut in scene.js and build.worker.js
+    f = p0[r0]
+    away = np.hypot(T[tile, 3] + X[f] / 20, T[tile, 4] + Z[f] / 20)
+    phone = ~((area < 150) & (away > 4000))
+
+    def split(folder, pick):
+        shutil.rmtree(WEB + folder, ignore_errors=True)
+        os.makedirs(WEB + folder)
+        out = []
+        for t in np.unique(tile[pick]):
+            k = pick & (tile == t)
+            q = k[of_point]
+            save(f'{folder}/{t}.bin', k)
+            # Number, and centre in metres from Costanera
+            out.append([int(t), round(T[t, 3] + X[q].mean() / 20), round(T[t, 4] + Z[q].mean() / 20)])
+        return out
+
+    save('buildings-1.bin', first, rest=split('rest', ~first), rest_m=split('rest-m', ~first & phone))
     manifest()
 
 

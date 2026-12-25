@@ -20,7 +20,7 @@ try {
         $('load').textContent = v < 1 ? `Cargando Santiago… ${Math.floor(v * 100)}%` : 'Construyendo la ciudad…';
       },
       // Scripts that record the page need the whole city from the start
-      { lite, staged: !lite && !globalThis.KEEP && !globalThis.FILM },
+      { lite, staged: !globalThis.KEEP && !globalThis.FILM },
     ),
     fetch('data/web/top.bin')
       .then(r => r.blob())

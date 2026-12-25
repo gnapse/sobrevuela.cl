@@ -6,7 +6,7 @@ A 3D view of Santiago, Chile: Costanera Center in front of the Andes, Cerro San 
 - `CHROMIUM=/path/to/chrome pnpm santiago:video`: render `renders/santiago-from-the-sky.mp4`. Needs ffmpeg.
 
 - `CHROMIUM=/path/to/chrome pnpm santiago:promo`: render `renders/santiago-promo.mp4`, a 52-second flight past the main landmarks. The route is in `promo.mjs`. Takes about 9 minutes on an M4 Pro.
-- `pnpm build`: write `dist/santiago/`, about 75 MB. A computer downloads about 20 MB before the city shows and 30 MB after. A phone downloads about 32 MB.
+- `pnpm build`: write `dist/santiago/`, about 78 MB. The city shows after about 20 MB. Then a computer downloads 30 MB more, and a phone 15 MB.
 
 ## How the page stays small
 
@@ -14,12 +14,13 @@ The page loads `data/web/`, not the full data. Buildings are sent as outlines wi
 
 ## Loading in two stages
 
-On a computer the city shows after about 20 MB. The rest comes while the camera already moves. `stages.py` makes the files from the finished ones in `data/web/`; `pack.py` and `prep_buildings.py` call it. To make them alone: `cd santiago && ../.venv/bin/python stages.py`.
+The city shows after about 20 MB, on computers and phones. The rest comes while the camera already moves. `stages.py` makes the files from the finished ones in `data/web/`; `pack.py` and `prep_buildings.py` call it. To make them alone: `cd santiago && ../.venv/bin/python stages.py`.
 
 - **First:** terrain, trees, landmarks, the river, the buildings from 9 m high or 250 m² (`buildings-1.bin`, 28% of them) and small ground images (`*-s.avif`).
-- **Then:** the other buildings, one file per map tile (`rest/`), and the full images. Four downloads at a time, the tiles nearest to the camera first, or to the place it flies to. They enter the scene in small pieces, a few milliseconds per frame (`step` in `scene.js`).
+- **Then:** the other buildings, one file per map tile (`rest/`), and the full images. Four downloads at a time, the tiles nearest to the camera first, or to the place it flies to. They enter the scene in small pieces, a few milliseconds per frame (`step` in `scene.js`). `picture.worker.js` opens the images one at a time: Safari stops the page while it opens or cuts one.
+- **On phones:** the same first stage, then the half-size images (`*-m.avif`) and `rest-m/`, without the small buildings that phones leave out. The most graphics memory in use is the same as loading everything at once.
 - **At the end:** the reflections in the glass are made again, once the camera is still.
-- Without these files the page loads everything at once, as before. So do phones, and the scripts that record the page (`KEEP`, `FILM`).
+- Without these files the page loads everything at once. So do the scripts that record the page (`KEEP`, `FILM`).
 
 ## Rebuild the data
 
