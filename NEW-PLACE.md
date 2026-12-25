@@ -32,6 +32,37 @@ How to make a flyover of another city or place, like Santiago or Rapa Nui. Be wa
 6. **Check phones.** Add `?movil` to the address. The phone scene must stay under about 0.7 GB of graphics memory, or Safari on an iPhone closes the page. See "Phones and tablets" in the main README.
 7. **Fill in `CREDITS.md`**, and add the page to the home page (`index.html`, `portada/`).
 
+## Connect the controls
+
+Mouse, touch, keyboard, the buttons and the help of the first visit are shared: see "Controls" in the main README. A page copied from another already has them. To connect a page by hand:
+
+1. In `index.html`, load `../portada/controles.css` after `lugares.css`. Put `#go`, `#layers` (if any) and `#cr` inside `<div id=top>`. The first heading of `#panel` must be «Cómo usarlo», with its paragraph after it, and an English version in `div[lang=en]`. The heading of the credits needs `id=credits`. Add `<button id=src>© …</button>` with the main sources.
+2. In `main.js`, remove `touchHelp`, `playing` and all the code for pointers, wheel, keys and closing menus. Keep `free`, `move`, `turn` and `zoom`:
+
+   ```js
+   import { controls } from '../portada/controles.js';
+   import { plane, ease } from '../portada/agarre.js';
+   const state = () => ({ now, goal }),
+     hands = controls({
+       state,
+       free, // stops the flight or the trip, and calls hands.playing(false) when it was flying
+       hold: plane({ state, ground: s.ground, lim }), // surface: roofs, if the cursor should hold on to them
+       move, // (right, forward), as a part of goal.d
+       turn, // (degrees to the right, degrees up)
+       zoom, // (factor)
+       north, // turns goal to the north
+       heading, // () => degrees from north to east of what is on screen, for the compass
+       tap, // optional, (x, y, reach): a click that was not a drag
+       hover, // optional, (x, y, reach): true over something to click
+     });
+   ```
+
+3. Call `hands.playing(true)` when the flight starts.
+4. In the loop, when the camera is free: `const m = ease(now, goal, k, s.ground)`, and draw also when `hands.fresh()` is true.
+5. In the labels, leave out those where `hands.room(x, y, width)` is false: the buttons are there.
+
+`plane` is for views `{ x, z, h, a, d, y, f }` on flat ground, as in Santiago and Rapa Nui. `rapa-nui/main.js` is the shortest example. For another kind of view, `chile/agarre.js` shows what `holder` needs. `tools/view.mjs` serves every `.js` and `.css` in `portada/`, and `pnpm build` puts the styles inside the page, so there is nothing to add there.
+
 ## Where the data comes from
 
 All sources are public and free, and most cover the whole world:

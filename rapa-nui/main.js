@@ -1,6 +1,8 @@
 import { createScene } from './scene.js';
-import { lite, guard, fail, touchHelp } from '../portada/lite.js';
+import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
+import { controls } from '../portada/controles.js';
+import { plane, ease } from '../portada/agarre.js';
 import { path } from './path.mjs';
 import { PLACES, MARKS } from './places.mjs';
 const $ = i => document.getElementById(i),
@@ -8,7 +10,6 @@ const $ = i => document.getElementById(i),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
 guard(c);
-touchHelp();
 let s;
 try {
   s = await createScene(
@@ -42,9 +43,7 @@ let now = at(PLACES[0]),
   flying = true,
   trip = null,
   t0 = performance.now(),
-  dirty = true,
-  drag = new Map(),
-  pinch = null;
+  dirty = true;
 // How close the camera may come: the satellite image is about 6 m sharp, so 420 m; closer only where the ground is drawn in more detail
 const lim = o => {
   o.x = clamp(o.x, -12500, 11500);
@@ -63,10 +62,6 @@ const lim = o => {
   );
   return o;
 };
-const playing = on => {
-  $('play').classList.toggle('on', on);
-  $('play').setAttribute('aria-label', on ? 'Pausar el vuelo' : 'Ver el vuelo');
-};
 const free = () => {
   if (flying) {
     flying = false;
@@ -81,7 +76,7 @@ const free = () => {
       f,
     };
     goal = lim({ ...now });
-    playing(false);
+    hands.playing(false);
   }
   if (trip) {
     trip = null;
@@ -128,94 +123,50 @@ const zoom = k => {
   goal.y = g + (goal.y - g) * k;
   lim(goal);
 };
+// r to the right and f forward, as a part of the distance
 const move = (r, f) => {
   free();
   const sn = Math.sin(goal.a),
     cs = Math.cos(goal.a),
-    g0 = s.ground(goal.x, goal.z);
-  goal.x += cs * r - sn * f;
-  goal.z += -sn * r - cs * f;
+    g0 = s.ground(goal.x, goal.z),
+    k = goal.d;
+  goal.x += (cs * r - sn * f) * k;
+  goal.z += (-sn * r - cs * f) * k;
   lim(goal);
   goal.y += s.ground(goal.x, goal.z) - g0;
   lim(goal);
 };
-const turn = (a, y) => {
+// Degrees. The camera goes up and down, 10 m for a degree when it is 1,650 m away
+const turn = (a, p) => {
   free();
-  goal.a += a;
-  goal.y += y * Math.max(0.05, goal.d / 1650);
+  goal.a -= a * RAD;
+  goal.y += p * 10 * Math.max(0.05, goal.d / 1650);
   lim(goal);
 };
-c.oncontextmenu = e => e.preventDefault();
-c.onpointerdown = e => {
-  c.setPointerCapture(e.pointerId);
-  drag.set(e.pointerId, [e.clientX, e.clientY]);
-  pinch = null;
-  free();
-};
-c.onpointerup = c.onpointercancel = e => {
-  drag.delete(e.pointerId);
-  pinch = null;
-};
-c.onpointermove = e => {
-  const l = drag.get(e.pointerId);
-  if (!l) return;
-  const dx = e.clientX - l[0],
-    dy = e.clientY - l[1],
-    k = (goal.d * goal.f * RAD) / innerHeight;
-  drag.set(e.pointerId, [e.clientX, e.clientY]);
-  if (drag.size > 1) {
-    const [a, b] = [...drag.values()],
-      q = [Math.hypot(a[0] - b[0], a[1] - b[1]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    if (pinch) {
-      zoom(pinch[0] / q[0]);
-      move(-(q[1] - pinch[1]) * k, (q[2] - pinch[2]) * k * 2);
-    }
-    pinch = q;
-  } else if (e.shiftKey || e.buttons & 6) move(-dx * k, dy * k * 2);
-  else turn(-dx * 0.0042, dy * 1.6);
-};
-for (const e of [c, $('labels')])
-  e.addEventListener(
-    'wheel',
-    e => {
-      e.preventDefault();
-      zoom(Math.exp(clamp(e.deltaY, -80, 80) * 0.0016));
+// Mouse, touch, keyboard and buttons, see portada/controles.js
+const state = () => ({ now, goal }),
+  hands = controls({
+    state,
+    free,
+    hold: plane({
+      state,
+      ground: s.ground,
+      lim,
+    }),
+    move,
+    turn,
+    zoom,
+    north: () => {
+      free();
+      goal.a = Math.round(goal.a / 2 / Math.PI) * 2 * Math.PI;
+      lim(goal);
     },
-    { passive: false },
-  );
-addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const m = goal.d * 0.06;
-  ({
-    ArrowLeft: () => turn(-0.08, 0),
-    ArrowRight: () => turn(0.08, 0),
-    ArrowUp: () => turn(0, 50),
-    ArrowDown: () => turn(0, -50),
-    w: () => move(0, m),
-    s: () => move(0, -m),
-    a: () => move(-m, 0),
-    d: () => move(m, 0),
-    '+': () => zoom(0.9),
-    '=': () => zoom(0.9),
-    '-': () => zoom(1.1),
-  })[e.key.length > 1 ? e.key : e.key.toLowerCase()]?.();
-});
-// Close the menu and the help panel with Escape or a click elsewhere
-for (const m of [$('cr'), $('go')]) {
-  addEventListener('keydown', e => {
-    if (e.key === 'Escape' && m.open) {
-      m.open = false;
-      m.firstChild.focus();
-    }
+    // Also right during the flight, which has a path of its own
+    heading: () => {
+      const e = s.cam.matrixWorld.elements;
+      return Math.atan2(-e[8], e[10]) / RAD;
+    },
   });
-  addEventListener(
-    'pointerdown',
-    e => {
-      if (!m.contains(e.target)) m.open = false;
-    },
-    true,
-  );
-}
 addEventListener('resize', () => {
   s.resize(...size());
   dirty = true;
@@ -251,7 +202,7 @@ $('play').onclick = () => {
   light(am);
   flying = true;
   t0 = performance.now();
-  playing(true);
+  hands.playing(true);
 };
 $('sun').onclick = () => light(!am);
 $('lab').onclick = () => {
@@ -259,7 +210,7 @@ $('lab').onclick = () => {
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = !m;
 };
-playing(true);
+hands.playing(true);
 for (const i of ['ui', 'cr', 'go']) $(i).hidden = false;
 $('load').className = 'off';
 window.view = {
@@ -285,8 +236,8 @@ const q = new s.T.Vector3(),
     const put = [],
       boxes = [],
       top0 = 40,
-      bar = $('go').firstChild.getBoundingClientRect(),
-      under = (x, y, w) => x - w / 2 < bar.right + 6 && y < bar.bottom + 30;
+      bar = $('top').getBoundingClientRect(),
+      under = (x, y, w) => (x - w / 2 < bar.right + 6 && y < bar.bottom + 30) || !hands.room(x, y, w);
     // A place hides when a hill is in front of the point its label stands on
     for (const p of PLACES)
       if (p.el) {
@@ -376,13 +327,8 @@ t0 = performance.now();
     }
   } else {
     const k = 1 - Math.exp(-dt / 140);
-    let m = 0;
-    for (const i in now) {
-      const d = goal[i] - now[i];
-      now[i] += d * k;
-      m += Math.abs(d) * (i == 'a' ? 1000 : 1);
-    }
-    if (m > 0.02 || dirty || MOVE) {
+    const m = ease(now, goal, k, s.ground);
+    if (hands.fresh() || m > 0.02 || dirty || MOVE) {
       draw(now);
       dirty = false;
     }

@@ -504,8 +504,14 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
       return q.z < 1 ? [q.x, q.y, l] : null;
     };
   // The point of the ground at a point of the window, as [lat, lon]. high: another function for the height of the ground
-  const pick = (x, y, high = height) => {
-    const d = new T.Vector3((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2, 0.5).unproject(cam).normalize(),
+  const pick = (x, y, high) =>
+    pickAlong(
+      new T.Vector3((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2, 0.5).unproject(cam).normalize().toArray(),
+      high,
+    );
+  // The same in a direction from the camera
+  const pickAlong = (v, high = height) => {
+    const d = new T.Vector3(...v),
       at = l => [eye[0] + d.x * l, eye[1] + d.y * l, eye[2] + d.z * l],
       b = d.x * eye[0] + d.y * eye[1] + d.z * eye[2],
       e = Math.hypot(...eye) ** 2,
@@ -560,6 +566,7 @@ vec3 air(vec3 d,float far,float clear,out vec3 through){vec2 s=hit(d,TOP);throug
   return {
     X,
     pick,
+    pickAlong,
     setParks,
     showZone,
     showParks: v => {

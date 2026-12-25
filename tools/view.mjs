@@ -22,8 +22,7 @@ const root = path.join(import.meta.dirname, '..'),
 // The home page, the flyovers, their data/web folders and three.js. Nothing else
 const allowed = f => {
   const p = path.relative(root, f).split(path.sep);
-  if (p[0] == 'portada')
-    return (p[1] == 'data' && p[2] == 'web') || ['movil.js', 'lite.js', 'lugares.js', 'lugares.css'].includes(p[1]);
+  if (p[0] == 'portada') return (p[1] == 'data' && p[2] == 'web') || /^[a-z]+\.(js|css)$/.test(p[1]);
   return p.length == 1
     ? ['index.html', 'favicon.svg', 'apple-touch-icon.png'].includes(p[0])
     : p[0] == 'node_modules'

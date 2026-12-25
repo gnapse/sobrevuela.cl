@@ -3,8 +3,8 @@ import { build } from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pages } from './pages.mjs';
-// The shared styles of the menu go inside each page
-const css = () => `<style>${fs.readFileSync('portada/lugares.css', 'utf8').replace(/^\/\*.*?\*\/\n/, '')}</style>\n`;
+// The shared styles go inside each page
+const css = (_, f) => `<style>${fs.readFileSync('portada/' + f, 'utf8').replace(/^\/\*.*?\*\/\n/, '')}</style>\n`;
 process.chdir(path.join(import.meta.dirname, '..'));
 fs.rmSync('dist', { recursive: true, force: true });
 for (const p of pages()) {
@@ -26,7 +26,7 @@ for (const p of pages()) {
     fs
       .readFileSync(p + '/index.html', 'utf8')
       .replace(/<script type=importmap>.*?<\/script>\n/s, '')
-      .replace(/<link rel=stylesheet href="\.\.\/portada\/lugares\.css">\n/, css),
+      .replace(/<link rel=stylesheet href="\.\.\/portada\/(\w+\.css)">\n/g, css),
   );
   fs.cpSync(p + '/data/web', out + '/data/web', { recursive: true, filter: f => !path.basename(f).startsWith('.') });
   let n = 0;

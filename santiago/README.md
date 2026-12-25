@@ -2,7 +2,7 @@
 
 A 3D view of Santiago, Chile: Costanera Center in front of the Andes, Cerro San Cristóbal and downtown. Built from open map data with three.js.
 
-- `pnpm run view`: open the page at http://localhost:5180/santiago/. It plays the flyover. The menu at the top left shows 45 places with pictures, and the labels on the map also fly there. The Vista menu at the top turns on the morning light, metro and train lines, the borders of the districts and the names. Once the metro is on, a second switch adds the lines that are not open yet. Drag to turn, right-drag or Shift-drag to move, scroll or pinch to zoom.
+- `pnpm run view`: open the page at http://localhost:5180/santiago/. It plays the flyover. The menu at the top left shows 45 places with pictures, and the labels on the map also fly there. The Vista menu at the top turns on the morning light, metro and train lines, the borders of the districts and the names. Once the metro is on, a second switch adds the lines that are not open yet. The [main README](../README.md#controls) lists the controls.
 - `CHROMIUM=/path/to/chrome pnpm santiago:video`: render `renders/santiago-from-the-sky.mp4`. Needs ffmpeg.
 
 - `CHROMIUM=/path/to/chrome pnpm santiago:promo`: render `renders/santiago-promo.mp4`, a 52-second flight past the main landmarks. The route is in `promo.mjs`. Takes about 9 minutes on an M4 Pro.

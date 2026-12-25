@@ -56,6 +56,26 @@ CHROMIUM=/path/to/chromium node tools/thumbs.mjs <page> [id ...]
 
 Run it again after a change to a scene, or with ids after a change to some views. The page needs `window.view` with `go(id)` and `busy`.
 
+## Controls
+
+The same in every flyover, close to Google Maps and Google Earth. The code is in `portada/controles.js` (gestures, keyboard, buttons), `portada/agarre.js` (keeps the ground under the cursor), `portada/ayuda.js` (help and first visit) and `portada/controles.css`. Each page keeps its own limits and its own way to move the camera. [NEW-PLACE.md](NEW-PLACE.md#connect-the-controls) says how to connect a new one.
+
+| | Computer | Phone |
+|---|---|---|
+| Move | Drag, or W A S D | One finger |
+| Turn and tilt | Drag with the right or middle button, or with Shift or Ctrl. Arrow keys. The round button | Twist two fingers. Slide both up or down to tilt |
+| Zoom | Wheel, + −, the buttons. The wheel goes toward the cursor | Pinch |
+| Back to north | The compass | The compass |
+
+- Google Earth turns with [Shift](https://support.google.com/earth/answer/148186), Google Maps with Ctrl. Both work here. The right button is what most other 3D maps use.
+- The point under the cursor stays there. Near the horizon it does not, on purpose: the held point is never further than 3 times the distance to the middle of the view (`FAR` in `agarre.js`), or a short drag would cross the whole map.
+- The arrows, on screen and on the keyboard, move the camera round what it looks at. They do not move the map, because dragging already does.
+- On a phone only the compass shows. The other buttons are there for keyboards and screen readers.
+
+**First visit:** a line during the first flight says that this is not a video. When the flight stops, a card shows the gestures. Both are gone for good, in every flyover, once somebody uses the controls or closes the card (`controles` in `localStorage`). Add `?ayuda` to the address to see them again, or open the card from the help panel. Scripts never see them (`navigator.webdriver`), unless they add `?ayuda`.
+
+**Credits:** the full text is in the help, in the menu bar. The [attribution guidelines of OpenStreetMap](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) allow that only if the credit is in sight first. So each page has a short line at the bottom right (`#src`), which goes with the first move.
+
 ## Home page
 
 `index.html` shows a still picture per flyover. On a computer, pointing at a panel plays a 12-second loop, which is only downloaded then. The pictures and loops are in `portada/data/web/`, not in Git. To make them again, run `pnpm run view`, and in another terminal:

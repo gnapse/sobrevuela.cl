@@ -1,6 +1,8 @@
 import { createScene } from './scene.js';
-import { lite, guard, fail, touchHelp } from '../portada/lite.js';
+import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
+import { controls } from '../portada/controles.js';
+import { sphere } from './agarre.js';
 import { at, when, DUR } from './path.mjs';
 import { PLACES, CATS, MARKS, CITIES, TOWNS } from './places.mjs';
 import { point, latlon, R } from './geo.mjs';
@@ -10,7 +12,6 @@ const $ = i => document.getElementById(i),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
 guard(c);
-touchHelp();
 let s;
 try {
   s = await createScene(
@@ -45,12 +46,9 @@ let now = view(at(0)),
   trip = null,
   dirty = true,
   visit = null, // the park or earthquake that the camera goes to, until something else moves it
-  drag = new Map(),
-  pinch = null,
   pts = null, // the points that open a card, see puntos.js
   parks = null, // the national parks, see parques.js
-  quakes = null, // the historic earthquakes, see terremotos.js
-  tap = null; // where a touch or click began, until it turns into a drag
+  quakes = null; // the historic earthquakes, see terremotos.js
 const lim = o => {
   // The islands have sharper ground than the rest, so the camera can go nearer
   const isle = PLACES.some(p => p.isle && Math.hypot(o.lat - p.lat, o.lon - p.lon) < 0.3);
@@ -62,10 +60,6 @@ const lim = o => {
   o.p = clamp(o.p, o.d > 1500 ? 25 : 9, 89);
   return o;
 };
-const playing = on => {
-  $('play').classList.toggle('on', on);
-  $('play').setAttribute('aria-label', on ? 'Pausar el vuelo' : 'Ver el vuelo');
-};
 const mark = explorer(PLACES, p => go(p), CATS);
 const free = () => {
   visit = null;
@@ -73,7 +67,7 @@ const free = () => {
     flying = false;
     trip = null;
     goal = lim({ ...now });
-    playing(false);
+    hands.playing(false);
   }
   mark();
 };
@@ -125,17 +119,17 @@ const zoom = k => {
     goal.p += p;
     lim(goal);
   };
+// r to the right and f forward, as a part of the distance
 const move = (r, f) => {
   free();
   const sn = Math.sin(goal.a * RAD),
-    cs = Math.cos(goal.a * RAD);
-  goal.lat += (cs * f - sn * r) / KM;
-  goal.lon += (sn * f + cs * r) / KM / Math.cos(goal.lat * RAD);
+    cs = Math.cos(goal.a * RAD),
+    k = goal.d / KM;
+  goal.lat += (cs * f - sn * r) * k;
+  goal.lon += ((sn * f + cs * r) * k) / Math.cos(goal.lat * RAD);
   lim(goal);
 };
-// How near a point a touch or click must be, in pixels
-const reach = e => (e.pointerType === 'mouse' ? 14 : 24);
-// A point comes before the park it stands in, and both before the bar or zone of an earthquake. A touch anywhere else closes the card, and the next one lets go of the chosen earthquake
+// r: how near a point a touch or click must be, in pixels. A point comes before the park it stands in, and both before the bar or zone of an earthquake. A touch anywhere else closes the card, and the next one lets go of the chosen earthquake
 const touch = (x, y, r) => {
   const card = createCard();
   if (pts?.near(x, y, r)) pts.tap(x, y, r);
@@ -144,87 +138,23 @@ const touch = (x, y, r) => {
   else if (card.open) card.close();
   else quakes?.choose(null);
 };
-c.oncontextmenu = e => e.preventDefault();
-c.onpointerdown = e => {
-  c.setPointerCapture(e.pointerId);
-  drag.set(e.pointerId, [e.clientX, e.clientY]);
-  pinch = null;
-  tap = drag.size === 1 && !e.button ? [e.clientX, e.clientY] : null;
-  free();
-};
-c.onpointerup = c.onpointercancel = e => {
-  if (tap && e.type === 'pointerup') touch(...tap, reach(e));
-  tap = null;
-  drag.delete(e.pointerId);
-  pinch = null;
-};
-c.onpointermove = e => {
-  const l = drag.get(e.pointerId);
-  if (!l) {
-    const at = [e.clientX, e.clientY];
-    c.style.cursor =
-      pts?.near(...at, reach(e)) || parks?.under(...at) || quakes?.near(...at, reach(e)) ? 'pointer' : '';
-    return;
-  }
-  if (tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 6) tap = null;
-  const dx = e.clientX - l[0],
-    dy = e.clientY - l[1],
-    k = (goal.d * goal.f * RAD) / innerHeight,
-    up = 1 / Math.max(0.3, Math.sin(goal.p * RAD));
-  drag.set(e.pointerId, [e.clientX, e.clientY]);
-  if (drag.size > 1) {
-    const [a, b] = [...drag.values()],
-      q = [Math.hypot(a[0] - b[0], a[1] - b[1]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    if (pinch) {
-      zoom(pinch[0] / q[0]);
-      move(-(q[1] - pinch[1]) * k, (q[2] - pinch[2]) * k * up);
-    }
-    pinch = q;
-  } else if (e.shiftKey || e.buttons & 6) move(-dx * k, dy * k * up);
-  else turn(dx * 0.22, dy * 0.16);
-};
-for (const e of [c, $('labels')])
-  e.addEventListener(
-    'wheel',
-    e => {
-      e.preventDefault();
-      zoom(Math.exp(clamp(e.deltaY, -80, 80) * 0.0018));
+// Mouse, touch, keyboard and buttons, see portada/controles.js
+const state = () => ({ now, goal }),
+  hands = controls({
+    state,
+    free,
+    hold: sphere({ s, state, lim }),
+    move,
+    turn,
+    zoom,
+    north: () => {
+      free();
+      goal.a = Math.round(goal.a / 360) * 360;
     },
-    { passive: false },
-  );
-addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const m = goal.d * 0.07;
-  ({
-    ArrowLeft: () => turn(-5, 0),
-    ArrowRight: () => turn(5, 0),
-    ArrowUp: () => turn(0, 3),
-    ArrowDown: () => turn(0, -3),
-    w: () => move(0, m),
-    s: () => move(0, -m),
-    a: () => move(-m, 0),
-    d: () => move(m, 0),
-    '+': () => zoom(0.88),
-    '=': () => zoom(0.88),
-    '-': () => zoom(1.14),
-  })[e.key.length > 1 ? e.key : e.key.toLowerCase()]?.();
-});
-// Close the menu and the help panel with Escape or a click elsewhere
-for (const m of [$('cr'), $('go'), $('layers')]) {
-  addEventListener('keydown', e => {
-    if (e.key === 'Escape' && m.open) {
-      m.open = false;
-      m.firstChild.focus();
-    }
+    heading: () => now.a,
+    tap: touch,
+    hover: (x, y, r) => pts?.near(x, y, r) || parks?.under(x, y) || quakes?.near(x, y, r),
   });
-  addEventListener(
-    'pointerdown',
-    e => {
-      if (!m.contains(e.target)) m.open = false;
-    },
-    true,
-  );
-}
 addEventListener('resize', () => {
   s.resize(...size());
   dirty = true;
@@ -285,7 +215,7 @@ const labels = () => {
   }
   const near = now.d < ARC_MIN,
     boxes = [],
-    bar = $('layers').firstChild.getBoundingClientRect(),
+    bar = $('top').getBoundingClientRect(),
     far = [1500, 1100, 750, 420];
   // Names leave room for the points, all but the name of the point itself
   for (const q of pts?.all ?? []) if (q.on) boxes.push([q.x, q.y + 3, 6, 6, q]);
@@ -314,6 +244,7 @@ const labels = () => {
         y - h > 8 &&
         y < innerHeight - 70 &&
         !(x - w / 2 < bar.right + 6 && y - h < bar.bottom + 6) &&
+        hands.room(x, y, w) &&
         !boxes.some(
           b =>
             !(b[4] && b[4] === m.point) &&
@@ -348,7 +279,7 @@ $('play').onclick = () => {
     sec = when(now.lat);
     travel(view(at(sec)), back);
   }
-  playing(true);
+  hands.playing(true);
   showArcs(false);
   createCard().close();
   quakes?.choose(null);
@@ -469,7 +400,7 @@ for (
   s.draw(now, [h.lat, h.lon], true);
   await new Promise(requestAnimationFrame);
 }
-playing(true);
+hands.playing(true);
 for (const i of ['ui', 'cr', 'go', 'layers', 'at']) $(i).hidden = false;
 $('load').className = 'off';
 const num = (v, k) => v.toLocaleString('es-CL', { maximumFractionDigits: k, minimumFractionDigits: k }),
@@ -555,7 +486,7 @@ window.view = {
       m += Math.abs(d) * (i === 'lat' || i === 'lon' ? (KM / goal.d) * 100 : i === 'd' ? 100 / goal.d : 1);
     }
     aim = null;
-    if (m > 0.01 || dirty || s.moving || pts?.waiting()) {
+    if (hands.fresh() || m > 0.01 || dirty || s.moving || pts?.waiting()) {
       dirty = false;
       paint();
     }
