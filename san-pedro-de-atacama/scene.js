@@ -2,12 +2,12 @@
 import * as T from 'three';
 import { unpack } from './unpack.js';
 const D = 'data/web/';
-// Three grids of heights, one inside the other: the salt range (near), the oasis and the Licancabur (mid) and the horizon (far)
-const LV = ['near', 'mid', 'far'];
+// Grids of heights, one inside the other: the Anfiteatro and the Duna Mayor (spot), the salt range (near), the oasis and the Licancabur (mid) and the horizon (far)
+const LV = ['spot', 'near', 'mid', 'far'];
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the salt range, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
   const sfx = lite ? '-m' : '',
-    files = ['terrain' + sfx + '.bin', ...['near' + sfx, 'mid' + sfx, 'far'].map(n => n + '.avif')],
+    files = ['terrain' + sfx + '.bin', ...['spot' + sfx, 'near' + sfx, 'mid' + sfx, 'far'].map(n => n + '.avif')],
     sizes = await (await fetch(D + 'index.json')).json(),
     total = files.reduce((a, n) => a + sizes[n], 0),
     got = {};
@@ -176,7 +176,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return t;
   })();
   const terrain = get('terrain' + sfx + '.bin').then(unpack),
-    maps = Promise.all([tex('near' + sfx, true), tex('mid' + sfx, true), tex('far', true)]);
+    maps = Promise.all([tex('spot' + sfx, true), tex('near' + sfx, true), tex('mid' + sfx, true), tex('far', true)]);
   const { head: G, r } = await terrain,
     Z = {};
   for (const k of LV) {
@@ -184,6 +184,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     g.w = (g.cols - 1) * g.step;
     g.h = (g.rows - 1) * g.step;
     Z[k] = r.grid(g.rows, g.cols, g.unit);
+    if (g.base) for (let i = 0; i < Z[k].length; i++) Z[k][i] += g.base;
   }
   const lin = (a, w, h, c, r) => {
     const j = Math.min(w - 2, Math.max(0, Math.floor(c))),
@@ -206,12 +207,15 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       return 0;
     },
     ground = height;
-  const [near, mid, far] = await maps;
+  const [spot, near, mid, far] = await maps;
   // --- Ground. Detail below the resolution of the satellite image is made in the shader: layers and grooves on the walls, grain of the sand
   const box = k => new T.Vector4(G[k].x0, G[k].z0, G[k].w, G[k].h);
   const GF = `uniform sampler2D uMid,uFar;uniform vec4 uMb,uFb;varying vec3 vTN;float nz(vec2 p){return texture2D(uN,p).r;}
 #ifdef NEAR
 uniform sampler2D uNear;uniform vec4 uNb;
+#endif
+#ifdef SPOT
+uniform sampler2D uSpot;uniform vec4 uPb;
 #endif
 float edge(vec2 u,vec4 b,float a,float c){vec2 e=min(u,1.-u)*b.zw;return smoothstep(a,c,min(e.x,e.y));}
 float rk;
@@ -225,8 +229,11 @@ gc=mix(gc,texture2D(uMid,mu).rgb,edge(mu,uMb,60.,1800.));
 #ifdef NEAR
 {vec2 nu=(vW.xz-uNb.xy)/uNb.zw;gc=mix(gc,texture2D(uNear,nu).rgb,edge(nu,uNb,20.,500.));}
 #endif
-float n1=nz(vW.xz/67.)-.5,n2=nz(vW.zx/17.3+.3)-.5,nf=1.-smoothstep(1500.,9000.,dc),nr=1.-smoothstep(150.,1500.,dc);
-gc*=1.+(n1*.06+n2*.14)*nf;gc*=1.+((nz(vW.xz/5.1)-.5)*.34+(texture2D(uN,vW.xz/37.).a-.5)*.10)*nr;
+#ifdef SPOT
+{vec2 pu=(vW.xz-uPb.xy)/uPb.zw;gc=mix(gc,texture2D(uSpot,pu).rgb,edge(pu,uPb,2.,40.));}
+#endif
+float n1=nz(vW.xz/67.)-.5,n2=nz(vW.zx/17.3+.3)-.5,nf=1.-smoothstep(1500.,9000.,dc),nr=1.-smoothstep(500.,3500.,dc);
+gc*=1.+(n1*.06+n2*.14)*nf;gc*=1.+((nz(vW.xz/43.+.7)-.5)*(nz(vW.zx/211.)-.2)*.45+(nz(vW.xz/9.7)-.5)*.24+(texture2D(uN,vW.xz/90.).a-.5)*.10)*nr;
 // Steep sides: u runs along the wall and v up it. Grooves stand upright, layers lie flat
 vec2 wd=normalize(tn.xz+1e-4);float wm=smoothstep(.35,.65,wd.x*wd.x);
 vec4 t1=wt(47.,420.,.6,wm),t2=wt(15.,130.,.17,wm),t3=wt(260.,17.,.4,wm);
@@ -234,7 +241,7 @@ rk=smoothstep(.12,.34,sl+n1*.06)*nf;
 gc*=1.+rk*((t1.r-.5)*.55+(t2.r-.5)*.45+(t3.r-.5)*.35);
 // The satellite looks down and mixes the red walls with the salt at their foot
 #ifdef NEAR
-gc=mix(gc,gc*vec3(.98,.76,.60),rk*.8);
+gc=mix(gc,gc*vec3(.98,.76,.60),rk*.7);
 #endif
 diffuseColor.rgb=gc;`;
   const GN = `{float k1=1.-smoothstep(2500.,12000.,dc),k2=1.-smoothstep(300.,2000.,dc);vec2 a=(texture2D(uN,vW.xz/67.).gb-.5)*.22*k1+(texture2D(uN,vW.xz/11.).gb-.5)*.30*k2;
@@ -248,10 +255,13 @@ normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`;
       uFb: { value: box('far') },
       uNear: { value: near },
       uNb: { value: box('near') },
+      uSpot: { value: spot },
+      uPb: { value: box('spot') },
     },
     mat = k => {
       const m = new T.MeshLambertMaterial();
       m.defines = { [k.toUpperCase()]: 1 };
+      if (k == 'spot') m.defines.NEAR = 1;
       return patch(m, { v: 'varying vec3 vTN;', vm: 'vTN=normal;', f: GF, col: GC, nor: GN }, ex);
     };
   // One tile: (n+1)² points plus a skirt that hides the cracks between levels of detail

@@ -37,12 +37,18 @@ def img(c):
 
 
 def terrain():
+    spot = np.load(WORK / 'spot.npy')  # already at the corners
     near = np.load(WORK / 'near.npy')  # 4 m over A
     mid = np.load(WORK / 'mid10.npy')
     far = np.load(WORK / 'far_z.npy')
     for sfx, s in (('', 6), ('-m', 12)):
         G = {}
         P = []
+        q = spot if s == 6 else spot[::2, ::2]
+        G['spot'] = dict(
+            x0=SPOT[0], z0=SPOT[1], step=FINE * s / 6, rows=q.shape[0], cols=q.shape[1], unit=0.02, base=2500
+        )
+        P.append(pack.grid(q - 2500, 0.02))
         for k, z, x0, y1, r, box, st, u in (
             ('near', near, A[0], A[3], 4, A, s, 0.1),
             ('mid', mid, BOX[0], BOX[3], 10, BOX, 30 if s == 6 else 40, 0.2),
@@ -55,6 +61,7 @@ def terrain():
 
 
 def images():
+    sp = img(np.load(WORK / 'spot_c.npy'))  # 1 m, see valley.py
     im = img(np.load(WORK / 'mid_c.npy'))  # 10 m over BOX
     nn = img(np.load(WORK / 'near_c.npy'))  # 2 m over A
     f = np.load(WORK / 'far_c.npy') / 10000
@@ -63,7 +70,15 @@ def images():
     f[1] = np.where(bad, (f[0] + f[2]) / 2, f[1])
     f = np.where((f.max(0) <= 0)[None], np.array([0.45, 0.4, 0.36])[:, None, None], f)
     half = lambda i: i.resize((i.width // 2, i.height // 2), Image.LANCZOS)
-    j = [('near', nn, 78), ('near-m', half(nn), 78), ('mid', im, 80), ('mid-m', half(im), 80), ('far', img(f), 78)]
+    j = [
+        ('spot', sp, 78),
+        ('spot-m', half(sp), 78),
+        ('near', nn, 78),
+        ('near-m', half(nn), 78),
+        ('mid', im, 80),
+        ('mid-m', half(im), 80),
+        ('far', img(f), 78),
+    ]
     with ThreadPoolExecutor(4) as e:
         list(e.map(lambda a: avif(*a), j))
 
