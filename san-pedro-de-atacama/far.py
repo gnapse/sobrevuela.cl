@@ -1,4 +1,4 @@
-"""The horizon, 120 km each way: heights from Copernicus 90 m, colour from the yearly Sentinel-2 mosaic of ESA WorldCover."""
+"""The horizon, 240 by 260 km: heights from Copernicus 90 m, colour from the yearly Sentinel-2 mosaic of ESA WorldCover."""
 
 import os, numpy as np
 
@@ -10,7 +10,6 @@ from rasterio.enums import Resampling as RS
 from concurrent.futures import ThreadPoolExecutor
 from grid import *
 
-F = 120000
 S2 = 'https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S{a:02d}/ESA_WorldCover_10m_2021_v200_S{a:02d}W{o:03d}_S2RGBNIR.tif'
 DM = 'https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_S{a:02d}_00_W{o:03d}_00_DEM/Copernicus_DSM_COG_30_S{a:02d}_00_W{o:03d}_00_DEM.tif'
 T = [(a, o) for a in range(22, 26) for o in range(67, 71)]
@@ -41,19 +40,19 @@ def main():
         R = dict(e.map(read, [(k, a, o) for k in 'sd' for a, o in T]))
 
     def warp(k, r, b=None):
-        n = int(2 * F / r)
-        out = np.zeros((n, n), 'f4')
+        n = (FAR[3] - FAR[1]) // r, (FAR[2] - FAR[0]) // r
+        out = np.zeros(n, 'f4')
         for (q, a, o), v in R.items():
             if q != k or v is None:
                 continue
             v = v if b is None else v[b]
-            t = np.full((n, n), -999, 'f4')
+            t = np.full(n, -999, 'f4')
             reproject(
                 v,
                 t,
                 src_transform=fb(-o, -a, -o + 1, -a + 1, v.shape[1], v.shape[0]),
                 src_crs=4326,
-                dst_transform=from_origin(C[0] - F, C[1] + F, r, r),
+                dst_transform=from_origin(C[0] + FAR[0], C[1] + FAR[3], r, r),
                 dst_crs=CRS,
                 resampling=Resampling.bilinear,
                 dst_nodata=-999,
@@ -62,7 +61,7 @@ def main():
         return out
 
     np.save(WORK / 'far_z.npy', warp('d', 200))
-    np.save(WORK / 'far_c.npy', np.stack([warp('s', 80, b) for b in range(3)]))
+    np.save(WORK / 'far_c.npy', np.stack([warp('s', 100, b) for b in range(3)]))
 
 
 if __name__ == '__main__':

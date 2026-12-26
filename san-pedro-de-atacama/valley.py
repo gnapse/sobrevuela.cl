@@ -227,8 +227,7 @@ def main():
         print(n, 'shade in common', *(round(float((s & r)[k].sum() / (s | r)[k].sum()), 2) for k in (slice(None), c)))
     # Colour, 1 m
     w1, h1 = B[2] - B[0], B[3] - B[1]
-    from export import A
-
+    A = SALT
     c = np.load(WORK / 'near_c.npy')
     x, y = np.meshgrid((B[0] + np.arange(w1) + 0.5 - A[0]) / 2 - 0.5, (B[1] + np.arange(h1) + 0.5 + A[3]) / 2 - 0.5)
     c = np.stack([cv2.remap(b, x.astype('f4'), y.astype('f4'), cv2.INTER_CUBIC) for b in c])

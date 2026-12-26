@@ -1,23 +1,20 @@
-"""The salt range at close range: heights every 4 m and colour every 2 m, over the box A of export.py."""
+"""The salt range at close range: heights every 4 m and colour every 2 m, over the box SALT."""
 
 import sys, numpy as np
 from scipy import ndimage as nd
 from grid import *
-from stack import BOX
-from export import A
-from heights import dem
 from pan import BOX as P
 
 
 def main():
-    np.save(WORK / 'mid10.npy', dem('cop', *BOX, 10))
+    A = SALT
     cut = lambda a, r: a[(P[3] - A[3]) // r : (P[3] - A[1]) // r, (A[0] - P[0]) // r : (A[2] - P[0]) // r]
     np.save(WORK / 'near.npy', cut(np.load(WORK / 'near_box.npy'), 4))
     # tint from Sentinel-2, brightness from the images of 2 m
     r = cut(np.load(WORK / 'rho2.npy'), 2)
-    c = np.load(WORK / 'mid_c.npy')
-    x = (np.arange(A[0] + 1, A[2], 2) - BOX[0]) / 10 - 0.5
-    y = (BOX[3] - np.arange(A[3] - 1, A[1], -2)) / 10 - 0.5
+    c = np.load(WORK / 'c_salt.npy')
+    x = (np.arange(A[0] + 1, A[2], 2) - A[0]) / 10 - 0.5
+    y = (A[3] - np.arange(A[3] - 1, A[1], -2)) / 10 - 0.5
     i = np.meshgrid(y, x, indexing='ij')
     c = np.stack([nd.map_coordinates(b, i, order=1).astype('f4') for b in c])
     l = c.mean(0)

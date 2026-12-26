@@ -2,8 +2,22 @@
 import * as T from 'three';
 import { unpack } from './unpack.js';
 const D = 'data/web/';
-// Grids of heights, one inside the other: the Anfiteatro and the Duna Mayor (spot), the salt range (near), the oasis and the Licancabur (mid) and the horizon (far)
-const LV = ['spot', 'near', 'mid', 'far'];
+// Grids of heights, from the finest to the horizon: the Anfiteatro and the Duna Mayor (spot), the salt range and the town (near), from there to the Láscar (mid), and two places far away. IN: which ones cut a hole in each
+const LV = ['spot', 'near', 'mid', 'tatio', 'miscanti', 'far'],
+  IN = { near: ['spot'], mid: ['near'], far: ['mid', 'tatio', 'miscanti'] };
+// Finer images that load when the camera comes near: box (x, z) in metres. See PLACES and AWAY in grid.py. slot 0 is for the wide ones
+const FINE = [
+  ['w-tatio', 14000, -76000, 36000, -52000, 0],
+  ['w-miscanti', 38000, 80000, 60000, 104000, 0],
+  ['p-lagunas', -3000, 13000, 8000, 27000, 1],
+  ['p-chaxa', 5000, 41000, 13000, 49000, 1],
+  ['p-toconao', 23000, 27600, 28400, 33000, 1],
+  ['p-licancabur', 35000, -12999, 41999, -6000, 1],
+  ['p-lascar', 49500, 46000, 57000, 53500, 1],
+  ['p-alma', 48500, 8500, 54500, 14500, 1],
+  ['p-tatio', 22000, -67500, 29500, -60000, 1],
+  ['p-miscanti', 44000, 86000, 54000, 98000, 1],
+];
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the salt range, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
   const sfx = lite ? '-m' : '',
@@ -89,7 +103,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;' + v).replace(
         '#include <project_vertex>',
         // Far away, the ground falls below the horizon: the curve of the Earth
-        `vW=(modelMatrix*vec4(transformed,1.)).xyz;vec3 pc=vW;vec2 cq=vW.xz-cameraPosition.xz;pc.y-=dot(cq,cq)*6.7e-8;vec4 mvPosition=viewMatrix*vec4(pc,1.);gl_Position=projectionMatrix*mvPosition;\n` +
+        `vec4 wp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp=instanceMatrix*wp;\n#endif\nvW=(modelMatrix*wp).xyz;vec3 pc=vW;vec2 cq=vW.xz-cameraPosition.xz;pc.y-=dot(cq,cq)*6.7e-8;vec4 mvPosition=viewMatrix*vec4(pc,1.);gl_Position=projectionMatrix*mvPosition;\n` +
           vm,
       );
       s.fragmentShader = s.fragmentShader
@@ -107,8 +121,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return m;
   };
   const aniso = Math.min(lite ? 4 : 16, R.capabilities.getMaxAnisotropy());
-  const tex = async (n, srgb) => {
-    const im = await createImageBitmap(await get(n + '.avif'), {
+  const tex = async (n, srgb, blob = get(n + '.avif')) => {
+    const im = await createImageBitmap(await blob, {
         imageOrientation: 'none',
         premultiplyAlpha: 'none',
         colorSpaceConversion: 'none',
@@ -210,7 +224,11 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const [spot, near, mid, far] = await maps;
   // --- Ground. Detail below the resolution of the satellite image is made in the shader: layers and grooves on the walls, grain of the sand
   const box = k => new T.Vector4(G[k].x0, G[k].z0, G[k].w, G[k].h);
-  const GF = `uniform sampler2D uMid,uFar;uniform vec4 uMb,uFb;varying vec3 vTN;float nz(vec2 p){return texture2D(uN,p).r;}
+  const GF = `uniform sampler2D uMid,uFar;uniform vec4 uMb,uFb;
+#ifdef FINE
+uniform sampler2D uT0,uT1,uT2;uniform vec4 uB0,uB1,uB2;uniform vec3 uFin;
+#endif
+varying vec3 vTN;float nz(vec2 p){return texture2D(uN,p).r;}
 #ifdef NEAR
 uniform sampler2D uNear;uniform vec4 uNb;
 #endif
@@ -218,13 +236,19 @@ uniform sampler2D uNear;uniform vec4 uNb;
 uniform sampler2D uSpot;uniform vec4 uPb;
 #endif
 float edge(vec2 u,vec4 b,float a,float c){vec2 e=min(u,1.-u)*b.zw;return smoothstep(a,c,min(e.x,e.y));}
-float rk;
+float rk,wa=0.;
 vec4 wt(float u,float v,float o,float m){return mix(texture2D(uN,vec2(vW.x/u,vW.y/v+o)),texture2D(uN,vec2(vW.z/u+.37,vW.y/v+o)),m);}
 `;
   const GC = `vec3 tn=normalize(vTN);float dc=length(vW-cameraPosition),sl=1.-tn.y;
 vec2 fu=(vW.xz-uFb.xy)/uFb.zw,mu=(vW.xz-uMb.xy)/uMb.zw;vec3 gc=texture2D(uFar,fu).rgb;
 #ifndef FAR
-gc=mix(gc,texture2D(uMid,mu).rgb,edge(mu,uMb,60.,1800.));
+{vec4 t=texture2D(uMid,mu);float k=edge(mu,uMb,60.,1800.);gc=mix(gc,t.rgb,k);wa=k*(1.-t.a)*2.;}
+#endif
+#ifdef FINE
+{vec2 u=(vW.xz-uB0.xy)/uB0.zw;float k=edge(u,uB0,60.,2500.)*uFin.x;if(k>0.){vec4 t=texture2D(uT0,u);gc=mix(gc,t.rgb,k);wa=mix(wa,(1.-t.a)*2.,k);}}
+{vec2 u=(vW.xz-uB1.xy)/uB1.zw;float k=edge(u,uB1,20.,700.)*uFin.y;if(k>0.){vec4 t=texture2D(uT1,u);gc=mix(gc,t.rgb,k);wa=mix(wa,(1.-t.a)*2.,k);}}
+{vec2 u=(vW.xz-uB2.xy)/uB2.zw;float k=edge(u,uB2,20.,700.)*uFin.z;if(k>0.){vec4 t=texture2D(uT2,u);gc=mix(gc,t.rgb,k);wa=mix(wa,(1.-t.a)*2.,k);}}
+wa=smoothstep(.3,.8,wa);
 #endif
 #ifdef NEAR
 {vec2 nu=(vW.xz-uNb.xy)/uNb.zw;gc=mix(gc,texture2D(uNear,nu).rgb,edge(nu,uNb,20.,500.));}
@@ -248,11 +272,27 @@ diffuseColor.rgb=gc;`;
 vec3 n=normalize(tn-vec3(a.x,0.,a.y)*(1.-rk*.6));vec2 w1=t1.gb-.5,w2=t2.gb-.5,w3=t3.gb-.5;
 vec3 tg=mix(vec3(1.,0.,0.),vec3(0.,0.,1.),wm);n=normalize(n-rk*(tg*(w1.x*.9+w2.x*.6*k2)+vec3(0.,1.,0.)*w3.y*.35));
 normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`;
+  // Lagoons: the sky on small waves over the colour of the bottom
+  const GE = `
+#ifdef FINE
+if(wa>.01){vec3 V=normalize(cameraPosition-vW);vec2 q=(texture2D(uN,vW.xz/41.+uT*.006).gb+texture2D(uN,vW.zx/23.-uT*.008).gb-1.)*.10*(1.-smoothstep(1500.,14000.,dc)*.8);vec3 N=normalize(vec3(-q.x,1.,-q.y));float F=.03+.97*pow(1.-max(dot(N,V),.02),5.);vec3 r=reflect(-V,N);r.y=abs(r.y);
+outgoingLight=mix(outgoingLight,mix(outgoingLight*vec3(.72,.89,.96),skyc(normalize(r)),clamp(F+.05,0.,.85)),wa);}
+#endif
+`;
+  const blank = new T.DataTexture(new Uint8Array(4), 1, 1);
+  blank.needsUpdate = true;
   const ex = {
       uMid: { value: mid },
       uFar: { value: far },
       uMb: { value: box('mid') },
       uFb: { value: box('far') },
+      uT0: { value: blank },
+      uT1: { value: blank },
+      uT2: { value: blank },
+      uB0: { value: new T.Vector4(1e9, 1e9, 1, 1) },
+      uB1: { value: new T.Vector4(1e9, 1e9, 1, 1) },
+      uB2: { value: new T.Vector4(1e9, 1e9, 1, 1) },
+      uFin: { value: new T.Vector3() },
       uNear: { value: near },
       uNb: { value: box('near') },
       uSpot: { value: spot },
@@ -262,7 +302,8 @@ normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`;
       const m = new T.MeshLambertMaterial();
       m.defines = { [k.toUpperCase()]: 1 };
       if (k == 'spot') m.defines.NEAR = 1;
-      return patch(m, { v: 'varying vec3 vTN;', vm: 'vTN=normal;', f: GF, col: GC, nor: GN }, ex);
+      if (k != 'spot' && k != 'near' && k != 'far') m.defines.FINE = 1;
+      return patch(m, { v: 'varying vec3 vTN;', vm: 'vTN=normal;', f: GF, col: GC, nor: GN, em: GE }, ex);
     };
   // One tile: (n+1)² points plus a skirt that hides the cracks between levels of detail
   const N = 64,
@@ -328,19 +369,19 @@ normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`;
     q.computeBoundingSphere();
     return q;
   };
-  LV.forEach((k, l) => {
+  LV.forEach(k => {
     const g = G[k],
       a = Z[k],
       m = mat(k),
       h = (c, r) => a[Math.min(g.rows - 1, Math.max(0, r)) * g.cols + Math.min(g.cols - 1, Math.max(0, c))],
-      up = LV[l - 1],
-      skip = up && ((x, z) => inside(up, x, z, g.step * 0.6));
+      up = IN[k],
+      skip = up && ((x, z) => up.some(u => inside(u, x, z, g.step * 0.6)));
     for (let r = 0; r + 1 < g.rows; r += N)
       for (let c = 0; c + 1 < g.cols; c += N) {
         const x = g.x0 + c * g.step,
           z = g.z0 + r * g.step,
           s = N * g.step;
-        if (up && inside(up, x, z, g.step) && inside(up, x + s, z + s, g.step)) continue;
+        if (up?.some(u => inside(u, x, z, g.step) && inside(u, x + s, z + s, g.step))) continue;
         const q = tile(g, h, c, r, skip);
         for (const j in q.attributes) q.attributes[j].onUpload(free);
         const G4 = BI.map(ix => {
@@ -376,6 +417,63 @@ normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`;
   sky.renderOrder = -1;
   sky.frustumCulled = false;
   S.add(sky);
+  // --- The finer images: the wide one of the area in slot 0, and the two nearest places in the others. They fade in
+  const slots = [0, 1, 2].map(() => ({ id: null, in: 0 }));
+  let loading = 0,
+    turn = 0;
+  const near2 = (f, x, z) => Math.hypot(Math.max(f[1] - x, 0, x - f[3]), Math.max(f[2] - z, 0, z - f[4]));
+  const load = async (f, i) => {
+    const o = slots[i],
+      id = (o.id = f[0]);
+    loading++;
+    try {
+      const q = await fetch(D + id + sfx + '.avif');
+      if (!q.ok) throw Error(id + ': ' + q.status);
+      const t = await tex(id, true, q.blob());
+      if (o.id !== id) return t.dispose();
+      ex['uT' + i].value = t;
+      ex['uB' + i].value.set(f[1], f[2], f[3] - f[1], f[4] - f[2]);
+      o.in = performance.now();
+    } catch (e) {
+      console.warn(e.message);
+      if (o.id === id) setTimeout(() => o.id === id && !o.in && (o.id = null), 5000);
+    } finally {
+      loading--;
+    }
+  };
+  // x, z: where the camera looks at or is about to, d: how far it is from there. Returns true while an image fades in
+  const visit = (x, z, d) => {
+    if (d < 30000)
+      for (const wide of [true, false]) {
+        const L = FINE.filter(f => (f[5] === 0) === wide)
+          .map(f => [near2(f, x, z), f])
+          .filter(f => f[0] < (wide ? 15000 : 6000))
+          .sort((a, b) => a[0] - b[0])
+          .slice(0, wide ? 1 : 2);
+        for (const [, f] of L) {
+          if (slots.some(o => o.id === f[0])) continue;
+          const i = wide
+            ? 0
+            : ([1, 2].find(i => !slots[i].id) ??
+              [1, 2].find(i => !L.some(l => l[1][0] === slots[i].id)) ??
+              1 + (turn++ % 2));
+          const o = slots[i];
+          o.id = null;
+          o.in = 0;
+          ex.uFin.value.setComponent(i, 0);
+          ex['uT' + i].value.dispose();
+          ex['uT' + i].value = blank;
+          load(f, i);
+        }
+      }
+    let on = false;
+    slots.forEach((o, i) => {
+      const k = o.in ? Math.min(1, (performance.now() - o.in) / 900) : 0;
+      if (k !== ex.uFin.value.getComponent(i)) on = true;
+      ex.uFin.value.setComponent(i, k);
+    });
+    return on;
+  };
   const setSun = (a, e) => {
     aim(a, e);
     half = 0;
@@ -413,5 +511,25 @@ normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`;
     }
     return true;
   };
-  return { R, S, height, seen, cam, shot, resize, ground, setSun, T, time: t => (U.uT.value = t) };
+  return {
+    R,
+    S,
+    height,
+    seen,
+    cam,
+    shot,
+    resize,
+    ground,
+    setSun,
+    visit,
+    patch,
+    U,
+    noise,
+    // for the pictures: wait until the finer images are in
+    get moving() {
+      return loading > 0 || slots.some((o, i) => o.id && ex.uFin.value.getComponent(i) < 1);
+    },
+    T,
+    time: t => (U.uT.value = t),
+  };
 }

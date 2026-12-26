@@ -4,7 +4,9 @@ import { explorer } from '../portada/lugares.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path } from './path.mjs';
-import { PLACES, MARKS } from './places.mjs';
+import { PLACES, MARKS, SIGNS } from './places.mjs';
+import { createBorder } from './frontera.js';
+import { createDetails } from './detalles.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
@@ -46,10 +48,10 @@ let now = at(PLACES[0]),
   t0 = performance.now(),
   dirty = true;
 // How close the camera may come
-const NEAREST = 800,
+const NEAREST = 450,
   lim = o => {
-    o.x = clamp(o.x, -13000, 44000);
-    o.z = clamp(o.z, -21000, 13000);
+    o.x = clamp(o.x, -13000, 62000);
+    o.z = clamp(o.z, -74000, 102000);
     o.d = clamp(o.d, NEAREST, 45000);
     const [ex, , ez] = eye(o),
       g = s.ground(o.x, o.z);
@@ -179,7 +181,7 @@ for (const p of PLACES) {
     p.v = new s.T.Vector3(p.label[0], s.ground(p.label[0], p.label[2]) + p.label[1], p.label[2]);
   }
 }
-// Names of peaks, lakes and the like, and later those of the trails and their camps
+// Names of peaks, lagoons, areas and countries
 const tags = [];
 const addTag = m => {
   const l = (m.el = document.createElement('span'));
@@ -202,11 +204,33 @@ const addTag = m => {
     };
   }
   $('labels').append(l);
-  m.spots = (m.spots ?? [[m.x, m.z]]).map(([x, z]) => new s.T.Vector3(x, s.height(x, z), z));
+  m.spots = (m.spots ?? [[m.x, m.z]]).map(([x, z, up = 0]) => new s.T.Vector3(x, s.height(x, z) + up, z));
   tags.push(m);
   tags.sort((a, b) => a.rank - b.rank);
 };
 MARKS.forEach(addTag);
+// Where the horizon leads to: north, the ocean, Santiago
+const signs = SIGNS.map(g => {
+  const l = document.createElement('span'),
+    b = document.createElement('b');
+  b.textContent = g.name;
+  l.className = 'sign' + (g.city ? ' city' : '');
+  l.append(b);
+  if (g.text) l.append(' ' + g.text);
+  $('labels').append(l);
+  return { ...g, el: l, at: new s.T.Vector3(Math.sin(g.a * RAD), 0, -Math.cos(g.a * RAD)) };
+});
+let border;
+createBorder(s, dpr)
+  .then(b => {
+    border = b;
+    b.show(!$('labels').hidden);
+    dirty = true;
+  })
+  .catch(e => console.warn(e.message));
+createDetails(s)
+  .then(() => (dirty = true))
+  .catch(e => console.warn(e.message));
 $('play').onclick = () => {
   if (flying) return free();
   trip = null;
@@ -220,10 +244,12 @@ $('sun').onclick = () => light(!am);
 $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
-  $('labels').hidden = !m;
+  $('labels').hidden = $('mini').hidden = !m;
+  border?.show(m);
+  dirty = true;
 };
 hands.playing(true);
-for (const i of ['ui', 'cr', 'go']) $(i).hidden = false;
+for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
 window.view = {
   scene: s,
@@ -250,7 +276,7 @@ const q = new s.T.Vector3(),
       boxes = [],
       top0 = 40,
       bar = $('top').getBoundingClientRect(),
-      under = (x, y, w) => (x - w / 2 < bar.right + 6 && y < bar.bottom + 30) || !hands.room(x, y, w);
+      under = (x, y, w) => (x - w / 2 < bar.right + 6 && y < bar.bottom + 44) || !hands.room(x, y, w);
     // A place hides when a hill is in front of the point its label stands on
     for (const p of PLACES)
       if (p.el) {
@@ -279,12 +305,12 @@ const q = new s.T.Vector3(),
       let on = false;
       for (const v of m.hide ? [] : m.spots) {
         const far = v.distanceTo(s.cam.position);
-        if (far > m.far) continue;
+        if (far > m.far || far < (m.near ?? 0)) continue;
         // The ground falls with the curve of the Earth, as in scene.js
         q.copy(v).setY(v.y - far * far * 6.7e-8);
         q.project(s.cam);
         const x = ((q.x + 1) / 2) * innerWidth,
-          y = ((1 - q.y) / 2) * innerHeight - 8,
+          y = ((1 - q.y) / 2) * innerHeight - (m.near ? 0 : 8),
           w = (m.w ||= m.el.offsetWidth);
         on =
           q.z < 1 &&
@@ -303,6 +329,33 @@ const q = new s.T.Vector3(),
       }
       m.el.style.visibility = on ? '' : 'hidden';
     }
+    // Signs on the horizon, over the other names. When the camera looks down a little, north, south, east and west stay at the top edge
+    for (const g of signs) {
+      q.copy(g.at).multiplyScalar(60000).add(s.cam.position);
+      q.y -= 240;
+      q.project(s.cam);
+      const w = (g.w ||= g.el.offsetWidth),
+        x = ((q.x + 1) / 2) * innerWidth,
+        y0 = ((1 - q.y) / 2) * innerHeight - 22;
+      let on =
+          q.z < 1 &&
+          x > w / 2 + 4 &&
+          x < innerWidth - w / 2 - 4 &&
+          y0 > (g.city ? top0 : -innerHeight * 0.35) &&
+          y0 < innerHeight - 60,
+        y = Math.max(y0, top0 + 4);
+      const hit = () =>
+        under(x, y, w) || boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 34);
+      if (on && hit()) {
+        // room over or under the name in the way
+        const free = [-34, 34].map(k => Math.max(y0, top0 + 4) + k).find(v => ((y = v), v > top0 && !hit()));
+        on = free != null;
+      }
+      g.el.style.visibility = on ? '' : 'hidden';
+      if (!on) continue;
+      boxes.push([x, y, w]);
+      g.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+    }
   };
 const draw = o => {
   const g = s.ground(o.x, o.z) + o.h;
@@ -319,6 +372,8 @@ t0 = performance.now();
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
   if (MOVE) s.time((fixed ?? t) / 1000);
+  // finer images of the place where the camera is, or where it is going
+  if (s.visit(...(trip ? [trip.b.x, trip.b.z, trip.b.d] : [now.x, now.z, flying ? 1e9 : now.d]))) dirty = true;
   if (flying || trip) was = null;
   if (flying) {
     const u = clamp((t - t0) / DUR, 0, 1);
