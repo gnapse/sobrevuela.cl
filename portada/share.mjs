@@ -1,4 +1,4 @@
-// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-7] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [union] [icon]. The pictures of Chile and Glaciar Unión come from their own pages. Without names it makes all of them again. The page must be running (pnpm run view)
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-8] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [union] [icon]. The pictures of Chile and Glaciar Unión come from their own pages. Without names it makes all of them again. The page must be running (pnpm run view)
 import { chromium } from 'playwright-core';
 const only = process.argv.slice(2),
   want = n => !only.length || only.includes(n);
@@ -13,9 +13,9 @@ const b = await chromium.launch({
 await p.goto(base, { waitUntil: 'networkidle' });
 await p.addStyleTag({
   content:
-    'footer{display:none!important}h1{font-size:40px!important}header p{font-size:20px!important}.p div{bottom:34px!important}.p h2{font-size:19px!important}.p h2 small{font-size:15px!important}.p p{font-size:15px!important}',
+    'footer{display:none!important}h1{font-size:40px!important}header p{font-size:20px!important}.p.ch div{bottom:18px!important}.p h2{font-size:25px!important}.p h2 small,.p p{font-size:16px!important}.p.cb h2 small,.p.va h2 small,.p.sp h2 small,.p.rn h2 small{display:none}',
 });
-if (want('home-7')) await shot('home-7');
+if (want('home-8')) await shot('home-8');
 // Pictures from the page itself: its address and the camera. Chile lies on its side, because its panel is too tall for this shape
 const PAGES = {
   chile: ['chile/', { lat: -37.6, lon: -72, d: 6700, a: 90, p: 88, f: 20 }],
