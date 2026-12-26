@@ -35,6 +35,7 @@ Order: `fetch`, `stack`, `far`, `border`, `town`, `export`. Everything runs on t
 - Yagán names of places are left out until somebody from the community or the Museo Yagan Usi can check them.
 - The story of Orundellico (Jemmy Button) in Wulaia is left out for the same reason: the user removed it.
 - The cards say only what a source says. Left out: the prow of the Yelcho (it may be in Punta Arenas now), the heights of Shipton and Darwin (sources give from 2,438 to 2,580 m) and the population of the villages.
+- The Cormorant is «the southernmost hotel in the world»: in OpenStreetMap no other hotel is further south, only a hostel on the same latitude. The camps of Antarctica are not hotels, so the card does not name them.
 
 ## Limits
 

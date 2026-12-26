@@ -28,7 +28,7 @@ const CARDS = {
       ['Abrió', 'noviembre de 2026'],
       ['Habitaciones', '150'],
     ],
-    text: 'Lo usan pasajeros de los cruceros de Silversea a la Antártica. Se presenta como el hotel más austral del mundo; en la Antártica hay campamentos para turistas más al sur.',
+    text: 'El hotel más austral del mundo. Lo usan pasajeros de los cruceros de Silversea a la Antártica.',
     link: ['AFAR', 'https://www.afar.com/magazine/now-open-cormorant-at-55-south-worlds-southernmost-hotel'],
   },
   toro: {
