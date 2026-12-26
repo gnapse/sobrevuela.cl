@@ -33,6 +33,10 @@ Order: `cells`, `fetch`, `cbers 2025 1 2 3 4 0`, `oam`, `far`, `terrain`, `track
 - Port: the cranes are roughly where the image of November 2025 shows them. The containers are made up.
 - Lower stations of the funiculars Concepción, El Peral and Reina Victoria: from the rise in Wikipedia, because the terrain is too soft there.
 
+## How close the camera goes
+
+150 m from any house (`GAP` in `main.js`, `clear` in `scene.js`): from nearer the houses look like repeated boxes. Over the sea it can fly low. Two places of the menu go closer, with `near` in `places.mjs`, and the distance grows back as somebody moves away.
+
 ## Old data
 
 The big fire was in February 2024. The heights are from June 2023, and the outlines of Google and Microsoft have no date. So in the burnt parts of Viña, at the east edge, there may be houses that no longer stand, and new ones are missing.

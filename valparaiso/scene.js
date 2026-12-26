@@ -505,6 +505,20 @@ diffuseColor.rgb=cc;`,
         if (a >= 0 && b >= 0 && a < RF.w && b < RF.h) y = Math.max(y, roof[b * RF.w + a]);
     return y;
   };
+  // How high the camera has to be to stay r metres away from every house: over the city it goes up, over the sea it can fly low
+  const clear = (x, z, r) => {
+    let y = Math.max(0, height(x, z)) + Math.min(r, 60);
+    const j = (x - RF.x0) / 20,
+      i = (z - RF.z0) / 20,
+      n = Math.ceil(r / 20);
+    for (let b = Math.floor(i) - n; b <= i + n; b++)
+      for (let a = Math.floor(j) - n; a <= j + n; a++) {
+        const top = a >= 0 && b >= 0 && a < RF.w && b < RF.h ? roof[b * RF.w + a] : 0,
+          k = r * r - ((a + 0.5 - j) ** 2 + (b + 0.5 - i) ** 2) * 400;
+        if (top && k > 0) y = Math.max(y, top + Math.sqrt(k));
+      }
+    return y;
+  };
   const blocks = [];
   const buildings = async () => {
     const { head, r } = await plan,
@@ -679,6 +693,7 @@ diffuseColor.rgb=cc;`,
     ground,
     setSun,
     over,
+    clear,
     info: R.info,
     patch,
     U,

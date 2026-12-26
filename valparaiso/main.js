@@ -41,15 +41,19 @@ let now = at(PLACES[0]),
   trip = null,
   t0 = performance.now(),
   dirty = true;
-// How close the camera may come
+// The bay is for wide views: from nearer than this the houses look like repeated boxes. Two places of the menu (near) go closer; the distance grows back as somebody moves away from them
+const GAP = 150;
+let gap = GAP,
+  close = null;
 const NEAREST = 90,
   lim = o => {
     o.x = clamp(o.x, -9000, 7000);
     o.z = clamp(o.z, -7500, 7000);
     o.d = clamp(o.d, NEAREST, 16000);
+    if (close) gap = Math.min(GAP, close.near + Math.hypot(o.x - close.x, o.z - close.z) * 0.6);
     const [ex, , ez] = eye(o),
       g = s.ground(o.x, o.z);
-    o.y = clamp(o.y, over(ex, ez) + 8, g + o.d * 2.2);
+    o.y = Math.max(Math.min(o.y, g + o.d * 2.2), s.clear(ex, ez, gap));
     return o;
   };
 const free = () => {
@@ -77,6 +81,8 @@ const free = () => {
 const mark = explorer(PLACES, p => go(p));
 const go = p => {
   free();
+  gap = GAP;
+  close = p.near ? p : null;
   const b = lim(at(p)),
     a = { ...now };
   let da = (b.a - a.a) % (2 * Math.PI);
@@ -97,9 +103,20 @@ const go = p => {
 };
 const zoom = k => {
   free();
-  goal.d *= k;
-  const g = s.ground(goal.x, goal.z) + goal.h;
-  goal.y = g + (goal.y - g) * k;
+  const g = s.ground(goal.x, goal.z) + goal.h,
+    step = k => ({ ...goal, d: goal.d * k, y: g + (goal.y - g) * k }),
+    fits = o => {
+      const [x, , z] = eye(o);
+      return o.y >= s.clear(x, z, gap) - 0.5;
+    };
+  // Stops at the limit, instead of sliding over the roofs
+  if (k < 1 && !fits(step(k))) {
+    let a = k,
+      b = 1;
+    for (let i = 0; i < 6; i++) fits(step((a + b) / 2)) ? (b = (a + b) / 2) : (a = (a + b) / 2);
+    k = b;
+  }
+  Object.assign(goal, step(k));
   lim(goal);
 };
 // r to the right and f forward, as a part of the distance
