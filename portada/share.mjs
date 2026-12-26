@@ -1,4 +1,4 @@
-// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-5] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [union] [icon]. Glaciar Unión has no panel there, so its picture comes from the page itself. Without names it makes all of them again. The page must be running (pnpm run view)
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-6] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [union] [icon]. The pictures of Chile and Glaciar Unión come from their own pages. Without names it makes all of them again. The page must be running (pnpm run view)
 import { chromium } from 'playwright-core';
 const only = process.argv.slice(2),
   want = n => !only.length || only.includes(n);
@@ -15,7 +15,12 @@ await p.addStyleTag({
   content:
     'footer{display:none!important}h1{font-size:40px!important}header p{font-size:20px!important}.p div{bottom:34px!important}.p h2{font-size:24px!important}.p h2 small{font-size:16px!important}.p p{font-size:15px!important}',
 });
-if (want('home-5')) await shot('home-5');
+if (want('home-6')) await shot('home-6');
+// Pictures from the page itself: its address and the camera. Chile lies on its side, because its panel is too tall for this shape
+const PAGES = {
+  chile: ['chile/', { lat: -37.6, lon: -72, d: 6700, a: 90, p: 88, f: 20 }],
+  union: ['glaciar-union/', { x: -2300, z: 8300, h: 0, a: 150, d: 9500, y: 3000, f: 34 }, 0],
+};
 for (const [n, t, s, y] of [
   ['santiago', 'Santiago', 'La ciudad frente a los Andes', 8],
   ['chile', 'Chile', 'De Arica al cabo de Hornos', 0],
@@ -27,12 +32,15 @@ for (const [n, t, s, y] of [
 ]) {
   if (!want(n)) continue;
   let img = `${base}portada/data/web/${n}.webp`;
-  if (n === 'union') {
-    await p.goto(base + 'glaciar-union/');
+  if (PAGES[n]) {
+    const [path, ...look] = PAGES[n];
+    await p.goto(base + path);
     await p.waitForFunction('window.view', null, { timeout: 60000 });
     await p.addStyleTag({ content: 'body>:not(canvas){display:none!important}' });
-    await p.evaluate(() => view.look({ x: -2300, z: 8300, h: 0, a: 150, d: 9500, y: 3000, f: 34 }, 0));
-    await p.waitForTimeout(1000);
+    for (const ms of [3000, 1000]) {
+      await p.evaluate(a => view.look(...a), look);
+      await p.waitForTimeout(ms);
+    }
     img = 'data:image/png;base64,' + (await p.screenshot()).toString('base64');
   }
   await p.setContent(

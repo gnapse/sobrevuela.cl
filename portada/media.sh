@@ -11,6 +11,7 @@ for n in "$@"; do
  rm -rf "$R/$n"
  if [ $n = desierto ]; then node portada/desierto.mjs $R/desierto.png; cwebp -quiet -q 80 $R/desierto.png -o $W/desierto.webp; continue; fi
  p=
+ [ $n != chile ] || { node portada/chile.mjs $R/chile-ancho.png; cwebp -quiet -q 80 $R/chile-ancho.png -o $W/chile-ancho.webp; }
  for r in '0 195' '195 390'; do
   if [ $n = santiago ]; then CAM=../portada/santiago.mjs node santiago/render.mjs clip $R/santiago $r 390 2560 2880 & else node portada/$n.mjs $R/$n $r 390 & fi
   p="$p $!"
