@@ -29,7 +29,7 @@ export const CITIES = [
   ['coyhaique', 'Coyhaique', -45.571, -72.068, 1, 32, 20, 36],
   ['puertonatales', 'Puerto Natales', -51.729, -72.506, 1, 34, 100, 30],
   ['puntaarenas', 'Punta Arenas', -53.163, -70.917, 1, 36, 200, 36],
-  ['puertowilliams', 'Puerto Williams', -54.935, -67.604, 0, 36, 280, 28],
+  ['puertowilliams', 'Puerto Williams', -54.935, -67.604, 1, 36, 280, 28, '../canal-beagle/'],
 ].map(([id, name, lat, lon, big, d, a, p, href]) => ({
   id,
   cat: 'ciudades',
@@ -291,6 +291,13 @@ export const PLACES = [
   },
   { id: 'fuego', name: 'Tierra del Fuego', lat: -54.4, lon: -69.3, d: 220, a: 160, p: 34, label: [-53.9, -69.2] },
   {
+    id: 'beagle',
+    name: 'Canal Beagle ↗',
+    href: '../canal-beagle/',
+    img: '../canal-beagle/data/web/places/pia.webp',
+    label: [-54.9, -68.8],
+  },
+  {
     id: 'peninsula',
     cat: 'antartica',
     name: 'Península Antártica',
@@ -433,7 +440,6 @@ export const MARKS = [
   { name: 'Lago Argentino', note: 'Argentina', lat: -50.2, lon: -72.5, rank: 2 },
   { name: 'Seno Última Esperanza', lat: -51.6, lon: -72.75, rank: 3 },
   { name: 'Cordillera Darwin', lat: -54.65, lon: -69.8, rank: 1 },
-  { name: 'Canal Beagle', lat: -54.9, lon: -68.8, rank: 2 },
   { name: 'Isla Navarino', lat: -55.08, lon: -67.65, rank: 3 },
   { name: 'Océano Pacífico', lat: -30, lon: -74.5, rank: 2 },
 ];

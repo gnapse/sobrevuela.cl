@@ -1,4 +1,4 @@
-// Frames for the phone videos: node portada/movil.mjs santiago|chile|rapa-nui|torres-del-paine|san-pedro-de-atacama|glaciar-union|valparaiso outdir from to [step]. The page must be running (pnpm run view)
+// Frames for the phone videos: node portada/movil.mjs santiago|chile|rapa-nui|torres-del-paine|san-pedro-de-atacama|glaciar-union|valparaiso|canal-beagle outdir from to [step]. The page must be running (pnpm run view)
 // It opens the real page in a tall window and moves its clock by hand, so every frame is drawn in full and the place names are in the picture.
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
@@ -10,6 +10,7 @@ export const SPEED = {
   'san-pedro-de-atacama': 1,
   'glaciar-union': 1,
   valparaiso: 1,
+  'canal-beagle': 1,
 }; // Chile flies faster than on the page: 77 s instead of 115 s
 // A tall picture sees less to the sides: each page's path.mjs has a wider lens and its own camera path for tall screens
 const [page, out, from, to, step = 1] = process.argv.slice(2),

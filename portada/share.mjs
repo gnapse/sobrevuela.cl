@@ -1,4 +1,4 @@
-// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-6] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [union] [icon]. The pictures of Chile and Glaciar Unión come from their own pages. Without names it makes all of them again. The page must be running (pnpm run view)
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-7] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [union] [icon]. The pictures of Chile and Glaciar Unión come from their own pages. Without names it makes all of them again. The page must be running (pnpm run view)
 import { chromium } from 'playwright-core';
 const only = process.argv.slice(2),
   want = n => !only.length || only.includes(n);
@@ -13,9 +13,9 @@ const b = await chromium.launch({
 await p.goto(base, { waitUntil: 'networkidle' });
 await p.addStyleTag({
   content:
-    'footer{display:none!important}h1{font-size:40px!important}header p{font-size:20px!important}.p div{bottom:34px!important}.p h2{font-size:24px!important}.p h2 small{font-size:16px!important}.p p{font-size:15px!important}',
+    'footer{display:none!important}h1{font-size:40px!important}header p{font-size:20px!important}.p div{bottom:34px!important}.p h2{font-size:19px!important}.p h2 small{font-size:15px!important}.p p{font-size:15px!important}',
 });
-if (want('home-6')) await shot('home-6');
+if (want('home-7')) await shot('home-7');
 // Pictures from the page itself: its address and the camera. Chile lies on its side, because its panel is too tall for this shape
 const PAGES = {
   chile: ['chile/', { lat: -37.6, lon: -72, d: 6700, a: 90, p: 88, f: 20 }],
@@ -28,6 +28,7 @@ for (const [n, t, s, y] of [
   ['paine', 'Torres del Paine', 'Montañas, lagos y glaciares', 45],
   ['atacama', 'San Pedro de Atacama', 'Desierto, salares y volcanes', 45],
   ['valparaiso', 'Valparaíso y Viña del Mar', 'La bahía y sus cerros', 18],
+  ['beagle', 'Canal Beagle', 'Puerto Williams, la ciudad más austral del mundo', 60],
   ['union', 'Glaciar Unión', 'Hielo azul y montañas en la Antártica', 50],
 ]) {
   if (!want(n)) continue;

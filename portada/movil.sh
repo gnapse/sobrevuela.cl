@@ -1,10 +1,10 @@
 #!/bin/sh
-# Flights for phones, into portada/data/web/movil-*: sh portada/movil.sh [santiago] [chile] [rapa-nui] [torres-del-paine] [san-pedro-de-atacama] [glaciar-union] [valparaiso]. Without names it makes all of them again, in about 9 minutes.
+# Flights for phones, into portada/data/web/movil-*: sh portada/movil.sh [santiago] [chile] [rapa-nui] [torres-del-paine] [san-pedro-de-atacama] [glaciar-union] [valparaiso] [canal-beagle]. Without names it makes all of them again, in about 10 minutes.
 # Needs the flyovers with their data, and pnpm run view running.
 set -e
 cd "$(dirname "$0")/.."
 : "${CHROMIUM:?Set CHROMIUM to a Chrome or Chromium executable}"
-[ $# -gt 0 ] || set -- santiago chile rapa-nui torres-del-paine san-pedro-de-atacama glaciar-union valparaiso
+[ $# -gt 0 ] || set -- santiago chile rapa-nui torres-del-paine san-pedro-de-atacama glaciar-union valparaiso canal-beagle
 R=portada/data/raw-movil W=portada/data/web; mkdir -p "$R" "$W"
 for n in "$@"; do
  # Parts recorded at the same time, quality and size. Chile is three times as long, so it is smaller
@@ -13,6 +13,7 @@ for n in "$@"; do
   santiago) set 0 361 721;;
   chile) set 0 575 1150 1725 2301; q=28 z=720:1404;;
   torres-del-paine | san-pedro-de-atacama | glaciar-union | valparaiso) set 0 481 961;;
+  canal-beagle) set 0 631 1261;;
   *) set 0 391 781;;
  esac
  rm -rf "$R/$n"; p=

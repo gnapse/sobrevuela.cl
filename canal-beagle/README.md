@@ -1,6 +1,6 @@
 # The Canal Beagle from the sky
 
-The channel from the glaciers of the Cordillera Darwin to Cabo de Hornos, with Puerto Williams, the Dientes de Navarino and Puerto Toro. A prototype: nothing links to it yet.
+The channel from the glaciers of the Cordillera Darwin to Cabo de Hornos, with Puerto Williams, the Dientes de Navarino and Puerto Toro. It opens from the home page, and from Puerto Williams and Canal Beagle in the map of Chile.
 
 - `pnpm run view`: open http://localhost:5180/canal-beagle/. Add `?movil` for the phone scene.
 
