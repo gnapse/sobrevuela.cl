@@ -10,11 +10,15 @@ const CARDS = {
   williams: {
     name: 'Puerto Williams',
     type: 'Ciudad',
-    rows: [['Fundada', '1953']],
-    text: 'La ciudad más austral del mundo. Chile la reconoce como ciudad desde 2019. Está más al sur que Ushuaia, que también usa ese título.',
+    rows: [
+      ['Fundada', '1953'],
+      ['Ciudad', 'desde 2019'],
+      ['Capital', 'provincia Antártica Chilena'],
+    ],
+    text: 'La ciudad más austral del mundo. Nació como base de la Armada, que todavía da trabajo a gran parte de sus habitantes. También vive del turismo y de la pesca de centolla, y de aquí salen viajes a la Antártica.',
     link: [
-      'CNN Chile',
-      'https://www.cnnchile.com/pais/por-que-puerto-williams-pasara-a-ser-la-ciudad-mas-austral-de-chile/',
+      'Emol',
+      'https://www.emol.com/noticias/Nacional/2026/08/02/1207121/puerto-williams-potencian-turismo-hotel.html',
     ],
   },
   hotel: {
@@ -135,10 +139,10 @@ export const PLACES = [
     id: 'williams',
     name: 'Puerto Williams',
     x: 49150,
-    z: -31000,
+    z: -31550,
     h: 0,
     a: 172,
-    d: 3000,
+    d: 2450,
     y: 850,
     f: 38,
     label: [49295, 25, -31300],

@@ -26,10 +26,10 @@ Order: `fetch`, `stack`, `far`, `border`, `town`, `export`. Everything runs on t
 
 ## Decisions
 
-- Two opening flights, until the user chooses: the usual address, and `?vuelo=hornos` from Cabo de Hornos to the Cordillera Darwin. Then delete the other one from `path.mjs`.
 - Cabo de Hornos is «often said» to be the southern end of the continent; Águila, in the Diego Ramírez Islands of Chile, is further south ([Wikipedia](https://en.wikipedia.org/wiki/Extreme_points_of_South_America)).
-- The opening flight goes from the glaciers to Puerto Williams and stops there, with Navarino behind. The sun is at the back of the camera at the end.
-- «The southernmost city in the world» is the claim of Chile since the INE changed its definition of city in 2019. Ushuaia uses the title too, and the card says so.
+- The opening flight goes from the glaciers to Puerto Williams, stops there with Navarino behind and opens its card: the user wants the page to be about the south of the world and its southernmost city.
+- «The southernmost city in the world»: the INE of Chile made it a city in 2019 ([CNN Chile](https://www.cnnchile.com/pais/por-que-puerto-williams-pasara-a-ser-la-ciudad-mas-austral-de-chile/)). Ushuaia uses the title too; the user chose to leave that out of the card.
+- What Puerto Williams lives from: [Emol, 2026](https://www.emol.com/noticias/Nacional/2026/08/02/1207121/puerto-williams-potencian-turismo-hotel.html) (the Navy, Antarctica), [El Mostrador, 2016](https://www.elmostrador.cl/agenda-pais/vida-en-linea/2016/09/26/puerto-williams-el-pueblo-del-fin-del-mundo-que-nacio-hace-medio-siglo/) (tourism, king crab), [Revista de Marina, 2017](https://revistamarina.cl/revistas/2017/2/smilesis.pdf) (its origin).
 - The border is on from the start and has its own button, apart from the names.
 - Ushuaia is only a name and the satellite image, with no buildings and no view in the menu.
 - Yagán names of places are left out until somebody from the community or the Museo Yagan Usi can check them.

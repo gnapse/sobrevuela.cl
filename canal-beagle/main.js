@@ -59,8 +59,12 @@ const NEAREST = 450,
     o.y = clamp(o.y, over(ex, ez) + 60, g + o.d * 2.2);
     return o;
   };
-// The card of a place opens on arrival
-const card = createCard();
+// The card of a place opens on arrival. The opening flight arrives at Puerto Williams
+const card = createCard(),
+  arrive = p => {
+    mark(p.id);
+    if (p.data && !$('labels').hidden) card.show(p.data);
+  };
 const free = () => {
   if (flying) {
     flying = false;
@@ -399,7 +403,10 @@ t0 = performance.now();
     const u = clamp((t - t0) / DUR, 0, 1);
     s.shot(...path(u, tall()));
     labels();
-    if (u >= 1) free();
+    if (u >= 1) {
+      free();
+      arrive(PLACES.find(p => p.id === 'williams'));
+    }
     dirty = true;
   } else if (trip) {
     const u = clamp((t - trip.t) / trip.ms, 0, 1),
@@ -416,7 +423,7 @@ t0 = performance.now();
     if (u >= 1) {
       goal = { ...b };
       now = { ...b };
-      if (trip.p.data && !$('labels').hidden) card.show(trip.p.data);
+      arrive(trip.p);
       trip = null;
       dirty = true;
     }
