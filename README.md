@@ -16,7 +16,7 @@ Needs Node.js 22 or newer and pnpm.
 
 ```sh
 pnpm install
-pnpm data:get   # download the files the pages load, about 160 MB
+pnpm data:get   # download the files the pages load, about 210 MB
 pnpm run view   # open http://localhost:5180
 ```
 
@@ -36,7 +36,7 @@ Each flyover has a `data/` folder that is not in Git. It has two parts:
 
 | Part | Size | What it is | Who needs it |
 |---|---|---|---|
-| `<page>/data/web/`, `portada/data/web/` | ~160 MB | The finished files the site loads | Everyone. `pnpm data:get` downloads them from a [GitHub release](https://github.com/gnapse/sobrevuela.cl/releases) |
+| `<page>/data/web/`, `portada/data/web/` | ~210 MB | The finished files the site loads | Everyone. `pnpm data:get` downloads them from a [GitHub release](https://github.com/gnapse/sobrevuela.cl/releases) |
 | The rest of `<page>/data/` | ~9 GB | Raw downloads (satellite images, terrain, buildings, maps) and in-between files | Only to change how a scene is built. Each page's README says how to rebuild it |
 
 The raw sources are public: Copernicus DEM, Sentinel-2, ESA WorldCover, Overture Maps, OpenStreetMap, Google Open Buildings and the Santiago transit timetable. Most of them can be downloaded again at any time. Overture removes old releases, and OpenStreetMap and the timetable change every day, so a rebuild months later gives a slightly different result.
