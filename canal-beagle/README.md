@@ -1,0 +1,45 @@
+# The Canal Beagle from the sky
+
+The channel from the glaciers of the Cordillera Darwin to Cabo de Hornos, with Puerto Williams, the Dientes de Navarino and Puerto Toro. A prototype: nothing links to it yet.
+
+- `pnpm run view`: open http://localhost:5180/canal-beagle/. Add `?movil` for the phone scene.
+
+## Scripts
+
+| File                   | What it does                                                          |
+| ---------------------- | --------------------------------------------------------------------- |
+| `fetch.py`             | Copernicus heights, the list of Sentinel-2 images, OpenStreetMap      |
+| `stack.py`             | Ground colour from two clear days, 6 and 8 February 2020              |
+| `far.py`               | The horizon                                                           |
+| `border.py`            | The border with Argentina, and the outline of Chile for the small map |
+| `town.py`              | The buildings of Puerto Williams and Puerto Toro                      |
+| `export.py`, `pack.py` | Write `data/web/`. `unpack.js` reads it                               |
+
+Order: `fetch`, `stack`, `far`, `border`, `town`, `export`. Everything runs on the processor, in about 5 minutes. `border` needs `countries.geojson` in `chile/data/raw/`. After a change to the colour or to `water` in `export.py`, delete `data/work/w_*.npy`.
+
+## The place
+
+- Metres from 540,000 E 3,880,000 N, UTM zone 19S (`grid.py`).
+- Terrain: points 30 m apart around the glaciers, Navarino and Hornos, 10 m in Puerto Williams, 80 m elsewhere, 400 m to the horizon. The image has 10 m and 25 m.
+- The sun is that of the images, from the north-east. Both days have the same one.
+- The water of Copernicus is of 2011 to 2015. Near sea level the image decides, because the glaciers went back.
+
+## Decisions
+
+- The border is on from the start and has its own button, apart from the names.
+- Ushuaia is only a name and the satellite image, with no buildings and no view in the menu.
+- Yagán names of places are left out until somebody from the community or the Museo Yagan Usi can check them.
+- The story of Orundellico (Jemmy Button) in Wulaia is left out for the same reason: the user removed it.
+- The cards say only what a source says. Left out: the prow of the Yelcho (it may be in Punta Arenas now), the heights of Shipton and Darwin (sources give from 2,438 to 2,580 m) and the population of the villages.
+
+## Limits
+
+- Near the summits of the Cordillera Darwin most heights come from older and coarser models inside Copernicus.
+- There is no open image finer than 10 m. The streets, the runway and the piers of Puerto Williams are drawn from OpenStreetMap.
+- Made up: the heights and colours of the houses, the grain of forest, rock and ice near the camera. The hotel is by hand, from its outline and press photos.
+
+## Phones
+
+Images at half size, half the points of the ground and a smaller shadow map: about 0.26 GB of graphics memory, measured in Chrome. Not tried on a real iPhone.
+
+See [CREDITS.md](CREDITS.md) for sources and licences.
