@@ -7,6 +7,7 @@ Chile from the air: one website with a folder for each flyover. Each page loads 
 | [index.html](index.html), `portada/` | `/` | Home page: one panel per flyover |
 | [santiago](santiago/README.md) | `/santiago/` | The city of Santiago in front of the Andes |
 | [chile](chile/README.md) | `/chile/` | The whole country from north to south, seen from about 80 km up. Prototype |
+| [san-pedro-de-atacama](san-pedro-de-atacama/README.md) | `/san-pedro-de-atacama/` | The Valle de la Luna, the Salar de Atacama and its lagoons, the volcanoes, ALMA and the Tatio |
 | [torres-del-paine](torres-del-paine/README.md) | `/torres-del-paine/` | The Paine massif, its lakes and the Grey glacier, with the W and O trails |
 | [rapa-nui](rapa-nui/README.md) | `/rapa-nui/` | The whole of Rapa Nui, with closer views of the moai |
 
@@ -16,7 +17,7 @@ Needs Node.js 22 or newer and pnpm.
 
 ```sh
 pnpm install
-pnpm data:get   # download the files the pages load, about 210 MB
+pnpm data:get   # download the files the pages load, about 240 MB
 pnpm run view   # open http://localhost:5180
 ```
 
@@ -36,7 +37,7 @@ Each flyover has a `data/` folder that is not in Git. It has two parts:
 
 | Part | Size | What it is | Who needs it |
 |---|---|---|---|
-| `<page>/data/web/`, `portada/data/web/` | ~210 MB | The finished files the site loads | Everyone. `pnpm data:get` downloads them from a [GitHub release](https://github.com/gnapse/sobrevuela.cl/releases) |
+| `<page>/data/web/`, `portada/data/web/` | ~240 MB | The finished files the site loads | Everyone. `pnpm data:get` downloads them from a [GitHub release](https://github.com/gnapse/sobrevuela.cl/releases) |
 | The rest of `<page>/data/` | ~9 GB | Raw downloads (satellite images, terrain, buildings, maps) and in-between files | Only to change how a scene is built. Each page's README says how to rebuild it |
 
 The raw sources are public: Copernicus DEM, Sentinel-2, ESA WorldCover, Overture Maps, OpenStreetMap, Google Open Buildings and the Santiago transit timetable. Most of them can be downloaded again at any time. Overture removes old releases, and OpenStreetMap and the timetable change every day, so a rebuild months later gives a slightly different result.
@@ -86,7 +87,7 @@ CHROMIUM=/path/to/chromium sh portada/media.sh          # all the panels
 CHROMIUM=/path/to/chromium sh portada/media.sh paine    # only one
 ```
 
-- `portada/santiago.mjs`, `portada/chile.mjs`, `portada/isla.mjs` and `portada/paine.mjs` hold the camera moves. The loops come from the real flyovers.
+- `portada/santiago.mjs`, `portada/chile.mjs`, `portada/isla.mjs`, `portada/paine.mjs` and `portada/atacama.mjs` hold the camera moves. The loops come from the real flyovers.
 
 `404.html` is the page for addresses that do not exist. Its picture of the Atacama Desert comes from `portada/desierto.mjs`. It can appear at any path, so its links start with `/`.
 
@@ -96,7 +97,7 @@ CHROMIUM=/path/to/chromium sh portada/media.sh paine    # only one
 
 On computers the 3D scenes need 0.7 to 2.7 GB of graphics memory. Safari on an iPhone closes a page that uses that much. Most of it goes to large ground images and an 8192² shadow map. Each flyover checks for a touch screen without a mouse.
 
-Each flyover then loads a lighter 3D scene: about 0.35 GB for Rapa Nui and Torres del Paine, 0.6 GB for Chile and 0.7 GB for Santiago. Each README says what is left out. Add `?movil` to the address to see it on a computer.
+Each flyover then loads a lighter 3D scene: about 0.25 GB for San Pedro de Atacama, 0.35 GB for Rapa Nui and Torres del Paine, 0.6 GB for Chile and 0.7 GB for Santiago. Each README says what is left out. Add `?movil` to the address to see it on a computer.
 
 If the lighter scene fails, or Safari closed the page on the last visit, the phone gets `portada/movil.js` in the place of `main.js`: a recorded vertical flight with the place names, and a button to try 3D again. `portada/lite.js` keeps this in `localStorage` under `3d-<page>`.
 

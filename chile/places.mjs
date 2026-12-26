@@ -208,6 +208,13 @@ export const PLACES = [
     isle: true,
   },
   { id: 'patagonia', name: 'La Patagonia', lat: -49.5, lon: -73.4, d: 520, a: 172, p: 36 },
+  {
+    id: 'sanpedro',
+    name: 'San Pedro de Atacama ↗',
+    href: '../san-pedro-de-atacama/',
+    img: '../san-pedro-de-atacama/data/web/places/anfiteatro.webp',
+    label: [-22.911, -68.2],
+  },
   { id: 'atacama', name: 'Salar de Atacama', lat: -23.45, lon: -68.25, d: 130, a: 140, p: 28, label: [-23.5, -68.3] },
   {
     id: 'ojos',
@@ -423,7 +430,6 @@ export const TOWNS = [
   ['Tocopilla', -22.089, -70.196],
   ['María Elena', -22.345, -69.662],
   ['Mejillones', -23.1, -70.448],
-  ['San Pedro de Atacama', -22.911, -68.2],
   ['Taltal', -25.408, -70.486],
   ['El Salvador', -26.246, -69.626],
   ['Chañaral', -26.348, -70.622],

@@ -38,6 +38,10 @@ Two dates mislead `relief.py`. That of 15 May 2025 has cloud shadows: only `ster
 - The shape of the antennas, and where they point. The places are real, of 27 October 2025: 47 of the 66. Those very close together count as one in the image.
 - The Pukará de Quitor and the Aldea de Tulor are only names on the ground: the images do not show the ruins.
 
+## Phones
+
+Images at half size, half the points of the ground and a smaller shadow map: about 0.22 GB of graphics memory, and 0.05 GB more with the finer images. On a tall screen the opening flight comes from the west, and the views have a wider lens. In the iOS simulator the ground near the camera is dark, as in Rapa Nui: the simulator draws the shadow map wrong.
+
 ## Names and heights
 
 - Heights that the sources do not agree on: Licancabur 5,916 m (OpenStreetMap 5,920; Global Volcanism Program 5,913) and Juriques 5,704 m (others 5,710 and 5,750).

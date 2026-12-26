@@ -39,7 +39,8 @@ const over = (x, z, step = 12) => {
   for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) m = Math.max(m, s.ground(x + i * step, z + j * step));
   return m;
 };
-const at = p => ({ x: p.x, z: p.z, h: p.h, a: p.a * RAD, d: p.d, y: p.y, f: p.f }),
+// A tall screen sees less to the sides, so it gets a wider lens
+const at = p => ({ x: p.x, z: p.z, h: p.h, a: p.a * RAD, d: p.d, y: p.y, f: p.f * (tall() ? 1.35 : 1) }),
   eye = o => [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d];
 let now = at(PLACES[0]),
   goal = { ...now },

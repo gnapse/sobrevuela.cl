@@ -1,11 +1,11 @@
 #!/bin/sh
-# Pictures and hover loops for the home page, into portada/data/web/: sh portada/media.sh [santiago] [chile] [isla] [paine] [desierto]. Without names it makes all of them again.
+# Pictures and hover loops for the home page, into portada/data/web/: sh portada/media.sh [santiago] [chile] [isla] [paine] [atacama] [desierto]. Without names it makes all of them again.
 # Needs those flyovers with their data, and pnpm run view running. After it, node portada/share.mjs makes the pictures for shared links.
 # Each clip is 13 s; the last second fades into the first, so that it repeats without a jump. The still is the first frame.
 set -e
 cd "$(dirname "$0")/.."
 : "${CHROMIUM:?Set CHROMIUM to a Chrome or Chromium executable}"
-[ $# -gt 0 ] || set -- santiago chile isla paine desierto
+[ $# -gt 0 ] || set -- santiago chile isla paine atacama desierto
 R=portada/data/raw W=portada/data/web; mkdir -p $R $W
 for n in "$@"; do
  rm -rf "$R/$n"

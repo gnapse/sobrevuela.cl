@@ -8,7 +8,6 @@ export const PLACES = [
   { id: 'marte', name: 'Valle de Marte', x: 2100, z: -2300, h: 0, a: 120, d: 2200, y: 3200, f: 38 },
   { id: 'pueblo', name: 'San Pedro de Atacama', x: 6040, z: -1000, h: 0, a: 235, d: 2600, y: 3300, f: 38 },
   { id: 'quitor', name: 'Pukará de Quitor', x: 4527, z: -3314, h: 0, a: 80, d: 1300, y: 2950, f: 38 },
-  { id: 'tulor', name: 'Aldea de Tulor', x: 1600, z: 5150, h: 0, a: 160, d: 1500, y: 2900, f: 38 },
   { id: 'cejar', name: 'Laguna Cejar', x: 4350, z: 15500, h: 0, a: 200, d: 2200, y: 3100, f: 40 },
   { id: 'tebenquiche', name: 'Laguna Tebenquiche', x: -100, z: 23500, h: 0, a: 215, d: 4200, y: 3500, f: 40 },
   { id: 'chaxa', name: 'Laguna Chaxa', x: 9100, z: 45000, h: 0, a: 260, d: 4500, y: 3700, f: 38 },

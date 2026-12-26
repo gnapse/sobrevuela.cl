@@ -1,4 +1,4 @@
-// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-3] [santiago] [chile] [isla] [paine] [icon]. Without names it makes all of them again. The page must be running (pnpm run view)
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-4] [santiago] [chile] [isla] [paine] [atacama] [icon]. Without names it makes all of them again. The page must be running (pnpm run view)
 import { chromium } from 'playwright-core';
 const only = process.argv.slice(2),
   want = n => !only.length || only.includes(n);
@@ -10,14 +10,15 @@ const b = await chromium.launch({ executablePath: process.env.CHROMIUM }),
 await p.goto(base, { waitUntil: 'networkidle' });
 await p.addStyleTag({
   content:
-    'footer{display:none!important}h1{font-size:44px!important}header p{font-size:22px!important}.p div{bottom:34px!important}.p h2{font-size:35px!important}.p p{font-size:18px!important}',
+    'footer{display:none!important}h1{font-size:40px!important}header p{font-size:20px!important}.p div{bottom:34px!important}.p h2{font-size:28px!important}.p h2 small{font-size:18px!important}.p p{font-size:17px!important}',
 });
-if (want('home-3')) await shot('home-3');
+if (want('home-4')) await shot('home-4');
 for (const [n, t, s, y] of [
   ['santiago', 'Santiago', 'La ciudad frente a los Andes', 8],
   ['chile', 'Chile', 'De Arica al cabo de Hornos', 0],
   ['isla', 'Rapa Nui', 'Isla de Pascua', 45],
   ['paine', 'Torres del Paine', 'Montañas, lagos y glaciares', 45],
+  ['atacama', 'San Pedro de Atacama', 'Desierto, salares y volcanes', 45],
 ]) {
   if (!want(n)) continue;
   await p.setContent(
