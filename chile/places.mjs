@@ -1,6 +1,6 @@
 // zone: heading in the menu. Norte: Arica to Coquimbo, Centro: Valparaíso to Maule, Sur: Ñuble to Los Lagos, Austral: Aysén and Magallanes
 const zone = lat => (lat > -32 ? 'Norte' : lat > -36.2 ? 'Centro' : lat > -43.5 ? 'Sur' : 'Austral');
-// Cities, from north to south: id, name, latitude, longitude, big, and the view in the menu (d, a, p as below). big: shown before anything else and from further away. Neighbours share one label
+// Cities, from north to south: id, name, latitude, longitude, big, the view in the menu (d, a, p as below), and the flyover it opens if it has one. big: shown before anything else and from further away. Neighbours share one label
 export const CITIES = [
   ['arica', 'Arica', -18.478, -70.321, 1, 34, 50, 32],
   ['iquique', 'Iquique', -20.214, -70.152, 1, 34, 20, 32],
@@ -10,7 +10,7 @@ export const CITIES = [
   ['vallenar', 'Vallenar', -28.576, -70.759, 0, 32, 110, 40],
   ['laserena', 'La Serena – Coquimbo', -29.93, -71.3, 1, 38, 150, 34],
   ['ovalle', 'Ovalle', -30.601, -71.2, 0, 32, 90, 40],
-  ['valparaiso', 'Valparaíso – Viña del Mar', -33.035, -71.585, 1, 36, 30, 34],
+  ['valparaiso', 'Valparaíso – Viña del Mar', -33.035, -71.585, 1, 36, 30, 34, '../valparaiso/'],
   ['santiago', 'Santiago', -33.448, -70.669, 1, 60, 80, 34],
   ['sanantonio', 'San Antonio', -33.593, -71.607, 0, 32, 20, 34],
   ['rancagua', 'Rancagua', -34.17, -70.741, 1, 38, 95, 34],
@@ -30,7 +30,7 @@ export const CITIES = [
   ['puertonatales', 'Puerto Natales', -51.729, -72.506, 1, 34, 100, 30],
   ['puntaarenas', 'Punta Arenas', -53.163, -70.917, 1, 36, 200, 36],
   ['puertowilliams', 'Puerto Williams', -54.935, -67.604, 0, 36, 280, 28],
-].map(([id, name, lat, lon, big, d, a, p]) => ({
+].map(([id, name, lat, lon, big, d, a, p, href]) => ({
   id,
   cat: 'ciudades',
   zone: zone(lat),
@@ -42,6 +42,7 @@ export const CITIES = [
   d,
   a,
   p,
+  ...(href && { href, name: name + ' ↗', img: href + 'data/web/places/todo.webp' }),
 }));
 // On a tall screen the card covers the lower part. So the camera is further away and looks at a point nearer to it, which moves the park up
 const higher = (lat, lon, d, a) => {

@@ -170,7 +170,13 @@ const tags = [
     ...(p.href ? { kind: '' } : { go: p }), // Torres del Paine and San Pedro de Atacama open their own flyover
   })),
   ...MARKS,
-  ...CITIES.map(m => ({ ...m, go: m, rank: m.big ? -1 : 1.5, far: m.big ? 800 : 520 })),
+  ...CITIES.map(m => ({
+    ...m,
+    name: m.name.replace(' ↗', ''),
+    ...(!m.href && { go: m }),
+    rank: m.big ? -1 : 1.5,
+    far: m.big ? 800 : 520,
+  })),
   ...TOWNS,
 ].sort((a, b) => a.rank - b.rank);
 const addTag = m => {

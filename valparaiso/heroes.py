@@ -101,7 +101,9 @@ def stairs(q, h, Z, wall, top, seed):
         m, f, L = d * (a + b) / 2, np.array([-d[1], d[0]]), 500
         c = p.mean(0) - d * (p.mean(0) @ d) + m
         w = (b - a) / 2 + 0.05
-        e = q.intersection(shapely.Polygon([c + d * w + f * L, c - d * w + f * L, c - d * w - f * L, c + d * w - f * L]))
+        e = q.intersection(
+            shapely.Polygon([c + d * w + f * L, c - d * w + f * L, c - d * w - f * L, c + d * w - f * L])
+        )
         for r in getattr(e, 'geoms', [e]):
             if r.geom_type != 'Polygon' or r.area < 10:
                 continue

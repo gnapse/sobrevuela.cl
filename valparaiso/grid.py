@@ -9,7 +9,12 @@ WORK = HERE / 'data/work'
 WEB = HERE / 'data/web'
 CRS = 32719
 C = (258000, 6342500)  # origin: x east and z south of this point
-BAY = (-9600, -10240, 14080, 12800)  # from Playa Ancha to the river Aconcagua, and inland to the edge of Quilpué: the drawn city
+BAY = (
+    -9600,
+    -10240,
+    14080,
+    12800,
+)  # from Playa Ancha to the river Aconcagua, and inland to the edge of Quilpué: the drawn city
 FAR = (-90000, -110000, 190000, 110000)  # the horizon, with the Andes
 VAL = (-4400, -2400, -2352, -352)  # sample: cerros Alegre and Concepción, the flat part and the port
 VIN = (2000, 600, 4048, 2648)  # sample: the shore of Viña

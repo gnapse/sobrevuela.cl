@@ -65,7 +65,13 @@ def bare(G):
     b, _ = medians(shapely.difference(shapely.buffer(G, 7), shapely.buffer(G, 2)), A, BAY, 2, 0)
     L, M = a.mean(1), b.mean(1)
     brown = lambda v: (v[:, 0] - v[:, 2]) / (v[:, 0] + v[:, 2] + 1e-6)
-    return (n > 1) & (np.abs(np.log((L + 1e-3) / (M + 1e-3))) < 0.16) & (brown(a) > 0.17) & (np.abs(brown(a) - brown(b)) < 0.07) & (L < 0.24)
+    return (
+        (n > 1)
+        & (np.abs(np.log((L + 1e-3) / (M + 1e-3))) < 0.16)
+        & (brown(a) > 0.17)
+        & (np.abs(brown(a) - brown(b)) < 0.07)
+        & (L < 0.24)
+    )
 
 
 if __name__ == '__main__':

@@ -77,7 +77,9 @@ def extras():
         dict(name=f['name'], a=[f['a'][0], f['a'][2], -f['a'][1]], b=[f['b'][0], f['b'][2], -f['b'][1]])
         for f in funiculars()
     ]
-    (WEB / 'pieces.json').write_text(json.dumps(dict(piers=P, funiculars=F, **heroes.shapes(Ground())), separators=(',', ':')))
+    (WEB / 'pieces.json').write_text(
+        json.dumps(dict(piers=P, funiculars=F, **heroes.shapes(Ground())), separators=(',', ':'))
+    )
 
 
 def srgb(c):

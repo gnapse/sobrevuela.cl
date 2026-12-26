@@ -218,11 +218,11 @@ $('play').onclick = () => {
 $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
-  $('labels').hidden = !m;
+  $('labels').hidden = $('mini').hidden = !m;
   dirty = true;
 };
 hands.playing(true);
-for (const i of ['ui', 'cr', 'go']) $(i).hidden = false;
+for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
 window.view = {
   scene: s,

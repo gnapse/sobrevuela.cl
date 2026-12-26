@@ -19,7 +19,9 @@ if __name__ == '__main__':
     D = np.load(WORK / 'roads.npy')[0] / 255 * 14 - 6
     free = ~nd.binary_dilation(masks(), iterations=1) & (D > 1) & ~sea(BAY, 2)
     for n in PADS.values():  # not on the pitches
-        free &= ~rasterize([(shapely.Polygon(outline(n).exterior), 1)], out_shape=free.shape, transform=tr(BAY, 2)).astype(bool)
+        free &= ~rasterize(
+            [(shapely.Polygon(outline(n).exterior), 1)], out_shape=free.shape, transform=tr(BAY, 2)
+        ).astype(bool)
     # dark and green: trees and bushes, not lawn
     p = np.clip((N - 0.42) / 0.25, 0, 1) * np.clip((0.092 - L) / 0.035, 0, 1) * free
     # bushes on the steepest sides, where no house stands
