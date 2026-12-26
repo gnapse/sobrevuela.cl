@@ -1,4 +1,4 @@
-// Pieces modelled by hand: the funiculars, the port, the piers, the stadiums and some towers. Metres; boxes and beams with one colour each
+// Pieces modelled by hand: the funiculars, the port, the piers, the stadiums, some towers and two beds of flowers. Metres; boxes and beams with one colour each
 export const pieces = ({ T, S, patch, height, data, lite }) => {
   const P = [],
     N = [],
@@ -278,6 +278,8 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
       cyl(x, z, y + Math.sin(a) * h, y + Math.sin(b) * h, Math.cos(a) * r, Math.cos(b) * r, col, n);
     }
   };
+  // For box: a point of the ground and a height
+  const at3 = ([x, z], y) => [x, y, z];
   // Battlements around a round tower
   const crown = (x, z, y, r, col, n = 12) => {
     for (let i = 0; i < n; i++) {
@@ -617,6 +619,189 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
       }
     }
   }
+
+  // Casino of Viña: the porch on round columns between two towers with pergolas, to the south-east
+  {
+    const [x, z] = [2889, -1184.5],
+      [nx, nz] = [0.88, 0.47],
+      y = height(x + nx * 8, z + nz * 8),
+      a = Math.atan2(nz, nx),
+      W = 0xf3f1ea,
+      p = (u, v) => [x + nx * u - nz * v, z + nz * u + nx * v];
+    const [cx, cz] = p(-1, 0);
+    for (let i = 0; i < 4; i++) cyl(cx, cz, y - 1, y + 0.7 * (i + 1), 14.5 - i * 1.5, 14.5 - i * 1.5, 0xb4aea2, 28);
+    for (const t of [-1.15, -0.95, -0.4, 0.4, 0.95, 1.15]) {
+      const q = p(-1 + Math.cos(t) * 6.6, Math.sin(t) * 6.6);
+      cyl(q[0], q[1], y + 2.8, y + 11, 0.6, 0.5, W, 8);
+    }
+    box(...at3(p(0.3, 0), y + 2.8), 0.4, 8, 12, a, 0x3a3f42);
+    cyl(cx, cz, y + 11, y + 13.6, 7.6, 7.6, W, 28);
+    cyl(cx, cz, y + 13.6, y + 14.1, 8, 8, W, 28);
+    box(...at3(p(-3, 0), y + 14), 5, 4.4, 13, a, W);
+    for (const v of [-8.6, 8.6]) {
+      box(...at3(p(-2.4, v), y), 6, 18, 6, a, W, 0.9);
+      box(...at3(p(-2.4, v), y + 18), 5.8, 0.6, 5.8, a, W);
+      for (const i of [-1.9, 1.9])
+        for (const j of [-1.9, 1.9]) box(...at3(p(-2.4 + i, v + j), y + 18.6), 0.8, 3, 0.8, a, W);
+      box(...at3(p(-2.4, v), y + 21.6), 6.6, 0.5, 6.6, a, 0x9a6f55);
+      const q = p(-2.4, v);
+      beam([q[0], y + 22, q[1]], [q[0], y + 31, q[1]], 0.1, 0xe6e6e6);
+    }
+  }
+  // --- Beds of flowers: a drawing laid on the slope. a and b: metres to the right and up, for somebody who looks at it from below; ux and uz point uphill
+  const bed = (x, z, ux, uz, w, h, draw) => {
+    const q = lite ? 512 : 1024,
+      cv = document.createElement('canvas');
+    cv.width = q;
+    cv.height = Math.round((q * h) / w);
+    const c = cv.getContext('2d');
+    // The drawing counts in metres from the middle of the bed, y down the slope
+    c.scale(q / w, q / w);
+    c.translate(w / 2, h / 2);
+    draw(c);
+    const g = new T.PlaneGeometry(w, h, 24, 18),
+      o = g.attributes.position,
+      y = (X, Z) => {
+        let s = 0;
+        for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) s += height(X + i * 4, Z + j * 4) / 9;
+        return Math.max(s, height(X, Z)) + 0.5;
+      };
+    for (let i = 0; i < o.count; i++) {
+      const a = o.getX(i),
+        b = o.getY(i),
+        X = x - uz * a + ux * b,
+        Z = z + ux * a + uz * b;
+      o.setXYZ(i, X, y(X, Z), Z);
+    }
+    g.computeVertexNormals();
+    const map = new T.CanvasTexture(cv);
+    map.colorSpace = T.SRGBColorSpace;
+    map.anisotropy = 8;
+    const m = new T.Mesh(
+      g,
+      patch(new T.MeshLambertMaterial({ map, alphaTest: 0.5 }), {
+        col: 'diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.8)*(.42+.5*texture2D(uN,vW.xz/9.).r);',
+      }),
+    );
+    m.receiveShadow = true;
+    S.add(m);
+  };
+  const dots = (c, n, w, h, r, cols, ok) => {
+    for (let i = 0; i < n; i++) {
+      const x = (rnd() - 0.5) * w,
+        y = (rnd() - 0.5) * h;
+      if (!ok(x, y)) continue;
+      c.fillStyle = cols[Math.floor(rnd() * cols.length)];
+      c.fillRect(x, y, r, r);
+    }
+  };
+  const words = (c, t, y, w, h, col) => {
+    c.save();
+    c.font = '900 10px Arial, sans-serif';
+    c.textAlign = 'center';
+    c.fillStyle = col;
+    c.translate(0, y);
+    c.scale(w / c.measureText(t).width, h / 7.2);
+    c.fillText(t, 0, 0);
+    c.restore();
+  };
+  // Reloj de Flores: 16 m wide. Its hands always show ten past ten
+  bed(2215, -703, 0.75, -0.66, 32, 27, c => {
+    c.fillStyle = '#6d9440';
+    c.beginPath();
+    c.roundRect(-16, -13.5, 32, 27, 6);
+    c.fill();
+    dots(c, 900, 30, 25, 0.35, ['#7ba348', '#648a39'], () => true);
+    c.fillStyle = '#3f5f28';
+    c.fillRect(-10.5, -13, 21, 1.6);
+    c.fillStyle = '#6b1f38';
+    c.fillRect(-10.5, -11.4, 21, 2.4);
+    words(c, 'VIÑA DEL MAR', -9.2, 18.5, 2, '#b9cf3c');
+    const disc = (r, col) => {
+      c.fillStyle = col;
+      c.beginPath();
+      c.arc(0, 0, r, 0, 7);
+      c.fill();
+    };
+    disc(8.3, '#b5a77f');
+    disc(7.7, '#a3242a');
+    disc(3.7, '#b5a77f');
+    disc(3.3, '#b8487c');
+    dots(
+      c,
+      2600,
+      16,
+      16,
+      0.22,
+      ['#c03436', '#8c1c24', '#ad2a2e'],
+      (x, y) => Math.hypot(x, y) < 7.5 && Math.hypot(x, y) > 3.8,
+    );
+    dots(c, 700, 7, 7, 0.2, ['#d36a9a', '#a03a6a'], (x, y) => Math.hypot(x, y) < 3.1);
+    disc(1.7, '#7da63f');
+    c.font = '900 2px Arial, sans-serif';
+    c.textAlign = 'center';
+    c.fillStyle = '#c6d93f';
+    for (let i = 1; i < 13; i++)
+      c.fillText(i, Math.sin((i * Math.PI) / 6) * 5.8, -Math.cos((i * Math.PI) / 6) * 5.8 + 0.7);
+    c.strokeStyle = '#fafafa';
+    for (const [t, l, w] of [
+      [305, 4.2, 0.6],
+      [60, 6.6, 0.42],
+    ]) {
+      c.lineWidth = w;
+      c.beginPath();
+      c.moveTo(-Math.sin(t * 0.01745) * 1.4, Math.cos(t * 0.01745) * 1.4);
+      c.lineTo(Math.sin(t * 0.01745) * l, -Math.cos(t * 0.01745) * l);
+      c.stroke();
+    }
+    c.fillStyle = '#5d7c39';
+    c.fillRect(-13, 10.4, 26, 2);
+    dots(c, 7000, 26, 27, 0.32, ['#ffffff', '#f3f0e6'], (x, y) => y > 10.4 && y < 12.1);
+  });
+  // The gull of Reñaca, on the slope over the avenue
+  bed(4211, -6151, 0.3, 0.95, 62, 38, c => {
+    const line = p => {
+      c.beginPath();
+      p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.closePath();
+    };
+    c.fillStyle = '#4c4a30';
+    c.beginPath();
+    c.ellipse(0, 19, 31, 38, 0, Math.PI, 2 * Math.PI);
+    c.fill();
+    c.fillStyle = '#7d9a48';
+    c.beginPath();
+    c.ellipse(0, 19, 29.4, 36.2, 0, Math.PI, 2 * Math.PI);
+    c.fill();
+    line([
+      [-20, -7.5],
+      [-8.4, -8],
+      [-2.6, -1.8],
+      [-0.8, -1.4],
+      [7.4, -7.8],
+      [10.2, -8],
+      [17.8, -4.6],
+      [8.1, -3.4],
+      [3.6, 1.6],
+      [4.3, 4.5],
+      [9.4, 8.2],
+      [-9.4, 10],
+      [-4.2, 4],
+      [-6, -2.2],
+      [-10.4, -4.6],
+    ]);
+    c.fillStyle = '#9aa59c';
+    c.fill();
+    c.save();
+    c.clip();
+    dots(c, 2600, 40, 22, 0.5, ['#b3beb6', '#84908a', '#a5b0a6'], () => true);
+    c.restore();
+    c.strokeStyle = '#f7f7f2';
+    c.lineWidth = 0.7;
+    c.stroke();
+    words(c, 'REÑACA', -10.8, 14, 4.4, '#ff7d92');
+    words(c, 'VIÑA DEL MAR', 16.8, 25, 4.8, '#ff7d92');
+  });
 
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(P, 3));

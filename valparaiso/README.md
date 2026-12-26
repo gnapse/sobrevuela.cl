@@ -24,7 +24,9 @@ One flight over the whole bay: from Laguna Verde to the river Aconcagua, and inl
 
 Order: `cells`, `fetch`, `cbers 2025 1 2 3 4 0`, `oam`, `far`, `terrain`, `tracks`, `reg 2025`, `ground sharp`, `ground bare`, `roads`, `fire`, `buildings`, `trees`, `export`, `rocks`. The file `index.json` with the sizes comes from `pack.manifest()`, so run `export.py extras` last. INPE is slow: the image of 2 m takes about a quarter of an hour. The rest takes seconds to a few minutes, on the processor. The heights in `data/raw/dem` are the same files as in `santiago/data/dem`.
 
-`pieces.js` and `heroes.py` have what is modelled by hand from photos: 17 funiculars, port cranes, containers, piers, plaza Sotomayor with the navy headquarters and its monument, the Congress, the Turri clock, the Lutheran church, the Palacio Baburizza, the stadiums of Playa Ancha and Sausalito, the Quinta Vergara, the Castillo Wulff, the casino and the terraced buildings of Reñaca and Concón. They have the right place, size and general shape, not the detail. Several funiculars are closed today.
+`pieces.js` and `heroes.py` have what is modelled by hand from photos: 17 funiculars, port cranes, containers, piers, plaza Sotomayor with the navy headquarters and its monument, the Congress, the Turri clock, the Lutheran church, the Palacio Baburizza, the stadiums of Playa Ancha and Sausalito, the Quinta Vergara, the Castillo Wulff, the casino, the Reloj de Flores, the flower gull of Reñaca and the terraced buildings of Reñaca and Concón. They have the right place, size and general shape, not the detail. Several funiculars are closed today. The flower clock always shows ten past ten.
+
+The names on the map are in `places.mjs`, with positions from OpenStreetMap. Dark ones are places of the menu and can be clicked, light ones are buildings, squares and beaches, and green ones are areas.
 
 ## What is real and what is made up
 
@@ -38,7 +40,7 @@ Order: `cells`, `fetch`, `cbers 2025 1 2 3 4 0`, `oam`, `far`, `terrain`, `track
 
 ## How close the camera goes
 
-150 m from any house (`GAP` in `main.js`, `clear` in `scene.js`): from nearer the houses look like repeated boxes. Over the sea it can fly low. Three places of the menu go closer, with `near` in `places.mjs`, and the distance grows back as somebody moves away.
+150 m from any house (`GAP` in `main.js`, `clear` in `scene.js`): from nearer the houses look like repeated boxes. Over the sea it can fly low. A few places of the menu go closer, with `near` in `places.mjs`, and the distance grows back as somebody moves away.
 
 ## The fire of February 2024
 

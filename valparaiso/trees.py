@@ -10,6 +10,7 @@ from grid import *
 import pack
 
 TILE = 1000
+CLEAR = [(2211, 700, 23), (4211, 6151, 36)]  # x, y, radius: lawns of the flower clock and of the gull of Reñaca
 if __name__ == '__main__':
     rg = np.random.default_rng(5)
     S = [np.load(RAW / f's2/{b}.npy').clip(1000) - 1000 for b in ('B04', 'B08')]
@@ -22,6 +23,9 @@ if __name__ == '__main__':
         free &= ~rasterize(
             [(shapely.Polygon(outline(n).exterior), 1)], out_shape=free.shape, transform=tr(BAY, 2)
         ).astype(bool)
+    for a, b, m in CLEAR:
+        i, j = np.ogrid[: free.shape[0], : free.shape[1]]
+        free &= np.hypot(BAY[0] + j * 2 - a, BAY[3] - i * 2 - b) > m
     # dark and green: trees and bushes, not lawn
     p = np.clip((N - 0.42) / 0.25, 0, 1) * np.clip((0.092 - L) / 0.035, 0, 1) * free
     # bushes on the steepest sides, where no house stands
@@ -47,6 +51,8 @@ if __name__ == '__main__':
     r, g = read(f"select class,ST_AsWKB(geom) from {tab('land')} where class='tree'")
     P = np.array([[a.x, a.y] for a in g if a.geom_type == 'Point'])
     P = P[(P[:, 0] > BAY[0]) & (P[:, 0] < BAY[2]) & (P[:, 1] > BAY[1]) & (P[:, 1] < BAY[3])]
+    for a, b, m in CLEAR:
+        P = P[np.hypot(P[:, 0] - a, P[:, 1] - b) > m]
     print('from the images', k.sum(), 'from OpenStreetMap', len(P))
     X, Y = np.r_[X, P[:, 0]], np.r_[Y, P[:, 1]]
     s = np.r_[s, rg.uniform(5, 8.5, len(P))]

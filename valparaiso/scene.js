@@ -514,6 +514,12 @@ diffuseColor.rgb=cc;`,
         if (a >= 0 && b >= 0 && a < RF.w && b < RF.h) y = Math.max(y, roof[b * RF.w + a]);
     return y;
   };
+  // Only the square of 20 m of that point: where a name stands
+  const top = (x, z) => {
+    const j = Math.floor((x - RF.x0) / 20),
+      i = Math.floor((z - RF.z0) / 20);
+    return Math.max(0, height(x, z), j >= 0 && i >= 0 && j < RF.w && i < RF.h ? roof[i * RF.w + j] : 0);
+  };
   // How high the camera has to be to stay r metres away from every house: over the city it goes up, over the sea it can fly low
   const clear = (x, z, r) => {
     let y = Math.max(0, height(x, z)) + Math.min(r, 60);
@@ -754,6 +760,7 @@ diffuseColor.rgb=cc;`,
     ground,
     setSun,
     over,
+    top,
     clear,
     info: R.info,
     patch,

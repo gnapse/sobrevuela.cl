@@ -168,15 +168,17 @@ addEventListener('resize', () => {
   s.resize(...size());
   dirty = true;
 });
+// Names of buildings stand over their roof
+const roof = s.top;
 for (const p of PLACES) {
   if (p.label) {
     const l = document.createElement('span');
-    l.textContent = p.name;
+    l.textContent = p.tag ?? p.name;
     l.className = 'go';
     l.onclick = () => go(p);
     $('labels').append(l);
     p.el = l;
-    p.v = new s.T.Vector3(p.label[0], s.ground(p.label[0], p.label[2]) + p.label[1], p.label[2]);
+    p.v = new s.T.Vector3(p.label[0], roof(p.label[0], p.label[2]) + p.label[1], p.label[2]);
   }
 }
 // Names of peaks, lagoons, areas and countries
@@ -202,7 +204,9 @@ const addTag = m => {
     };
   }
   $('labels').append(l);
-  m.spots = (m.spots ?? [[m.x, m.z]]).map(([x, z, up = 0]) => new s.T.Vector3(x, s.height(x, z) + up, z));
+  m.spots = (m.spots ?? [[m.x, m.z]]).map(
+    ([x, z, up = 0]) => new s.T.Vector3(x, m.up == null ? s.height(x, z) + up : roof(x, z) + m.up, z),
+  );
   tags.push(m);
   tags.sort((a, b) => a.rank - b.rank);
 };
@@ -250,7 +254,11 @@ const q = new s.T.Vector3(),
       boxes = [],
       top0 = 40,
       bar = $('top').getBoundingClientRect(),
-      under = (x, y, w) => (x - w / 2 < bar.right + 6 && y < bar.bottom + 44) || !hands.room(x, y, w);
+      map = $('mini').getBoundingClientRect(),
+      under = (x, y, w) =>
+        (x - w / 2 < bar.right + 6 && y < bar.bottom + 44) ||
+        (x + w / 2 > map.left - 6 && y < map.bottom + 30) ||
+        !hands.room(x, y, w);
     // A place hides when a hill is in front of the point its label stands on
     for (const p of PLACES)
       if (p.el) {
