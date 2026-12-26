@@ -1,0 +1,41 @@
+// Views for the menu. x east and z south of a point on the glacier between the runway and the station, in metres.
+// h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance, y: camera altitude above sea level
+export const PLACES = [
+  { id: 'todo', name: 'Glaciar Unión', x: -1500, z: 600, h: 0, a: 118, d: 14500, y: 3600, f: 36 },
+  { id: 'estacion', name: 'Estación Glaciar Unión', x: 4000, z: -270, h: 0, a: 150, d: 330, y: 765, f: 40 },
+  { id: 'pista', name: 'Pista de hielo azul', x: -4300, z: 850, h: 0, a: 128, d: 2300, y: 1080, f: 40 },
+  { id: 'hielo', name: 'Hielo azul', x: -6500, z: 3600, h: 0, a: 25, d: 2600, y: 1350, f: 40 },
+  { id: 'rossman', name: 'Monte Rossman', x: 6300, z: 1700, h: 100, a: 160, d: 5200, y: 2100, f: 38 },
+  { id: 'dolence', name: 'Monte Dolence', x: -2300, z: 8300, h: 0, a: 160, d: 5200, y: 2700, f: 38 },
+  { id: 'vinson', name: 'Hacia el Vinson', x: -14000, z: -32000, h: 0, a: 23, d: 30000, y: 4200, f: 34 },
+];
+const mark = (name, x, z, ele, rank = 2, far = 60000) => ({ name, x, z, ele, rank, far, kind: 'mark' });
+const spot = (name, x, z, rank = 3, far = 9000) => ({ name, x, z, rank, far, kind: 'spot' });
+const ice = (name, x, z, rank = 2, far = 30000) => ({ name, x, z, rank, far, kind: 'ice' });
+const zone = (name, spots, near, far, rank = 0.4) => ({ name, spots, near, far, rank, kind: 'zone' });
+export const MARKS = [
+  mark('Macizo Vinson', -55912, -137760, 4892, 0, 260000),
+  mark('Monte Rossman', 6300, 1700, 1450, 0.6, 30000),
+  mark('Monte Dolence', -2300, 8700, 1950, 0.7, 40000),
+  mark('Pico Charles', -1500, -4300, 990, 1, 25000),
+  spot('Estación Glaciar Unión (Chile)', 4000, -270, 0.1, 26000),
+  spot('Campamento de ALE', 5050, -1160, 0.5, 9000),
+  spot('Pista de hielo azul', -4400, 900, 0.3, 22000),
+  ice('Glaciar Unión', 1200, -900, 0.6, 40000),
+  zone(
+    'Cordillera Heritage',
+    [
+      [-9000, -9000],
+      [-14000, -22000],
+    ],
+    9000,
+    90000,
+  ),
+];
+export const SIGNS = [
+  { a: 180, name: 'Polo Sur', text: 'a 1.140 km', city: true },
+  { a: 16, name: 'Punta Arenas', text: 'a 3.000 km', city: true },
+  { a: 0, name: 'Norte' },
+  { a: 90, name: 'Este' },
+  { a: 270, name: 'Oeste' },
+];
