@@ -6,7 +6,7 @@ import json, sys, zlib, numpy as np, shapely
 from sklearn.isotonic import IsotonicRegression
 from terrain import read, tab
 from grid import *
-import pack
+import fire, heroes, pack
 
 TILE = 1000
 FLAT, GABLE, HIP, SHED = 0, 1, 2, 3
@@ -58,13 +58,6 @@ ROOF = [
 ]
 
 
-# Known walls, seen in photos
-KNOWN = {
-    'Comandancia en Jefe Primera Zona Naval Armada de Chile': srgb(158, 170, 188),
-    'Palacio Baburizza': srgb(226, 204, 150),
-}
-
-
 def pick(rg, L):
     w = np.array([x[1] for x in L], float)
     return L[rg.choice(len(L), p=w / w.sum())][0] * rg.uniform(0.82, 1.12)
@@ -95,7 +88,7 @@ class Ground:
 
     def __init__(s):
         s.L = [
-            (np.load(WORK / f'z_{k}.npy'), b, r) for k, b, r in (('val_t', VAL, 4), ('vin', VIN, 4), ('bay', BAY, 8))
+            (np.load(WORK / f'z_{k}.npy'), b, r) for k, b, r in (('val_t', VAL, 4), ('vin', VIN, 4), ('bay_t', BAY, 8))
         ]
 
     def __call__(s, x, y):
@@ -156,6 +149,8 @@ def main():
     )
     cal = m.predict(np.nan_to_num(p, nan=0))
     Z = Ground()
+    lost = fire.gone(G)
+    print('burnt in 2024 and not there in 2025:', lost.sum())
     try:
         from roofs import colours
 
@@ -167,7 +162,14 @@ def main():
     B = {}
     src = dict(height=0, floors=0, google=0, none=0)
     kinds = [0] * 4
+    put = lambda e: B.setdefault((int(e[0][0, 0] // TILE), int(e[0][0, 1] // TILE)), []).append(
+        (e[0], max(e[1], -1), max(e[2], 0), *e[3:])
+    )
+    steps = 0
     for n, (r, g) in enumerate(zip(rows, G)):
+        if any(r[0].startswith(k) for k in heroes.SKIP) or lost[n]:
+            continue
+        own = next((v for k, v in heroes.AS.items() if r[0].startswith(k)), None)
         rg = np.random.default_rng(zlib.crc32(r[0].encode()))
         if r[2]:
             h, s = r[2], 'height'
@@ -181,7 +183,7 @@ def main():
         if (
             s == 'google'
             and ar[n] > 2500
-            and r[3] in ('retail', 'warehouse', 'industrial', 'train_station', 'hangar', 'roof', None)
+            and r[4] in ('retail', 'warehouse', 'industrial', 'train_station', 'hangar', 'roof', None)
         ):
             h = min(h, 11)  # sheds: the model of the heights fails with them
         if s in ('google', 'none') and ar[n] < 60:
@@ -189,6 +191,8 @@ def main():
         h = max(h, 2.7)
         if h < 14:
             h = max(1, round(h / 2.75)) * 2.75 + 0.3
+        if own:
+            h = own[0]
         parts = [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon' and q.area > 12]
         hill = zc[n] > 13
         for q in parts:
@@ -218,16 +222,27 @@ def main():
                 wall, cls = pick(rg, TOWER), 2
             else:
                 wall, cls = pick(rg, STRONG if ar[n] < 260 and rg.random() < (0.33 if hill else 0.20) else QUIET), 1
-            if r[1] in KNOWN:
-                wall, cls = KNOWN[r[1]], 1
             if sure[n]:
                 top = roof[n]
             else:
                 top = pick(rg, ROOF) if h < 13 else np.array([0.30, 0.29, 0.27]) * rg.uniform(0.7, 1.25)
             if kind == FLAT and h >= 13 and sure[n]:
                 top = 0.5 * top + 0.5 * top.mean()
-            b = B.setdefault((int(cx[n] // TILE), int(cy[n] // TILE)), [])
-            b.append((pts, max(z0 - 0.6, -1), z1, h, kind, cls, wall, top, int(rg.integers(256))))
+            if own:
+                _, wall, top, cls = own
+                kind = FLAT
+            # Terraced buildings of Reñaca and Concón
+            elif h >= 8 and q.area > 150 and cy[n] > 4500 and cx[n] < 5200:
+                e = heroes.stairs(q, h, Z, wall if h >= 13 else pick(rg, TOWER), top, int(rg.integers(256)))
+                if e:
+                    steps += 1
+                    for v in e:
+                        put(v)
+                    continue
+            put((pts, max(z0 - 0.6, -1), z1, h, kind, cls, wall, top, int(rg.integers(256))))
+    for e in heroes.blocks(Z):
+        put(e)
+    print(steps, 'terraced')
     print(src, 'flat, gable, hip, shed:', kinds, 'colour of the roof measured', sure.mean().round(2))
     T, H, P = [], [], []
     for (i, j), L in sorted(B.items()):
@@ -255,7 +270,7 @@ def main():
             P.append(np.round(np.column_stack([pts[:, 0] - ox, -pts[:, 1] - oz]) * 20))
         T.append([len(L), sum(len(b[0]) for b in L), ox, oz])
     H, P = np.array(H), np.concatenate(P)
-    assert P.min() >= 0 and P.max() < 65536 and H[:, :4].max() < 65536
+    assert H.min() >= 0 and P.min() >= 0 and P.max() < 65536 and H[:, :4].max() < 65536
     pack.write(
         'buildings.bin',
         dict(tiles=T),

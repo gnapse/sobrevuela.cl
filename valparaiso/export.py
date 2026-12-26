@@ -42,7 +42,7 @@ def terrain():
     for sfx, m in (('', 1), ('-m', 2)):
         G, P = {}, []
         for k, box, r in (('val', VAL, 4), ('vin', VIN, 4), ('bay', BAY, 8)):
-            z = np.load(WORK / f'z_{k}{"_t" if k == "val" else ""}.npy')
+            z = np.load(WORK / f'z_{k}{"" if k == "vin" else "_t"}.npy')
             s = r * m
             x, y = np.arange(box[0], box[2] + 1, s), np.arange(box[3], box[1] - 1, -s)
             q, c = at(z, box, r, x, y), at(d, BAY, 2, x, y)
@@ -62,7 +62,8 @@ def terrain():
 
 
 def extras():
-    import json
+    import json, heroes
+    from buildings import Ground
     from tracks import funiculars
     from terrain import read, tab
 
@@ -76,7 +77,7 @@ def extras():
         dict(name=f['name'], a=[f['a'][0], f['a'][2], -f['a'][1]], b=[f['b'][0], f['b'][2], -f['b'][1]])
         for f in funiculars()
     ]
-    (WEB / 'pieces.json').write_text(json.dumps(dict(piers=P, funiculars=F), separators=(',', ':')))
+    (WEB / 'pieces.json').write_text(json.dumps(dict(piers=P, funiculars=F, **heroes.shapes(Ground())), separators=(',', ':')))
 
 
 def srgb(c):
@@ -113,6 +114,13 @@ def images():
     k = nd.gaussian_filter(yard.astype('f4'), 2) * 0.8
     for i in range(3):
         g[i] = g[i] * (1 - k) + k * g.mean(0) * (1.06, 1.0, 0.92)[i]
+    # bare rock by the sea, where there is no beach
+    from rocks import open_shore
+
+    s = nd.gaussian_filter((open_shore(c) & (c < 34)).astype('f4'), 4)
+    for i in range(3):
+        g[i] = g[i] * (1 - s * 0.75) + s * 0.75 * (0.150, 0.128, 0.100)[i]
+    r[1][(s > 0.4) & (r[1] > 127)] = 127
     r[1][yard] = np.minimum(r[1][yard], 127)  # 1 m from a pavement: no weeds there
     f = np.load(WORK / 'far_c.npy') / 10000
     two = lambda a: Image.fromarray(np.dstack([a[0], a[1], a[1]]).round().astype('u1'))

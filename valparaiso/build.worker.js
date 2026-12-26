@@ -5,6 +5,7 @@ const ROOF = 0, // sheets of metal
   SLAB = 40, // flat roof of a tall building
   PLAIN = 90, // wall without windows
   HOUSE = 150,
+  STONE = 200, // rows of tall windows, for the buildings of heroes.py
   TOWER = 220;
 onmessage = ({ data: { id, b, n, x, z, cut } }) => {
   const nb = b.n.length;
@@ -58,7 +59,7 @@ onmessage = ({ data: { id, b, n, x, z, cut } }) => {
   for (let i = 0; i < nb; i++) {
     const k = b.n[i],
       kind = b.k[i] >> 2,
-      tower = (b.k[i] & 3) === 2,
+      skin = [PLAIN, HOUSE, TOWER, STONE][b.k[i] & 3],
       y0 = b.z[i],
       y1 = y0 + b.d[i], // main floor
       y2 = y1 + b.h[i], // eaves
@@ -89,7 +90,7 @@ onmessage = ({ data: { id, b, n, x, z, cut } }) => {
         l = Math.hypot(dx, dz) || 1,
         nx = -dz / l,
         nz = dx / l,
-        a = tower ? TOWER : HOUSE;
+        a = skin;
       if (u + l > 1300) u = 0;
       const f0 = (y0 - y1) / 20,
         f1 = (y2 - y1) / 20,

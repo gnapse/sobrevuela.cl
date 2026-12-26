@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from grid import *
 
 REL = 's3://overturemaps-us-west-2/release/2026-12-16.0'
-W = 'bbox.xmax>-71.70 AND bbox.xmin<-71.44 AND bbox.ymax>-33.12 AND bbox.ymin<-32.94'
+W = 'bbox.xmax>-71.70 AND bbox.xmin<-71.44 AND bbox.ymax>-33.12 AND bbox.ymin<-32.90'
 OV = {
     'b': (
         'theme=buildings/type=building',

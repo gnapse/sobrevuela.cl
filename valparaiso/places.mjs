@@ -1,12 +1,28 @@
 // Views for the menu. x east and z south of a point in the bay, in metres.
-// h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance, y: camera altitude above sea level, near: how close the camera may come to the houses, instead of the 150 m of main.js
+// h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance, y: camera altitude above sea level, near: how close the camera may come to the houses, instead of the 150 m of main.js, cat: group in the menu
+export const CATS = { valpo: 'Valparaíso', norte: 'Viña y el norte' };
+const V = 'valpo',
+  N = 'norte';
 export const PLACES = [
-  { id: 'todo', name: 'La bahía', x: -900, z: 1000, h: 0, a: 200, d: 6000, y: 1350, f: 40 },
-  { id: 'cerros', name: 'Cerros Alegre y Concepción', x: -3380, z: 1430, h: 20, a: 120, d: 900, y: 300, f: 36 },
-  { id: 'ascensor', name: 'Ascensor Concepción', x: -3266, z: 1416, h: 4, a: 203, d: 92, y: 98, f: 44, near: 20 },
-  { id: 'puerto', name: 'El puerto', x: -3560, z: 900, h: 0, a: 130, d: 1300, y: 420, f: 38 },
+  { id: 'todo', cat: V, name: 'La bahía', x: -1500, z: 1900, h: 0, a: 200, d: 5600, y: 1400, f: 40 },
+  { id: 'cerros', cat: V, name: 'Cerros Alegre y Concepción', x: -3380, z: 1430, h: 20, a: 120, d: 900, y: 300, f: 36 },
+  {
+    id: 'ascensor',
+    cat: V,
+    name: 'Ascensor Concepción',
+    x: -3266,
+    z: 1416,
+    h: 4,
+    a: 203,
+    d: 92,
+    y: 98,
+    f: 44,
+    near: 20,
+  },
+  { id: 'puerto', cat: V, name: 'El puerto', x: -3560, z: 900, h: 0, a: 130, d: 1300, y: 420, f: 38 },
   {
     id: 'artilleria',
+    cat: V,
     name: 'Desde el Cerro Artillería',
     x: -3062,
     z: 545,
@@ -17,10 +33,15 @@ export const PLACES = [
     f: 42,
     near: 10,
   },
-  { id: 'plan', name: 'El plan y el anfiteatro de cerros', x: -2100, z: 2100, h: 0, a: 175, d: 2600, y: 900, f: 42 },
-  { id: 'vina', name: 'Viña del Mar', x: 2850, z: -900, h: 0, a: 265, d: 2300, y: 700, f: 38 },
-  { id: 'costa', name: 'La costa de Viña', x: 3012, z: -1627, h: 30, a: 313, d: 700, y: 180, f: 42 },
-  { id: 'renaca', name: 'Reñaca', x: 4100, z: -6500, h: 0, a: 260, d: 1900, y: 600, f: 38 },
+  { id: 'sotomayor', cat: V, name: 'Plaza Sotomayor', x: -3535, z: 1150, h: 8, a: 119, d: 330, y: 185, f: 36 },
+  { id: 'plan', cat: V, name: 'El plan y el Congreso', x: -1330, z: 2170, h: 20, a: 345, d: 700, y: 330, f: 40 },
+  { id: 'playaancha', cat: V, name: 'Playa Ancha', x: -4570, z: -600, h: 0, a: 300, d: 1300, y: 420, f: 40 },
+  { id: 'vina', cat: N, name: 'Viña del Mar', x: 2850, z: -900, h: 0, a: 265, d: 2300, y: 700, f: 38 },
+  { id: 'costa', cat: N, name: 'La costa de Viña', x: 3012, z: -1627, h: 30, a: 313, d: 700, y: 180, f: 42 },
+  { id: 'wulff', cat: N, name: 'Castillo Wulff', x: 2422, z: -1160, h: 8, a: 300, d: 130, y: 38, f: 40, near: 40 },
+  { id: 'quinta', cat: N, name: 'Quinta Vergara', x: 3630, z: -40, h: 14, a: 285, d: 330, y: 225, f: 40 },
+  { id: 'renaca', cat: N, name: 'Reñaca', x: 4250, z: -6950, h: 20, a: 252, d: 1050, y: 360, f: 38 },
+  { id: 'concon', cat: N, name: 'Dunas de Concón', x: 3700, z: -9750, h: 0, a: 235, d: 1500, y: 480, f: 40 },
 ];
 const mark = (name, x, z, ele, rank = 1, far = 260000) => ({ name, x, z, ele, rank, far, kind: 'mark' });
 const spot = (name, x, z, rank = 3, far = 7000) => ({ name, x, z, rank, far, kind: 'spot' });
@@ -34,4 +55,19 @@ export const MARKS = [
   spot('Reñaca', 4191, -6664, 2, 12000),
   spot('Viña del Mar', 3500, -500, 1, 16000),
   spot('Valparaíso', -2700, 1900, 1, 16000),
+  mark('La Campana', 43144, -8916, 1880, 1),
+  spot('Concón', 6100, -11300, 1, 16000),
+  spot('Dunas de Concón', 3650, -9800, 2, 9000),
+  spot('Quilpué', 13200, 900, 1, 16000),
+  spot('Placilla', 1500, 9400, 2, 12000),
+  spot('Achupallas', 7435, -2468, 3),
+  spot('Gómez Carreño', 6312, -4260, 3),
+  spot('Miraflores Alto', 6656, -962, 3),
+  spot('Forestal', 4532, 937, 3),
+  spot('El Salto', 7383, 1796, 3),
+  spot('Jardín Botánico', 8100, 1250, 3),
+  spot('Rodelillo', 1450, 3136, 3),
+  spot('Cerro Barón', -866, 1321, 3),
+  spot('Cerro Castillo', 2477, -783, 3, 5000),
+  spot('Laguna Verde', -7600, 8700, 2, 12000),
 ];

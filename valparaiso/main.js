@@ -4,7 +4,7 @@ import { explorer } from '../portada/lugares.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path } from './path.mjs';
-import { PLACES, MARKS } from './places.mjs';
+import { PLACES, CATS, MARKS } from './places.mjs';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
@@ -41,15 +41,15 @@ let now = at(PLACES[0]),
   trip = null,
   t0 = performance.now(),
   dirty = true;
-// The bay is for wide views: from nearer than this the houses look like repeated boxes. Two places of the menu (near) go closer; the distance grows back as somebody moves away from them
+// The bay is for wide views: from nearer than this the houses look like repeated boxes. A few places of the menu (near) go closer; the distance grows back as somebody moves away from them
 const GAP = 150;
 let gap = GAP,
   close = null;
 const NEAREST = 90,
   lim = o => {
-    o.x = clamp(o.x, -9000, 7000);
-    o.z = clamp(o.z, -7500, 7000);
-    o.d = clamp(o.d, NEAREST, 16000);
+    o.x = clamp(o.x, -9300, 13800);
+    o.z = clamp(o.z, -12500, 9900);
+    o.d = clamp(o.d, NEAREST, 20000);
     if (close) gap = Math.min(GAP, close.near + Math.hypot(o.x - close.x, o.z - close.z) * 0.6);
     const [ex, , ez] = eye(o),
       g = s.ground(o.x, o.z);
@@ -78,7 +78,7 @@ const free = () => {
   }
   mark();
 };
-const mark = explorer(PLACES, p => go(p));
+const mark = explorer(PLACES, p => go(p), CATS);
 const go = p => {
   free();
   gap = GAP;

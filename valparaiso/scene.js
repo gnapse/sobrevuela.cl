@@ -13,6 +13,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       'terrain' + sfx + '.bin',
       'buildings.bin',
       'trees.bin',
+      'rocks.bin',
       'coast.avif',
       ...['bay', 'val', 'vin', 'far', 'bay-r', 'val-r', 'vin-r'].map(n => n + sfx + '.avif'),
     ],
@@ -187,6 +188,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const terrain = get('terrain' + sfx + '.bin').then(unpack),
     plan = get('buildings.bin').then(unpack),
     wood = get('trees.bin').then(unpack),
+    stones = get('rocks.bin').then(unpack),
     maps = Promise.all([
       ...['bay', 'val', 'vin', 'far'].map(k => tex(k + sfx, true)),
       ...['bay-r', 'val-r', 'vin-r'].map(k => tex(k + sfx, false, T.RGFormat)),
@@ -238,15 +240,16 @@ rw=rw*14.-6.;
 float n1=nz(vW.xz/67.)-.5,nf=1.-smoothstep(800.,5000.,dc),nr=1.-smoothstep(200.,1500.,dc);
 gc*=1.+n1*.16*nf+((nz(vW.xz/13.7+.7)-.5)*.42+(texture2D(uN,vW.zx/60.).a-.5)*.14)*nr;
 // Bare earth and weeds between the houses
-gc=mix(gc,mix(vec3(.17,.125,.085),vec3(.062,.078,.030),smoothstep(.42,.60,nz(vW.xz/31.+.2))),.35*nr*smoothstep(1.,4.,rw.y));
+gc=mix(gc,mix(vec3(.17,.125,.085),vec3(.062,.078,.030),smoothstep(.34,.70,nz(vW.xz/31.+.2)*.6+nz(vW.zx/9.)*.4)),.35*nr*smoothstep(1.,4.,rw.y));
+float cd=(texture2D(uCoast,bu).r*255.-128.);
 // Slopes too steep to build on: earth, stone walls and bushes
-float stp=smoothstep(.09,.26,sl)*nf;gc=mix(gc,mix(vec3(.120,.092,.066),vec3(.040,.056,.021),smoothstep(.40,.58,nz(vW.xz/47.+vW.y/90.)*.6+nz(vW.zx/14.)*.4)),stp*.8);
+float stp=smoothstep(.09,.26,sl)*nf*mix(.35,1.,smoothstep(18.,45.,cd));gc=mix(gc,mix(vec3(.120,.092,.066),vec3(.040,.056,.021),smoothstep(.34,.66,nz(vW.xz/47.+vW.y/90.)*.45+nz(vW.zx/14.)*.35+nz(vW.xz/4.3)*.2)),stp*.8);
 float px=max(length(dFdx(vW.xz)),length(dFdy(vW.xz)));vec2 sw=max(vec2(.3),min(fwidth(rw)*.8,vec2(5.))+px*.12);vec2 on=clamp(.5-rw/sw,0.,1.);
 float wear=.86+.28*nz(vW.xz/23.)+.10*(texture2D(uN,vW.xz/41.).a-.5)*nr;
 gc=mix(gc,vec3(.25,.235,.21)*wear*(1.-.35*stp),on.y*.9);
 gc=mix(gc,mix(vec3(.165,.160,.152),vec3(.078,.077,.080),smoothstep(-2.6,-4.2,rw.x))*wear,on.x);
 // Wet sand and rock at the shore
-float cd=(texture2D(uCoast,bu).r*255.-128.);float port=step(vW.x,-900.)*step(-420.,vW.z);gc*=mix(mix(.62,.85,port),1.,smoothstep(1.,9.,cd+n1*6.));
+float port=step(vW.x,-900.)*step(-420.,vW.z);gc*=mix(mix(.62,.85,port),1.,smoothstep(1.,9.,cd+n1*6.));
 #endif
 diffuseColor.rgb=gc;`;
   const GN = `
@@ -433,7 +436,7 @@ wN=normalize(vec3(-a.x,1.,-a.y));
 float open=smoothstep(-1500.,-900.,vW.x)*step(-3000.,vW.z)+smoothstep(-700.,-1500.,vW.z)*step(vW.x,-3300.);open=clamp(open,0.,1.);
 float ph=cd*.16+uT*.55+nz(vW.xz/83.)*7.,line=pow(.5+.5*sin(ph),5.)*smoothstep(46.,8.,cd);
 foam=clamp(smoothstep(9.,1.,cd+(nz(vW.xz/23.+uT*.01)-.5)*9.)+line*smoothstep(.40,.62,nz(vW.xz/37.+uT*.006)),0.,1.)*open*smoothstep(.30,.62,nz(vW.xz/11.-uT*.012)*.6+nz(vW.xz/5.3)*.4+.12);
-diffuseColor.rgb=mix(w,vec3(.72,.76,.76),foam*.9);`,
+diffuseColor.rgb=mix(w,vec3(.72,.76,.76),foam*.78);`,
         nor: 'normal=normalize((viewMatrix*vec4(normalize(mix(wN,vec3(0.,1.,0.),.6)),0.)).xyz);',
         em: `{vec3 V=normalize(cameraPosition-vW);float F=.02+.98*pow(1.-max(dot(wN,V),.03),5.);F*=mix(1.,.55,smoothstep(500.,9000.,dc));vec3 r=reflect(-V,wN);r.y=abs(r.y)+.02;r=normalize(r);
 float g=pow(max(dot(r,uSun),0.),90.)*.9+pow(max(dot(r,uSun),0.),900.)*5.*k1;outgoingLight=mix(outgoingLight,skyc(r)*vec3(.62,.70,.78),clamp(F,0.,.62)*(1.-foam))+vec3(1.3,1.15,.9)*g*.55*(1.-foam);}`,
@@ -447,7 +450,7 @@ float g=pow(max(dot(r,uSun),0.),90.)*.9+pow(max(dot(r,uSun),0.),900.)*5.*k1;outg
     S.add(o);
     return o;
   })();
-  // --- Houses and towers. a: 0 metal roof, 40 flat roof of a tower, 90 plain wall, 150 house, 220 tower
+  // --- Houses and towers. a: 0 metal roof, 40 flat roof of a tower, 90 plain wall, 150 house, 200 stone, 220 tower
   const facade = patch(new T.MeshLambertMaterial(), {
     v: 'attribute vec2 fuv;attribute vec4 bc;varying vec2 vF;varying vec4 vB;varying vec3 vN2;',
     vm: 'vF=fuv*.02-vec2(0.,100.);vB=bc;vN2=normal;',
@@ -479,6 +482,12 @@ else{
   float un=smoothstep(.03,-.03,v);vec3 st2=vec3(.215,.190,.160)*(.65+.7*texture2D(uN,vF/6.).r);
   if(i2>.66){float po=smoothstep(.09,.05,abs(fract(vF.x/2.3)-.5));st2=mix(vec3(.028,.024,.020),vec3(.13,.095,.065),max(po,smoothstep(-.35,-.2,v))*fl+.25*(1.-fl));}
   cc=mix(cc,st2,un);win*=1.-un;cc*=mix(.62,1.,smoothstep(-1.,3.5,v));
+ }else if(K<210.){
+  // Stone and plaster: tall windows with a frame, and a cornice on every floor
+  q=vec2(vF.x/2.9,v/3.6);fw=fwidth(q);vec2 fr=fract(q);float r=h1(floor(q)+id*31.),fade=1.-smoothstep(.35,.9,max(fw.x,fw.y));
+  float w=bx(fr,vec2(.29,.20),vec2(.71,.78),fw*.7+.004),o=bx(fr,vec2(.22,.15),vec2(.78,.86),fw*.7+.004),co=smoothstep(.10,.05,abs(fr.y-.97));
+  vec3 c2=cc*mix(1.,1.16,max(co,o));c2=mix(c2,mix(vec3(.035,.040,.048),vec3(.15,.14,.12),step(.75,r)*.7),w);
+  cc=mix(cc*.80,c2,fade);win=w*fade;cc*=mix(.72,1.,smoothstep(-1.,5.,v))*(.92+.16*n1);
  }else{
   // Towers: bands of balconies, a grid of windows, or both by turns
   float bay=mix(2.9,3.8,i2);q=vec2(vF.x/bay,v/2.75);fw=fwidth(q);vec2 fr=fract(q),c=floor(q);float r=h1(c+id*31.),fy=1.-smoothstep(.35,.9,fw.y),fx=1.-smoothstep(.35,.9,fw.x);
@@ -633,15 +642,67 @@ diffuseColor.rgb=cc;`,
       groves.push(o);
     }
   };
+  // --- Rocks of the shore: half under the water
+  const reefs = [];
+  const rocks = async () => {
+    const { head, r } = await stones,
+      n = head.tiles.reduce((a, t) => a + t[0], 0),
+      tx = r.diff(n, 2),
+      tz = r.diff(n, 2),
+      ts = r.raw(n, 1),
+      g = new T.IcosahedronGeometry(1, 1),
+      p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)],
+        k = 0.72 + 0.5 * Math.abs(Math.sin(x * 5.3 + y * 2.1 + 1) * Math.cos(z * 4.7 - y * 3.9));
+      p.setXYZ(i, x * k, y * k, z * k);
+    }
+    g.computeVertexNormals();
+    const m = patch(new T.MeshLambertMaterial(), {
+        // Wet and dark by the water, with white from the birds on top
+        col: 'float rn=texture2D(uN,vW.xz/5.+vW.y/4.).r;diffuseColor.rgb*=(.55+.9*rn)*mix(.45,1.,smoothstep(.2,2.2,vW.y+rn));',
+        nor: 'normal=normalize(normal+(viewMatrix*vec4((texture2D(uN,vW.xz/3.1+vW.y/2.3).gbr-.5)*1.6,0.)).xyz);',
+      }),
+      M = new T.Matrix4(),
+      Q = new T.Quaternion(),
+      E = new T.Euler(),
+      C = new T.Color(),
+      v = new T.Vector3(),
+      w = new T.Vector3();
+    let e = 0;
+    for (const [k, ox, oz] of head.tiles) {
+      const o = new T.InstancedMesh(g, m, k),
+        b = new T.Box3();
+      for (let i = e; i < e + k; i++) {
+        const x = ox + tx[i] / 4,
+          z = oz + tz[i] / 4,
+          s = ts[i] / 20,
+          a = Math.sin(i * 91.7) * 0.5 + 0.5;
+        v.set(x, Math.max(height(x, z), -s * 0.22 - 0.1 + a * 0.3), z);
+        b.expandByPoint(v);
+        M.compose(v, Q.setFromEuler(E.set(a * 0.5, i, a * 0.4)), w.set(s * (0.9 + a * 0.7), s * (0.5 + a * 0.35), s));
+        o.setMatrixAt(i - e, M);
+        o.setColorAt(i - e, C.setRGB(0.15 + 0.07 * a, 0.125 + 0.055 * a, 0.095 + 0.04 * a));
+      }
+      e += k;
+      o.boundingSphere = b.getBoundingSphere(new T.Sphere());
+      o.boundingSphere.radius += 9;
+      o.castShadow = o.receiveShadow = true;
+      S.add(o);
+      reefs.push(o);
+    }
+  };
   const near = (p, fov) => {
-    const far = (lite ? 1700 : 4200) * (30 / fov);
+    for (const o of reefs)
+      o.visible = o.boundingSphere.center.distanceTo(cam.position) - o.boundingSphere.radius < 6000 * (30 / fov);
+    const far = (lite ? 1700 : 3400) * (30 / fov);
     for (const o of groves) {
       const d = (o.boundingSphere.center.distanceTo(cam.position) - o.boundingSphere.radius) / (30 / fov);
       o.visible = d * (30 / fov) < far;
       o.geometry = o.balls[+(d < (lite ? 150 : 350))];
     }
   };
-  await Promise.all([buildings(), trees()]);
+  await Promise.all([buildings(), trees(), rocks()]);
   pieces({ T, S, patch, height, lite, data: await (await fetch(D + 'pieces.json')).json() });
   const setSun = (a, e) => {
     aim(a, e);

@@ -1,8 +1,10 @@
 """Trees: those of OpenStreetMap, and others where the images show dense green outside houses and streets. Those are not real trees one by one. Writes data/web/trees.bin."""
 
-import numpy as np
+import numpy as np, shapely
+from rasterio.features import rasterize
 from scipy import ndimage as nd
-from terrain import read, tab, sea
+from terrain import read, tab, sea, tr
+from tracks import PADS, outline
 from ground import masks
 from grid import *
 import pack
@@ -16,6 +18,8 @@ if __name__ == '__main__':
     L = np.load(WORK / 'c_bay.npy')[:3].mean(0) / 1e4
     D = np.load(WORK / 'roads.npy')[0] / 255 * 14 - 6
     free = ~nd.binary_dilation(masks(), iterations=1) & (D > 1) & ~sea(BAY, 2)
+    for n in PADS.values():  # not on the pitches
+        free &= ~rasterize([(shapely.Polygon(outline(n).exterior), 1)], out_shape=free.shape, transform=tr(BAY, 2)).astype(bool)
     # dark and green: trees and bushes, not lawn
     p = np.clip((N - 0.42) / 0.25, 0, 1) * np.clip((0.092 - L) / 0.035, 0, 1) * free
     # bushes on the steepest sides, where no house stands
@@ -31,10 +35,13 @@ if __name__ == '__main__':
     i, j = np.mgrid[0:h, 0:w].reshape(2, -1)
     y, x = (i + rg.random(len(i))) * 5, (j + rg.random(len(j))) * 5
     q = p[y.astype(int), x.astype(int)]
-    k = rg.random(len(q)) < q * 0.75
+    # woods far from the houses: fewer and wider crowns
+    away = nd.distance_transform_edt(~masks()[2::5, 2::5])[:h, :w].ravel() * 10 > 250
+    k = rg.random(len(q)) < q * np.where(away, 0.24, 0.75)
     X, Y = BAY[0] + x[k] * 2, BAY[3] - y[k] * 2
     s = 4 + 7 * q[k] * rg.uniform(0.6, 1.25, k.sum())
     s = np.where(small[y.astype(int), x.astype(int)][k], rg.uniform(2.2, 4.5, k.sum()), s)
+    s *= np.where(away[k], 1.55, 1)
     r, g = read(f"select class,ST_AsWKB(geom) from {tab('land')} where class='tree'")
     P = np.array([[a.x, a.y] for a in g if a.geom_type == 'Point'])
     P = P[(P[:, 0] > BAY[0]) & (P[:, 0] < BAY[2]) & (P[:, 1] > BAY[1]) & (P[:, 1] < BAY[3])]

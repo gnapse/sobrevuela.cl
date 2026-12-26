@@ -66,7 +66,7 @@ def masks():
     _, G = read(f"select ST_AsWKB(geom) from {tab('b')}")
     G = shapely.buffer(shapely.make_valid(G), 1.6)
     return rasterize(
-        [(g, 1) for g in G if not g.is_empty], out_shape=(7440, 8400), transform=tr(BAY, R), dtype='u1'
+        [(g, 1) for g in G if not g.is_empty], out_shape=grid(BAY, R)[1], transform=tr(BAY, R), dtype='u1'
     ).astype(bool)
 
 
@@ -75,6 +75,7 @@ def bare():
 
     A = np.load(WORK / 'c_bay.npy').astype('f4') / 10000
     B, W = masks(), sea(BAY, R)
+    H, W_ = A.shape[1:]
     lum = A[:3].mean(0)
     ndvi = (A[3] - A[0]) / (A[3] + A[0])
     hard = (lum > 0.24) & (ndvi < 0.25)  # roofs without an outline
@@ -87,11 +88,11 @@ def bare():
         # what is near counts more
         for s, q in ((3, 1.0), (8, 0.05), (24, 0.002), (80, 1e-5)):
             d = max(1, s // 4)
-            aa, kk = (down(v[: 7440 // d * d, : 8400 // d * d], d) if d > 1 else v for v in (a, ok.astype('f4')))
+            aa, kk = (down(v[: H // d * d, : W_ // d * d], d) if d > 1 else v for v in (a, ok.astype('f4')))
             aa, kk = nd.gaussian_filter(aa, s / d), nd.gaussian_filter(kk, s / d)
-            z = [7440 / aa.shape[0], 8400 / aa.shape[1]]
+            z = [H / aa.shape[0], W_ / aa.shape[1]]
             if d > 1:
-                aa, kk = (nd.zoom(v, z, order=1)[:7440, :8400] for v in (aa, kk))
+                aa, kk = (nd.zoom(v, z, order=1)[:H, :W_] for v in (aa, kk))
             f += q * aa
             w += q * kk
         f /= w + 1e-9

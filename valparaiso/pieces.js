@@ -1,4 +1,4 @@
-// Pieces modelled by hand: the funiculars, the port, the piers and three towers. Metres; boxes and beams with one colour each
+// Pieces modelled by hand: the funiculars, the port, the piers, the stadiums and some towers. Metres; boxes and beams with one colour each
 export const pieces = ({ T, S, patch, height, data, lite }) => {
   const P = [],
     N = [],
@@ -82,6 +82,9 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
     'Ascensor Concepción': [0xe9e4da, 0xa93a35, 0xd9a93c],
     'Ascensor el Peral': [0xe4d9bd, 0xa23c30, 0xc9803a],
     'Ascensor Reina Victoria': [0xd8a83e, 0x8f2f28, 0xb7483a],
+    'Ascensor Artillería': [0xdfae2a, 0xd9a523, 0x9aa3ae],
+    'Ascensor Barón': [0xe6ded0, 0x9c3f34, 0xc9a35c],
+    'Ascensor Espíritu Santo': [0xe9e4da, 0x2f6b8f, 0xc26a45],
   };
   for (const f of data.funiculars) {
     const { a, b } = f,
@@ -256,27 +259,364 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
     beam([x, y + 12, z], [x - 3, y + 17, z - 2], 0.3, 0xb9582c);
     beam([x - 3, y + 17, z - 2], [x + 13, y + 22, z + 7], 0.12, 0x3a3a3a);
   }
-  // --- Reloj Turri and the Lutheran church: only their towers
-  const tower = (x, z, y, w, h, dir, wall, dome, spire) => {
-    box(x, y, z, w, h, w, dir, wall);
-    box(x, y + h, z, w * 1.15, 0.6, w * 1.15, dir, wall);
+  // --- Buildings with a shape of their own. Seen in photos; their walls with windows are in heroes.py
+  // Round tower or cone: radius r0 below, r1 above
+  const cyl = (x, z, y0, y1, r0, r1, col, n = 14) => {
+    const p = (i, r, y) => {
+      const a = (-i / n) * 2 * Math.PI;
+      return [x + Math.cos(a) * r, y, z + Math.sin(a) * r];
+    };
+    for (let i = 0; i < n; i++) {
+      quad(p(i, r0, y0), p(i + 1, r0, y0), p(i + 1, r1, y1), p(i, r1, y1), col);
+      if (r1 > 0.05) tri([x, y1, z], p(i, r1, y1), p(i + 1, r1, y1), col);
+    }
+  };
+  const dome = (x, z, y, r, h, col, n = 12) => {
     for (let i = 0; i < 4; i++) {
-      const a = dir + (i * Math.PI) / 2;
+      const a = (i * Math.PI) / 8,
+        b = ((i + 1) * Math.PI) / 8;
+      cyl(x, z, y + Math.sin(a) * h, y + Math.sin(b) * h, Math.cos(a) * r, Math.cos(b) * r, col, n);
+    }
+  };
+  // Battlements around a round tower
+  const crown = (x, z, y, r, col, n = 12) => {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 2 * Math.PI;
+      box(x + Math.cos(a) * r, y, z + Math.sin(a) * r, 0.5, 0.9, r * 0.32, a, col);
+    }
+  };
+  const B = data.boxes,
+    // From along and across a box to x and z
+    on = ([x, z, , , dir], u, v) => [
+      x + Math.cos(dir) * u - Math.sin(dir) * v,
+      z + Math.sin(dir) * u + Math.cos(dir) * v,
+    ];
+  // Armada: grey mansard roofs, higher in the middle and at the two ends
+  {
+    const b = B.armada,
+      y = b[5] + 17.4,
+      SLATE = 0x6f7780,
+      TRIM = 0xe9ebec;
+    for (const [u, w, h, e] of [
+      [0, 17, 8.5, 3.2],
+      [-29, 13, 5.6, 0],
+      [29, 13, 5.6, 0],
+      [-14.8, 14, 3.6, 0],
+      [14.8, 14, 3.6, 0],
+    ]) {
+      const [x, z] = on(b, u, 0),
+        d = Math.abs(u) > 20 ? 30 : 24;
+      if (e) box(x, y - 1, z, w, e + 1, d, b[4], 0xb4c1d0);
+      box(x, y + e, z, w + 0.8, 0.5, d + 0.8, b[4], TRIM);
+      box(x, y + e + 0.5, z, w, h - e, d, b[4], SLATE, 0.72);
+    }
+    const [x, z] = on(b, 0, 0);
+    beam([x, y + 8, z], [x, y + 18, z], 0.12, TRIM);
+  }
+  // The glass box over the old front
+  {
+    const b = B.glass,
+      y = b[5] + 15;
+    box(b[0], y, b[1], b[2] - 3, 15, b[3] - 3, b[4], 0x38454e);
+    for (let i = 1; i < 5; i++) box(b[0], y + i * 3 - 0.1, b[1], b[2] - 2.8, 0.2, b[3] - 2.8, b[4], 0x6d7a83);
+  }
+  // Monument to the heroes of Iquique
+  {
+    const x = -3457,
+      z = 1102,
+      y = height(x, z);
+    cyl(x, z, y - 1, y + 0.5, 15, 15, 0x5b6f3c, 24);
+    cyl(x, z, y, y + 1.6, 9, 9, 0xd8d4c8, 8);
+    cyl(x, z, y + 1.6, y + 2.8, 6.4, 6.4, 0xe4e0d6, 8);
+    box(x, y + 2.8, z, 5, 6, 5, 0.55, 0xe4e0d6, 0.9);
+    box(x, y + 8.8, z, 3.2, 7, 3.2, 0.55, 0xe4e0d6, 0.82);
+    for (let i = 0; i < 4; i++)
       box(
-        x + Math.cos(a) * w * 0.5,
-        y + h - 3.4,
-        z + Math.sin(a) * w * 0.5,
-        0.2,
-        2.2,
-        2.2,
-        a,
-        spire ? 0x2d3238 : 0xf2efe6,
+        x + Math.cos(0.55 + (i * Math.PI) / 2) * 4.4,
+        y + 2.8,
+        z + Math.sin(0.55 + (i * Math.PI) / 2) * 4.4,
+        1.6,
+        3.2,
+        1.6,
+        0.55,
+        0x4b4f49,
+        0.6,
+      );
+    cyl(x, z, y + 15.8, y + 19.4, 0.8, 0.35, 0x3f4541, 8);
+  }
+  // Turri clock: a square tower on the tip of a narrow building, with a dome and a lantern
+  {
+    const [x, z] = [-3266, 1352],
+      y = height(x, z),
+      a = 0.49,
+      W = 0xceb892;
+    box(x, y - 1, z, 7, 26, 7, a, W);
+    box(x, y + 25, z, 8, 0.7, 8, a, 0xe0d2b4);
+    box(x, y + 25.7, z, 6, 6.2, 6, a, W);
+    box(x, y + 31.9, z, 6.8, 0.6, 6.8, a, 0xe0d2b4);
+    for (let i = 0; i < 4; i++) {
+      const e = a + (i * Math.PI) / 2,
+        X = x + Math.cos(e) * 3.05,
+        Z = z + Math.sin(e) * 3.05;
+      box(X, y + 27, Z, 0.25, 3.6, 3.6, e, 0xf4f1e6);
+      beam(
+        [X + Math.cos(e) * 0.2, y + 28.8, Z + Math.sin(e) * 0.2],
+        [X + Math.cos(e) * 0.2, y + 30.2, Z + Math.sin(e) * 0.2],
+        0.09,
+        0x22262a,
+      );
+      beam(
+        [X + Math.cos(e) * 0.2, y + 28.8, Z + Math.sin(e) * 0.2],
+        [X + Math.cos(e) * 0.2 - Math.sin(e), y + 28.8, Z + Math.sin(e) * 0.2 + Math.cos(e)],
+        0.09,
+        0x22262a,
       );
     }
-    box(x, y + h + 0.6, z, w * 0.95, spire || 3, w * 0.95, dir, dome, spire ? 0.02 : 0.35);
+    dome(x, z, y + 32.5, 3.1, 3.4, 0x7c8583);
+    cyl(x, z, y + 35.6, y + 38, 1.1, 1.1, 0xd9ccb0, 8);
+    dome(x, z, y + 38, 1.4, 2.2, 0x7c8583, 8);
+  }
+  // Lutheran church: grey boards, green roof, the tower in the middle of its front
+  {
+    const a = -0.15,
+      x = -3243,
+      z = 1577,
+      y = height(-3239, 1586),
+      WALL = 0x8b9294,
+      TRIM = 0xe3e0cf,
+      p = (u, v) => [x + Math.cos(a) * u - Math.sin(a) * v, z + Math.sin(a) * u + Math.cos(a) * v];
+    box(x, y - 2, z, 23, 13, 15, a, WALL);
+    box(x, y + 11, z, 23.6, 0.5, 15.6, a, TRIM);
+    const [e, f] = [p(-6, 0), p(6, 0)];
+    for (const q of [e, f]) box(q[0], y + 11.5, q[1], 12, 6, 15.4, a, 0x5f9a70, 0.35);
+    box(x, y + 11.5, z, 12, 5.8, 6, a, 0x5f9a70, 0.8);
+    for (const u of [-10, -7, 5.4, 8.2, 11]) {
+      const q = p(u, 7.6);
+      box(q[0], y + 3.5, q[1], 1.6, 5.6, 0.25, a, 0x4a2f28);
+    }
+    const [X, Z] = p(-1, 8.5);
+    box(X, y - 2, Z, 5.6, 22, 5.6, a, WALL);
+    for (const i of [-1, 1])
+      for (const j of [-1, 1])
+        box(
+          X + 2.7 * (Math.cos(a) * i - Math.sin(a) * j),
+          y - 2,
+          Z + 2.7 * (Math.sin(a) * i + Math.cos(a) * j),
+          0.8,
+          22.4,
+          0.8,
+          a,
+          TRIM,
+        );
+    box(X, y + 14, Z, 5.9, 0.5, 5.9, a, TRIM);
+    box(X, y + 20, Z, 6.6, 0.7, 6.6, a, TRIM);
+    for (let i = 0; i < 4; i++) {
+      const c = a + (i * Math.PI) / 2;
+      box(X + Math.cos(c) * 2.85, y + 15, Z + Math.sin(c) * 2.85, 0.2, 3.6, 3.6, c, 0x3a4044);
+      box(X + Math.cos(c) * 2.9, y + 11.2, Z + Math.sin(c) * 2.9, 0.2, 1.9, 1.9, c, 0x22282c);
+      cyl(X + Math.cos(c + 0.785) * 3.8, Z + Math.sin(c + 0.785) * 3.8, y + 20.7, y + 25, 0.6, 0.05, 0x46524f, 6);
+    }
+    cyl(X, Z, y + 20.7, y + 36, 3.2, 0.08, 0x46524f, 8);
+    beam([X, y + 35.5, Z], [X, y + 39, Z], 0.08, 0x30363a);
+  }
+  // Palacio Baburizza: green roofs over white walls, and a turret with a cone
+  {
+    const y = height(-3510, 1326) + 19.4,
+      a = -0.77,
+      R = 0x7f927d,
+      p = (u, v) => [-3512 + Math.cos(a) * u - Math.sin(a) * v, 1328 + Math.sin(a) * u + Math.cos(a) * v];
+    box(-3512, y, 1328, 21.8, 0.5, 17.8, a, 0x5b6b5b);
+    box(-3512, y + 0.5, 1328, 21.6, 4.6, 17.6, a, R, 0.5);
+    for (const [u, v] of [
+      [-6, 4],
+      [6, -4],
+    ]) {
+      const [X, Z] = p(u, v);
+      box(X, y - 1, Z, 8, 2.4, 11, a, 0xeae6d8);
+      box(X, y + 1.4, Z, 8.8, 5.6, 11.8, a, R, 0.16);
+    }
+    const [X, Z] = p(9.4, 7.4);
+    cyl(X, Z, y - 13, y + 4.5, 2.2, 2.2, 0xeae6d8, 10);
+    cyl(X, Z, y + 4.5, y + 5, 2.8, 2.8, 0x5b6b5b, 10);
+    cyl(X, Z, y + 5, y + 14, 2.6, 0.05, R, 10);
+  }
+  // Castillo Wulff, on its rock over the sea
+  {
+    const y = 6.5,
+      ST = 0x9a8a72,
+      WH = 0xe9e4d6,
+      ROCK = 0x6e6455;
+    box(2420, -4, -1161, 26, y + 4.2, 23, 1, ROCK, 0.86);
+    cyl(2429, -1183, -4, y - 0.4, 9, 6.4, ROCK, 9);
+    box(2420, y, -1161, 20, 9.6, 16, 1, WH);
+    box(2420, y + 9.6, -1161, 20.6, 0.6, 16.6, 1, 0xf2eee4);
+    for (let i = 0; i < 9; i++)
+      for (const v of [-8, 8]) {
+        const c = Math.cos(1),
+          s = Math.sin(1),
+          u = -9.6 + i * 2.4;
+        box(2420 + c * u - s * v, y + 10.2, -1161 + s * u + c * v, 1.2, 0.9, 0.6, 1, 0xf2eee4);
+      }
+    // rows of dark windows
+    for (const h of [1.6, 5.8])
+      for (let i = 0; i < 6; i++)
+        for (const v of [-8.05, 8.05]) {
+          const c = Math.cos(1),
+            s = Math.sin(1),
+            u = -7.8 + i * 3.1;
+          box(2420 + c * u - s * v, y + h, -1161 + s * u + c * v, 1.5, 2.3, 0.2, 1, 0x2a2f33);
+        }
+    cyl(2421, -1174, 0, y + 14.5, 2.7, 2.6, ST);
+    cyl(2421, -1174, y + 14.5, y + 15.2, 3.1, 3.1, 0xe9e4d6);
+    cyl(2421, -1174, y + 15.2, y + 23, 3, 0.05, 0x5f8a72);
+    box(2425, y - 1.5, -1177.5, 8, 5, 3.4, 1, ST);
+    cyl(2429, -1183, 0, y + 11.2, 5.2, 5, ST, 18);
+    cyl(2429, -1183, y + 11.2, y + 12, 5.5, 5.5, WH, 18);
+    crown(2429, -1183, y + 12, 5.1, WH, 14);
+    cyl(2424.4, -1180.4, y + 4, y + 16, 1.5, 1.5, ST, 10);
+    cyl(2424.4, -1180.4, y + 16, y + 16.6, 1.9, 1.9, WH, 10);
+    crown(2424.4, -1180.4, y + 16.6, 1.6, WH, 8);
+    beam([2424.4, y + 17, -1180.4], [2424.4, y + 23, -1180.4], 0.07, 0xd8d8d8);
+    box(2431, y, -1149, 9, 5, 8, 1, WH);
+    box(2431, y + 5, -1149, 10, 3.4, 9, 1, 0xa23f35, 0.2);
+  }
+  // --- Stadiums: rows of seats between the two lines of the outline
+  const stadium = (s, { low, high, col, wall, roof, roofY, track, dir, mast }) => {
+    const n = s.r.length,
+      at = (i, k, y) => {
+        const a = ((((i % n) + n) % n) / n) * 2 * Math.PI,
+          r = s.r[((i % n) + n) % n],
+          q = r[0] + (r[1] - r[0]) * k;
+        return [s.x + Math.cos(a) * q, y, s.z + Math.sin(a) * q];
+      };
+    for (let i = 0; i < n; i++) {
+      // a counts from east to south, so that i + 1 is clockwise from above
+      const j = i + 1,
+        K = 5;
+      for (let e = 0; e < K; e++) {
+        const y0 = s.y + low + ((high - low) * e) / K,
+          y1 = s.y + low + ((high - low) * (e + 1)) / K,
+          c = i % 6 ? col[Math.min(col.length - 1, Math.floor((e / K) * col.length))] : wall;
+        quad(at(i, e / K, y0), at(j, e / K, y0), at(j, (e + 1) / K, y1), at(i, (e + 1) / K, y1), c);
+      }
+      quad(at(i, 0, s.y - 1), at(j, 0, s.y - 1), at(j, 0, s.y + low), at(i, 0, s.y + low), wall);
+      quad(at(j, 1, s.y - 9), at(i, 1, s.y - 9), at(i, 1, s.y + high + 1), at(j, 1, s.y + high + 1), wall);
+      quad(
+        at(i, 0.985, s.y + high - 0.5),
+        at(j, 0.985, s.y + high - 0.5),
+        at(j, 0.985, s.y + high + 1),
+        at(i, 0.985, s.y + high + 1),
+        wall,
+      );
+      quad(
+        at(j, 0.985, s.y + high + 1),
+        at(i, 0.985, s.y + high + 1),
+        at(i, 1, s.y + high + 1),
+        at(j, 1, s.y + high + 1),
+        0xd8d4ca,
+      );
+      tri([s.x, s.y + 0.15, s.z], at(j, 0, s.y + 0.15), at(i, 0, s.y + 0.15), track);
+    }
+    // The pitch: 105 by 68 m, mown in bands
+    const c = Math.cos(dir),
+      q = Math.sin(dir);
+    for (let i = 0; i < 12; i++) {
+      const u = -52.5 + 8.75 * (i + 0.5);
+      box(s.x + c * u, s.y, s.z + q * u, 8.75, 0.3, 68, dir, i % 2 ? 0x4d7a3a : 0x44702f);
+    }
+    for (const [u, v, w, d] of [
+      [0, -34, 105, 0.35],
+      [0, 34, 105, 0.35],
+      [-52.5, 0, 0.35, 68],
+      [52.5, 0, 0.35, 68],
+      [0, 0, 0.35, 68],
+      [-36, 0, 0.35, 40],
+      [36, 0, 0.35, 40],
+    ])
+      box(s.x + c * u - q * v, s.y + 0.3, s.z + q * u + c * v, w, 0.04, d, dir, 0xdfe5d8);
+    // Roof of the main stand, on posts
+    const [x, z, w, d, a] = roof;
+    box(x, s.y + roofY, z, w, 1.1, d, a, 0xe8e8e4);
+    for (let i = 0; i < 7; i++)
+      for (const v of [-d * 0.42, d * 0.1]) {
+        const [X, Z] = on(roof, (i / 6 - 0.5) * (w - 4), v);
+        beam([X, s.y - 2, Z], [X, s.y + roofY, Z], 0.35, 0xc9c6bd);
+      }
+    for (const i of [n * 0.13, n * 0.37, n * 0.63, n * 0.87].map(Math.round)) {
+      const p = at(i, 1.06, s.y);
+      beam([p[0], s.y - 4, p[2]], [p[0], s.y + mast, p[2]], 0.45, 0xb9bcbd);
+      box(p[0], s.y + mast - 3, p[2], 1, 6, 7, Math.atan2(s.z - p[2], s.x - p[0]), 0x9ba0a3);
+    }
   };
-  tower(-3214, 1342, height(-3214, 1342), 6, 31, 0.6, 0xcfc4ac, 0x5d6b6a, 0);
-  tower(-3246, 1553, height(-3246, 1553), 5.5, 21, 0.4, 0xb9ab8f, 0x6b5a4c, 14);
+  stadium(data.playaancha, {
+    low: 1.5,
+    high: 11,
+    col: [0xb9c48e, 0xcbd29c, 0xd6d8ac],
+    wall: 0xb5b09f,
+    roof: B.roof_pa,
+    roofY: 17,
+    track: 0x8c8f99,
+    dir: -0.94,
+    mast: 36,
+  });
+  stadium(data.sausalito, {
+    low: 1.5,
+    high: 10,
+    col: [0xd8c25e, 0xe2ddc4, 0x9db9d2],
+    wall: 0xc9c4b6,
+    roof: B.roof_sa,
+    roofY: 17,
+    track: 0x4a7236,
+    dir: 0.52,
+    mast: 42,
+  });
+  // --- Quinta Vergara: a bowl of seats that climbs to the east, the stage to the west, and a white ring on columns over them
+  {
+    const [x, z] = [3630, -26],
+      y = data.quinta,
+      n = 40;
+    const seat = (i, r, h) => {
+      const a = (i / n) * 2.5 - 1.25;
+      return [x - 22 + Math.cos(a) * r, y + h, z + Math.sin(a) * r];
+    };
+    for (let i = 0; i < n; i++)
+      for (const [r0, h0, r1, h1, c] of [
+        [10, 1, 38, 8, 0x8f9091],
+        [38, 11, 72, 25, 0xd6ccb4],
+      ])
+        for (let e = 0; e < 4; e++) {
+          const f = k => [r0 + ((r1 - r0) * k) / 4, h0 + ((h1 - h0) * k) / 4],
+            [ra, ha] = f(e),
+            [rb, hb] = f(e + 1);
+          quad(seat(i, ra, ha), seat(i + 1, ra, ha), seat(i + 1, rb, hb), seat(i, rb, hb), i % 8 ? c : 0xb7ae98);
+          if (!e) quad(seat(i, ra, ha - 3), seat(i + 1, ra, ha - 3), seat(i + 1, ra, ha), seat(i, ra, ha), 0x3b3a38);
+          if (e == 3)
+            quad(seat(i + 1, rb, hb - 14), seat(i, rb, hb - 14), seat(i, rb, hb), seat(i + 1, rb, hb), 0x9a917f);
+        }
+    // stage: two concrete walls and a dark opening
+    box(x - 32, y - 1, z, 16, 21, 34, 0, 0xa79f90);
+    box(x - 23.8, y + 1.5, z, 0.6, 13, 22, 0, 0x1d1d1f);
+    // ring: wide over the stage, narrow over the seats
+    const N = 56,
+      R = (i, o, h) => {
+        const a = (i / N) * 2 * Math.PI;
+        return o
+          ? [x - 5 + Math.cos(a) * 60, y + h, z + Math.sin(a) * 58]
+          : [x + 8 + Math.cos(a) * 35, y + h, z + Math.sin(a) * 34];
+      };
+    for (let i = 0; i < N; i++) {
+      const j = i + 1;
+      quad(R(i, 0, 33.6), R(j, 0, 33.6), R(j, 1, 32), R(i, 1, 32), 0xc4c1bb);
+      quad(R(i, 0, 31), R(j, 0, 31), R(j, 1, 30.4), R(i, 1, 30.4), 0xe6e4de);
+      quad(R(j, 1, 30.4), R(i, 1, 30.4), R(i, 1, 32), R(j, 1, 32), 0xe9e7e1);
+      quad(R(i, 0, 31), R(j, 0, 31), R(j, 0, 33.6), R(i, 0, 33.6), 0xe9e7e1);
+      if (i % 3 == 0) {
+        const p = R(i, 1, 30.6),
+          q = [x + (p[0] - x) * 0.93, 0, z + (p[2] - z) * 0.93];
+        beam([q[0], Math.min(y, height(q[0], q[2])) - 1, q[2]], [q[0], y + 30.6, q[2]], 0.6, 0xb3b0a9);
+      }
+    }
+  }
 
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
@@ -284,7 +624,7 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
   g.setAttribute('color', new T.Float32BufferAttribute(C, 3));
   const o = new T.Mesh(
     g,
-    patch(new T.MeshLambertMaterial({ vertexColors: true }), {
+    patch(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, shadowSide: T.BackSide }), {
       col: 'diffuseColor.rgb*=.86+.28*texture2D(uN,vW.xz/23.+vW.y/31.).r;',
     }),
   );
