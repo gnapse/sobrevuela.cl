@@ -7,6 +7,16 @@ const CARDS = {
     text: 'Hace un siglo el hielo llenaba buena parte de la bahía que hoy se ve al frente.',
     link: ['Journal of Glaciology', 'https://www.cambridge.org/core/product/3DD8B57563F716EFCCC85392874FDBDB'],
   },
+  williams: {
+    name: 'Puerto Williams',
+    type: 'Ciudad',
+    rows: [['Fundada', '1953']],
+    text: 'La ciudad más austral del mundo. Chile la reconoce como ciudad desde 2019. Está más al sur que Ushuaia, que también usa ese título.',
+    link: [
+      'CNN Chile',
+      'https://www.cnnchile.com/pais/por-que-puerto-williams-pasara-a-ser-la-ciudad-mas-austral-de-chile/',
+    ],
+  },
   hotel: {
     name: 'The Cormorant at 55 South',
     type: 'Hotel',
@@ -34,7 +44,7 @@ const CARDS = {
       ['Faro', '1991'],
       ['Monumento', '1992'],
     ],
-    text: 'El monumento es un albatros en vuelo, de acero y 7 metros de alto, obra de José Balcells. Está en la isla Hornos, al este del cabo.',
+    text: 'Se suele llamar el extremo sur de América. Las islas Diego Ramírez, también de Chile, están aún más al sur. El monumento es un albatros en vuelo, de acero y 7 metros de alto, obra de José Balcells. Está en la isla Hornos, al este del cabo.',
     link: ['Cap Horniers de Chile', 'https://caphorniers.cl/wp-content/uploads/2024/05/Monumento-_Cabo-de-Hornos_.pdf'],
   },
 };
@@ -132,7 +142,9 @@ export const PLACES = [
     y: 1000,
     f: 38,
     label: [49295, 25, -31300],
+    note: 'La ciudad más austral del mundo',
     far: 70000,
+    data: CARDS.williams,
   },
   {
     id: 'hotel',
@@ -145,7 +157,7 @@ export const PLACES = [
     y: 170,
     f: 36,
     label: [47556, 18, -31352],
-    far: 9000,
+    far: 3500,
     data: CARDS.hotel,
   },
   {

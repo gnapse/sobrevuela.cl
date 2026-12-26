@@ -3,7 +3,7 @@ import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
-import { path } from './path.mjs';
+import { path, DUR } from './path.mjs';
 import { PLACES, MARKS, SIGNS } from './places.mjs';
 import { createBorder } from './frontera.js';
 import { createTown } from './town.js';
@@ -31,8 +31,7 @@ try {
 }
 const tall = () => innerHeight > innerWidth,
   clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
-  RAD = Math.PI / 180,
-  DUR = 32000;
+  RAD = Math.PI / 180;
 const MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Highest ground near a point, so the camera stays above it. step: metres between the 25 places it looks at
 const over = (x, z, step = 12) => {
@@ -182,6 +181,11 @@ for (const p of PLACES) {
     const l = document.createElement('span');
     l.textContent = p.name;
     l.className = 'go';
+    if (p.note) {
+      const e = document.createElement('small');
+      e.textContent = p.note;
+      l.append(e);
+    }
     l.onclick = () => go(p);
     $('labels').append(l);
     p.el = l;
