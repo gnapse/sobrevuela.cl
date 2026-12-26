@@ -209,10 +209,10 @@ $('sun').onclick = () => light(!am);
 $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
-  $('labels').hidden = !m;
+  $('labels').hidden = $('mini').hidden = !m;
 };
 hands.playing(true);
-for (const i of ['ui', 'cr', 'go']) $(i).hidden = false;
+for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
 window.view = {
   go: p => go(PLACES.find(q => q.id === p) ?? p),
@@ -238,7 +238,11 @@ const q = new s.T.Vector3(),
       boxes = [],
       top0 = 40,
       bar = $('top').getBoundingClientRect(),
-      under = (x, y, w) => (x - w / 2 < bar.right + 6 && y < bar.bottom + 30) || !hands.room(x, y, w);
+      map = $('mini').getBoundingClientRect(),
+      under = (x, y, w) =>
+        (x - w / 2 < bar.right + 6 && y < bar.bottom + 30) ||
+        (x + w / 2 > map.left - 6 && y < map.bottom + 30) ||
+        !hands.room(x, y, w);
     // A place hides when a hill is in front of the point its label stands on
     for (const p of PLACES)
       if (p.el) {
