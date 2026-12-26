@@ -161,12 +161,12 @@ export const PLACES = [
   {
     id: 'completo',
     name: 'Chile completo',
-    lat: -47,
+    lat: -54,
     lon: -86,
-    d: 8000,
+    d: 11500,
     a: 0,
-    p: 72,
-    tall: { lat: -45, lon: -90, d: 10500, f: 58 },
+    p: 85,
+    tall: { lat: -52, lon: -90, d: 11500, f: 58, p: 84 },
     arcs: true,
   },
   { id: 'pais', name: 'Chile continental', lat: -37, lon: -70, d: 6200, a: 0, p: 86 },
@@ -323,6 +323,13 @@ export const PLACES = [
     tall: { d: 62 },
   },
   { id: 'ohiggins', cat: 'antartica', name: 'Base O’Higgins', lat: -63.38, lon: -57.9, d: 60, a: 165, p: 28 },
+  {
+    id: 'union',
+    cat: 'antartica',
+    name: 'Glaciar Unión ↗',
+    href: '../glaciar-union/',
+    img: '../glaciar-union/data/web/places/todo.webp',
+  },
   { id: 'hornos', name: 'Cabo de Hornos', lat: -55.8, lon: -67.4, d: 150, a: 172, p: 32, label: [-55.98, -67.27] },
 ]
   .map(p => ({ cat: 'paisajes', ...p }))
@@ -337,12 +344,13 @@ export const PLACES = [
     QUAKES,
     CITIES,
   );
-// Arcs of the view «Chile completo»: from, to, and the distance in km on the real shape of the Earth (WGS84), to the nearest 10. bare: too short for its own number, which stands with the name instead
+// Arcs of the view «Chile completo»: from, to, and the distance in km on the real shape of the Earth (WGS84), to the nearest 10. bare: no room for its own number, which stands with the name instead
 const SCL = [-33.448, -70.669];
 export const ARCS = [
   { from: SCL, to: [-27.15, -109.43], km: 3770 },
   { from: SCL, to: [-33.637, -78.83], km: 760, bare: true },
   { from: [-53.163, -70.917], to: [-62.2, -58.96], km: 1230 },
+  { from: [-53.163, -70.917], to: [-79.767, -82.898], km: 3000, bare: true },
   { from: [-18.478, -70.321], to: [-55.98, -67.27], km: 4170, own: true }, // the length of the mainland, to compare
 ];
 // Names at the ends of the arcs. side: where the name stands, above its point if not given
@@ -350,6 +358,14 @@ export const ENDS = [
   { name: 'Rapa Nui', note: 'Isla de Pascua', lat: -27.15, lon: -109.43, href: '../rapa-nui/' },
   { name: 'Juan Fernández', note: 'a 760 km de Santiago', lat: -33.637, lon: -78.83, side: 'below', to: 'crusoe' },
   { name: 'Antártica', note: 'Base Frei', lat: -62.2, lon: -58.96, side: 'left', to: 'peninsula' },
+  {
+    name: 'Glaciar Unión',
+    note: 'a 3.000 km de Punta Arenas',
+    lat: -79.767,
+    lon: -82.898,
+    side: 'left',
+    href: '../glaciar-union/',
+  },
   { name: 'Santiago', lat: SCL[0], lon: SCL[1], side: 'right' },
   { name: 'Punta Arenas', lat: -53.163, lon: -70.917, side: 'left' },
   { name: 'Arica', lat: -18.478, lon: -70.321 },

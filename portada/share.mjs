@@ -1,10 +1,13 @@
-// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-4] [santiago] [chile] [isla] [paine] [atacama] [icon]. Without names it makes all of them again. The page must be running (pnpm run view)
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-4] [santiago] [chile] [isla] [paine] [atacama] [union] [icon]. Glaciar Unión has no panel there, so its picture comes from the page itself. Without names it makes all of them again. The page must be running (pnpm run view)
 import { chromium } from 'playwright-core';
 const only = process.argv.slice(2),
   want = n => !only.length || only.includes(n);
 const base = `http://localhost:${process.env.PORT || 5180}/`,
   out = 'portada/data/web/';
-const b = await chromium.launch({ executablePath: process.env.CHROMIUM }),
+const b = await chromium.launch({
+    executablePath: process.env.CHROMIUM,
+    args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'],
+  }),
   p = await b.newPage({ viewport: { width: 1200, height: 630 } }),
   shot = n => p.screenshot({ path: `${out}share-${n}.jpg`, type: 'jpeg', quality: 84 });
 await p.goto(base, { waitUntil: 'networkidle' });
@@ -19,10 +22,20 @@ for (const [n, t, s, y] of [
   ['isla', 'Rapa Nui', 'Isla de Pascua', 45],
   ['paine', 'Torres del Paine', 'Montañas, lagos y glaciares', 45],
   ['atacama', 'San Pedro de Atacama', 'Desierto, salares y volcanes', 45],
+  ['union', 'Glaciar Unión', 'Hielo azul y montañas en la Antártica', 50],
 ]) {
   if (!want(n)) continue;
+  let img = `${base}portada/data/web/${n}.webp`;
+  if (n === 'union') {
+    await p.goto(base + 'glaciar-union/');
+    await p.waitForFunction('window.view', null, { timeout: 60000 });
+    await p.addStyleTag({ content: 'body>:not(canvas){display:none!important}' });
+    await p.evaluate(() => view.look({ x: -2300, z: 8300, h: 0, a: 150, d: 9500, y: 3000, f: 34 }, 0));
+    await p.waitForTimeout(1000);
+    img = 'data:image/png;base64,' + (await p.screenshot()).toString('base64');
+  }
   await p.setContent(
-    `<base href="${base}"><style>body{margin:0;font-family:system-ui;color:#fff}img{position:absolute;width:1200px;height:630px;object-fit:cover;object-position:50% ${y}%}i{position:absolute;inset:50% 0 0;background:linear-gradient(#0b142000,#0b1420e0)}div{position:absolute;left:48px;bottom:40px}h1{margin:0;font-size:76px;line-height:1;font-weight:650;letter-spacing:-.025em}p{margin:12px 0 0;font-size:27px}b{position:absolute;right:48px;bottom:42px;font-size:27px;font-weight:600}</style><img src="${base}portada/data/web/${n}.webp"><i></i><div><h1>${t}</h1><p>${s}</p></div><b>Sobrevuela</b>`,
+    `<base href="${base}"><style>body{margin:0;font-family:system-ui;color:#fff}img{position:absolute;width:1200px;height:630px;object-fit:cover;object-position:50% ${y}%}i{position:absolute;inset:50% 0 0;background:linear-gradient(#0b142000,#0b1420e0)}div{position:absolute;left:48px;bottom:40px}h1{margin:0;font-size:76px;line-height:1;font-weight:650;letter-spacing:-.025em}p{margin:12px 0 0;font-size:27px}b{position:absolute;right:48px;bottom:42px;font-size:27px;font-weight:600}</style><img src="${img}"><i></i><div><h1>${t}</h1><p>${s}</p></div><b>Sobrevuela</b>`,
     { waitUntil: 'networkidle' },
   );
   await shot(n);

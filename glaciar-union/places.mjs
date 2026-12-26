@@ -18,7 +18,7 @@ export const MARKS = [
   mark('Monte Rossman', 6300, 1700, 1450, 0.6, 30000),
   mark('Monte Dolence', -2300, 8700, 1950, 0.7, 40000),
   mark('Pico Charles', -1500, -4300, 990, 1, 25000),
-  spot('Estación Glaciar Unión (Chile)', 4000, -270, 0.1, 26000),
+  { ...spot('Estación Glaciar Unión (Chile)', 4000, -270, 0.1, 26000), note: 'solo en verano' },
   spot('Campamento de ALE', 5050, -1160, 0.5, 9000),
   spot('Pista de hielo azul', -4400, 900, 0.3, 22000),
   ice('Glaciar Unión', 1200, -900, 0.6, 40000),

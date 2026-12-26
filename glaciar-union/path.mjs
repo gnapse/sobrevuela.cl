@@ -1,4 +1,4 @@
-// A slow 32 s zoom in a straight line up the glacier, from the station to the blue ice of the runway. A tall screen sees less to the sides, so it gets a wider lens
+// A slow 32 s zoom in a straight line up the glacier, from the station to the blue ice of the runway. A tall screen sees less to the sides, so it gets a wider lens and passes Mount Rossman first
 const WIDE = [
     [
       [15500, 3900, -5200],
@@ -12,12 +12,12 @@ const WIDE = [
   ],
   TALL = [
     [
-      [15500, 4300, -5200],
-      [1800, 1600, -2600],
+      [14000, 3600, -3500],
+      [-1200, 1250, -900],
     ],
     [
-      [-2500, 700, 600],
-      [-6200, 820, 3300],
+      [4500, 1000, 2500],
+      [-7500, 650, 3800],
     ],
     44,
   ];

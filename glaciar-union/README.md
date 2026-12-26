@@ -2,7 +2,7 @@
 
 The glacier in the Ellsworth Mountains, Antarctica, with its blue ice runway, the Chilean summer station and the hills around. The Vinson Massif stands on the horizon, 150 km away.
 
-**State: prototype.** Nothing in the rest of the site links here yet.
+It has no panel on the home page. The way in is the map of Chile: the name at the end of the arc from Punta Arenas in «Chile completo», and the picture in the group «Antártica» of the menu.
 
 - `pnpm run view`: open http://localhost:5180/glaciar-union/. Add `?movil` for the phone scene.
 
@@ -30,6 +30,16 @@ Order: `fetch`, `stack`, `far`, `export`. Everything runs on the processor. The 
 - The camp of ALE, a private company, is 1.3 km to the north-east of the station.
 - The runway is 3,000 m long. Sources give its width as 50, 80 and 100 m, and its distance from the camp as 8 or 9 km.
 - Vinson: 4,892 m. REMA has 4,810 m there, because its cells average the summit.
+
+## Phones
+
+Images at half size, half the points of the ground and a smaller shadow map: about 0.15 GB of graphics memory. On a tall screen the opening flight passes Mount Rossman and ends over the blue ice.
+
+## Limits
+
+The camera stays within 42 km of the middle of the map. The Vinson is real relief on the horizon, with 200 m between points, too coarse to go near.
+
+The station works only in summer, and its label says so. Chile claims this part of the Antarctic, and no other country does at this longitude. The Antarctic Treaty holds all claims in suspense, so no limits are drawn.
 
 ## What is made up
 

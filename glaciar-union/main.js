@@ -186,9 +186,9 @@ const addTag = m => {
   const l = (m.el = document.createElement('span'));
   l.className = m.kind;
   l.textContent = m.name;
-  if (m.ele) {
+  if (m.ele || m.note) {
     const e = document.createElement('small');
-    e.textContent = m.ele.toLocaleString('es-CL', { useGrouping: 'always' }) + ' m';
+    e.textContent = m.note ?? m.ele.toLocaleString('es-CL', { useGrouping: 'always' }) + ' m';
     l.append(e);
   }
   if (m.open) {

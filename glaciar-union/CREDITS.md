@@ -3,7 +3,7 @@
 | Used for | Source | Licence | Required credit |
 |---|---|---|---|
 | Terrain | [REMA v2 mosaics](https://www.pgc.umn.edu/data/rema/), 2, 10 and 32 m, from the [copy on Amazon](https://registry.opendata.aws/pgc-rema/) of the Polar Geospatial Center | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Notice below |
-| Ground colour, positions of the buildings | [Sentinel-2 L2A](https://registry.opendata.aws/sentinel-2-l2a-cogs/), 2023 to 2026 | Copernicus Sentinel terms, free use | Contains modified Copernicus Sentinel data 2023-2026 |
+| Ground colour, positions of the buildings | [Sentinel-2 L2A](https://registry.opendata.aws/sentinel-2-l2a-cogs/), 2022 to 2026 | Copernicus Sentinel terms, free use | Contains modified Copernicus Sentinel data 2022-2026 |
 | Runway, names | [OpenStreetMap](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors |
 | Comparison only | Photos of Christopher Michel on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Union_Glacier). No photo is in the page | - | None |
 | Rendering | [three.js](https://threejs.org) | MIT | © three.js authors |

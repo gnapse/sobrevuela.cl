@@ -8,6 +8,7 @@ Chile from the air: one website with a folder for each flyover. Each page loads 
 | [santiago](santiago/README.md) | `/santiago/` | The city of Santiago in front of the Andes |
 | [chile](chile/README.md) | `/chile/` | The whole country from north to south, seen from about 80 km up. Prototype |
 | [san-pedro-de-atacama](san-pedro-de-atacama/README.md) | `/san-pedro-de-atacama/` | The Valle de la Luna, the Salar de Atacama and its lagoons, the volcanoes, ALMA and the Tatio |
+| [glaciar-union](glaciar-union/README.md) | `/glaciar-union/` | The glacier in the Antarctic with its blue ice runway and the Chilean summer station. No panel on the home page: it opens from the map of Chile |
 | [torres-del-paine](torres-del-paine/README.md) | `/torres-del-paine/` | The Paine massif, its lakes and the Grey glacier, with the W and O trails |
 | [rapa-nui](rapa-nui/README.md) | `/rapa-nui/` | The whole of Rapa Nui, with closer views of the moai |
 
@@ -97,7 +98,7 @@ CHROMIUM=/path/to/chromium sh portada/media.sh paine    # only one
 
 On computers the 3D scenes need 0.7 to 2.7 GB of graphics memory. Safari on an iPhone closes a page that uses that much. Most of it goes to large ground images and an 8192² shadow map. Each flyover checks for a touch screen without a mouse.
 
-Each flyover then loads a lighter 3D scene: about 0.25 GB for San Pedro de Atacama, 0.35 GB for Rapa Nui and Torres del Paine, 0.6 GB for Chile and 0.7 GB for Santiago. Each README says what is left out. Add `?movil` to the address to see it on a computer.
+Each flyover then loads a lighter 3D scene: about 0.15 GB for Glaciar Unión, 0.25 GB for San Pedro de Atacama, 0.35 GB for Rapa Nui and Torres del Paine, 0.6 GB for Chile and 0.7 GB for Santiago. Each README says what is left out. Add `?movil` to the address to see it on a computer.
 
 If the lighter scene fails, or Safari closed the page on the last visit, the phone gets `portada/movil.js` in the place of `main.js`: a recorded vertical flight with the place names, and a button to try 3D again. `portada/lite.js` keeps this in `localStorage` under `3d-<page>`.
 
