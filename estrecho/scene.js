@@ -1,11 +1,11 @@
-// Strait of Magellan scene, a test copied from canal-beagle/. Metres from 53.4° S 71.5° W: x east, y altitude above sea level, z south.
+// Strait of Magellan scene, copied from canal-beagle/. Metres from 53.4° S 71.5° W: x east, y altitude above sea level, z south.
 import * as T from 'three';
 import { unpack } from './unpack.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. NEAR: with an image of their own. IN: which ones cut a hole in each
-const NEAR = ['sur', 'oeste'],
+const NEAR = ['arenas', 'sur', 'oeste'],
   LV = [...NEAR, 'mid', 'far'],
-  IN = { mid: ['sur', 'oeste'], far: ['mid'] };
+  IN = { mid: ['arenas', 'sur', 'oeste'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
   const sfx = lite ? '-m' : '',
@@ -181,7 +181,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     maps = Promise.all(LV.map(n => tex(n + sfx, true)));
   const { head: G, r } = await terrain,
     Z = {};
-  for (const k of LV) {
+  // In the order of the file
+  for (const k in G) {
     const g = G[k];
     g.w = (g.cols - 1) * g.step;
     g.h = (g.rows - 1) * g.step;

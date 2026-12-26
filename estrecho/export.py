@@ -2,7 +2,7 @@
 
 export.py [terrain] [images]: only those."""
 
-import json, os, sys, numpy as np
+import os, sys, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from scipy import ndimage as nd
@@ -30,9 +30,10 @@ def grow(b, n):
 def water(name, box, r):
     """0 to 1. The water of Copernicus is of 2011 to 2015: since then the glaciers went back, so the image decides near sea level."""
     f = WORK / f'w_{name}.npy'
-    if f.exists():
+    src = WORK / f'c_{name}.npy'
+    if f.exists() and f.stat().st_mtime > src.stat().st_mtime:
         return np.load(f)
-    c = np.load(WORK / f'c_{name}.npy').astype('f4')
+    c = np.load(src).astype('f4')
     w = dem('wbm', *box, r)
     z = dem('cop', *box, r)
     dark = (c[3] < 0.10) & (c[1] > c[3] * 0.9) & (c[0] < 0.25)

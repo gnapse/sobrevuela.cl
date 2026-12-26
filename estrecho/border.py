@@ -5,7 +5,7 @@ Lines: [x, z, x, z, ...] in metres. The page takes the heights from the terrain.
 import json, urllib.parse, urllib.request
 import numpy as np
 from shapely import box
-from shapely.geometry import LineString, MultiLineString, shape
+from shapely.geometry import LineString, MultiLineString
 from shapely.ops import linemerge
 from grid import *
 

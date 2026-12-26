@@ -1,4 +1,4 @@
-"""Downloads to data/raw. Existing files are kept. Copernicus of 30 m: heights, where they were filled from other models (FLM), and water (WBM). Sentinel-2: the list of images of the three clear days, which stack.py reads."""
+"""Downloads to data/raw. Existing files are kept. Copernicus of 30 m: heights, where they were filled from other models (FLM), and water (WBM). Sentinel-2: the list of images of the four clear days, which stack.py reads."""
 
 import json, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -34,7 +34,7 @@ def sky():
     if f.exists():
         return
     out = []
-    for d in ('2025-10-27', '2021-10-31', '2026-10-23'):
+    for d in ('2025-10-27', '2021-10-31', '2026-10-23', '2026-09-28'):
         q = dict(
             collections=['sentinel-2-c1-l2a'],
             bbox=[-75.2, -54.85, -68.1, -52.1],

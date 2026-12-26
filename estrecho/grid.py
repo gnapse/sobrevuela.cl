@@ -12,10 +12,11 @@ MID = (-232000, -152000, 224000, 136000)  # from Cabo Pilar to Punta Dungeness, 
 FAR = (-430000, -330000, 430000, 330000)  # the horizon
 # Boxes with a finer image and finer heights
 NEAR = dict(
-    sur=(-20000, -150000, 64000, -30000),  # Cabo Froward, Isla Dawson and Monte Sarmiento
+    sur=(-35000, -150000, 64000, -30000),  # Cabo Froward, Isla Clarence, Isla Dawson and Monte Sarmiento
+    arenas=(22000, 10000, 52000, 46000),  # Punta Arenas and its airport
     oeste=(-125000, -66000, -35000, 84000),  # Isla Santa Inés, Paso Largo and Gran Campo Nevado
 )
-JOB = dict(mid=(MID, 40), **{k: (b, 20) for k, b in NEAR.items()})  # box, metres per pixel
+JOB = dict(mid=(MID, 40), **{k: (b, 10 if k == 'arenas' else 20) for k, b in NEAR.items()})  # box, metres per pixel
 
 
 def utm(lon, lat):

@@ -1,4 +1,4 @@
-"""Ground colour from three clear days of Sentinel-2, all of late October: 27 October 2025, and where it has clouds, 31 October 2021 and 23 October 2026. Writes c_NAME.npy (red, green, blue, near infrared) and s_NAME.npy (how clear) to data/work.
+"""Ground colour from four clear days of Sentinel-2, all of spring: 27 October 2025, and where it has clouds, 31 October 2021, 23 October 2026 and 28 September 2026. Writes c_NAME.npy (red, green, blue, near infrared) and s_NAME.npy (how clear) to data/work.
 
 stack.py [NAME ...]"""
 
@@ -19,7 +19,7 @@ from scipy import ndimage as nd
 from concurrent.futures import ThreadPoolExecutor
 from grid import *
 
-DAYS = ('2025-10-27', '2021-10-31', '2026-10-23')
+DAYS = ('2025-10-27', '2021-10-31', '2026-10-23', '2026-09-28')
 BANDS = ('red', 'green', 'blue', 'nir', 'scl')
 
 
@@ -36,7 +36,7 @@ def part(*a):
 
 def read(url, box, r, scl):
     """One band of one square of 100 km, on the grid of the box. None if it does not touch it."""
-    level = {20: 0, 40: 1}[r] - (1 if scl else 0)  # SCL is already of 20 m
+    level = {10: -1, 20: 0, 40: 1}[r] - (1 if scl else 0)  # SCL is already of 20 m
     with rasterio.open(url, **(dict(overview_level=level) if level >= 0 else {})) as s:
         b = transform_bounds(CRS, s.crs, *box, densify_pts=21)
         if b[0] >= s.bounds[2] or b[2] <= s.bounds[0] or b[1] >= s.bounds[3] or b[3] <= s.bounds[1]:
