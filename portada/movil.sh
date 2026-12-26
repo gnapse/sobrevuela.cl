@@ -12,6 +12,7 @@ for n in "$@"; do
  case $n in
   santiago) set 0 361 721;;
   chile) set 0 575 1150 1725 2301; q=28 z=720:1404;;
+  torres-del-paine) set 0 481 961;;
   *) set 0 391 781;;
  esac
  rm -rf "$R/$n"; p=

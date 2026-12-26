@@ -1,43 +1,32 @@
-// One slow 26 s move: low over the lake Pehoé, up in front of the Cuernos, and out until the whole massif is in view. [x, altitude, z] in metres.
-// P camera, A aim point, F lens in degrees
+// One slow 32 s zoom, in a straight line: from far to the south, with the lakes in front and the ice behind, over the Cuernos to the Torres. [x, altitude, z] in metres.
+// P camera, A aim point, F lens in degrees: at the start and at the end
 const WIDE = {
   P: [
-    [-2200, 420, 14200],
-    [-1500, 520, 11200],
-    [600, 900, 9000],
-    [4300, 1700, 8600],
-    [8600, 3000, 8600],
-    [12500, 4600, 9400],
+    [6050, 4250, 37500],
+    [600, 2980, 6000],
   ],
   A: [
-    [-1400, 1150, 2000],
-    [-1200, 1200, 1500],
-    [-700, 1250, 1200],
-    [-300, 1250, 600],
-    [-600, 1100, -300],
-    [-1500, 900, -600],
+    [1300, 100, 17000],
+    [1050, 2000, -3500],
   ],
-  F: [38, 38, 37, 37, 37, 37],
+  F: [31, 24],
 };
-const TALL = { ...WIDE, F: [52, 52, 54, 56, 58, 58] };
-const cr = (a, b, c, d, t) =>
-  0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-const at = (K, u) => {
-  const n = K.length - 1,
-    i = Math.min(n - 1, Math.floor(u * n)),
-    t = u * n - i,
-    g = j => (j < 0 ? K[0].map((v, k) => 2 * v - K[1][k]) : j > n ? K[n].map((v, k) => 2 * v - K[n - 1][k]) : K[j]);
-  return K[0].map((_, k) => cr(g(i - 1)[k], g(i)[k], g(i + 1)[k], g(i + 2)[k], t));
+// A tall picture shows more of the ground below, which is only sharp from a little nearer
+const TALL = {
+  P: [[5300, 4100, 34000], WIDE.P[1]],
+  A: [
+    [700, 50, 14500],
+    [1100, 2000, -3500],
+  ],
+  F: [46, 40],
 };
+const mix = (a, b, w) => b + (a - b) * w;
 export const path = (t, tall) => {
   const { P, A, F } = tall ? TALL : WIDE,
-    e = 0.45 * t + 0.55 * t * t * (3 - 2 * t);
-  return [
-    at(P, e),
-    at(A, e),
-    at(
-      F.map(v => [v]),
-      e,
-    )[0],
-  ];
+    // It starts already moving and comes to a stop
+    e = t * (0.6 + t * (1.8 - 1.4 * t)),
+    // Each second it comes nearer by the same part of the distance, so the zoom looks even. w: part of the way that is left
+    k = Math.hypot(...P[1].map((v, i) => v - A[1][i])) / Math.hypot(...P[0].map((v, i) => v - A[1][i])),
+    w = (k ** e - k) / (1 - k);
+  return [P[0].map((v, i) => mix(v, P[1][i], w)), A[0].map((v, i) => mix(v, A[1][i], w)), mix(F[0], F[1], w)];
 };

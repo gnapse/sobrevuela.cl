@@ -31,7 +31,7 @@ try {
 const tall = () => innerHeight > innerWidth,
   clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
   RAD = Math.PI / 180,
-  DUR = 26000;
+  DUR = 32000;
 const MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Highest ground near a point, so the camera stays above it. step: metres between the 25 places it looks at
 const over = (x, z, step = 12) => {
@@ -384,10 +384,7 @@ t0 = performance.now();
     const u = clamp((t - t0) / DUR, 0, 1);
     s.shot(...path(u, tall()));
     labels();
-    if (u >= 1) {
-      free();
-      mark('macizo');
-    }
+    if (u >= 1) free();
     dirty = true;
   } else if (trip) {
     const u = clamp((t - trip.t) / trip.ms, 0, 1),
