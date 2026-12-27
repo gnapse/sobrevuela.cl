@@ -5,8 +5,13 @@ import path from 'node:path';
 import { pages } from './pages.mjs';
 // The shared styles go inside each page
 const css = (_, f) => `<style>${fs.readFileSync('portada/' + f, 'utf8').replace(/^\/\*.*?\*\/\n/, '')}</style>\n`;
-// Cloudflare Web Analytics, only in the built pages, so that visits to the local site do not count. The token is public
-const beacon = `<script type=module src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"844f2d6aa8dc43f0b2b6e9ae403ff50b"}'></script>\n`,
+// Cloudflare Web Analytics, only in the built pages, so that visits to the local site do not count. The token is public.
+// Opening any page once with ?no-contar stops counting that browser on the whole site, and ?contar counts it again
+const beacon = `<script>{let no=0;try{const q=new URLSearchParams(location.search),k='no-contar';
+if(q.has(k)){localStorage.setItem(k,1);if(localStorage.getItem(k))alert('Listo: las visitas de este navegador ya no se cuentan.')}
+else if(q.has('contar')){localStorage.removeItem(k);alert('Las visitas de este navegador se cuentan otra vez.')}
+no=localStorage.getItem(k)}catch{}
+if(!no){const e=document.createElement('script');e.type='module';e.src='https://static.cloudflareinsights.com/beacon.min.js';e.dataset.cfBeacon='{"token":"844f2d6aa8dc43f0b2b6e9ae403ff50b"}';document.body.append(e)}}</script>\n`,
   count = html => {
     if (!html.includes('</html>')) throw Error('No </html> to put the analytics before');
     return html.replace('</html>', () => beacon + '</html>');
