@@ -12,6 +12,7 @@ import { land as island, woods, cottages, farms, roads } from './land.js';
 import { unpack } from './unpack.js';
 import * as AC from './achao.js';
 import * as DA from './dalcahue.js';
+import * as CO from './chonchi.js';
 const D = 'data/web/',
   BOX = { x: -1700, z: -1500, w: 3200, h: 3000, s: 4, c: 801, r: 751 },
   CASTRO = { x0: BOX.x, z0: BOX.z, w: BOX.w, h: BOX.h },
@@ -20,7 +21,8 @@ const D = 'data/web/',
   SIGN = [64.2, 40.2],
   FLOOR = 3.15,
   { ACHAO, inAchao } = AC,
-  { DALCAHUE, inDalcahue } = DA;
+  { DALCAHUE, inDalcahue } = DA,
+  { CHONCHI, inChonchi } = CO;
 // lite: for phones. Smaller shadow and reflection maps
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
   const get = async n => {
@@ -105,20 +107,21 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   };
   const m = lite ? '-m' : '',
     pack = async n => unpack(await (await get(n)).blob()),
-    [Zi, Ti, plan, sea, LP, WP, HP, RP, square, lawns, land, plaza, gamboa, mid, far, map, map2, streaks] =
+    [Zi, Ti, plan, sea, LP, WP, HP, RP, square, lawns, boxes, land, plaza, gamboa, mid, far, map, map2, map3, streaks] =
       await Promise.all([
         int('terrain.bin'),
         int('trees.bin'),
         ...['houses.json', 'farms.json'].map(n => get(n).then(r => r.json())),
         ...[`land${m}.bin`, 'woods.bin', 'houses.bin', 'roads.bin'].map(pack),
-        ...['achao.json', 'dalcahue.json'].map(n => get(n).then(r => r.json())),
-        ...['land', 'plaza', 'gamboa', 'mid' + m, 'far' + m, 'achao', 'dalcahue'].map(n => tex(n + '.avif')),
+        ...['achao.json', 'dalcahue.json', 'chonchi.json'].map(n => get(n).then(r => r.json())),
+        ...['land', 'plaza', 'gamboa', 'mid' + m, 'far' + m, 'achao', 'dalcahue', 'chonchi'].map(n => tex(n + '.avif')),
         tex(`water${m}.avif`, false),
       ]);
   await progress(0.5);
   const isle = island(S, L, LP, { mid, far }, CASTRO, lite, [
     { ...ACHAO, level: AC.level, map },
     { ...DALCAHUE, level: DA.level, map: map2 },
+    { ...CHONCHI, level: CO.level, map: map3 },
   ]);
   await progress(0.55);
   const lin = (a, w, h, c, r, k) => {
@@ -139,13 +142,14 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     ground = (x, z) => Math.max(0, height(x, z)),
     // Height of what is built, for the camera to stay above it
     tops = new Uint8Array(BOX.c * BOX.r),
-    // The same for the two squares
+    // The same for the three squares
     boxed = b => {
       const B = { x: b.x0, z: b.z0, s: 4, c: b.w / 4 + 1, r: b.h / 4 + 1 };
       return [B, new Uint8Array(B.c * B.r)];
     },
     TA = boxed(ACHAO),
     TD = boxed(DALCAHUE),
+    TC = boxed(CHONCHI),
     over = ([B, to], x, z) => to[Math.round((z - B.z) / B.s) * B.c + Math.round((x - B.x) / B.s)],
     built = (x, z, l, w, a, h, B = BOX, to = tops) => {
       const R = Math.hypot(l, w) / 2 + 5,
@@ -175,9 +179,11 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
           ? over(TA, x, z)
           : inDalcahue(x, z, 2)
             ? over(TD, x, z)
-            : isle.height(x, z) > 0
-              ? 18
-              : 0;
+            : inChonchi(x, z, 2)
+              ? over(TC, x, z)
+              : isle.height(x, z) > 0
+                ? 18
+                : 0;
   // --- Ground
   const sheet = (x0, z0, c, r, s, h, skip) => {
     const P = new Float32Array(c * r * 3),
@@ -483,14 +489,22 @@ diffuseColor.rgb=gc;`,
       add(k);
     }
   }
-  // The squares of Achao and Dalcahue, and the houses of the map around them
+  // The squares of Achao, Dalcahue and Chonchi, and the houses of the map around them
   const A1 = AC.achao(isle.height, square.beds),
     A2 = new Kit(),
     D1 = DA.dalcahue(isle.height, lawns.beds),
     D2 = new Kit(),
+    C1 = CO.chonchi(isle.height, boxes.beds),
+    C2 = new Kit(),
     homes = cottages(S, L, HP, isle.height, h => {
       const [x, y, , l, w, a, e] = h;
-      const [M, k, t] = inAchao(x, -y, 5) ? [AC, A2, TA] : inDalcahue(x, -y, 5) ? [DA, D2, TD] : [];
+      const [M, k, t] = inAchao(x, -y, 5)
+        ? [AC, A2, TA]
+        : inDalcahue(x, -y, 5)
+          ? [DA, D2, TD]
+          : inChonchi(x, -y, 5)
+            ? [CO, C2, TC]
+            : [];
       if (!M) return false;
       if (M.skip(x, y)) return true;
       const c = Math.cos(a) * l * 0.35,
@@ -503,7 +517,7 @@ diffuseColor.rgb=gc;`,
       built(x, -y, l, w, a, e + 3, ...t);
       return true;
     });
-  for (const k of [A1.church, A1.k, A2, D1.church, D1.k, D2]) add(k);
+  for (const k of [A1.church, A1.k, A2, D1.church, D1.k, D2, C1.church, C1.k, C2]) add(k);
   built(22742, -731, 47, 15.5, Math.PI / 2 - 0.166, 12, ...TA);
   built(22745.5, -752.5, 5, 5, 0, 22, ...TA);
   built(22728, -743, 13, 11.5, Math.PI / 2 - 0.166, 9, ...TA);
@@ -511,8 +525,20 @@ diffuseColor.rgb=gc;`,
   built(9807.3, -11211.1, 4, 4, 0, 26, ...TD);
   built(9720.6, -11017.7, 35, 11, -0.943, 9, ...TD);
   built(9743.3, -10998.5, 38, 14, Math.PI / 2, 9, ...TD);
+  for (const [x, y, l, w, a, h] of [
+    [-976, -15824.7, 48, 18, 0.314, 14],
+    [-956.5, -15818.4, 5, 5, 0.314, 26],
+    [-972.6, -15793, 25, 18, 0.29, 8],
+    [-895, -15775, 28, 15, -0.285, 14],
+    [-853, -15786, 34, 17, -0.305, 9],
+    [-938, -15774.5, 11, 15, 0, 11],
+    [-887, -15838, 48, 14, 0, 9],
+    [-960, -15846, 11, 8, 0.93, 8],
+    [-837, -15814, 14, 14, 0, 18],
+  ])
+    built(x, -y, l, w, a, h, ...TC);
   await progress(0.9);
-  // --- Shade. Only two boxes fit in the shader, so they follow the camera: the church of Castro and the palafitos, the church of Achao, or the church and the market of Dalcahue
+  // --- Shade. Only two boxes fit in the shader, so they follow the camera: the church of Castro and the palafitos, the church of Achao, the church and the market of Dalcahue, or the church and the square of Chonchi
   const dim = [];
   for (const [k, at, size, cell, least] of [
     [[K1.p, K3.p], [10, 39.5, -62], [102, 35, 108], 0.6, 0.26],
@@ -520,6 +546,8 @@ diffuseColor.rgb=gc;`,
     [[A1.church.p, A1.k.p], [22708, 4, -774], [62, 27, 78], 0.6, 0.5],
     [[D1.church.p, D1.k.p], [9778, 7, -11252], [46, 28, 58], 0.6, 0.4],
     [[D1.k.p], [9698, -1, -11042], [60, 14, 68], 0.6, 0.3],
+    [[C1.church.p, C1.k.p], [-1006, 36, 15774], [82, 28, 72], 0.6, 0.45],
+    [[C1.k.p], [-924, 33, 15762], [96, 18, 74], 0.6, 0.45],
   ])
     dim.push(shade(k, height, at, size, cell, least));
   const use = (i, s) => {
@@ -527,9 +555,23 @@ diffuseColor.rgb=gc;`,
     L.U['uL' + i].value = s.lo;
     L.U['uS' + i].value = s.size;
   };
-  const lod = trees(S, L, [...Ti, ...AC.planted(isle.height, square.beds), ...DA.planted(isle.height, lawns.beds)]),
-    plant = woods(S, L, WP, isle.U, isle.height, CASTRO, lite, (x, z) => inAchao(x, z) || inDalcahue(x, z)),
-    ways = roads(S, L, RP, isle.height, [ACHAO, DALCAHUE]);
+  const lod = trees(S, L, [
+      ...Ti,
+      ...AC.planted(isle.height, square.beds),
+      ...DA.planted(isle.height, lawns.beds),
+      ...CO.planted(isle.height, boxes),
+    ]),
+    plant = woods(
+      S,
+      L,
+      WP,
+      isle.U,
+      isle.height,
+      CASTRO,
+      lite,
+      (x, z) => inAchao(x, z) || inDalcahue(x, z) || inChonchi(x, z),
+    ),
+    ways = roads(S, L, RP, isle.height, [ACHAO, DALCAHUE, CHONCHI]);
   farms(S, L, sea);
   await progress(0.93);
   // --- Water, with a mirror for what stands over it
@@ -701,9 +743,9 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
       light(to, d);
       const e = cam.position,
         px = (2 * Math.tan((f * Math.PI) / 360)) / R.domElement.height;
-      const town = e.x > 16000 ? 1 : e.z < -7000 && e.x > 5000 ? 2 : 0;
-      use(0, dim[[0, 0, 3][town]]);
-      use(1, dim[[1, 2, 4][town]]);
+      const town = e.x > 16000 ? 1 : e.z < -7000 && e.x > 5000 ? 2 : e.z > 9000 ? 3 : 0;
+      use(0, dim[[0, 0, 3, 5][town]]);
+      use(1, dim[[1, 2, 4, 6][town]]);
       lod(e);
       isle.lod(e, px);
       // New trees bring their shadows, not more than three times a second

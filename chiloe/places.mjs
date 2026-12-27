@@ -1,5 +1,5 @@
 // The places of the menu, in groups. x, z: the point it looks at; h: its height above the ground; a: from where, in degrees (0 south, 90 east); d: distance on the ground; y: altitude of the camera; f: lens
-export const CATS = { isla: 'La isla', castro: 'Castro', dalcahue: 'Dalcahue', achao: 'Achao' };
+export const CATS = { isla: 'La isla', castro: 'Castro', dalcahue: 'Dalcahue', achao: 'Achao', chonchi: 'Chonchi' };
 export const PLACES = [
   { id: 'chiloe', cat: 'isla', name: 'Chiloé central', x: 9000, z: 1500, h: 0, a: 222, d: 21000, y: 7000, f: 38 },
   { id: 'canales', cat: 'isla', name: 'Canales', x: 13500, z: 3200, h: 0, a: 262, d: 8500, y: 1900, f: 38 },
@@ -37,7 +37,20 @@ export const PLACES = [
   { id: 'feria', cat: 'dalcahue', name: 'Feria y cocinerías', x: 9728, z: -11008, h: 3, a: -48, d: 62, y: 17, f: 42 },
   { id: 'achao', cat: 'achao', name: 'Achao', x: 22400, z: -800, h: 0, a: 60, d: 2200, y: 750, f: 36 },
   { id: 'loreto', cat: 'achao', name: 'Iglesia de Achao', x: 22746, z: -752, h: 8, a: 150, d: 44, y: 19, f: 46 },
-  { id: 'chonchi', cat: 'isla', name: 'Chonchi', x: -900, z: 15700, h: 0, a: 80, d: 2200, y: 750, f: 36 },
+  { id: 'chonchi', cat: 'chonchi', name: 'Chonchi', x: -900, z: 15700, h: 0, a: 80, d: 2200, y: 750, f: 36 },
+  { id: 'borromeo', cat: 'chonchi', name: 'Iglesia de Chonchi', x: -955, z: 15817, h: 9, a: 88, d: 48, y: 50, f: 46 },
+  {
+    id: 'plaza-chonchi',
+    cat: 'chonchi',
+    name: 'Plaza de Chonchi',
+    x: -905,
+    z: 15806,
+    h: 2,
+    a: -140,
+    d: 120,
+    y: 92,
+    f: 40,
+  },
 ];
 // Where the camera may come close: x, z, radius, distance
 export const NEAR = [
@@ -46,6 +59,8 @@ export const NEAR = [
   [9806, -11215, 40, 28],
   [9815, -11170, 35, 28],
   [9728, -11008, 40, 28],
+  [-956, 15818, 40, 28],
+  [-895, 15803, 45, 28],
   [22746, -748, 40, 28],
   [22746, -790, 40, 28],
   [-606, 60, 40, 30],
