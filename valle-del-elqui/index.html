@@ -1,0 +1,15 @@
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>El valle del Elqui desde el cielo (prueba)</title><meta name=robots content=noindex>
+<link rel=icon href="../favicon.svg" type="image/svg+xml">
+<link rel=stylesheet href="../portada/controles.css">
+<style>html,body{margin:0;height:100%;background:#10161f;overflow:hidden;font:14px/1.45 system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+button{font:inherit;color:#fff;background:#0b1420c4;border:0;border-radius:6px;padding:8px 13px;cursor:pointer}button:hover{background:#0b1420f0}button[aria-pressed=true]{background:#f3efe4;color:#14202e}button:focus-visible,a:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+#views{position:fixed;top:14px;left:14px;right:14px;display:flex;flex-wrap:wrap;gap:6px}#views button{padding:5px 10px;font-size:13px}
+#ui{position:fixed;left:14px;bottom:14px;font-size:12px;background:#0b1420c4;border-radius:6px;padding:4px 10px;max-width:min(620px,60vw)}#panel{max-width:420px;padding:4px 0 6px}#panel h2{font-size:14px;margin:8px 0 2px}#panel p{margin:0 0 6px}#cr summary{cursor:pointer}#play{display:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#10161f;transition:opacity .8s}#load.off{opacity:0;pointer-events:none}[hidden]{display:none!important}</style>
+<canvas id=c></canvas><div id=labels></div><div id=views hidden></div>
+<div id=ui hidden><button id=play hidden></button><details id=cr><summary>Prueba · ayuda y créditos</summary><div id=panel>
+<h2>Cómo usarlo</h2><p>Arrastra para moverte. Para girar e inclinar, arrastra con el botón derecho, o con Shift. Usa la rueda para acercarte.</p><div lang=en hidden><p></p></div>
+<h2 id=credits>Créditos</h2><p>Color del suelo: datos modificados de Copernicus Sentinel 2018; detalle de CBERS-4A, © INPE (CC BY 4.0); horizonte, © ESA WorldCover. Alturas: Copernicus WorldDEM-30 © DLR e.V. y Airbus Defence and Space. Edificios: © colaboradores de OpenStreetMap (ODbL), Overture Maps y Google Open Buildings (CC BY 4.0). Estrellas: HYG (CC BY-SA 4.0). Vía Láctea: NASA/Goddard SVS. Cúpulas, faro y Cruz: modelados a mano.</p></div></details></div>
+<div id=load>Cargando el valle del Elqui…</div>
+<script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type=module src=main.js data-page=valle-del-elqui></script></html>
