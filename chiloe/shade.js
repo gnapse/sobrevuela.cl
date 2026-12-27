@@ -1,10 +1,19 @@
 // How much sky each point of a box sees, in cells of half a metre: soft shade under the floors, in the porch, between the houses. least: the light in the darkest cells, that comes back from the ground. Made once, when the page opens.
 import * as T from 'three';
+// One row of cells takes the light of the floor above, mixed from four cells. A function of its own, called many times: Safari then compiles it well
+function row(up, now, full, sum, o, c, f, n, W, a, b, d, e, q) {
+  for (let i = 0; i < n; i++) {
+    const v = up[f + i] * a + up[f + i + 1] * b + up[f + i + W] * d + up[f + i + W + 1] * e;
+    sum[o + i] += v * q;
+    now[c + i] = full[o + i] ? 0 : v;
+  }
+}
 export function shade(meshes, ground, [x0, y0, z0], [w, h, d], cell = 0.5, least = 0.06) {
   const X = Math.round(w / cell),
     Y = Math.round(h / cell),
     Z = Math.round(d / cell),
     N = X * Y * Z,
+    W = X + 2,
     full = new Uint8Array(N),
     at = (i, j, k) => (j * Z + k) * X + i;
   for (let k = 0; k < Z; k++)
@@ -12,11 +21,20 @@ export function shade(meshes, ground, [x0, y0, z0], [w, h, d], cell = 0.5, least
       const t = Math.min(Y, Math.floor((ground(x0 + (i + 0.5) * cell, z0 + (k + 0.5) * cell) - y0) / cell));
       for (let j = 0; j < t; j++) full[at(i, j, k)] = 1;
     }
+  // Plain loops, without small arrays or functions inside: Safari takes ten times longer with them
   for (const p of meshes)
     for (let i = 0; i < p.length; i += 9) {
-      const [ax, ay, az, bx, by, bz, cx, cy, cz] = p.slice(i, i + 9),
-        l1 = Math.hypot(bx - ax, by - ay, bz - az),
-        l2 = Math.hypot(cx - ax, cy - ay, cz - az);
+      const ax = p[i],
+        ay = p[i + 1],
+        az = p[i + 2],
+        bx = p[i + 3],
+        by = p[i + 4],
+        bz = p[i + 5],
+        cx = p[i + 6],
+        cy = p[i + 7],
+        cz = p[i + 8],
+        l1 = Math.sqrt((bx - ax) ** 2 + (by - ay) ** 2 + (bz - az) ** 2),
+        l2 = Math.sqrt((cx - ax) ** 2 + (cy - ay) ** 2 + (cz - az) ** 2);
       if (l1 * l2 < 0.12) continue; // thin pieces do not close a cell
       const n = Math.ceil(l1 / (cell * 0.7)),
         m = Math.ceil(l2 / (cell * 0.7));
@@ -45,37 +63,45 @@ export function shade(meshes, ground, [x0, y0, z0], [w, h, d], cell = 0.5, least
   let tot = 0;
   for (const [sx, sz, q] of dirs) {
     tot += q;
-    const steps = Math.max(1, Math.ceil(Math.hypot(sx, sz)));
-    let up = new Float32Array(X * Z).fill(1),
-      now = new Float32Array(X * Z);
-    for (let j = Y - 1; j >= 0; j--) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(sx, sz))),
+      dx = sx / steps,
+      dz = sz / steps,
+      ix = Math.floor(dx),
+      iz = Math.floor(dz),
+      fx = dx - ix,
+      fz = dz - iz,
+      k00 = (1 - fx) * (1 - fz),
+      k10 = fx * (1 - fz),
+      k01 = (1 - fx) * fz,
+      k11 = fx * fz;
+    // Each floor has a border of open sky, so no cell asks for one outside
+    let up = new Float32Array(W * (Z + 2)).fill(1),
+      now = new Float32Array(W * (Z + 2)).fill(1);
+    for (let j = Y - 1; j >= 0; j--)
       for (let s = 0; s < steps; s++) {
-        const dx = sx / steps,
-          dz = sz / steps,
-          ix = Math.floor(dx),
-          iz = Math.floor(dz),
-          fx = dx - ix,
-          fz = dz - iz;
-        for (let k = 0; k < Z; k++)
-          for (let i = 0; i < X; i++) {
-            const g = (a, b) => (a < 0 || b < 0 || a >= X || b >= Z ? 1 : up[b * X + a]),
-              a = i + ix,
-              b = k + iz,
-              v =
-                (g(a, b) * (1 - fx) + g(a + 1, b) * fx) * (1 - fz) +
-                (g(a, b + 1) * (1 - fx) + g(a + 1, b + 1) * fx) * fz;
-            now[k * X + i] = v;
-          }
-        if (s === steps - 1)
-          for (let k = 0; k < Z; k++)
-            for (let i = 0; i < X; i++) {
-              const o = at(i, j, k);
-              sum[o] += now[k * X + i] * q;
-            }
-        for (let k = 0; k < Z; k++) for (let i = 0; i < X; i++) if (full[at(i, j, k)]) now[k * X + i] = 0;
-        [up, now] = [now, up];
+        const end = s === steps - 1;
+        for (let k = 0; k < Z; k++) {
+          row(
+            up,
+            now,
+            full,
+            sum,
+            (j * Z + k) * X,
+            (k + 1) * W + 1,
+            (k + 1 + iz) * W + 1 + ix,
+            X,
+            W,
+            k00,
+            k10,
+            k01,
+            k11,
+            end ? q : 0,
+          );
+        }
+        const t = up;
+        up = now;
+        now = t;
       }
-    }
   }
   const out = new Uint8Array(N);
   for (let o = 0; o < N; o++) out[o] = 255 * Math.min(1, least + (1 - least) * Math.pow(sum[o] / tot, 0.85));

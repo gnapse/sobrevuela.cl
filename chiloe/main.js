@@ -9,11 +9,24 @@ const $ = i => document.getElementById(i),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)],
   RAD = Math.PI / 180,
   clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// The scene is built in steps. The page is drawn between them, so it shows how it goes
+const lite = matchMedia('(hover:none) and (pointer:coarse)').matches,
+  say = v => {
+    $('load').textContent = `Cargando Castro… ${Math.floor(v * 100)}%`;
+    return new Promise(r => setTimeout(r, 30));
+  },
+  broken = m => {
+    $('load').textContent = 'No se pudo cargar la escena: ' + m;
+    $('load').className = '';
+  };
+c.addEventListener('webglcontextlost', () =>
+  broken('el teléfono o el navegador cerró los gráficos. Recarga la página.'),
+);
 let s;
 try {
-  s = await createScene(c, ...size(), v => ($('load').textContent = `Cargando Castro… ${Math.floor(v * 100)}%`));
+  s = await createScene(c, ...size(), say, { lite });
 } catch (e) {
-  $('load').textContent = 'No se pudo cargar la escena: ' + e.message;
+  broken(e.message);
   throw e;
 }
 const at = p => ({ x: p.x, z: p.z, h: p.h, a: p.a * RAD, d: p.d, y: p.y, f: p.f }),

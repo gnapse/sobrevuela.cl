@@ -15,7 +15,8 @@ const D = 'data/web/',
   CHURCH = [65, 43.45, 18.5],
   SIGN = [64.2, 40.2],
   FLOOR = 3.15;
-export async function createScene(canvas, W, H, progress = () => {}) {
+// lite: for phones. Smaller shadow and reflection maps
+export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
   const get = async n => {
       const q = await fetch(D + n);
       if (!q.ok) throw Error(`${n}: ${q.status}`);
@@ -25,7 +26,7 @@ export async function createScene(canvas, W, H, progress = () => {}) {
   const R = new T.WebGLRenderer({
     canvas,
     antialias: true,
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: !lite,
     powerPreference: 'high-performance',
   });
   R.setPixelRatio(1);
@@ -37,11 +38,11 @@ export async function createScene(canvas, W, H, progress = () => {}) {
   R.shadowMap.autoUpdate = false;
   const S = new T.Scene(),
     cam = new T.PerspectiveCamera(35, W / H, 0.5, 40000),
-    aniso = Math.min(16, R.capabilities.getMaxAnisotropy()),
+    aniso = Math.min(lite ? 4 : 16, R.capabilities.getMaxAnisotropy()),
     L = look(R, aniso);
   // A morning of December: the only hours when the sun reaches the front of the church, which looks south
   L.aim(107, 19);
-  const SH = 4096,
+  const SH = lite ? 2048 : 4096,
     lamp = new T.DirectionalLight(new T.Color(1, 0.86, 0.68), 5.4),
     sc = lamp.shadow.camera;
   lamp.castShadow = true;
@@ -90,7 +91,7 @@ export async function createScene(canvas, W, H, progress = () => {}) {
     get('houses.json').then(r => r.json()),
     ...['land', 'far', 'plaza', 'gamboa'].map(n => tex(n + '.avif')),
   ]);
-  progress(0.5);
+  await progress(0.5);
   const lin = (a, w, h, c, r, k) => {
       const j = Math.min(w - 2, Math.max(0, Math.floor(c))),
         i = Math.min(h - 2, Math.max(0, Math.floor(r))),
@@ -225,7 +226,7 @@ diffuseColor.rgb=gc;`,
   };
   const K1 = church(L.built, CHURCH);
   add(K1);
-  progress(0.6);
+  await progress(0.6);
   let K3;
   const xs = plan.street,
     street = y => {
@@ -406,7 +407,7 @@ diffuseColor.rgb=gc;`,
     add(q);
     add(K3);
   }
-  progress(0.75);
+  await progress(0.75);
   // The town, in squares, so that what is not seen is not drawn
   {
     const by = {};
@@ -446,7 +447,7 @@ diffuseColor.rgb=gc;`,
       add(k);
     }
   }
-  progress(0.9);
+  await progress(0.9);
   // --- Shade
   for (const [i, [k, at, size, cell, least]] of [
     [[K1.p, K3.p], [10, 39.5, -62], [102, 35, 108], 0.6, 0.26],
@@ -459,7 +460,7 @@ diffuseColor.rgb=gc;`,
   }
   const lod = trees(S, L, Ti);
   // --- Water, with a mirror for what stands over it
-  const RT = new T.WebGLRenderTarget(1536, 1024, {
+  const RT = new T.WebGLRenderTarget(lite ? 768 : 1536, lite ? 512 : 1024, {
       type: T.HalfFloatType,
       samples: 4,
       generateMipmaps: true,
@@ -555,7 +556,7 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
     void need;
   };
   const to = new T.Vector3();
-  progress(1);
+  await progress(1);
   return {
     T,
     cam,
