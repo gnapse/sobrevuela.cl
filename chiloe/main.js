@@ -6,6 +6,8 @@ import { flight, view as seenFrom } from '../valle-del-elqui/viaje.js';
 import { hop } from './cerca.js';
 import { explorer } from '../portada/lugares.js';
 import { PLACES, CATS, NEAR } from './places.mjs';
+import { createNames } from './nombres.js';
+import { MARKS, CHURCHES, ROUTE, SIGNS } from './nombres.mjs';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
@@ -32,7 +34,12 @@ try {
   broken(e.message);
   throw e;
 }
-const at = p => ({ x: p.x, z: p.z, h: p.h, a: p.a * RAD, d: p.d, y: p.y, f: p.f }),
+// A tall screen sees less to the sides: from far away, and at the letters, it gets a wider lens
+const at = p => {
+    const tall = innerHeight > innerWidth,
+      { x, z, h, a, d, y, f, wide = d > 1000 } = { ...p, ...(tall && p.tall) };
+    return { x, z, h, a: a * RAD, d, y, f: f * (tall && wide ? 1.35 : 1) };
+  },
   eye = o => [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d],
   over = (x, z) => {
     let m = s.ground(x, z) + s.top(x, z);
@@ -124,14 +131,45 @@ const state = () => ({ now, goal }),
     },
   });
 hands.playing(false);
-for (const i of ['go', 'cr']) $(i).hidden = false;
+// The names on the map, and the layers of the menu «Vista»
+const names = createNames(s, MARKS, SIGNS, { open: id => go(PLACES.find(p => p.id === id)), room: hands.room });
+const layer = (id, load) => {
+  const b = $(id),
+    t = b.querySelector('.t'),
+    name = t.textContent;
+  let show;
+  b.onclick = async () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.disabled = true;
+    try {
+      show ??= await load();
+      show(on);
+      b.setAttribute('aria-pressed', on);
+      t.textContent = name;
+    } catch (e) {
+      console.error(e);
+      t.textContent = 'No se pudo cargar. Probar de nuevo';
+    }
+    b.disabled = false;
+  };
+};
+const group = list => {
+  const l = list.map(names.add);
+  return on => l.forEach(m => (m.hide = !on));
+};
+layer('ruta', async () => {
+  const line = await (await import('./ruta.js')).createRoute(s, dpr),
+    tags = group(ROUTE);
+  return on => (line(on), tags(on));
+});
+layer('iglesias', () => group(CHURCHES));
+$('lab').onclick = () => {
+  const on = $('lab').getAttribute('aria-pressed') !== 'true';
+  $('lab').setAttribute('aria-pressed', on);
+  $('labels').hidden = !on;
+};
+for (const i of ['go', 'cr', 'ui', 'layers']) $(i).hidden = false;
 mark(first.id);
-// The help shared by the flyovers talks about names on the map, which this page does not have yet
-for (const p of $('panel').querySelectorAll('p'))
-  if (/«Explorar»/.test(p.textContent))
-    p.textContent = p.textContent
-      .replace('Toca un nombre en el mapa, o usa «Explorar»,', 'Usa «Explorar»')
-      .replace('Tap a name on the map, or use «Explorar», to', 'Use «Explorar» to');
 addEventListener('resize', () => {
   s.resize(...size());
   dirty = true;
@@ -189,6 +227,7 @@ let raw = null,
     }
     s.shot(eye(now), [now.x, s.ground(now.x, now.z) + now.h, now.z], now.f);
   }
+  names.update();
   dirty = false;
   n++;
   if (t - tick > 1000) {

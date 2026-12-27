@@ -44,6 +44,12 @@ The colours of the church are the present ones: worn yellow and purple. A new co
 
 The sun depends on the place, not on the clock. In Castro it is an early morning of December (azimuth 107°, height 19°), because the front of the church looks south and gets direct sun only on summer mornings and evenings. The church of Achao looks north: there the sun is in the north-east (52°, height 36°). It moves from one to the other between 12 and 3.5 km from Achao (`LATE` in `scene.js`). The two do not belong to the same hour or the same day. Dalcahue and Chonchi have the sun of Castro: the church of Chonchi looks east-north-east, so it lights its front.
 
+## Names and layers
+
+The names (`nombres.mjs`) help to know what one is looking at: towns, islands, lakes, channels, and the volcanoes and towns of the mainland, with how far they are. A touch on a dark one flies there. The button with a label hides them all. Below 90 m over the ground there are none, so that nothing covers the churches. When two do not fit, the one with the lower `rank` stays. The heights of the volcanoes are left out, because the sources differ.
+
+The menu «Vista» has two layers, both off at first: Ruta 5, which ends at Quellón, and the 16 churches of the World Heritage list. Ruta 5 starts at the channel of Chacao and has two lines around Castro: the old way through the town and the by-pass.
+
 ## Flights between places
 
 `main.js` asks `cerca.js` first. If the two places are less than 700 m apart, and the two cameras less than 2.6 km, the camera goes straight, and rises only over the roofs on its way: 10 m from the church to its letters. For the others it uses the flight of the Elqui valley (`../valle-del-elqui/viaje.js`), which climbs. That one is not changed.
@@ -56,6 +62,7 @@ The sun depends on the place, not on the clock. In Castro it is an early morning
 .venv/bin/python chiloe/wide.py && .venv/bin/python chiloe/land.py && .venv/bin/python chiloe/farms.py
 .venv/bin/python chiloe/achao.py && .venv/bin/python chiloe/dalcahue.py && .venv/bin/python chiloe/chonchi.py
 .venv/bin/python chiloe/fetch.py && .venv/bin/python chiloe/prep.py
+.venv/bin/python chiloe/ruta.py
 ```
 
 | File | What it does |
@@ -76,6 +83,8 @@ The sun depends on the place, not on the clock. In Castro it is an early morning
 | `look.js`, `shade.js` | Light, materials drawn by the shader, soft shade |
 | `scene.js`, `main.js` | The scene, the mirror of the water, the camera |
 | `cerca.js` | The flight between two places that are close |
+| `nombres.mjs`, `nombres.js` | The names, and how they are drawn |
+| `ruta.py`, `ruta.js` | The line of Ruta 5, from the raw data of the Chile map, and its layer. It is drawn with `../estrecho-magallanes/linea.js` |
 
 The bridge over the Dalcahue channel is not there because it does not exist: in 2024 it was still being studied, and nothing newer was found.
 

@@ -1,7 +1,19 @@
-// The places of the menu, in groups. x, z: the point it looks at; h: its height above the ground; a: from where, in degrees (0 south, 90 east); d: distance on the ground; y: altitude of the camera; f: lens
+// The places of the menu, in groups. x, z: the point it looks at; h: its height above the ground; a: from where, in degrees (0 south, 90 east); d: distance on the ground; y: altitude of the camera; f: lens; tall: what changes on a tall screen
 export const CATS = { isla: 'La isla', castro: 'Castro', dalcahue: 'Dalcahue', achao: 'Achao', chonchi: 'Chonchi' };
 export const PLACES = [
-  { id: 'chiloe', cat: 'isla', name: 'Chiloé central', x: 9000, z: 1500, h: 0, a: 222, d: 21000, y: 7000, f: 38 },
+  {
+    id: 'chiloe',
+    cat: 'isla',
+    name: 'Chiloé central',
+    x: 9000,
+    z: 1500,
+    h: 0,
+    a: 222,
+    d: 21000,
+    y: 7000,
+    f: 38,
+    tall: { x: 5500, z: 3500, d: 24000, y: 9500 },
+  },
   { id: 'canales', cat: 'isla', name: 'Canales', x: 13500, z: 3200, h: 0, a: 262, d: 8500, y: 1900, f: 38 },
   { id: 'lejos', cat: 'castro', name: 'Castro', x: -200, z: 60, h: 0, a: 62, d: 1500, y: 520, f: 35 },
   { id: 'iglesia', cat: 'castro', name: 'Iglesia de Castro', x: 65, z: 10, h: 13, a: 24, d: 62, y: 56, f: 40 },
@@ -17,7 +29,19 @@ export const PLACES = [
     y: 98,
     f: 38,
   },
-  { id: 'letrero', cat: 'castro', name: 'Letras de Castro', x: 64.6, z: 36, h: 3.4, a: -10, d: 16, y: 45.4, f: 52 },
+  {
+    id: 'letrero',
+    cat: 'castro',
+    name: 'Letras de Castro',
+    x: 64.6,
+    z: 36,
+    h: 3.4,
+    a: -10,
+    d: 16,
+    y: 45.4,
+    f: 52,
+    tall: { d: 18, wide: true },
+  },
   { id: 'medio', cat: 'castro', name: 'Barrio Gamboa', x: -612, z: 48, h: 4, a: 58, d: 262, y: 68, f: 38 },
   { id: 'palafitos', cat: 'castro', name: 'Palafitos de Gamboa', x: -606, z: 112, h: 3.5, a: 78, d: 62, y: 6, f: 40 },
   { id: 'fila', cat: 'castro', name: 'Palafitos en fila', x: -604, z: 100, h: 3, a: 152, d: 46, y: 4.5, f: 42 },

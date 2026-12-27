@@ -1,8 +1,8 @@
-// Lines on the ground: P holds the two ends of each piece, [x, y, z, x, y, z, ...] in metres. styles: [colour, width in pixels, opacity, order], one line on top of another
+// Lines on the ground: P holds the two ends of each piece, [x, y, z, x, y, z, ...] in metres. styles: [colour, width in pixels, opacity, order], one line on top of another. near: metres that the line counts as nearer, besides a part of its distance
 import { LineSegments2 } from '../node_modules/three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from '../node_modules/three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from '../node_modules/three/examples/jsm/lines/LineMaterial.js';
-export const drawLines = (S, P, styles, dpr) => {
+export const drawLines = (S, P, styles, dpr, near = 60) => {
   const g = new LineSegmentsGeometry().setPositions(P);
   return styles.map(([color, w, opacity, order]) => {
     const m = new LineMaterial({
@@ -23,7 +23,7 @@ export const drawLines = (S, P, styles, dpr) => {
         .replace('vec4 end = modelViewMatrix * vec4( instanceEnd, 1.0 );', drop('end'))
         .replace(
           'gl_Position = clip;',
-          'gl_Position = clip;vFar=clip.w;{float w=clip.w,k=max(w-60.-.025*w,.5*w);if(w>0.)gl_Position.z=(projectionMatrix[3][2]-projectionMatrix[2][2]*k)/k*w;}',
+          `gl_Position = clip;vFar=clip.w;{float w=clip.w,k=max(w-${near.toFixed(1)}-.025*w,.5*w);if(w>0.)gl_Position.z=(projectionMatrix[3][2]-projectionMatrix[2][2]*k)/k*w;}`,
         );
       s.fragmentShader = s.fragmentShader
         .replace('void main() {', 'varying float vFar;\nvoid main() {')

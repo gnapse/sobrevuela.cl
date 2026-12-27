@@ -82,7 +82,8 @@ q*=mix(1.,.55+.9*c,g*w*.8)*(1.+(1.-g)*w*(texture2D(uN,vW.xz/1.3).a-.5)*.16);gc=m
 #endif
 diffuseColor.rgb=gc;`,
           nor: `{vec2 g=((texture2D(uN,vW.xz/71.).gb-.5)*.30+(texture2D(uN,mat2(.8,.6,-.6,.8)*vW.xz/23.).gb-.5)*.55*(.35+dk))*nr+(texture2D(uN,vW.xz/7.).gb-.5)*.5*nn;g*=1.-lake;normal=normalize((viewMatrix*vec4(normalize(normalize(vG)-vec3(g.x,0.,g.y)),0.)).xyz);}`,
-          em: 'if(lake>.01){vec3 V=normalize(cameraPosition-vW);vec2 q=(texture2D(uN,vW.xz/41.+uT*.012).gb+texture2D(uN,vW.zx/23.-uT*.016).gb-1.)*.08;vec3 n=normalize(vec3(-q.x,1.,-q.y));float F=.02+.98*pow(1.-max(dot(n,V),.04),5.);vec3 rr=reflect(-V,n);rr.y=abs(rr.y)+.02;outgoingLight=mix(outgoingLight,mix(vec3(.012,.026,.026),skyc(normalize(rr)),min(F,.7)),lake);}',
+          // As the water of the sea in scene.js: half of lake Huillinco is drawn there, and the join must not show
+          em: 'if(lake>.01){vec3 V=normalize(cameraPosition-vW);float lf=smoothstep(260.,1800.,dc);vec2 q=(texture2D(uN,vW.xz/41.+uT*.012).gb+texture2D(uN,vW.zx/23.-uT*.016).gb-1.)*.08;vec3 n=normalize(vec3(-q.x,1.,-q.y));float F=min(.02+.98*pow(1.-min(max(dot(n,V),.015)+lf*.095,1.),5.),.86);vec3 rr=reflect(-V,n);rr.y=abs(rr.y)+.01+lf*.104;outgoingLight=mix(outgoingLight,vec3(.015,.042,.045)+skyc(normalize(rr))*F,lake);}',
         },
         { ...U, ...extra },
       );
