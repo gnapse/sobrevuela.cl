@@ -40,10 +40,16 @@ const CARDS = {
   },
   varas: {
     name: 'Puerto Varas',
-    type: 'Los colonos y los que ya estaban',
-    rows: [['Llegan los colonos', 'desde 1852']],
-    text: 'El Estado trajo familias alemanas a la orilla del lago. No era tierra vacía: en la provincia vivían miles de cuncos y huilliches, y algunos eran dueños de tierras aquí. Hubo comunidades que se negaron a irse.',
-    link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-650340.html'],
+    type: 'Casas de madera frente al lago',
+    rows: [
+      ['Villa', 'desde 1897'],
+      ['Zona Típica', 'desde 1992'],
+    ],
+    text: 'Conserva casas de hace más de cien años, de madera nativa y tejuela de alerce. En ellas se juntan la influencia alemana, el oficio de los carpinteros chilotes y la herencia huilliche.',
+    link: [
+      'Turismo Puerto Varas',
+      'https://turismo.ptovaras.cl/recursos/tou_informationdigitals/gYcI0VQWS6tTaw7yl1GGXjrbD1570K2gOig69qFi.pdf',
+    ],
   },
   iglesia: {
     name: 'Iglesia del Sagrado Corazón',
