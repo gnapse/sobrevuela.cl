@@ -1,8 +1,8 @@
 # Chiloé, a sample
 
-A sample of a flyover of central Chiloé: the church of San Francisco and the palafitos of Gamboa of Castro, the church and the square of Achao, and the church, the square and the craft market of Dalcahue, seen from close by, and the landscape around them, 50 by 46 km, with the volcanoes of the mainland on the horizon. What is online is older: only Castro. It has no menu of places and no recorded flight for phones. Published on 27 December 2026 at `/chiloe/` to try it on a phone, without a link from the home page and hidden from search engines (`noindex`).
+A sample of a flyover of central Chiloé: the church of San Francisco and the palafitos of Gamboa of Castro, the church and the square of Achao, and the church, the square and the craft market of Dalcahue, seen from close by, and the landscape around them, 50 by 46 km, with the volcanoes of the mainland on the horizon. It has no recorded flight for phones. Online since 27 December 2026 at `/chiloe/` to try it on a phone, without a link from the home page and hidden from search engines (`noindex`).
 
-`PORT=5193 pnpm run view`, then http://localhost:5193/chiloe/. The buttons go to the views, and so do the keys 1 to 9. `?v=medio` opens one (`places.mjs`).
+`PORT=5193 pnpm run view`, then http://localhost:5193/chiloe/. The menu «Explorar» has the places, and `?v=medio` opens one (`places.mjs`). Its pictures: `node tools/thumbs.mjs chiloe`.
 
 ## What is real and what is invented
 

@@ -1,9 +1,10 @@
-// Castro and the landscape around it: a scene to move around, without menus. Keys 1 to 6 go to the views; ?v=<name> opens one.
+// Castro and the landscape around it: a scene to move around, with a menu of places. ?v=<name> opens one.
 import { createScene } from './scene.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { flight, view as seenFrom } from '../valle-del-elqui/viaje.js';
-import { VIEWS, NEAR } from './places.mjs';
+import { explorer } from '../portada/lugares.js';
+import { PLACES, CATS, NEAR } from './places.mjs';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
@@ -54,7 +55,8 @@ const lim = o => {
   o.y = clamp(o.y, Math.max(over(ex, ez) + 2.2 + 43 * k, g + 1.6 + o.d * tilt * k), g + o.d * 2.2 + 30);
   return o;
 };
-let now = at(VIEWS.find(v => v.id === new URLSearchParams(location.search).get('v')) ?? VIEWS[0]),
+const first = PLACES.find(v => v.id === new URLSearchParams(location.search).get('v')) ?? PLACES[0];
+let now = at(first),
   goal = { ...now },
   trip = null,
   dirty = true;
@@ -63,13 +65,16 @@ const free = () => {
     trip = null;
     goal = lim({ ...now });
   }
+  mark();
 };
 const go = p => {
   free();
   const b = lim(at(p)),
     way = flight(now, b, s.ground);
   trip = { b, way, t: performance.now() };
+  mark(p.id);
 };
+const mark = explorer(PLACES, go, CATS);
 const zoom = k => {
   free();
   goal.d *= k;
@@ -112,21 +117,18 @@ const state = () => ({ now, goal }),
     },
   });
 hands.playing(false);
-$('cr').hidden = false;
-// The help shared by the flyovers names a menu that this page does not have yet
+for (const i of ['go', 'cr']) $(i).hidden = false;
+mark(first.id);
+// The help shared by the flyovers talks about names on the map, which this page does not have yet
 for (const p of $('panel').querySelectorAll('p'))
-  if (/«Explorar»/.test(p.textContent)) p.textContent = p.textContent.replace(/ (Toca|Tap) .*$/, '');
+  if (/«Explorar»/.test(p.textContent))
+    p.textContent = p.textContent
+      .replace('Toca un nombre en el mapa, o usa «Explorar»,', 'Usa «Explorar»')
+      .replace('Tap a name on the map, or use «Explorar», to', 'Use «Explorar» to');
 addEventListener('resize', () => {
   s.resize(...size());
   dirty = true;
 });
-for (const [i, v] of VIEWS.entries()) {
-  const b = document.createElement('button');
-  b.textContent = v.name;
-  b.onclick = () => go(v);
-  $('ui').append(b);
-}
-addEventListener('keydown', e => VIEWS[+e.key - 1] && go(VIEWS[+e.key - 1]));
 $('load').className = 'off';
 let fixed;
 window.view = {
@@ -134,10 +136,18 @@ window.view = {
   get now() {
     return now;
   },
+  get busy() {
+    return !!trip || s.busy;
+  },
+  // For the pictures of the menu: at once
+  go(id) {
+    view.look(id);
+    mark(id);
+  },
   // For the pictures: a fixed camera, or a free one given by its place, its target and its lens
   look(p, ms = 3000) {
     trip = null;
-    now = at(typeof p === 'string' ? VIEWS.find(v => v.id === p) : p);
+    now = at(typeof p === 'string' ? PLACES.find(v => v.id === p) : p);
     goal = { ...now };
     fixed = ms;
     raw = null;
