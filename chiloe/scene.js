@@ -556,6 +556,12 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
     void need;
   };
   const to = new T.Vector3();
+  await progress(0.95);
+  // The graphics programs are made before the first picture, for the screen and for the mirror, without freezing the page
+  await R.compileAsync(S, cam);
+  R.setRenderTarget(RT);
+  await R.compileAsync(S, cam);
+  R.setRenderTarget(null);
   await progress(1);
   return {
     T,
