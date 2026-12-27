@@ -6,7 +6,7 @@ A 64 s flight from the Atlantic to the Pacific, 570 km, at a height of 5 to 17 k
 
 ## Rebuild
 
-`fetch`, `far`, `border`, `stack`, `export`, all with `heavy`. `far` goes before `export`. `stack.py` and `export.py` take the names of the boxes to do only those. A change of a box in `grid.py` needs its `stack`, its image and then `export.py terrain`. `filled.py` prints how much of the heights is filler. After a change to `water` in `export.py`, delete `data/work/w_*.npy`.
+`fetch`, `far`, `border`, `stack`, `export`, `viajes`, all with `heavy`. `far` goes before `export`. `stack.py` and `export.py` take the names of the boxes to do only those. A change of a box in `grid.py` needs its `stack`, its image and then `export.py terrain`. `filled.py` prints how much of the heights is filler. After a change to `water` in `export.py`, delete `data/work/w_*.npy`.
 
 Menu pictures: `node tools/thumbs.mjs estrecho`, again after a change to the scene or to a view.
 
@@ -24,6 +24,27 @@ Menu pictures: `node tools/thumbs.mjs estrecho`, again after a change to the sce
 - The strait does not fit across a tall screen: there «Estrecho completo» turns, with the Atlantic below and the Pacific above, and the flight looks a little more to the right near Punta Arenas and Froward.
 - The camera looks along angles, not at points (`path.mjs`): it turns at most 10° in a second.
 - The cards say only what the page they link to says, or `Faros del Estrecho de Magallanes`. Left out because the sources disagree: the number of colonists of Sarmiento de Gamboa, the height of Monte Sarmiento, the year in which the Ambassador became a monument. Also left out: the number of penguins of Isla Magdalena, the stories of the native peoples, and the history of Isla Dawson.
+
+## The historical voyages
+
+Four, in the menu «Explorar»: Magallanes 1520, Sarmiento de Gamboa 1584, Darwin on the Beagle 1834, and the schooner Ancud 1843. The camera follows a name along a line, and a panel tells the story of each stop. With reduced motion, the voyage opens from above and the buttons go from stop to stop.
+
+`viajes.py` makes the lines and `viajes.mjs` has the texts and views. Both use the same names for the stops.
+
+- Only the stops come from the sources. Between them no source gives a track. `viajes.py` takes the shortest way that keeps off the coast, and the panel says that it is approximate.
+- A dashed line is for the voyages with few known places, Magallanes and Sarmiento. The others name a place for almost every day.
+- Magallanes: the search back and forth for the San Antonio is not drawn. The Río de las Sardinas is where Martinić puts it, and others disagree. The day of the way out is from Albo; the Genoese pilot says two days before. Dates of the old calendar.
+- Sarmiento: the march of March goes near the beach. The number of colonists is left out, because the sources disagree. Fights with the native peoples are left out too.
+- Beagle: the dates of Darwin. FitzRoy is one day later at the end. Cape Turn and the Furies are at the positions of King, 1839.
+- Ancud: the salute of 18 September was under way, so its place is a guess between the two anchorages. The log gives 10 October for Punta Arenas, a text of the museum of Ancud gives the 9th.
+- Drake, 1578, is left out: almost none of his anchorages is certain.
+
+Sources:
+
+- Mateo Martinić, [Una travesía memorable](https://www.schhg.cl/wp-content/uploads/2019/01/Libro-Una-travesia-Memorable-Mateo-Martinic.pdf), chronology on pages 185 to 188. Albo, Pigafetta and the Genoese pilot in [The First Voyage Round the World by Magellan](https://gutenberg.org/files/74723/74723-h/74723-h.htm).
+- O. H. K. Spate, [The Spanish Lake](https://press-files.anu.edu.au/downloads/press/p66561/html/ch10s03.html), chapter 10.
+- Darwin, [Beagle Diary](https://darwin-online.org.uk/converted/manuscripts/Darwin_C_R_BeagleDiary_EHBeagleDiary.html). [FitzRoy](https://www.gutenberg.org/ebooks/79486) and [King](https://www.gutenberg.org/ebooks/38961), Narrative of the Surveying Voyages, 1839.
+- Nicolás Anrique, [Diario de la goleta Ancud](https://www.memoriachilena.gob.cl/602/w3-article-7797.html), 1901.
 
 ## Heights filled from older models
 

@@ -4,8 +4,9 @@ import { explorer } from '../portada/lugares.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path, DUR } from './path.mjs';
-import { PLACES, MARKS, SIGNS } from './places.mjs';
+import { PLACES, MARKS, SIGNS, CATS } from './places.mjs';
 import { createBorder } from './frontera.js';
+import { createVoyages } from './viaje.js';
 import { createCard } from '../chile/ficha.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
@@ -86,13 +87,38 @@ const free = () => {
     trip = null;
     goal = lim({ ...now });
   }
+  voyages.pause();
   mark();
 };
-const mark = explorer(PLACES, p => go(p));
-const go = p => {
-  free();
+const name = explorer(PLACES, p => go(p), CATS),
+  mark = id => name(id ?? (voyages.id && 'v-' + voyages.id));
+let asked = 0, // the last place chosen, while a voyage loads
+  loading = false;
+const go = async p => {
+  const me = ++asked;
+  loading = false;
   card.close();
-  const b = lim(at(p)),
+  if (!p.voyage) voyages.close();
+  else {
+    free();
+    loading = true;
+    try {
+      await voyages.open(p.voyage);
+    } catch (e) {
+      console.warn(e.message);
+    }
+    if (me !== asked) return;
+    loading = false;
+    // With motion the voyage takes the camera to its first stop
+    if (MOVE) return mark();
+  }
+  travel(at(p), () => arrive(p));
+  mark(p.id);
+};
+// Takes the camera to a view. step(e): from 0 to 1 on the way
+const travel = (view, done, step) => {
+  free();
+  const b = lim(view),
     a = { ...now };
   let da = (b.a - a.a) % (2 * Math.PI);
   if (da > Math.PI) da -= 2 * Math.PI;
@@ -102,14 +128,14 @@ const go = p => {
     [bx, , bz] = eye(b),
     l = Math.hypot(ax - bx, az - bz);
   trip = {
-    p,
+    done,
+    step,
     a,
     b,
     t: performance.now(),
-    ms: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : clamp(2400 + l * 0.022, 2400, 8000),
+    ms: !MOVE || l < 100 ? 1 : clamp(2400 + l * 0.022, 2400, 8000),
     up: Math.min(26000, l * 0.13),
   };
-  mark(p.id);
 };
 const zoom = k => {
   free();
@@ -213,9 +239,20 @@ const addTag = m => {
 };
 for (const m of MARKS) {
   // The names with a story open its card
-  if (m.data) m.open = focus => card.show(m.data, { focus, at: m.at });
+  if (m.data)
+    m.open = focus => {
+      voyages.pause();
+      card.show(m.data, { focus, at: m.at });
+    };
   addTag(m);
 }
+const voyages = createVoyages(s, {
+  dpr,
+  move: MOVE,
+  travel: (view, ...rest) => travel(at(view), ...rest),
+  addTag,
+  closed: () => free(),
+});
 // Where the horizon leads to: north, the ocean, Santiago
 const signs = SIGNS.map(g => {
   const l = document.createElement('span'),
@@ -237,6 +274,8 @@ createBorder(s, dpr)
   .catch(e => console.warn(e.message));
 $('play').onclick = () => {
   if (flying) return free();
+  asked++;
+  voyages.close();
   trip = null;
   mark();
   card.close();
@@ -267,7 +306,7 @@ window.view = {
     return now;
   },
   get busy() {
-    return !!trip || flying;
+    return !!trip || flying || loading;
   },
   // For the pictures: a fixed camera, and a fixed moment for the waves
   look(o, ms) {
@@ -287,42 +326,18 @@ const q = new s.T.Vector3(),
       top0 = 40,
       bar = $('top').getBoundingClientRect(),
       map = $('mini').getBoundingClientRect(),
-      open = card.open && document.getElementById('card').getBoundingClientRect(),
+      open = [card.open && document.getElementById('card'), voyages.panel]
+        .filter(Boolean)
+        .map(e => e.getBoundingClientRect()),
       under = (x, y, w) =>
         (x - w / 2 < bar.right + 6 && y < bar.bottom + 44) ||
         (x + w / 2 > map.left - 6 && x - w / 2 < map.right + 6 && y > map.top - 6 && y < map.bottom + 34) ||
-        (open && x + w / 2 > open.left - 6 && x - w / 2 < open.right + 6 && y > open.top - 6 && y < open.bottom + 44) ||
+        open.some(o => x + w / 2 > o.left - 6 && x - w / 2 < o.right + 6 && y > o.top - 6 && y < o.bottom + 44) ||
         !hands.room(x, y, w);
-    // A place hides when a hill is in front of the point its label stands on
-    for (const p of PLACES)
-      if (p.el) {
-        // The ground falls with the curve of the Earth, as in scene.js
-        const far = p.v.distanceTo(s.cam.position);
-        q.copy(p.v).setY(p.v.y - far * far * 6.7e-8);
-        q.project(s.cam);
-        const y = ((1 - q.y) / 2) * innerHeight - 16,
-          on =
-            q.z < 1 &&
-            Math.abs(q.x) < 1.1 &&
-            q.y > -1.1 &&
-            far < (p.far ?? Math.max(20000, now.d * 4)) &&
-            y > top0 &&
-            !under(((q.x + 1) / 2) * innerWidth, y, p.w || 120) &&
-            s.seen(p.v.x, p.v.y, p.v.z);
-        p.el.style.visibility = on ? '' : 'hidden';
-        if (on) put.push([p, ((q.x + 1) / 2) * innerWidth, y]);
-      }
-    put.sort((a, b) => b[2] - a[2]);
-    put.forEach((l, i) => {
-      for (let j = 0; j < i; j++)
-        if (Math.abs(put[j][1] - l[1]) < 120 && Math.abs(put[j][2] - l[2]) < 28) l[2] = put[j][2] - 28;
-      l[0].el.style.transform = `translate(${l[1]}px,${l[2]}px) translate(-50%,-100%)`;
-      boxes.push([l[1], l[2], (l[0].w ||= l[0].el.offsetWidth)]);
-    });
     // Mountains and other names: only when no hill hides them, and never on top of another label
-    for (const m of tags) {
+    const place = m => {
       let on = false;
-      for (const v of m.hide ? [] : m.spots) {
+      for (const v of m.hide || (m.rank >= 0 && voyages.has(m.name)) ? [] : m.spots) {
         const far = v.distanceTo(s.cam.position);
         if (far > m.far || far < (m.near ?? 0)) continue;
         // The ground falls with the curve of the Earth, as in scene.js
@@ -339,7 +354,7 @@ const q = new s.T.Vector3(),
           !under(x, y, w) &&
           y < innerHeight - 60 &&
           !boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 38) &&
-          s.seen(v.x, v.y + 30, v.z);
+          (m.always || s.seen(v.x, v.y + 30, v.z));
         if (!on) continue;
         boxes.push([x, y, w]);
         m.at = [x, y];
@@ -347,7 +362,40 @@ const q = new s.T.Vector3(),
         break;
       }
       m.el.style.visibility = on ? '' : 'hidden';
-    }
+    };
+    // The voyage goes before the places
+    for (const m of tags) if (m.rank < 0) place(m);
+    // A place hides when a hill is in front of the point its label stands on
+    for (const p of PLACES)
+      if (p.el && voyages.has(p.name)) p.el.style.visibility = 'hidden';
+      else if (p.el) {
+        // The ground falls with the curve of the Earth, as in scene.js
+        const far = p.v.distanceTo(s.cam.position);
+        q.copy(p.v).setY(p.v.y - far * far * 6.7e-8);
+        q.project(s.cam);
+        const y = ((1 - q.y) / 2) * innerHeight - 16,
+          on =
+            q.z < 1 &&
+            Math.abs(q.x) < 1.1 &&
+            q.y > -1.1 &&
+            far < (p.far ?? Math.max(20000, now.d * 4)) &&
+            y > top0 &&
+            !under(((q.x + 1) / 2) * innerWidth, y, p.w || 120) &&
+            !boxes.some(
+              b => Math.abs(b[0] - ((q.x + 1) / 2) * innerWidth) < (b[2] + (p.w || 120)) / 2 && Math.abs(b[1] - y) < 34,
+            ) &&
+            s.seen(p.v.x, p.v.y, p.v.z);
+        p.el.style.visibility = on ? '' : 'hidden';
+        if (on) put.push([p, ((q.x + 1) / 2) * innerWidth, y]);
+      }
+    put.sort((a, b) => b[2] - a[2]);
+    put.forEach((l, i) => {
+      for (let j = 0; j < i; j++)
+        if (Math.abs(put[j][1] - l[1]) < 120 && Math.abs(put[j][2] - l[2]) < 28) l[2] = put[j][2] - 28;
+      l[0].el.style.transform = `translate(${l[1]}px,${l[2]}px) translate(-50%,-100%)`;
+      boxes.push([l[1], l[2], (l[0].w ||= l[0].el.offsetWidth)]);
+    });
+    for (const m of tags) if (m.rank >= 0) place(m);
     // Signs on the horizon, over the other names. When the camera looks down a little, north, south, east and west stay at the top edge
     for (const g of signs) {
       q.copy(g.at).multiplyScalar(60000).add(s.cam.position);
@@ -382,6 +430,7 @@ const draw = o => {
   labels();
 };
 let was = null, // where the camera was in the last frame, unless that was part of the flight or of a trip
+  sail, // the view of the voyage that is under way
   last = 0,
   n = 0,
   tick = performance.now();
@@ -406,6 +455,7 @@ t0 = performance.now();
       e = u * u * u * (u * (6 * u - 15) + 10),
       { a, b } = trip;
     for (const k in a) now[k] = a[k] + (b[k] - a[k]) * e;
+    trip.step?.(e);
     now.y += Math.sin(Math.PI * e) * trip.up;
     const [ex, , ez] = eye(now);
     if (u < 1) now.y = Math.max(now.y, over(ex, ez) + 150);
@@ -416,10 +466,17 @@ t0 = performance.now();
     if (u >= 1) {
       goal = { ...b };
       now = { ...b };
-      arrive(trip.p);
+      const { done } = trip;
       trip = null;
+      done();
       dirty = true;
     }
+  } else if ((sail = voyages.frame(dt))) {
+    now = lim(at(sail));
+    goal = { ...now };
+    was = null;
+    draw(now);
+    dirty = true;
   } else {
     const k = 1 - Math.exp(-dt / 140);
     const m = ease(now, goal, k, s.ground);

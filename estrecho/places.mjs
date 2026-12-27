@@ -105,9 +105,12 @@ const CARDS = {
   },
 };
 // tall: what changes on a tall screen. Metres: x east and z south of 53.4° S 71.5° W. a: from where the camera looks, degrees from south to east. d: distance along the ground, y: altitude of the camera. label: x, metres above the ground, z
+// Groups of the menu
+export const CATS = { lugares: 'Lugares', viajes: 'Viajes históricos' };
 export const PLACES = [
   {
     id: 'todo',
+    cat: 'lugares',
     name: 'Estrecho completo',
     x: -2000,
     z: -4000,
@@ -122,6 +125,7 @@ export const PLACES = [
   },
   {
     id: 'dungeness',
+    cat: 'lugares',
     name: 'Punta Dungeness',
     x: 205500,
     z: -106800,
@@ -136,6 +140,7 @@ export const PLACES = [
   },
   {
     id: 'angostura',
+    cat: 'lugares',
     name: 'Primera Angostura',
     x: 128500,
     z: -96800,
@@ -150,6 +155,7 @@ export const PLACES = [
   },
   {
     id: 'arenas',
+    cat: 'lugares',
     name: 'Punta Arenas',
     x: 37200,
     z: -25800,
@@ -164,6 +170,7 @@ export const PLACES = [
   },
   {
     id: 'bulnes',
+    cat: 'lugares',
     name: 'Fuerte Bulnes',
     x: 37800,
     z: 26300,
@@ -178,6 +185,7 @@ export const PLACES = [
   },
   {
     id: 'froward',
+    cat: 'lugares',
     name: 'Cabo Froward',
     x: 12400,
     z: 53600,
@@ -192,6 +200,7 @@ export const PLACES = [
   },
   {
     id: 'sarmiento',
+    cat: 'lugares',
     name: 'Monte Sarmiento',
     x: 43400,
     z: 116500,
@@ -206,6 +215,7 @@ export const PLACES = [
   },
   {
     id: 'carlos',
+    cat: 'lugares',
     name: 'Isla Carlos III',
     x: -57500,
     z: 23000,
@@ -220,6 +230,7 @@ export const PLACES = [
   },
   {
     id: 'santaines',
+    cat: 'lugares',
     name: 'Isla Santa Inés',
     x: -68000,
     z: 40000,
@@ -233,6 +244,7 @@ export const PLACES = [
   },
   {
     id: 'nevado',
+    cat: 'lugares',
     name: 'Gran Campo Nevado',
     x: -108000,
     z: -63000,
@@ -247,6 +259,7 @@ export const PLACES = [
   },
   {
     id: 'pacifico',
+    cat: 'lugares',
     name: 'Salida al Pacífico',
     x: -216000,
     z: -70000,
@@ -257,6 +270,23 @@ export const PLACES = [
     f: 40,
     data: CARDS.pacifico,
   },
+  // The voyages of viajes.mjs. With motion the camera goes to the first stop. This view is for the picture in the menu, and for who asks for less motion
+  ...[
+    ['magallanes', 'Magallanes, 1520', { x: -2000, z: -4000, d: 185000, y: 345000 }],
+    ['sarmiento', 'Sarmiento, 1584', { x: 125000, z: -34000, d: 90000, y: 205000 }],
+    ['beagle', 'Darwin, 1834', { x: 80000, z: 38000, d: 160000, y: 345000 }],
+    ['ancud', 'Goleta Ancud, 1843', { x: -8000, z: 2000, d: 150000, y: 300000 }],
+  ].map(([voyage, name, v]) => ({
+    id: 'v-' + voyage,
+    cat: 'viajes',
+    voyage,
+    name,
+    h: 0,
+    a: 0,
+    f: 38,
+    ...v,
+    tall: { a: 90, y: v.y * 1.29, d: v.d * 1.11 },
+  })),
 ];
 const mark = (name, x, z, rank = 2, far = 90000, data) => ({ name, x, z, rank, far, data, kind: 'mark' });
 const zone = (name, spots, near, far, rank = 0.4) => ({ name, spots, near, far, rank, kind: 'zone' });
