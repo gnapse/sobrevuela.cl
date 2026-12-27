@@ -134,14 +134,14 @@ export function around({ data, height, m, lite, at, near, seen = [], cars = [], 
   const k = parts[0];
   for (const [i, [x, z, a]] of cars.entries()) {
     const t = (a * Math.PI) / 180,
-      e = [
-        [1.4, 0],
-        [-1.4, 0],
-      ].map(([p]) => H(x + p * Math.cos(t), z - p * Math.sin(t)));
+      // The ground under it, l metres to the front and w to the side
+      on = (l, w) => H(x + l * Math.cos(t) + w * Math.sin(t), z - l * Math.sin(t) + w * Math.cos(t)),
+      [f, b, u, d] = [on(1.4, 0), on(-1.4, 0), on(0, 0.8), on(0, -0.8)];
     k.seed = r();
-    k.place(x, (e[0] + e[1]) / 2, z, t);
-    // As the street climbs
-    k.m.multiply(new T.Matrix4().makeRotationZ(Math.atan2(e[0] - e[1], 2.8)));
+    k.place(x, (f + b) / 2, z, t);
+    // It leans as the street does
+    k.m.multiply(new T.Matrix4().makeRotationZ(Math.atan2(f - b, 2.8)));
+    k.m.multiply(new T.Matrix4().makeRotationX(Math.atan2(d - u, 1.6)));
     car(k, CARS[(i * 7 + (i >> 2)) % CARS.length], r() < 0.3 ? 1.12 : 1);
   }
   k.place(0, 0, 0);

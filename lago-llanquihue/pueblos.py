@@ -97,7 +97,7 @@ FLAT = dict(
         ([(-13, 9), (-10, 9), (-10, 45), (-13, 45)], None, GRAVEL, 0),
         ([(-24, 17), (-10, 17), (-10, 20), (-24, 20)], None, GRAVEL, 0),
         ([(-22, 20), (-17, 20), (-20, 72), (-25, 72)], None, GRAVEL, 0),
-        ([(9, -37), (17, -37), (17, -23), (9, -23)], 70.4, GRAVEL, 3),
+        ([(9, -31), (17, -31), (17, -23), (9, -23)], 70.4, GRAVEL, 5),
         ([(23, -33), (43, -33), (43, -4), (23, -4)], None, CONCRETE, 0),
         ([(69, -108), (106, -102), (118, -100), (113, -56), (60, -64)], None, ASPHALT, 0),
         ([(138, -81), (135, -64), (151, -62), (154, -79)], None, ASPHALT, 0),
@@ -308,6 +308,7 @@ def make(n):
     trees, free = [], []
     G = np.random.default_rng(3)
     if n == 'iglesia':
+        street = h
         for p, lv, cc, e in FLAT[n]:
             p = poly(p, n)
             if lv is not None:
@@ -315,6 +316,9 @@ def make(n):
                 k_ = 1 - smooth(0, e, d_)
                 h = h * (1 - k_) + lv * k_
             lay(on([p], 2), cc)
+        # The slopes of the gardens stop at the sidewalk
+        a = on([side])
+        h = h * (1 - a) + street * a
         # The track of the school
         d_ = np.hypot((np.abs(x + 136) - 34).clip(0), z - 42)
         lay(((d_ < 17.5) & (d_ > 12)).astype('f4'), (0.045, 0.045, 0.085))
