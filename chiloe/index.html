@@ -1,0 +1,14 @@
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Castro, muestra</title><meta name=robots content=noindex>
+<link rel=icon href="../favicon.svg" type="image/svg+xml">
+<link rel=stylesheet href="../portada/lugares.css">
+<link rel=stylesheet href="../portada/controles.css">
+<style>body{-webkit-user-select:none;user-select:none}html,body{margin:0;height:100%;background:#10161f;overflow:hidden;font:14px/1.45 system-ui,sans-serif;color:#fff}canvas{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+button{font:inherit;color:#fff;background:#0b1420c4;border:0;border-radius:6px;padding:8px 13px;cursor:pointer}button:hover{background:#0b1420f0}button:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+#ui{position:fixed;left:20px;bottom:18px;display:flex;flex-wrap:wrap;gap:8px}#load{position:fixed;inset:0;display:grid;place-items:center;background:#10161f;transition:opacity .8s}#load.off{opacity:0;pointer-events:none}[hidden]{display:none!important}
+#panel h2{font-size:15px}</style>
+<canvas id=c></canvas><div id=labels></div>
+<div id=top><details id=go hidden><summary></summary></details><details id=cr hidden><summary></summary><div id=panel><h2>Cómo usarlo</h2><p>Arrastra para moverte. Para girar e inclinar, arrastra con el botón derecho, o con Shift o Ctrl. Usa la rueda para acercarte.</p><div lang=en><h2>How to use it</h2><p>Drag to move. To turn and tilt, drag with the right button. Scroll to zoom.</p></div><h2 id=credits>Créditos</h2><p>Ver CREDITS.md.</p></div></details></div>
+<div id=ui><button id=play hidden></button></div><button id=src>© Copernicus, OpenStreetMap, Overture, Google Open Buildings</button>
+<div id=load>Cargando Castro…</div>
+<script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type=module src="main.js"></script></html>
