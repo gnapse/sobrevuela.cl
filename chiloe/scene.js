@@ -502,8 +502,7 @@ diffuseColor.rgb=gc;`,
       uW: { value: streaks },
       uMb: isle.U.uMb,
     },
-    vertexShader:
-      `varying vec3 vW;void main(){vW=vec3(position.x+cameraPosition.x,0.,position.z+cameraPosition.z);${L.BEND}}`,
+    vertexShader: `varying vec3 vW;void main(){vW=vec3(position.x+cameraPosition.x,0.,position.z+cameraPosition.z);${L.BEND}}`,
     fragmentShader: `varying vec3 vW;uniform vec3 uSun;uniform float uT,uK;uniform sampler2D uN,uR,uD,uE,uW;uniform mat4 uM;uniform vec4 uB,uMb;${L.SKY}
 vec2 sl(vec2 p){return texture2D(uN,p).gb-.502;}
 void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float t=uT;

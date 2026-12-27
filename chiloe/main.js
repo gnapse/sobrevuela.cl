@@ -13,7 +13,7 @@ const $ = i => document.getElementById(i),
 // The scene is built in steps. The page is drawn between them, so it shows how it goes
 const lite = matchMedia('(hover:none) and (pointer:coarse)').matches,
   say = v => {
-    $('load').textContent = `Cargando Castro… ${Math.floor(v * 100)}%`;
+    $('load').textContent = `Cargando Chiloé… ${Math.floor(v * 100)}%`;
     return new Promise(r => setTimeout(r, 30));
   },
   broken = m => {

@@ -217,7 +217,16 @@ def houses():
 
 
 WIDE = dict(
-    trunk=9, primary=8, secondary=7, tertiary=6.5, residential=6, living_street=5, unclassified=4.6, unknown=4, service=4, track=3
+    trunk=9,
+    primary=8,
+    secondary=7,
+    tertiary=6.5,
+    residential=6,
+    living_street=5,
+    unclassified=4.6,
+    unknown=4,
+    service=4,
+    track=3,
 )
 
 
@@ -233,7 +242,11 @@ def roads():
         if c not in WIDE:
             continue
         said += s is not None
-        hard = s in ('paved', 'paving_stones', 'metal') if s else c in ('trunk', 'primary', 'secondary', 'residential', 'living_street')
+        hard = (
+            s in ('paved', 'paving_stones', 'metal')
+            if s
+            else c in ('trunk', 'primary', 'secondary', 'residential', 'living_street')
+        )
         x = shapely.segmentize(shapely.simplify(shapely.intersection(x, room), 0.4), 12)
         for q in getattr(x, 'geoms', [x]):
             p = np.round(shapely.get_coordinates(q) * 4).astype(int)
@@ -250,7 +263,11 @@ def roads():
             K.append(int(w) * 2 + h)
     P = np.concatenate(P)
     print('roads', len(N), 'points', len(P), 'surface known', said)
-    pack.write('roads.bin', dict(tiles=T, points=len(P)), [pack.planes(N, 2), pack.planes(K, 1), pack.diff(P[:, 0], 4), pack.diff(P[:, 1], 4)])
+    pack.write(
+        'roads.bin',
+        dict(tiles=T, points=len(P)),
+        [pack.planes(N, 2), pack.planes(K, 1), pack.diff(P[:, 0], 4), pack.diff(P[:, 1], 4)],
+    )
 
 
 def horizon():
@@ -266,7 +283,11 @@ def horizon():
     land = np.load(WORK / 'sea.npy').reshape(h, 20, w, 20).max((1, 3)) == 0
     k = []
     for n, b in enumerate(('B04', 'B03', 'B02')):
-        k.append(np.median(band(b).reshape(h, 10, w, 10).mean((1, 3))[land]) * 1.5 / np.median(f[n, i : i + h, j : j + w][land]))
+        k.append(
+            np.median(band(b).reshape(h, 10, w, 10).mean((1, 3))[land])
+            * 1.5
+            / np.median(f[n, i : i + h, j : j + w][land])
+        )
     print('colours', np.round(k, 2))
     f = f * np.array(k, 'f4')[:, None, None]
     sea = nd.gaussian_filter((z < 0.5).astype('f4'), 0.7)

@@ -10,7 +10,27 @@ from land import WORK, WEB, H10, L10, MID, band
 
 
 # Seen one by one in the image: these are piers, boats, wakes and foam
-NOT = [[15570, 13710], [9361, 10867], [9236, 10840], [28205, 7965], [20615, 7805], [23724, 4636], [22567, 1149], [13827, 874], [8675, -516], [-2752, -4982], [23935, -9432], [570, -10730], [26918, -10972], [30670, -11165], [35272, -14175], [-565, -15235], [28366, -15709], [357, -16116], [329, -16507]]
+NOT = [
+    [15570, 13710],
+    [9361, 10867],
+    [9236, 10840],
+    [28205, 7965],
+    [20615, 7805],
+    [23724, 4636],
+    [22567, 1149],
+    [13827, 874],
+    [8675, -516],
+    [-2752, -4982],
+    [23935, -9432],
+    [570, -10730],
+    [26918, -10972],
+    [30670, -11165],
+    [35272, -14175],
+    [-565, -15235],
+    [28366, -15709],
+    [357, -16116],
+    [329, -16507],
+]
 
 
 def place(x, y):
@@ -26,7 +46,11 @@ def rafts(g, off):
         if m.sum() < 14 or np.percentile(d[s][m], 80) < 0.032:
             continue
         y, x = np.nonzero(m)
-        r = shapely.MultiPoint(np.column_stack(place(x + s[1].start, y + s[0].start))).buffer(4).minimum_rotated_rectangle
+        r = (
+            shapely.MultiPoint(np.column_stack(place(x + s[1].start, y + s[0].start)))
+            .buffer(4)
+            .minimum_rotated_rectangle
+        )
         p = np.array(r.exterior.coords)
         e = np.diff(p, axis=0)[:2]
         l = np.hypot(*e.T)
@@ -67,7 +91,13 @@ def lines(g, off, water, r):
     with ThreadPoolExecutor(6) as e:
         for i, (q, w) in enumerate(e.map(turn, A)):
             if best is None:
-                best, arg, top, dir_, tot = q.copy(), np.zeros(q.shape, 'i1'), w.copy(), np.zeros(q.shape, 'i1'), w.copy()
+                best, arg, top, dir_, tot = (
+                    q.copy(),
+                    np.zeros(q.shape, 'i1'),
+                    w.copy(),
+                    np.zeros(q.shape, 'i1'),
+                    w.copy(),
+                )
                 continue
             m = q > best
             best[m], arg[m] = q[m], i
@@ -126,7 +156,9 @@ if __name__ == '__main__':
     l = lines(g, off, s, r)
     np.save(WORK / 'lines.npy', l)
     json.dump(
-        dict(rafts=r, lines=[[round(float(x)), round(float(y)), round(float(L)), round(float(a), 2)] for x, y, L, a in l]),
+        dict(
+            rafts=r, lines=[[round(float(x)), round(float(y)), round(float(L)), round(float(a), 2)] for x, y, L, a in l]
+        ),
         open(WEB / 'farms.json', 'w'),
         separators=(',', ':'),
     )

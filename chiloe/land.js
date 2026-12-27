@@ -34,7 +34,13 @@ export function land(S, L, { head, r }, { mid, far }, castro, lite) {
   // --- Ground
   // uR: how far the trees go
   const V4 = g => ({ value: new T.Vector4(g.x0, g.z0, g.w, g.h) }),
-    U = { uR: { value: lite ? 1800 : 6000 }, uMid: { value: mid }, uFar: { value: far }, uMb: V4(G.mid), uFb: V4(G.far) },
+    U = {
+      uR: { value: lite ? 3000 : 6000 },
+      uMid: { value: mid },
+      uFar: { value: far },
+      uMb: V4(G.mid),
+      uFb: V4(G.far),
+    },
     soil = def => {
       const m = new T.MeshStandardMaterial({ roughness: 0.96 });
       m.defines = { ...m.defines, ...def };
@@ -47,7 +53,7 @@ export function land(S, L, { head, r }, { mid, far }, castro, lite) {
           f: 'uniform float uR;uniform sampler2D uMid,uFar;uniform vec4 uMb,uFb;float lake=0.;',
           col: `float dc=length(vW-cameraPosition);vec4 g4=texture2D(uFar,(vW.xz-uFb.xy)/uFb.zw);
 #ifdef MID
-{vec2 u=(vW.xz-uMb.xy)/uMb.zw,e=min(u,1.-u)*uMb.zw;g4=mix(g4,texture2D(uMid,u),smoothstep(40.,900.,min(e.x,e.y)));}
+{vec2 u=(vW.xz-uMb.xy)/uMb.zw,e=min(u,1.-u)*uMb.zw;vec4 m4=texture2D(uMid,u);g4=vec4(mix(g4.rgb,m4.rgb,smoothstep(40.,900.,min(e.x,e.y))),m4.a);}
 #endif
 vec3 gc=g4.rgb;lake=smoothstep(.35,.65,(1.-g4.a)*2.);
 float n1=texture2D(uN,vW.xz/310.).r-.5,n2=texture2D(uN,vW.zx/71.).r-.5,n3=texture2D(uN,mat2(.8,.6,-.6,.8)*vW.xz/23.).r-.5,n4=texture2D(uN,mat2(.3,-.95,.95,.3)*vW.xz/6.3).r-.5;
@@ -161,7 +167,13 @@ diffuseColor.rgb=gc;`,
         o.castShadow = k === 'mid';
         S.add(o);
         // Next to Castro it stays fine, so that there is no gap
-        const by = k === 'mid' && inside({ x0: x - 200, z0: z - 200, w: s + 400, h: s + 400 }, Math.min(Math.max(x + s / 2, hole.x0), hole.x0 + hole.w), Math.min(Math.max(z + s / 2, hole.z0), hole.z0 + hole.h));
+        const by =
+          k === 'mid' &&
+          inside(
+            { x0: x - 200, z0: z - 200, w: s + 400, h: s + 400 },
+            Math.min(Math.max(x + s / 2, hole.x0), hole.x0 + hole.w),
+            Math.min(Math.max(z + s / 2, hole.z0), hole.z0 + hole.h),
+          );
         tiles.push({ by, o, G4, s: g.step, c: q.boundingSphere.center, r: q.boundingSphere.radius });
       }
   }
@@ -186,7 +198,8 @@ export function woods(S, L, { head: g, r }, U, height, castro, lite) {
     Q = 32,
     REACH = U.uR.value;
   for (let i = w; i < b.length; i++) b[i] ^= b[i - w];
-  const kind = (i, j) => (i < 0 || j < 0 || i >= g.rows || j >= g.cols ? 0 : (b[i * w + (j >> 2)] >> ((j & 3) * 2)) & 3);
+  const kind = (i, j) =>
+    i < 0 || j < 0 || i >= g.rows || j >= g.cols ? 0 : (b[i * w + (j >> 2)] >> ((j & 3) * 2)) & 3;
   // A crown: rings of five or eight points, uneven
   const crown = (n, rings) => {
     const P = [],
@@ -199,7 +212,9 @@ export function woods(S, L, { head: g, r }, U, height, castro, lite) {
         const o = k * n + i,
           e = k * n + ((i + 1) % n);
         if (k + 1 < rings.length)
-          k % 2 ? I.push(o, o + n, e, e, o + n, k * n + n + ((i + 1) % n)) : I.push(o, o + n, e, e, o + n, k * n + n + ((i + 1) % n));
+          k % 2
+            ? I.push(o, o + n, e, e, o + n, k * n + n + ((i + 1) % n))
+            : I.push(o, o + n, e, e, o + n, k * n + n + ((i + 1) % n));
         else I.push(o, rings.length * n, e);
       }
     });
@@ -250,7 +265,10 @@ export function woods(S, L, { head: g, r }, U, height, castro, lite) {
     Object.assign(s.uniforms, { uR, uEye });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\n' + v)
-      .replace('#include <project_vertex>', `vec4 wq=vec4(transformed,1.);vec3 gn=vec3(0.,1.,0.);${pos}\nvec4 mvPosition=viewMatrix*wq;gl_Position=projectionMatrix*mvPosition;`);
+      .replace(
+        '#include <project_vertex>',
+        `vec4 wq=vec4(transformed,1.);vec3 gn=vec3(0.,1.,0.);${pos}\nvec4 mvPosition=viewMatrix*wq;gl_Position=projectionMatrix*mvPosition;`,
+      );
   };
   const hs = (a, c) => {
     let h = Math.imul(a, 374761393) ^ Math.imul(c, 668265263);
@@ -268,7 +286,8 @@ export function woods(S, L, { head: g, r }, U, height, castro, lite) {
         if (k === 2 && e > 0.72) continue;
         const x = g.x0 + (j + 0.5 + (hs(j, i) - 0.5) * 0.9) * g.step,
           z = g.z0 + (i + 0.5 + (hs(i + 9, j + 5) - 0.5) * 0.9) * g.step;
-        if (x > castro.x0 + 4 && x < castro.x0 + castro.w - 4 && z > castro.z0 + 4 && z < castro.z0 + castro.h - 4) continue;
+        if (x > castro.x0 + 4 && x < castro.x0 + castro.w - 4 && z > castro.z0 + 4 && z < castro.z0 + castro.h - 4)
+          continue;
         const f = hs(i + 77, j + 31),
           h = k === 3 ? 9 + 9 * f : k === 2 ? 5 + 6 * f : 5 + 5 * f;
         P.push(x, height(x, z) - 0.6, z);
@@ -357,8 +376,34 @@ export function woods(S, L, { head: g, r }, U, height, castro, lite) {
   return step;
 }
 // --- Houses of the towns and the countryside: one shape, stretched
-const WALLS = ['#c9c4b4', '#d8d5c9', '#b59a5b', '#8f4a3c', '#5d7f8c', '#6f8a6a', '#9a7b5c', '#7a6a59', '#a7a49a', '#c7a98a', '#86a0a8', '#5f4c3e'],
-  ROOFS = ['#8f918f', '#a5a7a5', '#6c6e70', '#8a3f38', '#74352f', '#4f5356', '#56756a', '#5b7484', '#9c6a55', '#b4b2aa', '#7e8280', '#93493f'];
+const WALLS = [
+    '#c9c4b4',
+    '#d8d5c9',
+    '#b59a5b',
+    '#8f4a3c',
+    '#5d7f8c',
+    '#6f8a6a',
+    '#9a7b5c',
+    '#7a6a59',
+    '#a7a49a',
+    '#c7a98a',
+    '#86a0a8',
+    '#5f4c3e',
+  ],
+  ROOFS = [
+    '#8f918f',
+    '#a5a7a5',
+    '#6c6e70',
+    '#8a3f38',
+    '#74352f',
+    '#4f5356',
+    '#56756a',
+    '#5b7484',
+    '#9c6a55',
+    '#b4b2aa',
+    '#7e8280',
+    '#93493f',
+  ];
 export function cottages(S, L, { head, r }, height) {
   const n = head.tiles.reduce((a, t) => a + t[0], 0),
     X = r.diff(n, 2),
@@ -389,8 +434,7 @@ export function cottages(S, L, { head, r }, height) {
       normal: new T.Float32BufferAttribute(M, 3),
       aF: new T.Float32BufferAttribute(K, 1),
     },
-    v =
-      'attribute float aF;attribute vec4 aP,aS;attribute vec3 aW,aR;varying vec3 vC;',
+    v = 'attribute float aF;attribute vec4 aP,aS;attribute vec3 aW,aR;varying vec3 vC;',
     // aP: place and angle. aS: half length, half width, wall, rise of the roof
     pos = `float sl=aS.w/aS.y,o1=aF>1.5?.35:0.;vec3 q0=wq.xyz;wq.x=q0.x*(aS.x+o1);wq.z=q0.z*(aS.y+(q0.y>2.5?o1:0.));wq.y=q0.y<.5?-2.5:q0.y<1.5?aS.z:q0.y<2.5?aS.z+aS.w+(aF>1.5?.05:0.):aS.z-o1*sl+.05;
 if(aF>1.5)gn=normalize(vec3(0.,1.,gn.z*sl));vec2 su=aF>1.5?vec2(wq.x,length(vec2(wq.y,wq.z))):vec2(abs(gn.x)>.5?-wq.z*gn.x:wq.x*gn.z,wq.y);
@@ -472,19 +516,27 @@ export function roads(S, L, { head, r }, height) {
     K = r.raw(n, 1),
     X = r.diff(head.points, 4),
     Y = r.diff(head.points, 4),
-    m = L.patch(new T.MeshStandardMaterial({ roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), {
-      v: 'attribute vec3 aK;varying vec3 vR;',
-      vm: 'vR=aK;',
-      f: 'varying vec3 vR;',
-      // vR: metres across, half the width, paved
-      col: `float dc=length(vW-cameraPosition),n1=texture2D(uN,vW.xz/7.3).r,n2=texture2D(uN,vW.xz/41.).r,fx=fwidth(vR.x),e=vR.y-abs(vR.x);
+    m = L.patch(
+      new T.MeshStandardMaterial({
+        roughness: 0.92,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -8,
+      }),
+      {
+        v: 'attribute vec3 aK;varying vec3 vR;',
+        vm: 'vR=aK;',
+        f: 'varying vec3 vR;',
+        // vR: metres across, half the width, paved
+        col: `float dc=length(vW-cameraPosition),n1=texture2D(uN,vW.xz/7.3).r,n2=texture2D(uN,vW.xz/41.).r,fx=fwidth(vR.x),e=vR.y-abs(vR.x);
 if(vR.z<.5&&dc<900.&&e<(n1-.35)*1.6)discard;
 vec3 rc=vR.z>.5?vec3(.115,.115,.118)*(.8+.45*n2):vec3(.27,.235,.185)*(.62+.5*n1+.3*n2);
 if(vR.z<.5)rc*=1.-.22*smoothstep(.5,0.,abs(abs(vR.x)-.85))*(1.-smoothstep(.3,1.,fx));
 if(vR.z>.5&&vR.y>3.2)rc=mix(rc,vec3(.62,.60,.52),(1.-smoothstep(.07,.09+fx,min(abs(vR.x),abs(e-.45))))*min(1.,.16/max(fx,.01)));
 diffuseColor.rgb=rc;`,
-      ao: 'reflectedLight.directSpecular*=.4;reflectedLight.indirectSpecular*=.4;',
-    }),
+        ao: 'reflectedLight.directSpecular*=.4;reflectedLight.indirectSpecular*=.4;',
+      },
+    ),
     all = [];
   let l = 0,
     p = 0;
