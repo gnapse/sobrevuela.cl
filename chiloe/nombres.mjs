@@ -30,6 +30,7 @@ export const MARKS = [
   other('Queilén', 23223, 45736, 70000),
   other('Quellón', 10698, 71088, 110000),
   other('Ancud', -4337, -68172, 120000),
+  { ...other('Aeródromo Mocopulli', 4256, -15609, 40000, 1.05), near: 1200 },
   // Islands
   isle('Quinchao', 19300, -500, 45000, 1.1),
   isle('Lemuy', 10621, 17599, 45000, 1.1),

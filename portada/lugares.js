@@ -1,4 +1,4 @@
-// The explorer of places, shared by the flyovers: a grid of pictures inside #go, with a filter by group if the page has groups (cats). Places with a zone get a heading per zone when their group is chosen. A place with fly also has a flyover of its own, and its card says so. Its styles are in lugares.css.
+// The explorer of places, shared by the flyovers: a grid of pictures inside #go, with a filter by group if the page has groups (cats). A place can be in a second group (also). Places with a zone get a heading per zone when their group is chosen. A place with fly also has a flyover of its own, and its card says so. Its styles are in lugares.css.
 // The pictures come from tools/thumbs.mjs and load when the menu opens. Returns mark(id): shows which place the camera is at, or none
 const $ = i => document.getElementById(i);
 export const explorer = (places, go, cats) => {
@@ -46,7 +46,7 @@ export const explorer = (places, go, cats) => {
       go(p);
     };
     grid.append(b);
-    return [b, p.cat];
+    return [b, p.cat, p.also];
   });
   if (bar)
     for (const [k, t] of [['', 'Todos'], ...Object.entries(cats)]) {
@@ -55,7 +55,7 @@ export const explorer = (places, go, cats) => {
       b.setAttribute('aria-pressed', !k);
       b.onclick = () => {
         for (const c of bar.children) c.setAttribute('aria-pressed', c === b);
-        for (const [c, cat] of cards) c.hidden = !!k && cat !== k;
+        for (const [c, ...own] of cards) c.hidden = !!k && !own.includes(k);
         for (const [h, cat] of heads) h.hidden = cat !== k;
         grid.scrollTop = 0;
       };

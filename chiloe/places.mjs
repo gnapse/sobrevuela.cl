@@ -1,5 +1,12 @@
-// The places of the menu, in groups. x, z: the point it looks at; h: its height above the ground; a: from where, in degrees (0 south, 90 east); d: distance on the ground; y: altitude of the camera; f: lens; tall: what changes on a tall screen
-export const CATS = { isla: 'La isla', castro: 'Castro', dalcahue: 'Dalcahue', achao: 'Achao', chonchi: 'Chonchi' };
+// The places of the menu, in groups. x, z: the point it looks at; h: its height above the ground; a: from where, in degrees (0 south, 90 east); d: distance on the ground; y: altitude of the camera; f: lens; tall: what changes on a tall screen; also: a second group
+export const CATS = {
+  isla: 'La isla',
+  iglesias: 'Iglesias',
+  castro: 'Castro',
+  dalcahue: 'Dalcahue',
+  achao: 'Achao',
+  chonchi: 'Chonchi',
+};
 export const PLACES = [
   {
     id: 'chiloe',
@@ -16,10 +23,23 @@ export const PLACES = [
   },
   { id: 'canales', cat: 'isla', name: 'Canales', x: 13500, z: 3200, h: 0, a: 262, d: 8500, y: 1900, f: 38 },
   { id: 'lejos', cat: 'castro', name: 'Castro', x: -200, z: 60, h: 0, a: 62, d: 1500, y: 520, f: 35 },
-  { id: 'iglesia', cat: 'castro', name: 'Iglesia de Castro', x: 65, z: 10, h: 13, a: 24, d: 62, y: 56, f: 40 },
+  {
+    id: 'iglesia',
+    cat: 'castro',
+    also: 'iglesias',
+    name: 'Iglesia de Castro',
+    x: 65,
+    z: 10,
+    h: 13,
+    a: 24,
+    d: 62,
+    y: 56,
+    f: 40,
+  },
   {
     id: 'iglesia-alto',
     cat: 'castro',
+    also: 'iglesias',
     name: 'Iglesia de Castro desde arriba',
     x: 66,
     z: -8,
@@ -49,6 +69,7 @@ export const PLACES = [
   {
     id: 'dolores',
     cat: 'dalcahue',
+    also: 'iglesias',
     name: 'Iglesia de Dalcahue',
     x: 9806,
     z: -11214,
@@ -60,9 +81,33 @@ export const PLACES = [
   },
   { id: 'feria', cat: 'dalcahue', name: 'Feria y cocinerías', x: 9728, z: -11008, h: 3, a: -48, d: 62, y: 17, f: 42 },
   { id: 'achao', cat: 'achao', name: 'Achao', x: 22400, z: -800, h: 0, a: 60, d: 2200, y: 750, f: 36 },
-  { id: 'loreto', cat: 'achao', name: 'Iglesia de Achao', x: 22746, z: -752, h: 8, a: 150, d: 44, y: 19, f: 46 },
+  {
+    id: 'loreto',
+    cat: 'achao',
+    also: 'iglesias',
+    name: 'Iglesia de Achao',
+    x: 22746,
+    z: -752,
+    h: 8,
+    a: 150,
+    d: 44,
+    y: 19,
+    f: 46,
+  },
   { id: 'chonchi', cat: 'chonchi', name: 'Chonchi', x: -900, z: 15700, h: 0, a: 80, d: 2200, y: 750, f: 36 },
-  { id: 'borromeo', cat: 'chonchi', name: 'Iglesia de Chonchi', x: -955, z: 15817, h: 9, a: 88, d: 48, y: 50, f: 46 },
+  {
+    id: 'borromeo',
+    cat: 'chonchi',
+    also: 'iglesias',
+    name: 'Iglesia de Chonchi',
+    x: -955,
+    z: 15817,
+    h: 9,
+    a: 88,
+    d: 48,
+    y: 50,
+    f: 46,
+  },
   {
     id: 'plaza-chonchi',
     cat: 'chonchi',

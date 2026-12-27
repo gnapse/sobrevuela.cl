@@ -46,7 +46,7 @@ The sun depends on the place, not on the clock. In Castro it is an early morning
 
 ## Names and layers
 
-The names (`nombres.mjs`) help to know what one is looking at: towns, islands, lakes, channels, and the volcanoes and towns of the mainland, with how far they are. A touch on a dark one flies there. The button with a label hides them all. Below 90 m over the ground there are none, so that nothing covers the churches. When two do not fit, the one with the lower `rank` stays. The heights of the volcanoes are left out, because the sources differ.
+The names (`nombres.mjs`) help to know what one is looking at: towns, the airfield, islands, lakes, channels, and the volcanoes and towns of the mainland, with how far they are. A touch on a dark one flies there. The button with a label hides them all. Below 90 m over the ground there are none, so that nothing covers the churches. When two do not fit, the one with the lower `rank` stays. The heights of the volcanoes are left out, because the sources differ.
 
 The menu «Vista» has two layers, both off at first: Ruta 5, which ends at Quellón, and the 16 churches of the World Heritage list. Ruta 5 starts at the channel of Chacao and has two lines around Castro: the old way through the town and the by-pass.
 
