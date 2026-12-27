@@ -7,16 +7,39 @@ from PIL import Image
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from scipy import ndimage as nd
-from shapely import STRtree, box as rect, from_wkb, transform, union_all, points
-from shapely.geometry import LineString, Polygon
+from shapely import STRtree, box as rect, distance, from_wkb, line_locate_point, transform, union_all, points
+from shapely.geometry import LineString, Point, Polygon
 from shapely.affinity import rotate
 from grid import *
 
 R4 = 4  # metres between two heights of the sample
 STREET = 3.0  # height of the street and the floors of Gamboa above high tide. An estimate from photos
 CHURCH = 43.0
+DECK = 4.8  # road of the bridge of Gamboa above high tide. An estimate from photos
+# The bridge is a part of a circle, from its outline on the map: centre, radius of its middle line, first and last angle from the north, clockwise
+ARC = (-573.28, -44.32, 107.8, -0.2112, 0.3636)
+# The streets at both ends of the bridge: half their width, and x, y and height of their points. The height model reads the trees and stands up to 9 m too high here; the heights come from photos
+WAYS = [
+    (9, [(-596, 61.5, DECK), (-610, 57, DECK), (-628, 45, 5.6), (-648, 20, 7), (-660, -6, 8.6), (-671, -34, 10.3)]),
+    (7, [(-671, -34, 10.3), (-682, -63, 12), (-692, -91, 13.6), (-700, -112, 14.4)]),
+    (4, [(-607, 58, DECK), (-609, 46, 4.3), (-612, 24, STREET)]),
+    (
+        4.5,
+        [
+            (-607, 58, DECK),
+            (-603, 78, 4.9),
+            (-600, 91, 5),
+            (-601, 121, 5.4),
+            (-605, 131, 5.6),
+            (-622, 168, 7.6),
+            (-638, 193, 10),
+        ],
+    ),
+    (12, [(-628, 66, 6.6), (-659, 128, 7.4)]),  # the school
+    (8.5, [(-535, 58.4, DECK), (-521, 49, 5.2), (-506, 40, 6.1), (-492, 32, 7.1)]),
+]
 # The two pieces of ground painted in more detail, metres per pixel
-FINE = {'plaza': ((-70, -140, 116, 64), 0.2), 'gamboa': ((-740, -340, -556, 84), 0.25)}
+FINE = {'plaza': ((-70, -140, 116, 64), 0.2), 'gamboa': ((-740, -340, -500, 100), 0.25)}
 q = duckdb.connect()
 q.execute('load spatial')
 
@@ -77,6 +100,28 @@ def smooth(a, b, x):
     return t * t * (3 - 2 * t)
 
 
+def bridge(z, X, Y):
+    """The ground at both ends of the bridge of Gamboa: level under the streets, low in front of its walls."""
+    far, to = np.full(z.shape, 1e9), np.zeros(z.shape)
+    at = points(X.ravel(), Y.ravel())
+    for w, way in WAYS:
+        l = LineString([p[:2] for p in way])
+        d = distance(l, at).reshape(z.shape) - w
+        h = np.interp(line_locate_point(l, at), [l.project(Point(p[:2])) for p in way], [p[2] for p in way])
+        k = d < far
+        far, to = np.where(k, d, far), np.where(k, h.reshape(z.shape), to)
+    cx, cy, R, a, b = ARC
+    s = (np.arctan2(X - cx, Y - cy) - a) * R  # along the bridge
+    o = abs(np.hypot(X - cx, Y - cy) - R)  # across it
+    end = (b - a) * R
+    to = nd.gaussian_filter(to, 1)
+    k = 1 - smooth(0, 1, far / np.where(to < z, 26, 7))
+    wet = (s > -4) & (s < end + 4) & (o < 15)
+    out = np.where(wet, z, z + (to - z) * k)
+    low = np.minimum(out, 0.5 - np.maximum(np.minimum(s, end - s), 0) * 0.2)
+    return np.where(wet, out + (low - out) * (1 - smooth(9.5, 15, o)), out)
+
+
 def terrain():
     H, W = shape(BOX, R4)
     x = BOX[0] + np.arange(W + 1) * R4
@@ -99,6 +144,7 @@ def terrain():
     bank = np.interp(d, [-12, 0, 8, 14], [-3.4, -2.3, -0.1, STREET - 0.15])
     k = smooth(-330, -290, Y) * (1 - smooth(14, 40, Y)) * (1 - smooth(44, 60, s))
     z = np.where(s > -5, z * (1 - k) + bank * k, z + (STREET - z) * k * (1 - smooth(5, 44, -s)))
+    z = bridge(z, X, Y)
     # Level ground for the church and its square
     m = nd.gaussian_filter(((abs(X - 62) < 34) & (Y > -36) & (Y < 40)).astype('f4'), 1.4)
     z = z * (1 - m) + CHURCH * m

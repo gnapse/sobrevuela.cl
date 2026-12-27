@@ -3,6 +3,7 @@ import { createScene } from './scene.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { flight, view as seenFrom } from '../valle-del-elqui/viaje.js';
+import { hop } from './cerca.js';
 import { explorer } from '../portada/lugares.js';
 import { PLACES, CATS, NEAR } from './places.mjs';
 const $ = i => document.getElementById(i),
@@ -63,6 +64,12 @@ let now = at(first),
 const free = () => {
   if (trip) {
     trip = null;
+    // On its way it may look at a point in the air: a hand needs the ground under it
+    if (now.h > 20) {
+      const [x, , z] = eye(now),
+        dip = Math.atan2(now.y - s.ground(now.x, now.z) - now.h, now.d);
+      if (dip > 0.05) now = seenFrom({ p: [x, now.y, z], a: now.a, dip, f: now.f }, s.ground, 3000);
+    }
     goal = lim({ ...now });
   }
   mark();
@@ -70,7 +77,7 @@ const free = () => {
 const go = p => {
   free();
   const b = lim(at(p)),
-    way = flight(now, b, s.ground);
+    way = hop(now, b, s.ground, over) ?? flight(now, b, s.ground);
   trip = { b, way, t: performance.now() };
   mark(p.id);
 };
@@ -170,7 +177,7 @@ let raw = null,
   else {
     if (trip) {
       const u = clamp((t - trip.t) / trip.way.ms, 0, 1);
-      now = u < 1 ? seenFrom(trip.way.at(u), s.ground, 40000) : trip.b;
+      now = u < 1 ? (trip.way.view?.(u) ?? seenFrom(trip.way.at(u), s.ground, 40000)) : trip.b;
       if (u >= 1) {
         goal = { ...now };
         trip = null;

@@ -7,6 +7,7 @@ import { church } from './church.js';
 import { KNOWN, plain, boat, random, col } from './palafitos.js';
 import { home, trees } from './town.js';
 import { pole, wires, globes, car } from './props.js';
+import { bridge, spot } from './puente.js';
 import { around, done, sign, lamp as post, light as signal, stop, pot } from './around.js';
 import { land as island, woods, cottages, farms, roads } from './land.js';
 import { unpack } from './unpack.js';
@@ -16,7 +17,7 @@ import * as CO from './chonchi.js';
 const D = 'data/web/',
   BOX = { x: -1700, z: -1500, w: 3200, h: 3000, s: 4, c: 801, r: 751 },
   CASTRO = { x0: BOX.x, z0: BOX.z, w: BOX.w, h: BOX.h },
-  FINE = { plaza: [-70, -64, 186, 204], gamboa: [-740, -84, 184, 424] },
+  FINE = { plaza: [-70, -64, 186, 204], gamboa: [-740, -100, 240, 440] },
   CHURCH = [65, 43.45, 18.5],
   SIGN = [64.2, 40.2],
   FLOOR = 3.15,
@@ -443,6 +444,7 @@ diffuseColor.rgb=gc;`,
     add(k);
     // The letters of the square, and the blocks beside the church
     const q = new Kit();
+    bridge(q, height);
     sign(q, SIGN[0], height(SIGN[0], SIGN[1]), -SIGN[1]);
     K3 = new Kit();
     around(K3, height);
@@ -455,6 +457,11 @@ diffuseColor.rgb=gc;`,
     const by = {};
     for (const [x, y, , l, w, a, h] of [...plan.houses, ...plan.row]) built(x, -y, l, w, a, h + 3);
     built(65, -17, 72, 20, Math.PI / 2, 17);
+    // The bridge of Gamboa, with its cars and railings: metres over the water
+    for (let i = -4; i < 66; i += 6) {
+      const [x, z, a] = spot(i, 0);
+      built(x, z, 8, 17, a, 8);
+    }
     for (const [x, n, l, w, h] of [
       [110, -12, 24, 14, 12],
       [102, -1, 15, 9, 10],

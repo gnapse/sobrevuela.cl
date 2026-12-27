@@ -24,6 +24,8 @@ A sample of a flyover of central Chiloé: the church of San Francisco and the pa
 | The other houses over the water | Outline | Height, colours, windows |
 | The other houses of the town | Outline. Colour of the biggest roofs, from Sentinel-2 | Height (Open Buildings, scaled down by eye), walls, windows, most roofs |
 | Trees | Where the satellite image is dark green | Each tree. The willows of Gamboa follow the photos |
+| Bridge of Gamboa (`puente.js`) | Outline and curve from OpenStreetMap. Two spans, green steel beams with 23 parts each, one row of four columns, walls, barriers, railings and lamps from photos of January 2019. The four feet of the old bridge, south of it, from the same photos | Its height over the water (4.8 m) and the thickness of the beams, by eye. Two of the four lamps. Paint on the road, cars, each stone. The place of the old feet is good to some metres. What people have painted on its walls is left out |
+| Ground at both ends of that bridge (`WAYS` in `prep.py`) | Lines of the streets from the map | Heights, from photos: the terrain data has the trees and the buildings in it, and was up to 9 m too high |
 | Streets | Lines of the map | Width, crossings, cars, poles |
 | The landscape: ground, shore, lakes | Heights every 20 m from Copernicus, shore from the map, colours of 3 December 2026 | Fine grain of the ground. The shore slopes 5% everywhere |
 | The 100,000 houses outside Castro (`cottages` in `land.js`) | Place and outline. Colour of the biggest roofs | Height, colours, windows, shape of the roof |
@@ -38,9 +40,13 @@ The colours of the church are the present ones: worn yellow and purple. A new co
 
 ## How close you can go
 
-16 m at the letters, 30 m at the church and the palafitos, 28 m at the churches and the squares of Achao, Dalcahue and Chonchi and at the market, 420 m elsewhere. In between, the limit grows with the distance from them (`NEAR` in `places.mjs`, `closest` in `main.js`). The camera also stays above the roofs (`top` in `scene.js`). Far from the places made by hand, or more than 90 m back from them, it has to look from higher up, because the invented houses look like a scale model from low down.
+16 m at the letters, 30 m at the church, the palafitos and the bridge of Gamboa, 28 m at the churches and the squares of Achao, Dalcahue and Chonchi and at the market, 420 m elsewhere. In between, the limit grows with the distance from them (`NEAR` in `places.mjs`, `closest` in `main.js`). The camera also stays above the roofs (`top` in `scene.js`). Far from the places made by hand, or more than 90 m back from them, it has to look from higher up, because the invented houses look like a scale model from low down.
 
 The sun depends on the place, not on the clock. In Castro it is an early morning of December (azimuth 107°, height 19°), because the front of the church looks south and gets direct sun only on summer mornings and evenings. The church of Achao looks north: there the sun is in the north-east (52°, height 36°). It moves from one to the other between 12 and 3.5 km from Achao (`LATE` in `scene.js`). The two do not belong to the same hour or the same day. Dalcahue and Chonchi have the sun of Castro: the church of Chonchi looks east-north-east, so it lights its front.
+
+## Flights between places
+
+`main.js` asks `cerca.js` first. If the two places are less than 700 m apart, and the two cameras less than 2.6 km, the camera goes straight, and rises only over the roofs on its way: 10 m from the church to its letters. For the others it uses the flight of the Elqui valley (`../valle-del-elqui/viaje.js`), which climbs. That one is not changed.
 
 ## Rebuild the data
 
@@ -64,10 +70,12 @@ The sun depends on the place, not on the clock. In Castro it is an early morning
 | `dalcahue.py`, `dalcahue.js` | The same for Dalcahue, with the market and the kitchens |
 | `chonchi.py`, `chonchi.js` | The same for Chonchi, with the houses around the square. `villa` builds a house from the two corners of its front |
 | `church.js`, `loreto.js`, `dolores.js`, `borromeo.js`, `palafitos.js` | The models made by hand |
+| `puente.js` | The bridge of Gamboa and what is left of the old one |
 | `around.js`, `letters.js` | The letters of the square, the blocks beside the church, the street |
 | `town.js`, `props.js` | Houses, trees, cars, poles, lamps |
 | `look.js`, `shade.js` | Light, materials drawn by the shader, soft shade |
 | `scene.js`, `main.js` | The scene, the mirror of the water, the camera |
+| `cerca.js` | The flight between two places that are close |
 
 The bridge over the Dalcahue channel is not there because it does not exist: in 2024 it was still being studied, and nothing newer was found.
 
