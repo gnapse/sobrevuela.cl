@@ -5,6 +5,12 @@ import path from 'node:path';
 import { pages } from './pages.mjs';
 // The shared styles go inside each page
 const css = (_, f) => `<style>${fs.readFileSync('portada/' + f, 'utf8').replace(/^\/\*.*?\*\/\n/, '')}</style>\n`;
+// Cloudflare Web Analytics, only in the built pages, so that visits to the local site do not count. The token is public
+const beacon = `<script type=module src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"844f2d6aa8dc43f0b2b6e9ae403ff50b"}'></script>\n`,
+  count = html => {
+    if (!html.includes('</html>')) throw Error('No </html> to put the analytics before');
+    return html.replace('</html>', () => beacon + '</html>');
+  };
 process.chdir(path.join(import.meta.dirname, '..'));
 fs.rmSync('dist', { recursive: true, force: true });
 for (const p of pages()) {
@@ -23,10 +29,12 @@ for (const p of pages()) {
   });
   fs.writeFileSync(
     out + '/index.html',
-    fs
-      .readFileSync(p + '/index.html', 'utf8')
-      .replace(/<script type=importmap>.*?<\/script>\n/s, '')
-      .replace(/<link rel=stylesheet href="\.\.\/portada\/(\w+\.css)">\n/g, css),
+    count(
+      fs
+        .readFileSync(p + '/index.html', 'utf8')
+        .replace(/<script type=importmap>.*?<\/script>\n/s, '')
+        .replace(/<link rel=stylesheet href="\.\.\/portada\/(\w+\.css)">\n/g, css),
+    ),
   );
   fs.cpSync(p + '/data/web', out + '/data/web', { recursive: true, filter: f => !path.basename(f).startsWith('.') });
   let n = 0;
@@ -36,7 +44,8 @@ for (const p of pages()) {
   }
   console.log(out, (n / 1e6).toFixed(1), 'MB');
 }
-for (const f of ['index.html', '404.html', 'favicon.svg', 'apple-touch-icon.png']) fs.cpSync(f, 'dist/' + f);
+for (const f of ['index.html', '404.html']) fs.writeFileSync('dist/' + f, count(fs.readFileSync(f, 'utf8')));
+for (const f of ['favicon.svg', 'apple-touch-icon.png']) fs.cpSync(f, 'dist/' + f);
 fs.cpSync('portada/movil.js', 'dist/portada/movil.js');
 fs.cpSync('portada/data/web', 'dist/portada/data/web', {
   recursive: true,
