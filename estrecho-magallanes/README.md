@@ -2,13 +2,13 @@
 
 A 64 s flight from the Atlantic to the Pacific, 570 km, at a height of 5 to 17 km. The map of Chile opens it from the names «Estrecho de Magallanes» and «Punta Arenas».
 
-`PORT=5191 pnpm run view`, then open http://localhost:5191/estrecho/. `?movil` shows the lighter scene of the phones.
+`PORT=5191 pnpm run view`, then open http://localhost:5191/estrecho-magallanes/. `?movil` shows the lighter scene of the phones.
 
 ## Rebuild
 
 `fetch`, `far`, `border`, `stack`, `export`, `viajes`, all with `heavy`. `far` goes before `export`. `stack.py` and `export.py` take the names of the boxes to do only those. A change of a box in `grid.py` needs its `stack`, its image and then `export.py terrain`. `filled.py` prints how much of the heights is filler. After a change to `water` in `export.py`, delete `data/work/w_*.npy`.
 
-Menu pictures: `node tools/thumbs.mjs estrecho`, again after a change to the scene or to a view.
+Menu pictures: `node tools/thumbs.mjs estrecho-magallanes`, again after a change to the scene or to a view.
 
 ## The frame
 
@@ -25,9 +25,18 @@ Menu pictures: `node tools/thumbs.mjs estrecho`, again after a change to the sce
 - The camera looks along angles, not at points (`path.mjs`): it turns at most 10° in a second.
 - The cards say only what the page they link to says, or `Faros del Estrecho de Magallanes`. Left out because the sources disagree: the number of colonists of Sarmiento de Gamboa, the height of Monte Sarmiento, the year in which the Ambassador became a monument. Also left out: the number of penguins of Isla Magdalena, the stories of the native peoples, and the history of Isla Dawson.
 
+## The lighthouses
+
+The eight that George Slight designed, lit from 1896 to 1920 (`faros.mjs`). «Faros» in «Vista» shows them, off at the start, and each has a view in «Explorar».
+
+- They flash with their real period. The flash itself is longer than the real one, which lasts 0.1 to 1.5 s, so that it can be seen from afar. With reduced motion the light stays on.
+- Texts, dates and lights: Martinić and Fernández, [Faros del Estrecho de Magallanes](https://www.puntaarenas.cl/archivos/500/FAROS.pdf). It gives no range for Fairway.
+- Positions: OpenStreetMap. The longitude of Bahía Félix in the book, 74° 14′, is 11 km away from it and looks like a mistake.
+- Left out: the lighthouse of Cabo Espíritu Santo, from 1977, the Argentine ones, and the 32 automatic lights. Shipwrecks too, until there is a good source for their positions.
+
 ## The historical voyages
 
-Four, in the menu «Explorar»: Magallanes 1520, Sarmiento de Gamboa 1584, Darwin on the Beagle 1834, and the schooner Ancud 1843. The camera follows a name along a line, and a panel tells the story of each stop. With reduced motion, the voyage opens from above and the buttons go from stop to stop.
+Four, from the button «Viajes históricos» or the menu «Explorar»: Magallanes 1520, Sarmiento de Gamboa 1584, Darwin on the Beagle 1834, and the schooner Ancud 1843. The camera follows a name along a line, and a panel tells the story of each stop. With reduced motion, the voyage opens from above and the buttons go from stop to stop.
 
 `viajes.py` makes the lines and `viajes.mjs` has the texts and views. Both use the same names for the stops.
 

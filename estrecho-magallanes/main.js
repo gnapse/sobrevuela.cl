@@ -5,6 +5,7 @@ import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path, DUR } from './path.mjs';
 import { PLACES, MARKS, SIGNS, CATS } from './places.mjs';
+import { FAROS } from './faros.mjs';
 import { createBorder } from './frontera.js';
 import { createVoyages } from './viaje.js';
 import { createCard } from '../chile/ficha.js';
@@ -98,6 +99,7 @@ const go = async p => {
   const me = ++asked;
   loading = false;
   card.close();
+  if (p.faro) lights(true);
   if (!p.voyage) voyages.close();
   else {
     free();
@@ -246,6 +248,40 @@ for (const m of MARKS) {
     };
   addTag(m);
 }
+// The lighthouses: a name and a light that flashes as the real one. Off at the start
+const faros = FAROS.map(p => {
+  const m = {
+    name: p.name,
+    x: p.x,
+    z: p.z,
+    rank: -0.5, // before the places
+    far: 700000,
+    kind: 'faro',
+    hide: true,
+    period: p.period * 1000,
+    open: () => go(PLACES.find(q => q.id === 'f-' + p.id)),
+  };
+  addTag(m);
+  m.el.append((m.light = document.createElement('i')));
+  return m;
+});
+const lights = on => {
+  $('faros').setAttribute('aria-pressed', on);
+  for (const m of faros) m.hide = !on;
+  dirty = true;
+};
+$('faros').onclick = () => lights($('faros').getAttribute('aria-pressed') !== 'true');
+// Real flashes last less than half a second. These fade a little more slowly, to be seen from far away
+const flash = t => {
+  if (faros[0].hide) return;
+  for (const m of faros) m.light.style.opacity = MOVE ? Math.max(0, 1 - Math.max(0, (t % m.period) - 250) / 600) : 1;
+};
+// Opens the menu at the voyages
+$('viajes').onclick = () => {
+  $('go').open = true;
+  document.querySelector('#cats button:nth-child(3)').click();
+  document.querySelector('#places button:not([hidden])').focus({ focusVisible: false });
+};
 const voyages = createVoyages(s, {
   dpr,
   move: MOVE,
@@ -337,7 +373,11 @@ const q = new s.T.Vector3(),
     // Mountains and other names: only when no hill hides them, and never on top of another label
     const place = m => {
       let on = false;
-      for (const v of m.hide || (m.rank >= 0 && voyages.has(m.name)) ? [] : m.spots) {
+      for (const v of m.hide ||
+      (m.rank >= 0 && voyages.has(m.name)) ||
+      (m.data && !faros[0].hide && faros.some(f => f.name === m.name))
+        ? []
+        : m.spots) {
         const far = v.distanceTo(s.cam.position);
         if (far > m.far || far < (m.near ?? 0)) continue;
         // The ground falls with the curve of the Earth, as in scene.js
@@ -363,7 +403,7 @@ const q = new s.T.Vector3(),
       }
       m.el.style.visibility = on ? '' : 'hidden';
     };
-    // The voyage goes before the places
+    // The voyage and the lighthouses go before the places
     for (const m of tags) if (m.rank < 0) place(m);
     // A place hides when a hill is in front of the point its label stands on
     for (const p of PLACES)
@@ -440,6 +480,7 @@ t0 = performance.now();
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
   if (MOVE) s.time((fixed ?? t) / 1000);
+  flash(t);
   if (flying || trip) was = null;
   if (flying) {
     const u = clamp((t - t0) / DUR, 0, 1);

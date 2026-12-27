@@ -12,7 +12,7 @@ Chile from the air: one website with a folder for each flyover. Each page loads 
 | [glaciar-union](glaciar-union/README.md) | `/glaciar-union/` | The glacier in the Antarctic with its blue ice runway and the Chilean summer station. No panel on the home page: it opens from the map of Chile |
 | [torres-del-paine](torres-del-paine/README.md) | `/torres-del-paine/` | The Paine massif, its lakes and the Grey glacier, with the W and O trails |
 | [canal-beagle](canal-beagle/README.md) | `/canal-beagle/` | The Beagle Channel from the glaciers of the Cordillera Darwin to Cabo de Hornos, with Puerto Williams, the southernmost city in the world |
-| [estrecho](estrecho/README.md) | `/estrecho/` | The Strait of Magellan from the Atlantic to the Pacific, with Punta Arenas, Cabo Froward and the snowy islands of the west |
+| [estrecho-magallanes](estrecho-magallanes/README.md) | `/estrecho-magallanes/` | The Strait of Magellan from the Atlantic to the Pacific, with Punta Arenas, Cabo Froward and the snowy islands of the west |
 | [rapa-nui](rapa-nui/README.md) | `/rapa-nui/` | The whole of Rapa Nui, with closer views of the moai |
 
 ## Get started

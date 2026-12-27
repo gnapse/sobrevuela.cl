@@ -28,7 +28,7 @@ export const CITIES = [
   ['castro', 'Castro', -42.48, -73.762, 0, 34, 60, 36],
   ['coyhaique', 'Coyhaique', -45.571, -72.068, 1, 32, 20, 36],
   ['puertonatales', 'Puerto Natales', -51.729, -72.506, 1, 34, 100, 30],
-  ['puntaarenas', 'Punta Arenas', -53.163, -70.917, 1, 36, 200, 36, '../estrecho/', 'arenas'],
+  ['puntaarenas', 'Punta Arenas', -53.163, -70.917, 1, 36, 200, 36, '../estrecho-magallanes/', 'arenas'],
   ['puertowilliams', 'Puerto Williams', -54.935, -67.604, 1, 36, 280, 28, '../canal-beagle/'],
 ].map(([id, name, lat, lon, big, d, a, p, href, pic = 'todo']) => ({
   id,
@@ -282,8 +282,8 @@ export const PLACES = [
   {
     id: 'magallanes',
     name: 'Estrecho de Magallanes ↗',
-    href: '../estrecho/',
-    img: '../estrecho/data/web/places/carlos.webp',
+    href: '../estrecho-magallanes/',
+    img: '../estrecho-magallanes/data/web/places/carlos.webp',
     label: [-53.4, -70.57],
   },
   { id: 'fuego', name: 'Tierra del Fuego', lat: -54.4, lon: -69.3, d: 220, a: 160, p: 34, label: [-53.9, -69.2] },

@@ -19,7 +19,7 @@ const b = await chromium.launch({
   args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'],
 });
 const p = await b.newPage({ viewport: { width: 1280, height: 1440 }, deviceScaleFactor: 1.5 });
-await p.goto(`http://localhost:${process.env.PORT || 5180}/estrecho/`);
+await p.goto(`http://localhost:${process.env.PORT || 5180}/estrecho-magallanes/`);
 await p.waitForFunction('window.view', null, { timeout: 60000 });
 await p.addStyleTag({ content: 'body>:not(canvas){display:none!important}' });
 const look = (v, ms) =>

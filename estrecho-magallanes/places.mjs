@@ -1,5 +1,6 @@
+import { FAROS } from './faros.mjs';
 // Cards that open on arrival, or from a name on the map. Only what a source says: see README.md
-const FAROS = [
+const LINK = [
   'Martinić y Fernández, Faros del Estrecho de Magallanes',
   'https://www.puntaarenas.cl/archivos/500/FAROS.pdf',
 ];
@@ -19,14 +20,14 @@ const CARDS = {
     type: 'Boca oriental',
     rows: [['Faro', '20 de febrero de 1899']],
     text: 'Aquí se entra desde el Atlántico. La frontera con Argentina llega al mar en esta punta.',
-    link: FAROS,
+    link: LINK,
   },
   angostura: {
     name: 'Primera Angostura',
     type: 'Paso estrecho',
     rows: [['Faro Punta Delgada', '1901']],
     text: 'El primer paso angosto al venir del Atlántico. El faro Punta Delgada está en su comienzo oriental.',
-    link: FAROS,
+    link: LINK,
   },
   arenas: {
     name: 'Punta Arenas',
@@ -44,13 +45,6 @@ const CARDS = {
     ],
     text: 'La goleta Ancud llegó en 1843 a tomar posesión del Estrecho y levantó el fuerte. El lugar era duro, y la población se trasladó a Punta Arenas. A 2 km estuvo Rey Don Felipe, el fuerte español de Sarmiento de Gamboa. Hacia 1587 estaba en la ruina, y el corsario Thomas Cavendish lo llamó Puerto del Hambre.',
     link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-714.html'],
-  },
-  isidro: {
-    name: 'Faro San Isidro',
-    type: 'Faro',
-    rows: [['Encendido', '1904']],
-    text: 'Está al sur de la península de Brunswick, frente al paso del Hambre. Es obra del ingeniero escocés George Slight.',
-    link: FAROS,
   },
   froward: {
     name: 'Cabo Froward',
@@ -91,7 +85,7 @@ const CARDS = {
       ['Faro Evangelistas', '18 de septiembre de 1896'],
     ],
     text: 'El Estrecho termina junto al cabo Pilar. En los islotes Evangelistas, mar afuera, se encendió el primer faro del Estrecho. Es uno de los más aislados del mundo.',
-    link: FAROS,
+    link: LINK,
   },
   ambassador: {
     name: 'Ambassador',
@@ -104,9 +98,9 @@ const CARDS = {
     link: ['Wikipedia', 'https://en.wikipedia.org/wiki/Ambassador_(clipper)'],
   },
 };
-// tall: what changes on a tall screen. Metres: x east and z south of 53.4° S 71.5° W. a: from where the camera looks, degrees from south to east. d: distance along the ground, y: altitude of the camera. label: x, metres above the ground, z
 // Groups of the menu
-export const CATS = { lugares: 'Lugares', viajes: 'Viajes históricos' };
+export const CATS = { lugares: 'Lugares', viajes: 'Viajes históricos', faros: 'Faros' };
+// tall: what changes on a tall screen. Metres: x east and z south of 53.4° S 71.5° W. a: from where the camera looks, degrees from south to east. d: distance along the ground, y: altitude of the camera. label: x, metres above the ground, z
 export const PLACES = [
   {
     id: 'todo',
@@ -287,6 +281,7 @@ export const PLACES = [
     ...v,
     tall: { a: 90, y: v.y * 1.29, d: v.d * 1.11 },
   })),
+  ...FAROS.map(p => ({ ...p, id: 'f-' + p.id, cat: 'faros', faro: true, h: 0, f: 36 })),
 ];
 const mark = (name, x, z, rank = 2, far = 90000, data) => ({ name, x, z, rank, far, data, kind: 'mark' });
 const zone = (name, spots, near, far, rank = 0.4) => ({ name, spots, near, far, rank, kind: 'zone' });
@@ -297,7 +292,7 @@ export const MARKS = [
   mark('Cabo Pilar', -215297, -71401, 1, 160000),
   mark('Porvenir', 75428, -11014, 1.6, 110000),
   mark('Cerro Sombrero', 149067, -67104, 2.6, 90000),
-  mark('Faro San Isidro', 34633, 43002, 1.4, 50000, CARDS.isidro),
+  mark('Faro San Isidro', 34633, 43002, 1.4, 50000, FAROS.find(f => f.id === 'isidro').data),
   mark('Ambassador', 97040, -91691, 1.4, 60000, CARDS.ambassador),
   mark('Islotes Evangelistas', -244980, -106413, 1.2, 160000, CARDS.pacifico),
   mark('Monte Tarn', 31430, 39281, 2.6, 40000),
