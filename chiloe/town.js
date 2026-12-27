@@ -178,7 +178,7 @@ const leaves = (kind, n = 256) => {
   t.anisotropy = 4;
   return t;
 };
-// A tree of unit height: cards with leaves around a dark heart, and a trunk. 0 round, 1 willow, 2 tall and dark, 3 clipped round, 4 bush, 5 conifer
+// A tree of unit height: cards with leaves around a dark heart, and a trunk. 0 round, 1 willow, 2 tall and dark, 3 clipped round, 4 bush, 5 conifer, 6 araucaria
 const tree = (kind, cards) => {
   const r = random(kind * 7 + cards),
     P = [],
@@ -193,6 +193,7 @@ const tree = (kind, cards) => {
       [0.42, 0.37, 0.62],
       [0.62, 0.5, 0.42],
       [0.27, 0.5, 0.5],
+      [0.4, 0.36, 0.64],
     ][kind];
   const card = (p, n, s, up) => {
     const u = new T.Vector3().crossVectors(up, n).normalize(),
@@ -238,19 +239,34 @@ const tree = (kind, cards) => {
         q = 0.25 * (1 - f) ** 0.8 * (i % 3 ? 1 : 0.5) * (0.75 + 0.45 * r()) + 0.008;
       p.set(Math.cos(t) * q, 0.09 + 0.87 * f + 0.02 * r() - q * 0.22, Math.sin(t) * q);
     }
+    let o = d;
+    if (kind === 6) {
+      // Whorls of long branches that rise at their ends, each one with lumps of leaves: a dome over a tall trunk
+      const w = i % 9,
+        f = w / 8,
+        n = 9 - Math.floor(f * 5),
+        b = ((Math.floor(i / 9) % n) / n) * 6.283 + w * 1.3 + 0.3 * Math.sin(w * 9 + (Math.floor(i / 9) % n) * 5),
+        q = 0.38 * Math.sqrt(Math.max(0.02, 1 - (0.1 + 0.9 * f) ** 2.4)) * (0.88 + 0.2 * Math.sin(b * 3 + w)),
+        z = [1, 0.96, 0.72, 0.45][Math.floor(i / 171) % 4];
+      o = new T.Vector3(r() - 0.5, r() - 0.42, r() - 0.5).normalize();
+      p.set(Math.cos(b) * q * z, 0.35 + 0.57 * f + 0.05 * z * z, Math.sin(b) * q * z).addScaledVector(
+        o,
+        0.062 * (0.55 + 0.45 * r()) * (1.15 - 0.4 * f),
+      );
+    }
     const n =
       kind === 5
         ? new T.Vector3(Math.cos(t) * (0.6 + r()), 0.9, Math.sin(t) * (0.6 + r())).normalize()
         : kind === 1
           ? new T.Vector3(d.x, 0.15, d.z).normalize()
-          : d
+          : o
               .clone()
               .add(new T.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(1.5))
               .normalize();
     card(
       p,
       n,
-      (kind === 5 ? 0.035 + 0.13 * (1 - p.y) : kind === 2 ? 0.13 : kind === 1 ? 0.16 : 0.15) *
+      (kind === 5 ? 0.035 + 0.13 * (1 - p.y) : kind === 6 ? 0.155 : kind === 2 ? 0.13 : kind === 1 ? 0.16 : 0.15) *
         Math.sqrt(90 / cards) *
         (0.8 + 0.4 * r()),
       Math.abs(n.y) > 0.95 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0),
@@ -268,16 +284,19 @@ const tree = (kind, cards) => {
       c = [];
     for (let i = 0; i < p.count; i++) {
       const d = new T.Vector3().fromBufferAttribute(p, i),
-        k = (0.5 + 0.1 * Math.sin(d.x * 7 + d.y * 5) * Math.cos(d.z * 6)) * (kind === 5 ? 1.25 : 1),
+        k = (0.5 + 0.1 * Math.sin(d.x * 7 + d.y * 5) * Math.cos(d.z * 6)) * (kind > 4 ? 1.25 : 1),
         // The conifer narrows to its top
-        f = kind === 2 ? 1 - 0.5 * Math.max(0, d.y) : kind === 5 ? 0.62 * (1 - d.y) * 0.5 + 0.05 : 1;
+        f = kind === 2 ? 1 - 0.5 * Math.max(0, d.y) : kind === 5 ? 0.62 * (1 - d.y) * 0.5 + 0.05 : kind === 6 ? 0.3 : 1;
       p.setXYZ(i, d.x * S[0] * k * f, S[2] + d.y * S[1] * k * (kind === 5 ? 0.75 : 1), d.z * S[0] * k * f);
       const q = 0.13 + 0.07 * d.y;
       c.push(q, q, q);
     }
     w.setAttribute('color', new T.Float32BufferAttribute(c, 3));
   }
-  const s = new T.CylinderGeometry(0.018, 0.032, 0.6, 6).translate(0, 0.28, 0);
+  const s =
+    kind === 6
+      ? new T.CylinderGeometry(0.017, 0.029, 0.9, 10).translate(0, 0.43, 0)
+      : new T.CylinderGeometry(0.018, 0.032, 0.6, 6).translate(0, 0.28, 0);
   return { g, w, s };
 };
 export function trees(scene, L, data) {
@@ -311,8 +330,10 @@ export function trees(scene, L, data) {
       q = `${k},${Math.floor(x / 220)},${Math.floor(z / 220)}`;
     (by[q] ||= []).push([x, data[i * 5 + 2] / 10, z, data[i * 5 + 3] / 10]);
   }
-  const G = [0, 1, 2, 3, 4, 5].map(k => (k === 5 ? [tree(k, 640), tree(k, 130)] : [tree(k, 130), tree(k, 34)])),
-    M = [0, 1, 2, 3, 4, 5].map(k => [leaf(k), depth(k)]),
+  const G = [0, 1, 2, 3, 4, 5, 6].map(k =>
+      k > 4 ? [tree(k, k > 5 ? 2400 : 640), tree(k, k > 5 ? 520 : 130)] : [tree(k, 130), tree(k, 34)],
+    ),
+    M = [0, 1, 2, 3, 4, 5, 6].map(k => [leaf(k), depth(k)]),
     out = [],
     m = new T.Matrix4(),
     Q = new T.Quaternion(),
@@ -327,7 +348,7 @@ export function trees(scene, L, data) {
     let X = 0,
       Z = 0;
     for (const [x, y, z, h] of A) {
-      const s = (k === 1 ? 6 + h * 0.75 : h > 11 && k !== 2 && k !== 5 ? 5 + h * 0.6 : h) * (0.75 + 0.5 * r());
+      const s = (k === 1 ? 6 + h * 0.75 : h > 11 && k !== 2 && k < 5 ? 5 + h * 0.6 : h) * (0.75 + 0.5 * r());
       mats.push(
         m.compose(new T.Vector3(x, y - 0.25, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(s, h, s)).clone(),
       );
@@ -337,13 +358,15 @@ export function trees(scene, L, data) {
           ? c.setRGB(0.2 + 0.06 * t, 0.27 + 0.05 * t, 0.09)
           : k === 5
             ? c.setRGB(0.05 + 0.02 * t, 0.1 + 0.02 * t, 0.045)
-            : k === 2
-              ? c.setRGB(0.05 + 0.025 * t, 0.085 + 0.025 * t, 0.04)
-              : k === 4
-                ? c.setRGB(0.1 + 0.07 * t * t, 0.155 + 0.05 * t, 0.045)
-                : k === 3
-                  ? c.setRGB(0.1 + 0.03 * t, 0.17 + 0.03 * t, 0.042)
-                  : c.setRGB(0.085 + 0.13 * t * t, 0.14 + 0.09 * t, 0.05 + 0.03 * t)
+            : k === 6
+              ? c.setRGB(0.07 + 0.015 * t, 0.095 + 0.015 * t, 0.036)
+              : k === 2
+                ? c.setRGB(0.05 + 0.025 * t, 0.085 + 0.025 * t, 0.04)
+                : k === 4
+                  ? c.setRGB(0.1 + 0.07 * t * t, 0.155 + 0.05 * t, 0.045)
+                  : k === 3
+                    ? c.setRGB(0.1 + 0.03 * t, 0.17 + 0.03 * t, 0.042)
+                    : c.setRGB(0.085 + 0.13 * t * t, 0.14 + 0.09 * t, 0.05 + 0.03 * t)
         ).clone(),
       );
       X += x / A.length;

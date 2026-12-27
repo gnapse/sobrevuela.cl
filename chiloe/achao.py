@@ -11,8 +11,9 @@ import pack
 from land import band, read
 from prep import noise, save, soft
 
-R = 0.15
-BOX_ = (22655, 640, 22835, 880)
+R = 0.16
+# Its edges are on the lines of the 40 m grid of the ground, so that no gap is left around it
+BOX_ = (22640, 640, 22840, 880)
 # The square: middle, and its turn against the north. p: to the east side, q: to the north side
 MID_, TURN = (22746.5, 798.75), 0.2
 # The church: middle of its front. u: to the west, v: out of the front

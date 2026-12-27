@@ -31,7 +31,7 @@ const RAW = 0,
   P = 3.6;
 const v = (x, y, z) => new T.Vector3(x, y, z);
 // Round heads that are lower than half a circle. w: width, h0: foot, hs: where the curve starts, r: its height
-const arch = (a, w, h0, hs, r, n = 14) => [
+export const arch = (a, w, h0, hs, r, n = 14) => [
   [a - w / 2, h0],
   [a + w / 2, h0],
   ...Array.from({ length: n + 1 }, (_, i) => [
@@ -40,7 +40,15 @@ const arch = (a, w, h0, hs, r, n = 14) => [
   ]),
 ];
 // A window of small panes, or with upright bars under a fan of rays
-const window_ = (f, a, w, h0, hs, r, { c = FRAME, bars = 0, nx = 2, ny = 4, rays = 5, fr = 0.1, o = 0 } = {}) => {
+export const window_ = (
+  f,
+  a,
+  w,
+  h0,
+  hs,
+  r,
+  { c = FRAME, bars = 0, nx = 2, ny = 4, rays = 5, fr = 0.1, o = 0 } = {},
+) => {
   const q = arch(a, w, h0, hs, r);
   f.frame(q, fr, o, o + 0.08, c);
   f.fill(q, o - 0.1, G, GLASS);

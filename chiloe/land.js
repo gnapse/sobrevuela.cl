@@ -4,8 +4,8 @@ import * as T from 'three';
 import { col, random } from './palafitos.js';
 import { Kit } from './kit.js';
 const N = 64; // cells on a side of a tile
-// patch: a piece made even by hand for a square, with its own painted ground: { x0, z0, w, h, level, map }
-export function land(S, L, { head, r }, { mid, far }, castro, lite, patch) {
+// patches: pieces with their edges on the grid, made even by hand for the squares, each with its own painted ground: { x0, z0, w, h, level, map, edge }. edge: metres to blend with the land around
+export function land(S, L, { head, r }, { mid, far }, castro, lite, patches) {
   const G = {},
     Z = {};
   for (const k of ['mid', 'far']) {
@@ -34,10 +34,13 @@ export function land(S, L, { head, r }, { mid, far }, castro, lite, patch) {
   const wild = (x, z) => at(inside(G.mid, x, z) ? 'mid' : 'far', x, z),
     height = (x, z) => {
       const y = wild(x, z);
-      if (!inside(patch, x, z)) return y;
-      const e = Math.min(x - patch.x0, patch.x0 + patch.w - x, z - patch.z0, patch.z0 + patch.h - z) / 40,
-        k = e < 1 ? e * e * (3 - 2 * e) : 1;
-      return y + (patch.level(x, z) - y) * k;
+      for (const p of patches)
+        if (inside(p, x, z)) {
+          const e = Math.min(x - p.x0, p.x0 + p.w - x, z - p.z0, p.z0 + p.h - z) / (p.edge ?? 40),
+            k = e < 1 ? e * e * (3 - 2 * e) : 1;
+          return y + (p.level(x, z, y) - y) * k;
+        }
+      return y;
     };
   // --- Ground
   // uR: how far the trees go
@@ -48,10 +51,8 @@ export function land(S, L, { head, r }, { mid, far }, castro, lite, patch) {
       uFar: { value: far },
       uMb: V4(G.mid),
       uFb: V4(G.far),
-      uPa: { value: patch.map },
-      uPb: V4(patch),
     },
-    soil = def => {
+    soil = (def, extra) => {
       const m = new T.MeshStandardMaterial({ roughness: 0.96 });
       m.defines = { ...m.defines, ...def };
       return L.patch(
@@ -83,7 +84,7 @@ diffuseColor.rgb=gc;`,
           nor: `{vec2 g=((texture2D(uN,vW.xz/71.).gb-.5)*.30+(texture2D(uN,mat2(.8,.6,-.6,.8)*vW.xz/23.).gb-.5)*.55*(.35+dk))*nr+(texture2D(uN,vW.xz/7.).gb-.5)*.5*nn;g*=1.-lake;normal=normalize((viewMatrix*vec4(normalize(normalize(vG)-vec3(g.x,0.,g.y)),0.)).xyz);}`,
           em: 'if(lake>.01){vec3 V=normalize(cameraPosition-vW);vec2 q=(texture2D(uN,vW.xz/41.+uT*.012).gb+texture2D(uN,vW.zx/23.-uT*.016).gb-1.)*.08;vec3 n=normalize(vec3(-q.x,1.,-q.y));float F=.02+.98*pow(1.-max(dot(n,V),.04),5.);vec3 rr=reflect(-V,n);rr.y=abs(rr.y)+.02;outgoingLight=mix(outgoingLight,mix(vec3(.012,.026,.026),skyc(normalize(rr)),min(F,.7)),lake);}',
         },
-        U,
+        { ...U, ...extra },
       );
     },
     index = s => {
@@ -128,7 +129,9 @@ diffuseColor.rgb=gc;`,
         z = g.z0 + Math.min(g.rows - 1, r0 + r) * s;
       P[i * 3] = x;
       P[i * 3 + 1] =
-        h(c0 + c, r0 + r) - d - (inside(hole, x, z, s * 0.6) ? s * 4 : k_ && inside(patch, x, z, 1) ? 4 : 0);
+        h(c0 + c, r0 + r) -
+        d -
+        (inside(hole, x, z, s * 0.6) ? s * 4 : k_ && patches.some(p => inside(p, x, z, 1)) ? 4 : 0);
       P[i * 3 + 2] = z;
       const a = (h(c0 + c - 1, r0 + r) - h(c0 + c + 1, r0 + r)) / (2 * s),
         b = (h(c0 + c, r0 + r - 1) - h(c0 + c, r0 + r + 1)) / (2 * s),
@@ -192,8 +195,8 @@ diffuseColor.rgb=gc;`,
         tiles.push({ by, o, G4, s: g.step, c: q.boundingSphere.center, r: q.boundingSphere.radius });
       }
   }
-  // The patch, with a point every metre, a little over the ground at its edges
-  {
+  // The patches, with a point every metre, a little over the ground at their edges
+  for (const patch of patches) {
     const c = patch.w + 1,
       n = patch.h + 1,
       P = new Float32Array(c * n * 3),
@@ -216,7 +219,7 @@ diffuseColor.rgb=gc;`,
     g.setAttribute('position', new T.BufferAttribute(P, 3));
     g.setAttribute('normal', new T.BufferAttribute(Q, 3));
     g.setIndex(I);
-    const m = soil({ MID: 1, PATCH: 1 }),
+    const m = soil({ MID: 1, PATCH: 1 }, { uPa: { value: patch.map }, uPb: V4(patch) }),
       o = new T.Mesh(g, m);
     m.polygonOffset = true;
     m.polygonOffsetFactor = -1;
@@ -562,8 +565,8 @@ float ca=cos(aP.w),sa=sin(aP.w);mat3 ro=mat3(ca,0.,-sa,0.,1.,0.,sa,0.,ca);float 
   };
 }
 // --- Roads, laid on the ground
-// box: the piece whose streets are painted on its ground
-export function roads(S, L, { head, r }, height, box) {
+// boxes: the pieces whose streets are painted on their ground
+export function roads(S, L, { head, r }, height, boxes) {
   const n = head.tiles.reduce((a, b) => a + b, 0),
     N = r.raw(n, 2),
     K = r.raw(n, 1),
@@ -579,9 +582,9 @@ export function roads(S, L, { head, r }, height, box) {
       {
         v: 'attribute vec3 aK;varying vec3 vR;',
         vm: 'vR=aK;',
-        f: 'varying vec3 vR;uniform vec4 uPb;',
+        f: `varying vec3 vR;uniform vec4 uPb[${boxes.length}];`,
         // vR: metres across, half the width, paved
-        col: `{vec2 e=min(vW.xz-uPb.xy,uPb.xy+uPb.zw-vW.xz);if(min(e.x,e.y)>9.)discard;}
+        col: `for(int i=0;i<${boxes.length};i++){vec2 e=min(vW.xz-uPb[i].xy,uPb[i].xy+uPb[i].zw-vW.xz);if(min(e.x,e.y)>9.)discard;}
 float dc=length(vW-cameraPosition),n1=texture2D(uN,vW.xz/7.3).r,n2=texture2D(uN,vW.xz/41.).r,fx=fwidth(vR.x),e=vR.y-abs(vR.x);
 if(vR.z<.5&&dc<900.&&e<(n1-.35)*1.6)discard;
 vec3 rc=vR.z>.5?vec3(.115,.115,.118)*(.8+.45*n2):vec3(.27,.235,.185)*(.62+.5*n1+.3*n2);
@@ -590,7 +593,7 @@ if(vR.z>.5&&vR.y>3.2)rc=mix(rc,vec3(.62,.60,.52),(1.-smoothstep(.07,.09+fx,min(a
 diffuseColor.rgb=rc;`,
         ao: 'reflectedLight.directSpecular*=.4;reflectedLight.indirectSpecular*=.4;',
       },
-      { uPb: { value: new T.Vector4(box.x0, box.z0, box.w, box.h) } },
+      { uPb: { value: boxes.map(b => new T.Vector4(b.x0, b.z0, b.w, b.h)) } },
     ),
     all = [];
   let l = 0,

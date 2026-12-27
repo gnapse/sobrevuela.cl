@@ -21,7 +21,7 @@ const v = (x, y, z) => new T.Vector3(x, y, z),
   pq = (p, q) => [M[0] + p * cm + q * sm, -(M[1] - p * sm + q * cm)],
   uv = (u, w) => [CH[0] - u * cc + w * sc, -(CH[1] + u * sc + w * cc)],
   UV = (x, z) => [-(x - CH[0]) * cc - (z + CH[1]) * sc, (x - CH[0]) * sc - (z + CH[1]) * cc];
-export const ACHAO = { x0: 22655, z0: -880, w: 180, h: 240 };
+export const ACHAO = { x0: 22640, z0: -880, w: 200, h: 240 };
 export const inAchao = (x, z, m = 0) =>
   x > ACHAO.x0 + m && x < ACHAO.x0 + ACHAO.w - m && z > ACHAO.z0 + m && z < ACHAO.z0 + ACHAO.h - m;
 // The heights here have the roofs in them, so the block is made even: the square almost flat, the street to the east lower

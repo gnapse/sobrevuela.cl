@@ -3,6 +3,8 @@ export const VIEWS = [
   { id: 'chiloe', name: 'Chiloé central', x: 9000, z: 1500, h: 0, a: 222, d: 21000, y: 7000, f: 38 },
   { id: 'canales', name: 'Canales', x: 13500, z: 3200, h: 0, a: 262, d: 8500, y: 1900, f: 38 },
   { id: 'dalcahue', name: 'Dalcahue', x: 9575, z: -11150, h: 0, a: 160, d: 2200, y: 800, f: 36 },
+  { id: 'dolores', name: 'Iglesia de Dalcahue', x: 9806, z: -11214, h: 9, a: -22, d: 48, y: 19, f: 46 },
+  { id: 'feria', name: 'Feria y cocinerías', x: 9728, z: -11008, h: 3, a: -48, d: 62, y: 17, f: 42 },
   { id: 'achao', name: 'Achao', x: 22400, z: -800, h: 0, a: 60, d: 2200, y: 750, f: 36 },
   { id: 'loreto', name: 'Iglesia de Achao', x: 22746, z: -752, h: 8, a: 150, d: 44, y: 19, f: 46 },
   { id: 'chonchi', name: 'Chonchi', x: -900, z: 15700, h: 0, a: 80, d: 2200, y: 750, f: 36 },
@@ -18,6 +20,9 @@ export const VIEWS = [
 export const NEAR = [
   [65, -8, 45, 30],
   [64, 38, 12, 16],
+  [9806, -11215, 40, 28],
+  [9815, -11170, 35, 28],
+  [9728, -11008, 40, 28],
   [22746, -748, 40, 28],
   [22746, -790, 40, 28],
   [-606, 60, 40, 30],
