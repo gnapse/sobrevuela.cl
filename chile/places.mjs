@@ -1,6 +1,6 @@
 // zone: heading in the menu. Norte: Arica to Coquimbo, Centro: Valparaíso to Maule, Sur: Ñuble to Los Lagos, Austral: Aysén and Magallanes
 const zone = lat => (lat > -32 ? 'Norte' : lat > -36.2 ? 'Centro' : lat > -43.5 ? 'Sur' : 'Austral');
-// Cities, from north to south: id, name, latitude, longitude, big, the view in the menu (d, a, p as below), and the flyover it opens if it has one. big: shown before anything else and from further away. Neighbours share one label
+// Cities, from north to south: id, name, latitude, longitude, big, the view in the menu (d, a, p as below), the flyover it opens if it has one, and the picture of that flyover, if not «todo». big: shown before anything else and from further away. Neighbours share one label
 export const CITIES = [
   ['arica', 'Arica', -18.478, -70.321, 1, 34, 50, 32],
   ['iquique', 'Iquique', -20.214, -70.152, 1, 34, 20, 32],
@@ -28,9 +28,9 @@ export const CITIES = [
   ['castro', 'Castro', -42.48, -73.762, 0, 34, 60, 36],
   ['coyhaique', 'Coyhaique', -45.571, -72.068, 1, 32, 20, 36],
   ['puertonatales', 'Puerto Natales', -51.729, -72.506, 1, 34, 100, 30],
-  ['puntaarenas', 'Punta Arenas', -53.163, -70.917, 1, 36, 200, 36],
+  ['puntaarenas', 'Punta Arenas', -53.163, -70.917, 1, 36, 200, 36, '../estrecho/', 'arenas'],
   ['puertowilliams', 'Puerto Williams', -54.935, -67.604, 1, 36, 280, 28, '../canal-beagle/'],
-].map(([id, name, lat, lon, big, d, a, p, href]) => ({
+].map(([id, name, lat, lon, big, d, a, p, href, pic = 'todo']) => ({
   id,
   cat: 'ciudades',
   zone: zone(lat),
@@ -42,7 +42,7 @@ export const CITIES = [
   d,
   a,
   p,
-  ...(href && { href, name: name + ' ↗', img: href + 'data/web/places/todo.webp' }),
+  ...(href && { href, name: name + ' ↗', img: `${href}data/web/places/${pic}.webp` }),
 }));
 // On a tall screen the card covers the lower part. So the camera is further away and looks at a point nearer to it, which moves the park up
 const higher = (lat, lon, d, a) => {
@@ -281,13 +281,10 @@ export const PLACES = [
   },
   {
     id: 'magallanes',
-    name: 'Estrecho de Magallanes',
-    lat: -53.4,
-    lon: -70.8,
-    d: 240,
-    a: 165,
-    p: 38,
-    label: [-53.25, -70.7],
+    name: 'Estrecho de Magallanes ↗',
+    href: '../estrecho/',
+    img: '../estrecho/data/web/places/carlos.webp',
+    label: [-53.4, -70.57],
   },
   { id: 'fuego', name: 'Tierra del Fuego', lat: -54.4, lon: -69.3, d: 220, a: 160, p: 34, label: [-53.9, -69.2] },
   {

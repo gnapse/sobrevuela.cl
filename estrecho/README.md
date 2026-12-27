@@ -1,6 +1,6 @@
 # The Strait of Magellan
 
-A 64 s flight from the Atlantic to the Pacific, 570 km, at a height of 5 to 17 km. Not connected yet: no panel on the home page, no recorded flight for phones that cannot draw the scene, no picture for shared links.
+A 64 s flight from the Atlantic to the Pacific, 570 km, at a height of 5 to 17 km. The map of Chile opens it from the names «Estrecho de Magallanes» and «Punta Arenas».
 
 `PORT=5191 pnpm run view`, then open http://localhost:5191/estrecho/. `?movil` shows the lighter scene of the phones.
 
