@@ -7,11 +7,13 @@ import { church } from './church.js';
 import { KNOWN, plain, boat, random, col } from './palafitos.js';
 import { home, trees } from './town.js';
 import { pole, wires, globes, car } from './props.js';
+import { around, done, sign, lamp as post, light as signal, stop, pot } from './around.js';
 const D = 'data/web/',
   BOX = { x: -1700, z: -1500, w: 3200, h: 3000, s: 4, c: 801, r: 751 },
   FAR = { x: -9000, z: -9000, w: 18000, s: 60, n: 301 },
   FINE = { plaza: [-70, -64, 186, 204], gamboa: [-740, -84, 184, 424] },
-  CHURCH = [65, 43, 18.5],
+  CHURCH = [65, 43.45, 18.5],
+  SIGN = [64.2, 40.2],
   FLOOR = 3.15;
 export async function createScene(canvas, W, H, progress = () => {}) {
   const get = async n => {
@@ -169,6 +171,11 @@ export async function createScene(canvas, W, H, progress = () => {}) {
 #endif
 float a=texture2D(uN,vW.xz/47.).r,b=texture2D(uN,vW.zx/9.7).r,c=texture2D(uN,mat2(.8,.6,-.6,.8)*vW.xz/2.3).r,gr=smoothstep(.02,.4,(gc.g-max(gc.b,gc.r))/max(gc.g,.01)),nr=1.-smoothstep(60.,420.,dc),mx=max(gc.r,max(gc.g,gc.b)),pv=1.-smoothstep(.04,.13,(mx-min(gc.r,min(gc.g,gc.b)))/mx);
 gc*=mix(.80+.40*a,.95+.1*a,pv);gc*=mix(1.,.62+.76*b,(.35+.35*gr)*(1.-.8*pv));gc*=1.+pv*nr*(texture2D(uN,vW.xz/1.3).a-.5)*.22;gc*=mix(1.,.5+1.0*c,nr*(.18+.55*gr));
+#ifdef FINE
+// The paving of the square: patches of small pale tiles in worn concrete
+{vec2 p=vW.xz;float in1=step(34.9,p.y)*step(p.y,149.)*step(-44.,p.x)*smoothstep(0.,.3,min(78.6-p.x,length(max(vec2(p.x-70.,43.-p.y),0.))<8.4?1.:-1.))*smoothstep(.10,.16,mx)*(1.-smoothstep(120.,300.,dc));
+if(in1>0.){vec2 q=p/vec2(1.05,.7),i=floor(q),t=abs(fract(p/.15)-.5)*.15;float h=fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5453),w=max(fwidth(p.x),fwidth(p.y));float on=step(.80-.22*smoothstep(.4,.6,texture2D(uN,p/61.).r),h)*in1,ln=smoothstep(.069-w,.073,max(t.x,t.y))*(1.-smoothstep(.03,.12,w));gc=mix(gc*mix(1.,.92,in1),gc*1.28*(.9+.2*fract(h*7.)),on);gc*=1.-.30*ln*on;}}
+#endif
 // Rock and mud at the shore, dark where the tide has been
 float sh=smoothstep(1.3,.1,vW.y);gc=mix(gc,vec3(.13,.112,.088)*(.5+b),sh*.8*(1.-smoothstep(900.,3500.,dc)*.6));gc*=1.-.45*smoothstep(.55,.05,vW.y);
 // Steep banks have grass and bushes, not the colour of the town
@@ -219,6 +226,7 @@ diffuseColor.rgb=gc;`,
   const K1 = church(L.built, CHURCH);
   add(K1);
   progress(0.6);
+  let K3;
   const xs = plan.street,
     street = y => {
       const i = Math.min(xs.length - 2, Math.max(0, Math.floor((y - xs[0][1]) / 10))),
@@ -297,10 +305,10 @@ diffuseColor.rgb=gc;`,
     }
     for (let i = 0; i + 1 < tops.length; i++) wires(k, tops[i], tops[i + 1]);
     const st = [];
-    for (let y = -96; y <= 130; y += 32) {
-      const x = 89.4;
+    for (let y = -97; y <= 130; y += 32) {
+      const x = 91.4;
       k.place(x, height(x, -y), -y, Math.PI * 1.5);
-      pole(k, 8.8, y % 64 === 0);
+      pole(k, 8.8, (y + 97) % 64 === 0);
       st.push([x, height(x, -y) + 8.3, -y]);
     }
     for (let i = 0; i + 1 < st.length; i++) wires(k, st[i], st[i + 1]);
@@ -309,13 +317,13 @@ diffuseColor.rgb=gc;`,
       [8, -36],
       [26, -36],
       [44, -36],
-      [62, -36],
+      [52, -46],
       [18, -60],
       [18, -78],
       [2, -70],
       [36, -70],
       [-20, -44],
-      [70, -46],
+      [69, -49],
     ]) {
       k.place(x, height(x, -y), -y);
       globes(k);
@@ -323,19 +331,18 @@ diffuseColor.rgb=gc;`,
     const r = random(77),
       paint = ['#a92b2b', '#d9dadb', '#d9dadb', '#8f9498', '#2b3036', '#33506e', '#c9c6bd', '#5d1f24'];
     for (const [x, y, a] of [
-      [30, -28.2, 0],
-      [36, -28.3, 0],
-      [41.6, -28.2, 0],
-      [2, -28, Math.PI],
-      [70, -23.4, 0],
-      [87.2, 6, 1.57],
-      [87.2, 13, 1.57],
-      [81.2, 44, -1.57],
-      [87.1, -48, 1.57],
-      [81, -62, -1.57],
-      [87.1, 60, 1.57],
-      [-10, -23, 0],
-      [-16.5, -23, 0],
+      [31.5, -26.8, 0],
+      [38, -26.8, 0],
+      [43.6, -26.7, 0],
+      [2, -26.9, 0],
+      [57, -31.6, Math.PI],
+      [71, -30.6, Math.PI],
+      [88.7, 20, 1.57],
+      [86, 41, -1.57],
+      [88.6, 63, 1.57],
+      [86, -61, -1.57],
+      [-10, -26.8, 0],
+      [-16.5, -26.8, 0],
     ]) {
       k.seed = r();
       k.place(x, height(x, -y) + 0.02, -y, a);
@@ -347,7 +354,57 @@ diffuseColor.rgb=gc;`,
       k.place(x, height(x, -y) + 0.02, -y, 1.5);
       car(k, col(paint[Math.floor(r() * 8)]), r() < 0.3 ? 1.12 : 1);
     }
+    // The pavement in front of the church, with two steps down to the street and a yellow edge
+    k.place(0, 0, 0);
+    k.seed = 0.3;
+    const g = height(60, 24),
+      tan = col('#a89a82'),
+      grey = col('#8f8a80');
+    k.box(26, 79.4, g - 1, g + 0.2, 20.4, 24.4, tan, 0);
+    k.box(26, 79.6, g - 1, g + 0.07, 24.4, 24.85, grey, 0);
+    k.box(26, 79.8, g - 1, g - 0.04, 24.85, 25.3, grey, 0);
+    k.box(46, 79.8, g - 1, g - 0.03, 25.3, 25.45, col('#c3a13a'), 0);
+    // From there up to the porch
+    for (let i = 0; i < 3; i++)
+      k.box(54.6 + i * 0.1, 75.4 - i * 0.1, g - 1, g + 0.3 + i * 0.1, 18, 20.5 - i * 0.42, grey, 0);
+    for (const [x, y, a] of [
+      [45.5, -24.2, 0],
+      [76, -23.4, 0],
+      [16, -24.2, 0],
+      [-12, -24.2, 0],
+      [90.9, 33, -1.57],
+      [90.9, 71, -1.57],
+    ]) {
+      k.place(x, height(x, -y), -y);
+      post(k, a);
+    }
+    for (const [x, y, a] of [
+      [78.6, -24.1, -1.57],
+      [83.2, -18.6, 0],
+      [76.4, -38, -1.57],
+      [91.2, -18.4, 3.14],
+      [95, -21.8, 1.57],
+    ]) {
+      k.place(x, height(x, -y), -y);
+      signal(k, a);
+    }
+    k.place(91.7, height(91.7, 10.8), 10.8);
+    stop(k);
+    for (const [x, y] of [
+      [70.6, -37.4],
+      [57.2, -37],
+    ]) {
+      k.place(x, height(x, -y), -y);
+      pot(k);
+    }
     add(k);
+    // The letters of the square, and the blocks beside the church
+    const q = new Kit();
+    sign(q, SIGN[0], height(SIGN[0], SIGN[1]), -SIGN[1]);
+    K3 = new Kit();
+    around(K3, height);
+    add(q);
+    add(K3);
   }
   progress(0.75);
   // The town, in squares, so that what is not seen is not drawn
@@ -355,7 +412,27 @@ diffuseColor.rgb=gc;`,
     const by = {};
     for (const [x, y, , l, w, a, h] of [...plan.houses, ...plan.row]) built(x, -y, l, w, a, h + 3);
     built(65, -17, 72, 20, Math.PI / 2, 17);
+    for (const [x, n, l, w, h] of [
+      [110, -12, 24, 14, 12],
+      [102, -1, 15, 9, 10],
+      [107, 15.4, 28, 24, 11],
+      [99, 34.5, 12, 11, 7],
+      [100.7, 46.3, 15, 11, 7],
+      [110.5, 61, 35, 16, 7],
+      [111.5, 78, 37, 17, 11],
+      [63.7, 50.5, 16, 15, 8],
+      [36, 28, 24, 9, 7],
+      [59, 95, 34, 34, 10],
+      [20, 8, 13, 39, 9],
+      [24, -14.6, 4, 9, 5],
+      [17, 44, 7, 32, 6],
+      [-9, -6, 44, 26, 8],
+      [-7, 20.5, 11, 25, 12],
+      [-70, 1, 18, 37, 14],
+    ])
+      built(x, -n, l, w, 0, h);
     for (const h of plan.houses) {
+      if (done(h[0], h[1])) continue;
       const n = Math.hypot(h[0] - 65, h[1]) < 150 || (h[0] > -760 && h[0] < -590 && h[1] > -330 && h[1] < 70);
       (by[
         n
@@ -371,11 +448,11 @@ diffuseColor.rgb=gc;`,
   }
   progress(0.9);
   // --- Shade
-  for (const [i, [k, at, size, cell]] of [
-    [K1.p, [35, 42.5, -45], [60, 32, 78], 0.5],
-    [K2.p, [-662, -4, 0], [76, 16, 320], 0.7],
+  for (const [i, [k, at, size, cell, least]] of [
+    [[K1.p, K3.p], [10, 39.5, -62], [102, 35, 108], 0.6, 0.26],
+    [[K2.p], [-662, -4, 0], [76, 16, 320], 0.7, 0.06],
   ].entries()) {
-    const s = shade([k], height, at, size, cell);
+    const s = shade(k, height, at, size, cell, least);
     L.U['uA' + i].value = s.t;
     L.U['uL' + i].value = s.lo;
     L.U['uS' + i].value = s.size;

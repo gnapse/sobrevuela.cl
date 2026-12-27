@@ -220,32 +220,70 @@ def paint(b, r, fine=False):
         x0 = lambda *p: soft([rect(*p)], b, r)
         yy, xx = np.meshgrid(b[3] - (np.arange(s[0]) + 0.5) * r, b[0] + (np.arange(s[1]) + 0.5) * r, indexing='ij')
         if b[0] > -100:  # the square and the church, from the aerial photo
-            rd = soft([road], b, r)
-            sq = Polygon([(-40, -29), (78, -30), (78, -150), (-44, -150)]).difference(road.buffer(1.0))
-            tiles = 0.9 + 0.2 * (((xx // 0.8).astype(int) * 7 + (yy // 0.8).astype(int) * 13) % 5) / 4
-            band = np.where(((xx - 15) // 6 + (yy + 40) // 6) % 2, 1.0, 0.86)
-            m = soft([sq], b, r)
-            a = a * (1 - m[..., None]) + (np.array([0.30, 0.275, 0.24]) * (tiles * band)[..., None]) * m[..., None]
+            # Edges of the pavements, measured on the photo with the church as the ruler
+            curve = [
+                (-46, -34.4),
+                (64, -34.2),
+                (70, -34.6),
+                (74.2, -35.9),
+                (77.2, -38.2),
+                (78.6, -40.6),
+                (79, -44),
+                (79, -150),
+            ]
+            sq = Polygon([*curve, (-46, -150)])
+            corner = [(-46, -25.4), (78, -25.4), (81, -24), (83, -21), (83.9, -16), (83.9, 66)]
+            east = [(90.6, 66), (90.6, -14), (91.5, -19), (94, -22.5), (98, -24.3), (116, -24.6)]
+            way = Polygon(
+                [
+                    *corner,
+                    *east,
+                    (116, -34.4),
+                    (92, -34.4),
+                    (89, -37),
+                    (88.4, -41),
+                    (88.4, -150),
+                    (79, -150),
+                    *curve[-2::-1],
+                ]
+            )
+            lay(soft([way], b, r), (0.2, 0.193, 0.18))
+            walks = [
+                rect(-46, -25.4, 84, -19.4).difference(way),
+                rect(77.4, -25, 80.9, 66),
+                rect(90.6, -21, 93.4, 66).difference(way),
+                Polygon([(90.6, -14), (98.2, -14), (98.2, -19), (116, -19), *east[:0:-1]]),
+            ]
+            lay(soft(walks, b, r), (0.33, 0.29, 0.22))
+            m = soft([sq], b, r)[..., None]  # the square: worn concrete. Its tiles are drawn by the shader
+            a = a * (1 - m) + np.array([0.235, 0.217, 0.192]) * m
             beds = [
                 Polygon(p)
                 for p in (
                     [(-28, -52), (4, -52), (-28, -78)],
                     [(-30, -57), (-30, -120), (-4, -92)],
-                    [(24, -52), (66, -52), (30, -80)],
-                    [(70, -58), (70, -120), (40, -92)],
+                    [(24, -56), (58, -56), (30, -80)],
+                    [(70, -62), (70, -120), (40, -92)],
                 )
             ]
             lay(soft([x.buffer(-1.5).buffer(1.5) for x in beds], b, r), (0.062, 0.115, 0.03), 0.95)
-            lay(x0(24, -14, 51.5, 24), (0.062, 0.12, 0.028))  # garden beside the church
-            lay(x0(49, -23.5, 79.6, -18.4) + 0 * rd, (0.30, 0.285, 0.26))
-            lay(x0(77.4, -18.4, 79.6, 40), (0.29, 0.275, 0.25))
-            lay(x0(75.0, -13, 77.4, 40), (0.06, 0.1, 0.03))
-            for k in range(6):  # crossings at the corner of the church
-                lay(x0(79.8 + k * 1.45, -19.6, 80.6 + k * 1.45, -16.4), (0.5, 0.5, 0.48), 0.8)
-                lay(x0(74.2, -29.2 + k * 1.45, 77.4, -28.4 + k * 1.45), (0.5, 0.5, 0.48), 0.8)
+            lay(x0(-36, -43.2, 48, -38), (0.12, 0.1, 0.075))  # earth under the row of trees
+            lay(x0(27, -18.8, 52.4, 22), (0.066, 0.135, 0.028))  # garden beside the church
+            lay(x0(28, -19.6, 52.2, -18.2), (0.05, 0.08, 0.025))
+            lay(x0(75.0, -17, 77.4, 40), (0.06, 0.1, 0.03))
+            lay(x0(80.9, -13, 83.7, 66), (0.085, 0.105, 0.04))  # strip of roses beside the street
+            line = lambda *p, w=0.16: soft([LineString(p).buffer(w / 2)], b, r)
+            lay(line(*[(x, y + 0.12) for x, y in curve[:-1]], w=0.2), (0.5, 0.36, 0.06), 0.8)
+            for q in (
+                [(80, -17.4), (90.4, -17.4)],
+                [(80, -14.6), (90.4, -14.6)],
+                [(75, -26), (75, -34)],
+                [(72, -26), (72, -34)],
+            ):
+                lay(line(*q, w=0.25), (0.45, 0.45, 0.42), 0.45)
             for k in range(-140, 64, 7):
-                if not -34 < k < -12:
-                    lay(x0(83.95, k, 84.1, k + 3.2), (0.5, 0.48, 0.4), 0.7)
+                if not -40 < k < -10:
+                    lay(x0(87.15, k, 87.3, k + 3.2), (0.5, 0.48, 0.4), 0.6)
             a *= (0.93 + 0.14 * noise(s, 3, 5))[..., None]
         else:
             P = gamboa()
@@ -277,7 +315,7 @@ def trees():
     _, bg = read('b', 'id')
     stop = np.maximum(mask([no], BOX, 2), mask([x.buffer(1.6) for x in bg if x.intersects(rect(*BOX))], BOX, 2))
     stop = np.maximum(stop, mask([sea().buffer(5)], BOX, 2))
-    stop = np.maximum(stop, mask([rect(20, -30, 80, 46), rect(-720, -330, -590, 20)], BOX, 2))
+    stop = np.maximum(stop, mask([rect(-46, -60, 92, 60), rect(-720, -330, -590, 20)], BOX, 2))
     r = np.random.default_rng(7)
     n = 90000
     x, y = r.uniform(BOX[0], BOX[2], n), r.uniform(BOX[1], BOX[3], n)
@@ -306,42 +344,42 @@ def trees():
     e = np.array(rows)
     e = e[[not hill.intersects(p) and not no.intersects(p) for p in points(e[:, :2])]]
     # The square: round trees along its sides, from the aerial photo
-    s = (
-        [(x_, -43 + (i_ % 2) * 3) for i_, x_ in enumerate(range(-34, 8, 9))]
-        + [(x_, -44) for x_ in range(40, 76, 9)]
-        + [
-            (-26, -56),
-            (-14, -56),
-            (-2, -56),
-            (30, -56),
-            (44, -56),
-            (58, -56),
-            (-27, -70),
-            (-27, -84),
-            (-27, -98),
-            (-27, -112),
-            (68, -70),
-            (68, -84),
-            (68, -98),
-            (68, -112),
-            (-12, -72),
-            (50, -74),
-            (-10, -104),
-            (48, -106),
-            (4, -122),
-            (32, -122),
-        ]
-    )
+    s = [(x_, -41.4 + (i_ % 2) * 1.6) for i_, x_ in enumerate(range(-34, 48, 10))] + [
+        (-26, -56),
+        (-14, -56),
+        (-2, -56),
+        (30, -56),
+        (44, -56),
+        (68, -55),
+        (-27, -70),
+        (-27, -84),
+        (-27, -98),
+        (-27, -112),
+        (68, -70),
+        (68, -84),
+        (68, -98),
+        (68, -112),
+        (-12, -72),
+        (50, -74),
+        (-10, -104),
+        (48, -106),
+        (4, -122),
+        (32, -122),
+    ]
     s = np.array([(*p, r.uniform(10, 14), 3) for p in s])
     more = np.array(
         [
             (47, 28, 11, 0),
             (40, 22, 9, 0),
             (30, 20, 7, 0),
-            (43, -4, 6, 0),
-            (76.5, 6, 3, 0),
-            (76.5, 22, 3, 0),
-            (76.4, 34, 3.4, 0),
+            (81, -11.5, 4.2, 0),
+            (81.6, 53, 4.6, 0),
+            (49, 12, 11, 2),
+            *[(82.4, y_, 1.3 + (y_ % 3) * 0.25, 4) for y_ in np.arange(-8, 50, 2.3)],
+            *[(76.3, y_, 1.1 + (y_ % 2) * 0.3, 4) for y_ in np.arange(-15, 38, 2.9)],
+            *[(x_, -18.9, 1.25 + (x_ % 1.7) * 0.2, 4) for x_ in np.arange(29, 52, 0.95)],
+            (70.6, -37.4, 1.5, 3),
+            (57.2, -37, 1.4, 3),
         ],
         float,
     )

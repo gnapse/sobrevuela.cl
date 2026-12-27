@@ -1,6 +1,6 @@
-// How much sky each point of a box sees, in cells of half a metre: soft shade under the floors, in the porch, between the houses. Made once, when the page opens.
+// How much sky each point of a box sees, in cells of half a metre: soft shade under the floors, in the porch, between the houses. least: the light in the darkest cells, that comes back from the ground. Made once, when the page opens.
 import * as T from 'three';
-export function shade(meshes, ground, [x0, y0, z0], [w, h, d], cell = 0.5) {
+export function shade(meshes, ground, [x0, y0, z0], [w, h, d], cell = 0.5, least = 0.06) {
   const X = Math.round(w / cell),
     Y = Math.round(h / cell),
     Z = Math.round(d / cell),
@@ -78,7 +78,7 @@ export function shade(meshes, ground, [x0, y0, z0], [w, h, d], cell = 0.5) {
     }
   }
   const out = new Uint8Array(N);
-  for (let o = 0; o < N; o++) out[o] = 255 * Math.min(1, 0.06 + 0.94 * Math.pow(sum[o] / tot, 0.85));
+  for (let o = 0; o < N; o++) out[o] = 255 * Math.min(1, least + (1 - least) * Math.pow(sum[o] / tot, 0.85));
   // texture axes: x, z, y
   const t = new T.Data3DTexture(out, X, Z, Y);
   t.format = T.RedFormat;

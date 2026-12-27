@@ -23,7 +23,7 @@ const at = p => ({ x: p.x, z: p.z, h: p.h, a: p.a * RAD, d: p.d, y: p.y, f: p.f 
     for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) m = Math.max(m, s.ground(x + i * 5, z + j * 5));
     return m;
   };
-// How close the camera may come: 30 m at the church and the palafitos, 320 m elsewhere, and in between it grows with the distance
+// How close the camera may come: 16 m at the letters, 30 m at the church and the palafitos, 320 m elsewhere, and in between it grows with the distance
 const closest = o =>
   Math.min(320, ...NEAR.map(([x, z, r, d]) => d + Math.max(0, Math.hypot(o.x - x, o.z - z) - r) * 0.9));
 const lim = o => {
@@ -32,8 +32,10 @@ const lim = o => {
   const n = closest(o);
   o.d = clamp(o.d, n, 5200);
   const [ex, , ez] = eye(o),
-    g = s.ground(o.x, o.z);
-  o.y = clamp(o.y, Math.max(over(ex, ez) + (n < 120 ? 2.2 : 45), n < 120 ? 1.8 : g + o.d * 0.16), g + o.d * 2.2 + 30);
+    g = s.ground(o.x, o.z),
+    // Away from the places made by hand, or far back from them, the camera looks from higher up
+    k = Math.max(clamp((n - 45) / 200, 0, 1), clamp((o.d - 90) / 230, 0, 1));
+  o.y = clamp(o.y, Math.max(over(ex, ez) + 2.2 + 43 * k, g + 1.6 + o.d * 0.34 * k), g + o.d * 2.2 + 30);
   return o;
 };
 let now = at(VIEWS.find(v => v.id === new URLSearchParams(location.search).get('v')) ?? VIEWS[0]),

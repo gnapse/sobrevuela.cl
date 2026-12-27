@@ -22,6 +22,8 @@ const mute = (c, k) => {
   ];
 // Roofs around the church, seen in the aerial photo of December 2026: x, y, colour
 const SEEN = [
+  [-1, 81, '#8a6a58'],
+  [-26, 44, '#a4a8a8'],
   [112, 14, '#b9333a'],
   [110, -12, '#4a4d52'],
   [112, 60, '#8a2d34'],
@@ -29,7 +31,6 @@ const SEEN = [
   [-18, -8, '#55524e'],
   [-3, 18, '#6b6660'],
   [26, 22, '#8b8a86'],
-  [-26, 40, '#a7a9a8'],
   [56, 47, '#a89a92'],
   [55, 75, '#9c4a42'],
 ];

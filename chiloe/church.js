@@ -4,11 +4,11 @@
 import * as T from 'three';
 import { Kit, rect, round, lancet, ring, grow } from './kit.js';
 const col = s => new T.Color(s).toArray(),
-  Y = col('#d3b43c'), // walls
-  P = col('#d9c98a'), // pillars, paler
+  Y = col('#dabe59'), // walls
+  P = col('#ded3a4'), // pillars, paler
   L = col('#665481'), // spires
   R = col('#8e839d'), // roofs, faded
-  B = col('#594468'), // foot of the walls
+  B = col('#6f5e92'), // foot of the walls
   D = col('#a04a50'), // small red caps
   W = col('#d9d9d3'), // frames
   G = col('#20272d'), // glass
@@ -170,6 +170,15 @@ export function church(mat, place) {
     f.block(a0, a1, h - t, h - t * 0.55, 0, o * 0.55, W);
     f.block(a0, a1, h - t * 0.55, h, 0, o, W);
   };
+  // Under the floor, down to the ground
+  for (const [x, a, b] of [
+    [12.3, -5, 0],
+    [10.1, -29.4, -5],
+    [9, -47.6, -25.2],
+    [11.2, -40.4, -32.4],
+    [5.2, -52.6, -47],
+  ])
+    k.box(-x, x, -2, 0.01, a, b, col('#6b6370'));
   // --- The front
   const F = k.face([0, 0, 0], 0),
     H = [];
