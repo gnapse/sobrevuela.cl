@@ -1,4 +1,4 @@
-// Castro and the landscape around it: a scene to move around, with a menu of places. ?v=<name> opens one.
+// The middle of Chiloé: an opening flight, and then a scene to move around, with a menu of places. ?v=<name> opens one, ?movil the light scene for phones
 import { createScene } from './scene.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
@@ -8,15 +8,20 @@ import { explorer } from '../portada/lugares.js';
 import { PLACES, CATS, NEAR } from './places.mjs';
 import { createNames } from './nombres.js';
 import { MARKS, CHURCHES, ROUTE, SIGNS } from './nombres.mjs';
+import { CARDS, churchCard } from './fichas.mjs';
+import { path, DUR } from './path.mjs';
+import { lite, guard, fail } from '../portada/lite.js';
+import { createCard } from '../chile/ficha.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)],
   RAD = Math.PI / 180,
-  clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
+  tall = () => innerHeight > innerWidth,
+  MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 // The scene is built in steps. The page is drawn between them, so it shows how it goes
-const lite = matchMedia('(hover:none) and (pointer:coarse)').matches,
-  say = v => {
+const say = v => {
     $('load').textContent = `Cargando Chiloé… ${Math.floor(v * 100)}%`;
     return new Promise(r => setTimeout(r, 30));
   },
@@ -24,21 +29,21 @@ const lite = matchMedia('(hover:none) and (pointer:coarse)').matches,
     $('load').textContent = 'No se pudo cargar la escena: ' + m;
     $('load').className = '';
   };
-c.addEventListener('webglcontextlost', () =>
-  broken('el teléfono o el navegador cerró los gráficos. Recarga la página.'),
-);
+// A phone goes to the recorded flight instead, see portada/lite.js
+guard(c);
+if (!lite) c.addEventListener('webglcontextlost', () => broken('el navegador cerró los gráficos. Recarga la página.'));
 let s;
 try {
   s = await createScene(c, ...size(), say, { lite });
 } catch (e) {
+  if (lite) fail();
   broken(e.message);
   throw e;
 }
 // A tall screen sees less to the sides: from far away, and at the letters, it gets a wider lens
 const at = p => {
-    const tall = innerHeight > innerWidth,
-      { x, z, h, a, d, y, f, wide = d > 1000 } = { ...p, ...(tall && p.tall) };
-    return { x, z, h, a: a * RAD, d, y, f: f * (tall && wide ? 1.35 : 1) };
+    const { x, z, h, a, d, y, f, wide = d > 1000 } = { ...p, ...(tall() && p.tall) };
+    return { x, z, h, a: a * RAD, d, y, f: f * (tall() && wide ? 1.35 : 1) };
   },
   eye = o => [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d],
   over = (x, z) => {
@@ -63,12 +68,30 @@ const lim = o => {
   o.y = clamp(o.y, Math.max(over(ex, ez) + 2.2 + 43 * k, g + 1.6 + o.d * tilt * k), g + o.d * 2.2 + 30);
   return o;
 };
-const first = PLACES.find(v => v.id === new URLSearchParams(location.search).get('v')) ?? PLACES[0];
-let now = at(first),
+// The first view: the opening flight, unless the address names a place
+const first = PLACES.find(v => v.id === new URLSearchParams(location.search).get('v'));
+let now = at(first ?? PLACES[0]),
   goal = { ...now },
+  flying = !first,
   trip = null,
+  t0 = 0,
   dirty = true;
+// The card of a place opens on arrival
+const card = createCard(),
+  arrive = p => {
+    mark(p.id);
+    if (CARDS[p.id]) card.show(CARDS[p.id]);
+  };
 const free = () => {
+  if (flying) {
+    flying = false;
+    const [p, t, f] = path(clamp((performance.now() - t0) / DUR, 0, 1), tall()),
+      h = Math.hypot(p[0] - t[0], p[2] - t[2]);
+    // It looks at the first ground in front, so that a hand can take it
+    now = seenFrom({ p, a: Math.atan2(p[0] - t[0], p[2] - t[2]), dip: Math.atan2(p[1] - t[1], h), f }, s.ground, 40000);
+    goal = lim({ ...now });
+    hands.playing(false);
+  }
   if (trip) {
     trip = null;
     // On its way it may look at a point in the air: a hand needs the ground under it
@@ -83,9 +106,10 @@ const free = () => {
 };
 const go = p => {
   free();
+  card.close();
   const b = lim(at(p)),
     way = hop(now, b, s.ground, over) ?? flight(now, b, s.ground);
-  trip = { b, way, t: performance.now() };
+  trip = { p, b, way, t: performance.now(), ms: MOVE ? way.ms : 1 };
   mark(p.id);
 };
 const mark = explorer(PLACES, go, CATS);
@@ -116,6 +140,7 @@ const state = () => ({ now, goal }),
   hands = controls({
     state,
     free,
+    tap: () => card.close(),
     hold: plane({ state, ground: s.ground, lim, steep: true }),
     move,
     turn,
@@ -130,9 +155,28 @@ const state = () => ({ now, goal }),
       return Math.atan2(-e[8], e[10]) / RAD;
     },
   });
-hands.playing(false);
 // The names on the map, and the layers of the menu «Vista»
-const names = createNames(s, MARKS, SIGNS, { open: id => go(PLACES.find(p => p.id === id)), room: hands.room });
+const names = createNames(s, MARKS, SIGNS, {
+  // A church without a model: its card, and a look at its place from high up if the landscape has it in detail
+  open: (m, focus) => {
+    if (m.go) return go(PLACES.find(p => p.id === m.go));
+    const o = { x: m.x, z: m.z, h: 0, a: now.a / RAD, d: 1500, y: s.ground(m.x, m.z) + 620, f: 36 };
+    if (Math.abs(m.x - 11000) < 23000 && Math.abs(m.z - 1000) < 21000) go({ ...o, card: churchCard(m.card) });
+    else {
+      free();
+      card.show(churchCard(m.card), { focus });
+    }
+  },
+  room: (x, y, w) => {
+    const under = b =>
+      b.width && x + w / 2 > b.left - 6 && x - w / 2 < b.right + 6 && y > b.top - 6 && y < b.bottom + 34;
+    return (
+      hands.room(x, y, w) &&
+      !under($('mini').getBoundingClientRect()) &&
+      !(card.open && under($('card').getBoundingClientRect()))
+    );
+  },
+});
 const layer = (id, load) => {
   const b = $(id),
     t = b.querySelector('.t'),
@@ -166,15 +210,25 @@ layer('iglesias', () => group(CHURCHES));
 $('lab').onclick = () => {
   const on = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', on);
-  $('labels').hidden = !on;
+  $('labels').hidden = $('mini').hidden = !on;
 };
-for (const i of ['go', 'cr', 'ui', 'layers']) $(i).hidden = false;
-mark(first.id);
+$('play').onclick = () => {
+  if (flying) return free();
+  trip = null;
+  mark();
+  card.close();
+  flying = true;
+  t0 = performance.now();
+  hands.playing(true);
+};
+hands.playing(flying);
+for (const i of ['go', 'cr', 'ui', 'layers', 'mini']) $(i).hidden = false;
 addEventListener('resize', () => {
   s.resize(...size());
   dirty = true;
 });
 $('load').className = 'off';
+if (first) arrive(first);
 let fixed;
 window.view = {
   s,
@@ -182,7 +236,7 @@ window.view = {
     return now;
   },
   get busy() {
-    return !!trip || s.busy;
+    return !!trip || flying || s.busy;
   },
   // For the pictures of the menu: at once
   go(id) {
@@ -191,6 +245,7 @@ window.view = {
   },
   // For the pictures: a fixed camera, or a free one given by its place, its target and its lens
   look(p, ms = 3000) {
+    if (flying) free();
     trip = null;
     now = at(typeof p === 'string' ? PLACES.find(v => v.id === p) : p);
     goal = { ...now };
@@ -198,6 +253,7 @@ window.view = {
     raw = null;
   },
   shot(p, t, f, ms = 3000) {
+    if (flying) free();
     fixed = ms;
     raw = [p, t, f];
   },
@@ -206,19 +262,32 @@ let raw = null,
   last = 0,
   n = 0,
   tick = performance.now();
+t0 = performance.now();
 (function loop(t) {
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
-  s.time((fixed ?? t) / 1000);
+  if (MOVE) s.time((fixed ?? t) / 1000);
   if (raw) s.shot(...raw);
-  else {
+  else if (flying) {
+    const u = clamp((t - t0) / DUR, 0, 1);
+    s.shot(...path(u, tall()));
+    if (u >= 1) {
+      free();
+      goal = lim(at(PLACES.find(p => p.id === 'iglesia')));
+      now = { ...goal };
+      arrive(PLACES.find(p => p.id === 'iglesia'));
+    }
+  } else {
     if (trip) {
-      const u = clamp((t - trip.t) / trip.way.ms, 0, 1);
+      const u = clamp((t - trip.t) / trip.ms, 0, 1);
       now = u < 1 ? (trip.way.view?.(u) ?? seenFrom(trip.way.at(u), s.ground, 40000)) : trip.b;
       if (u >= 1) {
         goal = { ...now };
+        const { p } = trip;
         trip = null;
+        if (p.card) card.show(p.card);
+        else arrive(p);
       }
     } else if (!fixed) {
       ease(now, goal, 1 - Math.exp(-dt / 140), s.ground);

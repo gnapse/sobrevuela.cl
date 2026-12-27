@@ -12,15 +12,15 @@ export const createNames = (s, marks, signs, { open, room }) => {
   let n = 0;
   const add = m => {
     const el = document.createElement('span');
-    el.className = m.kind + (m.go ? ' go' : '');
+    el.className = m.kind + (m.go || m.card ? ' go' : '');
     el.textContent = m.name;
     el.style.visibility = 'hidden';
     const o = { ...m, el, v: new T.Vector3(m.x, s.ground(m.x, m.z) + (m.up ?? 0), m.z), ok: false, i: all.length };
     if (m.km) el.append((o.small = document.createElement('small')));
-    if (m.go) {
+    if (m.go || m.card) {
       el.tabIndex = -1;
       el.setAttribute('role', 'button');
-      el.onclick = () => open(m.go);
+      el.onclick = () => open(m);
     }
     box.append(el);
     all.push(o);

@@ -1,8 +1,8 @@
-# Chiloé, a sample
+# Chiloé from the sky
 
-A sample of a flyover of central Chiloé: the church of San Francisco and the palafitos of Gamboa of Castro, the church and the square of Achao, the church, the square and the craft market of Dalcahue, and the church and the square of Chonchi, seen from close by, and the landscape around them, 50 by 46 km, with the volcanoes of the mainland on the horizon. It has no recorded flight for phones. Online since 27 December 2026 at `/chiloe/` to try it on a phone, without a link from the home page and hidden from search engines (`noindex`).
+Central Chiloé: the church of San Francisco and the palafitos of Gamboa of Castro, the church and the square of Achao, the church, the square and the craft market of Dalcahue, and the church and the square of Chonchi, seen from close by, and the landscape around them, 50 by 46 km, with the volcanoes of the mainland on the horizon. It has an opening flight, a menu, names, two layers and cards. It has a panel on the home page and opens from the Chile map.
 
-`PORT=5193 pnpm run view`, then http://localhost:5193/chiloe/. The menu «Explorar» has the places, and `?v=medio` opens one (`places.mjs`). Its pictures: `node tools/thumbs.mjs chiloe`.
+`PORT=5193 pnpm run view`, then http://localhost:5193/chiloe/. The menu «Explorar» has the places, and `?v=medio` opens one (`places.mjs`). Its pictures: `node tools/thumbs.mjs chiloe`. `?movil` opens the scene for phones.
 
 ## What is real and what is invented
 
@@ -36,7 +36,7 @@ A sample of a flyover of central Chiloé: the church of San Francisco and the pa
 | Horizon | Heights every 400 m, colours of 2021 | |
 | Water | High tide, fixed | The bank under the floors |
 
-The colours of the church are the present ones: worn yellow and purple. A new coat of paint was announced on 22 December 2026. Check it before publishing.
+The colours of the church are the present ones: worn yellow and purple. A new coat of paint was announced on 22 December 2026. On 27 December 2026 the work had not started: it was still being tendered. When it is painted, change the colours in `church.js`.
 
 ## How close you can go
 
@@ -49,6 +49,12 @@ The sun depends on the place, not on the clock. In Castro it is an early morning
 The names (`nombres.mjs`) help to know what one is looking at: towns, the airfield, islands, lakes, channels, and the volcanoes and towns of the mainland, with how far they are. A touch on a dark one flies there. The button with a label hides them all. Below 90 m over the ground there are none, so that nothing covers the churches. When two do not fit, the one with the lower `rank` stays. The heights of the volcanoes are left out, because the sources differ.
 
 The menu «Vista» has two layers, both off at first: Ruta 5, which ends at Quellón, and the 16 churches of the World Heritage list. Ruta 5 starts at the channel of Chacao and has two lines around Castro: the old way through the town and the by-pass.
+
+## Opening flight and cards
+
+`path.mjs` has the opening flight: 60 s from the channels, over Achao and Quinchao, along the fjord and the palafitos of Gamboa, to the front of the church of Castro. It goes low only where the houses are made by hand. On a tall screen it ends further back and higher, so that the card at the bottom does not cover the church. The views of the four churches do the same (`tall` in `places.mjs`).
+
+`fichas.mjs` has the cards: the four churches with a model, Castro, the palafitos, the market of Dalcahue, and the 12 other churches of the World Heritage list. A touch on a church of the layer opens its card. The 12 have no model, and their card says so. For the years, the site of the official route was compared with the file that Chile sent to UNESCO. Where they differ, the card gives a range or a round date. The source of each card is linked in it.
 
 ## Flights between places
 
@@ -82,6 +88,8 @@ The menu «Vista» has two layers, both off at first: Ruta 5, which ends at Quel
 | `town.js`, `props.js` | Houses, trees, cars, poles, lamps |
 | `look.js`, `shade.js` | Light, materials drawn by the shader, soft shade |
 | `scene.js`, `main.js` | The scene, the mirror of the water, the camera |
+| `path.mjs` | The opening flight |
+| `fichas.mjs` | The text of the cards |
 | `cerca.js` | The flight between two places that are close |
 | `nombres.mjs`, `nombres.js` | The names, and how they are drawn |
 | `ruta.py`, `ruta.js` | The line of Ruta 5, from the raw data of the Chile map, and its layer. It is drawn with `../estrecho-magallanes/linea.js` |

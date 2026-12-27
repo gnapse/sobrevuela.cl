@@ -1,4 +1,4 @@
-// The places of the menu, in groups. x, z: the point it looks at; h: its height above the ground; a: from where, in degrees (0 south, 90 east); d: distance on the ground; y: altitude of the camera; f: lens; tall: what changes on a tall screen; also: a second group
+// The places of the menu, in groups. x, z: the point it looks at; h: its height above the ground; a: from where, in degrees (0 south, 90 east); d: distance on the ground; y: altitude of the camera; f: lens; tall: what changes on a tall screen, where the card covers the lower part; also: a second group
 export const CATS = {
   isla: 'La isla',
   iglesias: 'Iglesias',
@@ -35,6 +35,7 @@ export const PLACES = [
     d: 62,
     y: 56,
     f: 40,
+    tall: { h: 3, d: 88, y: 74, wide: true },
   },
   {
     id: 'iglesia-alto',
@@ -78,6 +79,7 @@ export const PLACES = [
     d: 48,
     y: 19,
     f: 46,
+    tall: { h: 2, d: 66, y: 26, wide: true },
   },
   { id: 'feria', cat: 'dalcahue', name: 'Feria y cocinerías', x: 9728, z: -11008, h: 3, a: -48, d: 62, y: 17, f: 42 },
   { id: 'achao', cat: 'achao', name: 'Achao', x: 22400, z: -800, h: 0, a: 60, d: 2200, y: 750, f: 36 },
@@ -93,6 +95,7 @@ export const PLACES = [
     d: 44,
     y: 19,
     f: 46,
+    tall: { h: 1, d: 60, y: 26, wide: true },
   },
   { id: 'chonchi', cat: 'chonchi', name: 'Chonchi', x: -900, z: 15700, h: 0, a: 80, d: 2200, y: 750, f: 36 },
   {
@@ -107,6 +110,7 @@ export const PLACES = [
     d: 48,
     y: 50,
     f: 46,
+    tall: { h: 1, d: 64, y: 57, wide: true },
   },
   {
     id: 'plaza-chonchi',
