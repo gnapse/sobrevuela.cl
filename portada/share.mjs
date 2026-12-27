@@ -1,4 +1,4 @@
-// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-11] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [estrecho] [elqui] [chiloe] [union] [icon]. The pictures of Chile and Glaciar Unión come from their own pages. Without names it makes all of them again. The page must be running (pnpm run view)
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-12] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [estrecho] [elqui] [llanquihue] [chiloe] [union] [icon]. The pictures of Chile and Glaciar Unión come from their own pages. Without names it makes all of them again. The page must be running (pnpm run view)
 import { chromium } from 'playwright-core';
 const only = process.argv.slice(2),
   want = n => !only.length || only.includes(n);
@@ -15,7 +15,7 @@ await p.addStyleTag({
   content:
     'footer{display:none!important}h1{font-size:40px!important}header p{font-size:20px!important}.p.ch div{bottom:18px!important}.p h2{font-size:25px!important}.p h2 small,.p p{font-size:16px!important}.p.cb h2 small,.p.va h2 small,.p.sp h2 small,.p.rn h2 small{display:none}',
 });
-if (want('home-11')) await shot('home-11');
+if (want('home-12')) await shot('home-12');
 // Pictures from the page itself: its address and the camera. Chile lies on its side, because its panel is too tall for this shape
 const PAGES = {
   chile: ['chile/', { lat: -37.6, lon: -72, d: 6700, a: 90, p: 88, f: 20 }],
@@ -31,6 +31,7 @@ for (const [n, t, s, y] of [
   ['beagle', 'Canal Beagle', 'Puerto Williams, la ciudad más austral del mundo', 60],
   ['estrecho', 'Estrecho de Magallanes', 'Del Atlántico al Pacífico', 18],
   ['elqui', 'Valle del Elqui', 'Del mar a los observatorios', 40],
+  ['llanquihue', 'Lago Llanquihue', 'El volcán Osorno y los saltos del Petrohué', 30],
   ['chiloe', 'Chiloé', 'Iglesias de madera, palafitos y canales', 45],
   ['union', 'Glaciar Unión', 'Hielo azul y montañas en la Antártica', 50],
 ]) {

@@ -31,6 +31,15 @@ const CAM = [
     [3400, 190, 6900],
     [3800, 145, 7480],
   ],
+  // A tall screen shows less to the sides: from Ensenada it looks more to the left, so that the Osorno stays in the picture
+  AIM_TALL = [
+    ...AIM.slice(0, 7),
+    [-300, 950, 2030],
+    [720, 650, 3810],
+    [1850, 330, 5805],
+    [2980, 190, 6950],
+    [3652, 145, 7503],
+  ],
   // The ground under the point it looks at in the last view, as in the scene
   last = o => [
     [o.x + Math.sin(o.a * RAD) * o.d, o.y, o.z + Math.cos(o.a * RAD) * o.d],
@@ -38,9 +47,12 @@ const CAM = [
   ],
   WIDE = last(end),
   TALL = last({ ...end, ...end.tall });
-const K = [WIDE, TALL].map(([c, a]) => [
+const K = [
+  [WIDE, AIM],
+  [TALL, AIM_TALL],
+].map(([[c, a], aim]) => [
   [...CAM, c],
-  [...AIM, a],
+  [...aim, a],
 ]);
 // A cubic B-spline: it has no corners and does not swing past its points. u: 0 to 1
 const curve = (K, u) => {
