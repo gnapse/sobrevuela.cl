@@ -3,7 +3,7 @@ const $ = i => document.getElementById(i),
   page = document.querySelector('script[data-page]').dataset.page,
   src = new URL(`data/web/movil-${page}`, import.meta.url).href;
 const st = document.createElement('style');
-st.textContent = `#v{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#10161f}@media(orientation:landscape){#v{object-fit:contain}}#load{background:linear-gradient(#0b142066,#0b142066),url(${src}.webp) center/cover}#sun,#lab,#metro,#legend,#go,#layers,#at,#labels,#c{display:none!important}#ui{bottom:calc(18px + env(safe-area-inset-bottom))}#ui,#home,#src{z-index:1}.ic:after{display:none}#tip{position:fixed;z-index:1;left:68px;right:68px;bottom:calc(18px + env(safe-area-inset-bottom));min-height:38px;display:grid;place-items:center;text-align:center;white-space:pre-line;text-wrap:balance;font-size:12.5px;line-height:1.25;border-radius:6px;background:#0b1420c4}`;
+st.textContent = `#v{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#10161f}@media(orientation:landscape){#v{object-fit:contain}}#load{background:linear-gradient(#0b142066,#0b142066),url(${src}.webp) center/cover}#sun,#lab,#metro,#legend,#go,#layers,#at,#labels,#viajes,#c{display:none!important}#ui{bottom:calc(18px + env(safe-area-inset-bottom))}#ui,#home,#src{z-index:1}.ic:after{display:none}#tip{position:fixed;z-index:1;left:68px;right:68px;bottom:calc(18px + env(safe-area-inset-bottom));min-height:38px;display:grid;place-items:center;text-align:center;white-space:pre-line;text-wrap:balance;font-size:12.5px;line-height:1.25;border-radius:6px;background:#0b1420c4}`;
 document.head.append(st);
 const v = document.createElement('video');
 v.id = 'v';

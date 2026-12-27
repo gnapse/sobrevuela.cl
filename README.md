@@ -105,6 +105,8 @@ Each flyover then loads a lighter 3D scene: about 0.15 GB for Glaciar Unión, 0.
 
 If the lighter scene fails, or Safari closed the page on the last visit, the phone gets `portada/movil.js` in the place of `main.js`: a recorded vertical flight with the place names, and a button to try 3D again. `portada/lite.js` keeps this in `localStorage` under `3d-<page>`.
 
+The canvas is `100dvh` high, never `100vh`: in Safari on an iPhone `100vh` goes behind the bar of the browser, 40 points more than `innerHeight`. The picture stretches, and the names come off the ground.
+
 `CHROMIUM=/path/to/chromium sh portada/movil.sh` records the flights from the real pages, with `pnpm run view` running. Each page's `path.mjs` has a camera path for tall screens, used on any phone held upright and in these recordings. With names after it, it records only those. Record again after a visible change to a flyover.
 
 To try a page on a phone, run `HOST=0.0.0.0 pnpm run view`. It prints this computer's addresses on the local network. Open one on a phone on the same Wi-Fi.
