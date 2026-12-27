@@ -467,10 +467,10 @@ diffuseColor.rgb=gc;`,
     }),
     mir = new T.PerspectiveCamera(),
     MM = new T.Matrix4(),
-    zt = new Float32Array(BOX.c * BOX.r);
-  for (let i = 0; i < zt.length; i++) zt[i] = Zi[i] * 0.02;
-  const deep = new T.DataTexture(zt, BOX.c, BOX.r, T.RedFormat, T.FloatType);
-  R.extensions.get('OES_texture_float_linear');
+    // Half floats: phones do not blend between full ones
+    zt = new Uint16Array(BOX.c * BOX.r);
+  for (let i = 0; i < zt.length; i++) zt[i] = T.DataUtils.toHalfFloat(Zi[i] * 0.02);
+  const deep = new T.DataTexture(zt, BOX.c, BOX.r, T.RedFormat, T.HalfFloatType);
   deep.minFilter = deep.magFilter = T.LinearFilter;
   deep.needsUpdate = true;
   const wm = new T.ShaderMaterial({
