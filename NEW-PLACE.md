@@ -30,7 +30,7 @@ How to make a flyover of another city or place, like Santiago or Rapa Nui. Be wa
 4. **Run the pipeline** in the order the README of the copied folder gives. Start with a small area: downloads and steps take much less time, and you will see mistakes sooner.
 5. **Check the scene** with `pnpm run view`. Then set the opening flight in `path.mjs` and the places in `places.mjs`, and make the menu pictures with `tools/thumbs.mjs`.
 6. **Check phones.** Add `?movil` to the address. The phone scene must stay under about 0.7 GB of graphics memory, or Safari on an iPhone closes the page. See "Phones and tablets" in the main README.
-7. **Fill in `CREDITS.md`**, and add the page to the home page (`index.html`, `portada/`).
+7. **Fill in `CREDITS.md`**, and add the page to the home page (`index.html`, `portada/`). For a place in Chile, add it also to `FLYOVERS` in `chile/places.mjs`, with `fly` in its places and cities.
 
 ## Connect the controls
 

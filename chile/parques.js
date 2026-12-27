@@ -75,7 +75,7 @@ export async function createParks(s, dpr, paint) {
     return find(g) ?? (isle ? [1500, 1000, 500].map(h => find(s.pick(x, y, () => h))).find(Boolean) : null) ?? null;
   };
   const tag = (p, spots, o) => {
-    const q = { name: 'PN ' + p.name, kind: 'park go', rank: 0.2, spots, over: p.over, ...o };
+    const q = { name: 'PN ' + p.name, kind: 'park go', rank: 0.2, spots, over: p.over, fly: p.fly, ...o };
     q.open = e => show(p, { at: e && [e.clientX, e.clientY], focus: !e?.detail, el: q.el });
     return q;
   };

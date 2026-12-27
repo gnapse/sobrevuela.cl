@@ -4,7 +4,7 @@ import { explorer } from '../portada/lugares.js';
 import { controls } from '../portada/controles.js';
 import { sphere } from './agarre.js';
 import { at, when, DUR } from './path.mjs';
-import { PLACES, CATS, MARKS, CITIES, TOWNS } from './places.mjs';
+import { PLACES, FLYOVERS, CATS, MARKS, CITIES, TOWNS } from './places.mjs';
 import { point, latlon, R } from './geo.mjs';
 import { createCard } from './ficha.js';
 const $ = i => document.getElementById(i),
@@ -85,13 +85,21 @@ const travel = (b, then, done) => {
     up: Math.log(Math.max(1, (km * 0.55) / Math.max(now.d, b.d))),
   };
 };
+// The card that offers the flyover of a place. The camera stays on this page until its button is used
+const offer = (p, el) => {
+  const f = FLYOVERS[p.fly];
+  createCard().show(
+    { type: f.name.startsWith(p.name.split(' – ')[0]) ? '' : p.name, name: f.name, text: f.text, pic: f.img, fly: f },
+    { onclose: inside => inside && el?.focus() },
+  );
+};
 // A place that belongs to a layer: the layer, and what opens its card
 const LAYER = p => (p.park ? 'parques' : p.quake ? 'terremotos' : null);
 const go = p => {
   free();
   createCard().close();
   quakes?.choose(null);
-  travel(lim(view(p)), null, LAYER(p) && (() => arrive(p)));
+  travel(lim(view(p)), null, LAYER(p) ? () => arrive(p) : p.fly && (() => offer(p)));
   mark(p.id);
   showArcs(!!p.arcs);
   if (LAYER(p)) {
@@ -163,17 +171,15 @@ addEventListener('resize', () => {
 const tags = [
   ...PLACES.filter(p => p.label).map(p => ({
     ...p,
-    name: p.name.replace(' ↗', ''),
     lat: p.label[0],
     lon: p.label[1],
     rank: 0,
-    ...(p.href ? { kind: '' } : { go: p }), // Torres del Paine and San Pedro de Atacama open their own flyover
+    go: p,
   })),
   ...MARKS,
   ...CITIES.map(m => ({
     ...m,
-    name: m.name.replace(' ↗', ''),
-    ...(!m.href && { go: m }),
+    go: m,
     rank: m.big ? -1 : 1.5,
     far: m.big ? 800 : 520,
   })),
@@ -198,15 +204,13 @@ const addTag = m => {
     };
   }
   if (m.side) l.className += ' flat';
-  if (m.href) {
-    l.innerHTML = `<a href="${m.href}">${m.name}</a>`;
-    l.className += ' go';
-  }
   if (m.to) {
     l.innerHTML = `<u>${m.name}</u>`;
     l.className += ' go';
     l.onclick = () => go(PLACES.find(p => p.id === m.to));
   }
+  // The same sign as in the menu: this place also has a flyover of its own
+  if (m.fly) l.append(' ↗');
   const n = m.ele ? m.ele.toLocaleString('es-CL', { useGrouping: 'always' }) + ' m' : m.note;
   if (n && !m.go) {
     const e = document.createElement('small');
