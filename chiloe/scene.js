@@ -8,9 +8,11 @@ import { KNOWN, plain, boat, random, col } from './palafitos.js';
 import { home, trees } from './town.js';
 import { pole, wires, globes, car } from './props.js';
 import { around, done, sign, lamp as post, light as signal, stop, pot } from './around.js';
+import { land as island, woods, cottages, farms, roads } from './land.js';
+import { unpack } from './unpack.js';
 const D = 'data/web/',
   BOX = { x: -1700, z: -1500, w: 3200, h: 3000, s: 4, c: 801, r: 751 },
-  FAR = { x: -9000, z: -9000, w: 18000, s: 60, n: 301 },
+  CASTRO = { x0: BOX.x, z0: BOX.z, w: BOX.w, h: BOX.h },
   FINE = { plaza: [-70, -64, 186, 204], gamboa: [-740, -84, 184, 424] },
   CHURCH = [65, 43.45, 18.5],
   SIGN = [64.2, 40.2],
@@ -37,7 +39,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   R.shadowMap.type = T.PCFShadowMap;
   R.shadowMap.autoUpdate = false;
   const S = new T.Scene(),
-    cam = new T.PerspectiveCamera(35, W / H, 0.5, 40000),
+    cam = new T.PerspectiveCamera(35, W / H, 0.5, 240000),
     aniso = Math.min(lite ? 4 : 16, R.capabilities.getMaxAnisotropy()),
     L = look(R, aniso);
   // A morning of December: the only hours when the sun reaches the front of the church, which looks south
@@ -48,26 +50,27 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   lamp.castShadow = true;
   lamp.shadow.mapSize.setScalar(SH);
   sc.near = 10;
-  sc.far = 9000;
   S.add(lamp, lamp.target, L.dome);
   S.environment = L.env();
   S.environmentIntensity = 0.9;
   let half = 0;
   const lit = new T.Vector3(1e9, 0, 0),
     light = (p, d) => {
-      const h = 2 ** (Math.round(Math.log2(Math.min(2600, Math.max(45, d * 0.8))) * 2) / 2);
+      const h = 2 ** (Math.round(Math.log2(Math.min(14000, Math.max(45, d * 0.8))) * 2) / 2);
       if (h === half && p.distanceTo(lit) < half * 0.2) return;
       half = h;
       sc.left = sc.bottom = -h;
       sc.right = sc.top = h;
+      const from = Math.max(4500, h * 3.2);
+      sc.far = from * 2;
       sc.updateProjectionMatrix();
       const tx = (2 * h) / SH;
       lamp.shadow.normalBias = tx * 2.4;
-      lamp.shadow.bias = -0.00002 - (tx * 1.2) / 9000;
+      lamp.shadow.bias = -0.00002 - (tx * 1.2) / sc.far;
       lamp.shadow.radius = 1.6;
       lit.copy(p);
       lamp.target.position.copy(p);
-      lamp.position.copy(p).addScaledVector(L.sun, 4500);
+      lamp.position.copy(p).addScaledVector(L.sun, from);
       R.shadowMap.needsUpdate = true;
     };
   const tex = async (n, srgb = true) => {
@@ -84,14 +87,19 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     t.needsUpdate = true;
     return t;
   };
-  const [Zi, Fi, Ti, plan, land, far, plaza, gamboa] = await Promise.all([
-    int('terrain.bin'),
-    int('far.bin'),
-    int('trees.bin'),
-    get('houses.json').then(r => r.json()),
-    ...['land', 'far', 'plaza', 'gamboa'].map(n => tex(n + '.avif')),
-  ]);
+  const m = lite ? '-m' : '',
+    pack = async n => unpack(await (await get(n)).blob()),
+    [Zi, Ti, plan, sea, LP, WP, HP, RP, land, plaza, gamboa, mid, far, streaks] = await Promise.all([
+      int('terrain.bin'),
+      int('trees.bin'),
+      ...['houses.json', 'farms.json'].map(n => get(n).then(r => r.json())),
+      ...[`land${m}.bin`, 'woods.bin', 'houses.bin', 'roads.bin'].map(pack),
+      ...['land', 'plaza', 'gamboa', 'mid' + m, 'far' + m].map(n => tex(n + '.avif')),
+      tex(`water${m}.avif`, false),
+    ]);
   await progress(0.5);
+  const isle = island(S, L, LP, { mid, far }, CASTRO, lite);
+  await progress(0.55);
   const lin = (a, w, h, c, r, k) => {
       const j = Math.min(w - 2, Math.max(0, Math.floor(c))),
         i = Math.min(h - 2, Math.max(0, Math.floor(r))),
@@ -105,7 +113,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
         r = (z - BOX.z) / BOX.s;
       return c >= 0 && r >= 0 && c <= BOX.c - 1 && r <= BOX.r - 1
         ? lin(Zi, BOX.c, BOX.r, c, r, 0.02)
-        : lin(Fi, FAR.n, FAR.n, (x - FAR.x) / FAR.s, (z - FAR.z) / FAR.s, 0.1);
+        : isle.height(x, z);
     },
     ground = (x, z) => Math.max(0, height(x, z)),
     // Height of what is built, for the camera to stay above it
@@ -130,7 +138,13 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
           tops[i * BOX.c + j] = Math.max(tops[i * BOX.c + j], h);
         }
     },
-    top = (x, z) => tops[Math.round((z - BOX.z) / BOX.s) * BOX.c + Math.round((x - BOX.x) / BOX.s)] || 0;
+    // Elsewhere, the trees
+    top = (x, z) =>
+      x > BOX.x && z > BOX.z && x < BOX.x + BOX.w - 2 && z < BOX.z + BOX.h - 2
+        ? tops[Math.round((z - BOX.z) / BOX.s) * BOX.c + Math.round((x - BOX.x) / BOX.s)]
+        : isle.height(x, z) > 0
+          ? 18
+          : 0;
   // --- Ground
   const sheet = (x0, z0, c, r, s, h, skip) => {
     const P = new Float32Array(c * r * 3),
@@ -164,11 +178,13 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       return L.patch(
         m,
         {
-          f: 'uniform sampler2D uM,uP1,uP2;uniform vec4 uB,uB1,uB2;',
+          f: 'uniform sampler2D uM,uP1,uP2,uMid;uniform vec4 uB,uB1,uB2,uMb;',
           col: `vec3 gc=texture2D(uM,(vW.xz-uB.xy)/uB.zw).rgb;float fn=0.,dc=length(vW-cameraPosition);
 #ifdef FINE
 {vec2 u=(vW.xz-uB1.xy)/uB1.zw,e=min(u,1.-u)*uB1.zw;float m=smoothstep(0.,8.,min(e.x,e.y));if(m>0.){gc=mix(gc,texture2D(uP1,u).rgb,m);fn=m;}}
 {vec2 u=(vW.xz-uB2.xy)/uB2.zw,e=min(u,1.-u)*uB2.zw;float m=smoothstep(0.,14.,min(e.x,e.y));if(m>0.){gc=mix(gc,texture2D(uP2,u).rgb,m);fn=m;}}
+// At the edges it takes the colour of the landscape
+{vec2 u=(vW.xz-uB.xy)/uB.zw,e=min(u,1.-u)*uB.zw;gc=mix(texture2D(uMid,(vW.xz-uMb.xy)/uMb.zw).rgb,gc,smoothstep(0.,220.,min(e.x,e.y)));}
 #endif
 float a=texture2D(uN,vW.xz/47.).r,b=texture2D(uN,vW.zx/9.7).r,c=texture2D(uN,mat2(.8,.6,-.6,.8)*vW.xz/2.3).r,gr=smoothstep(.02,.4,(gc.g-max(gc.b,gc.r))/max(gc.g,.01)),nr=1.-smoothstep(60.,420.,dc),mx=max(gc.r,max(gc.g,gc.b)),pv=1.-smoothstep(.04,.13,(mx-min(gc.r,min(gc.g,gc.b)))/mx);
 gc*=mix(.80+.40*a,.95+.1*a,pv);gc*=mix(1.,.62+.76*b,(.35+.35*gr)*(1.-.8*pv));gc*=1.+pv*nr*(texture2D(uN,vW.xz/1.3).a-.5)*.22;gc*=mix(1.,.5+1.0*c,nr*(.18+.55*gr));
@@ -193,6 +209,7 @@ diffuseColor.rgb=gc;`,
       soil(
         { FINE: 1 },
         {
+          ...isle.U,
           uM: { value: land },
           uB: V4(bx),
           uP1: { value: plaza },
@@ -201,23 +218,9 @@ diffuseColor.rgb=gc;`,
           uB2: V4(FINE.gamboa),
         },
       ),
-    ),
-    wide = new T.Mesh(
-      sheet(
-        FAR.x,
-        FAR.z,
-        FAR.n,
-        FAR.n,
-        FAR.s,
-        (x, z) =>
-          lin(Fi, FAR.n, FAR.n, (x - FAR.x) / FAR.s, (z - FAR.z) / FAR.s, 0.1) -
-          (x > BOX.x - 90 && x < BOX.x + BOX.w + 90 && z > BOX.z - 90 && z < BOX.z + BOX.h + 90 ? 12 : 0),
-        (x, z) => x > BOX.x + 60 && x < BOX.x + BOX.w - 60 && z > BOX.z + 60 && z < BOX.z + BOX.h - 60,
-      ),
-      soil({}, { uM: { value: far }, uB: V4([FAR.x, FAR.z, FAR.w, FAR.w]) }),
     );
-  near.castShadow = near.receiveShadow = wide.receiveShadow = true;
-  S.add(near, wide);
+  near.castShadow = near.receiveShadow = true;
+  S.add(near);
   // --- What is built
   const add = k => {
     const m = k.mesh(L.built);
@@ -458,7 +461,12 @@ diffuseColor.rgb=gc;`,
     L.U['uL' + i].value = s.lo;
     L.U['uS' + i].value = s.size;
   }
-  const lod = trees(S, L, Ti);
+  const lod = trees(S, L, Ti),
+    plant = woods(S, L, WP, isle.U, isle.height, CASTRO, lite),
+    homes = cottages(S, L, HP, isle.height),
+    ways = roads(S, L, RP, isle.height);
+  farms(S, L, sea);
+  await progress(0.93);
   // --- Water, with a mirror for what stands over it
   const RT = new T.WebGLRenderTarget(lite ? 768 : 1536, lite ? 512 : 1024, {
       type: T.HalfFloatType,
@@ -474,6 +482,14 @@ diffuseColor.rgb=gc;`,
   const deep = new T.DataTexture(zt, BOX.c, BOX.r, T.RedFormat, T.HalfFloatType);
   deep.minFilter = deep.magFilter = T.LinearFilter;
   deep.needsUpdate = true;
+  // The depth around the islands, to 8 m, in one byte
+  const mg = isle.G.mid,
+    zb = new Uint8Array(mg.cols * mg.rows);
+  for (let i = 0; i < zb.length; i++) zb[i] = Math.min(255, Math.max(0, -isle.Z.mid[i] * 32));
+  const shoal = new T.DataTexture(zb, mg.cols, mg.rows, T.RedFormat);
+  shoal.minFilter = shoal.magFilter = T.LinearFilter;
+  shoal.unpackAlignment = 1;
+  shoal.needsUpdate = true;
   const wm = new T.ShaderMaterial({
     uniforms: {
       ...L.U,
@@ -482,23 +498,30 @@ diffuseColor.rgb=gc;`,
       uK: { value: 0 },
       uD: { value: deep },
       uB: V4(bx),
+      uE: { value: shoal },
+      uW: { value: streaks },
+      uMb: isle.U.uMb,
     },
     vertexShader:
-      'varying vec3 vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}',
-    fragmentShader: `varying vec3 vW;uniform vec3 uSun;uniform float uT,uK;uniform sampler2D uN,uR,uD;uniform mat4 uM;uniform vec4 uB;${L.SKY}
+      `varying vec3 vW;void main(){vW=vec3(position.x+cameraPosition.x,0.,position.z+cameraPosition.z);${L.BEND}}`,
+    fragmentShader: `varying vec3 vW;uniform vec3 uSun;uniform float uT,uK;uniform sampler2D uN,uR,uD,uE,uW;uniform mat4 uM;uniform vec4 uB,uMb;${L.SKY}
 vec2 sl(vec2 p){return texture2D(uN,p).gb-.502;}
 void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float t=uT;
  // The mouth of the river is sheltered; the fjord has more wind
- float open=smoothstep(-560.,-150.,p.x)*.75+.25,gust=smoothstep(.35,.7,texture2D(uN,p/420.+t*.0006).r);open*=.55+.9*gust;
+ vec2 du=(p-uB.xy)/uB.zw;bool town=du.x>0.&&du.y>0.&&du.x<1.&&du.y<1.;
+ float open=town?smoothstep(-560.,-150.,p.x)*.75+.25:1.,gust=smoothstep(.35,.7,texture2D(uN,p/420.+t*.0006).r);open*=.55+.9*gust;
  float f0=1.-smoothstep(40.,260.,ds),f1=1.-smoothstep(260.,1800.,ds),f2=1.-smoothstep(1800.,9000.,ds);
  vec2 n=(sl(p/2.9+vec2(t*.05,t*.035))+sl(p.yx/4.7+vec2(-t*.04,t*.03)).yx)*.20*f0+(sl(p/17.+vec2(t*.018,-t*.012))+sl(p.yx/27.+vec2(t*.012,t*.014)).yx)*.20*f1+sl(p/190.+vec2(t*.003,t*.002))*.14*f2;n*=open;
- vec3 N=normalize(vec3(-n.x,1.,-n.y));float nv=max(dot(N,V),.015),F=.02+.98*pow(1.-nv,5.);F=min(F,.86);
- vec3 r=reflect(-V,N);r.y=abs(r.y)+.01;vec3 sky=skyc(normalize(r));
+ vec3 N=normalize(vec3(-n.x,1.,-n.y));float nv=max(dot(N,V),.015);
+ // Far away the waves are too small to see, but they still turn part of the water towards the eye. The marks of the wind and the currents come from the image
+ vec2 dm=(p-uMb.xy)/uMb.zw,em=min(dm,1.-dm)*uMb.zw;float mark=(texture2D(uW,dm).r-.5)*smoothstep(0.,4000.,min(em.x,em.y))*(1.-.6*f1),slick=.45+mark*1.5,far=1.-f2*f1;nv+=far*(.05+.10*slick);
+ float F=.02+.98*pow(1.-min(nv,1.),5.);F=min(F,.86);
+ vec3 r=reflect(-V,N);r.y=abs(r.y)+.01+far*(.05+.12*slick);vec3 sky=skyc(normalize(r));
  vec4 q=uM*vec4(vW,1.);vec2 u=q.xy/q.w;vec2 off=vec2(n.x*.5,n.y*1.6)*(.55+.45*f1);vec3 m=sky;if(uK>0.){vec2 w=clamp(u+off*vec2(.32,.32),.002,.998);m=mix(sky,textureLod(uR,w,mix(1.2,2.2,open)*smoothstep(600.,60.,ds)+.4).rgb,uK);}
- float d=8.;vec2 du=(p-uB.xy)/uB.zw;if(du.x>0.&&du.y>0.&&du.x<1.&&du.y<1.)d=max(-texture2D(uD,du).r,0.);
+ float d=8.;if(town)d=max(-texture2D(uD,du).r,0.);else if(dm.x>0.&&dm.y>0.&&dm.x<1.&&dm.y<1.){vec2 e=max(uB.xy-p,p-uB.xy-uB.zw);d=texture2D(uE,dm).r*8.*mix(1.,3.,smoothstep(0.,400.,max(e.x,e.y)));}
  vec3 body=mix(vec3(.040,.046,.030),vec3(.010,.028,.030),smoothstep(.5,6.,d));vec3 bed=vec3(.085,.075,.05)*exp(-d*1.3);
  vec3 h=normalize(V+uSun);float sh=mix(700.,120.,smoothstep(150.,5000.,ds)),gl=pow(max(dot(N,h),0.),sh)*sh*.006;
- vec3 c=(body+bed)*1.5+m*F+vec3(1.,.86,.66)*min(gl,3.)*(.15+F*2.);
+ vec3 c=(body+bed)*1.5+m*F+max(mark,-.3)*vec3(.06,.075,.08)+vec3(1.,.86,.66)*min(gl,3.)*(.15+F*2.);
  float al=mix(clamp(.42+d*1.6,0.,1.),1.,F);
  gl_FragColor=vec4(fog(c,vW),al);
  #include <tonemapping_fragment>
@@ -506,9 +529,27 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
 }`,
     transparent: true,
   });
-  const wg = new T.PlaneGeometry(36000, 36000, 1, 1);
-  wg.rotateX(-Math.PI / 2);
+  // Rings around the camera, out to the horizon, so that the sea follows the curve of the Earth
+  const wg = new T.BufferGeometry();
+  {
+    const P = [0, 0, 0],
+      I = [],
+      n = 96,
+      k = 64;
+    for (let i = 0; i < k; i++)
+      for (let j = 0; j < n; j++) {
+        const q = 60 * (230000 / 60) ** (i / (k - 1)),
+          t = (j / n) * 2 * Math.PI,
+          a = 1 + i * n + j,
+          b = 1 + i * n + ((j + 1) % n);
+        P.push(Math.sin(t) * q, 0, Math.cos(t) * q);
+        i ? I.push(a - n, a, b - n, b - n, a, b) : I.push(0, a, b);
+      }
+    wg.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    wg.setIndex(I);
+  }
   const water = new T.Mesh(wg, wm);
+  water.frustumCulled = false;
   water.renderOrder = 5;
   S.add(water);
   const plane = new T.Plane(),
@@ -556,6 +597,8 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
     void need;
   };
   const to = new T.Vector3();
+  let fresh = false,
+    drawn = 0;
   await progress(0.95);
   // The graphics programs are made before the first picture, for the screen and for the mirror, without freezing the page
   await R.compileAsync(S, cam);
@@ -579,16 +622,33 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
       cam.aspect = w / h;
       cam.updateProjectionMatrix();
     },
+    // Are there trees still to plant?
+    get busy() {
+      return plant.busy;
+    },
     shot(p, t, f) {
       cam.position.set(...p);
       cam.lookAt(to.set(...t));
       const d = cam.position.distanceTo(to);
-      cam.near = Math.min(8, Math.max(0.4, d * 0.02));
+      cam.near = Math.min(60, Math.max(0.4, Math.min(d, p[1] - ground(p[0], p[2])) * 0.12));
       cam.fov = f;
       cam.updateProjectionMatrix();
       cam.updateMatrixWorld();
       light(to, d);
-      lod(cam.position);
+      const e = cam.position,
+        px = (2 * Math.tan((f * Math.PI) / 360)) / R.domElement.height;
+      lod(e);
+      isle.lod(e, px);
+      // New trees bring their shadows, not more than three times a second
+      fresh = plant(e) || fresh;
+      const now = performance.now();
+      if (fresh && now - drawn > 300) {
+        R.shadowMap.needsUpdate = true;
+        fresh = false;
+        drawn = now;
+      }
+      homes(e, 3 / px);
+      ways(e, 2.6 / px);
       mirror();
       R.render(S, cam);
     },

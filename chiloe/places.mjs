@@ -1,5 +1,10 @@
 // Views of the sample. x, z: the point it looks at; h: its height above the ground; a: from where, in degrees (0 south, 90 east); d: distance on the ground; y: altitude of the camera; f: lens
 export const VIEWS = [
+  { id: 'chiloe', name: 'Chiloé central', x: 9000, z: 1500, h: 0, a: 222, d: 21000, y: 7000, f: 38 },
+  { id: 'canales', name: 'Canales', x: 13500, z: 3200, h: 0, a: 262, d: 8500, y: 1900, f: 38 },
+  { id: 'dalcahue', name: 'Dalcahue', x: 9575, z: -11150, h: 0, a: 160, d: 2200, y: 800, f: 36 },
+  { id: 'achao', name: 'Achao', x: 22400, z: -800, h: 0, a: 60, d: 2200, y: 750, f: 36 },
+  { id: 'chonchi', name: 'Chonchi', x: -900, z: 15700, h: 0, a: 80, d: 2200, y: 750, f: 36 },
   { id: 'lejos', name: 'Castro', x: -200, z: 60, h: 0, a: 62, d: 1500, y: 520, f: 35 },
   { id: 'medio', name: 'Gamboa', x: -625, z: 110, h: 4, a: 62, d: 230, y: 62, f: 35 },
   { id: 'palafitos', name: 'Palafitos', x: -606, z: 112, h: 3.5, a: 78, d: 62, y: 6, f: 40 },

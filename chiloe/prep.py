@@ -1,6 +1,6 @@
 """Makes the files of the Castro sample from the raw data: heights, ground colour, houses as rectangles, trees. fetch.py goes first.
 
-prep.py [terrain ground trees houses]: without names, all of them, in this order. Writes data/web/."""
+prep.py [terrain ground trees houses]: without names, all of them, in this order. Writes data/web/. land.py goes before it: the edges of Castro take the heights of the landscape."""
 
 import json, sys, duckdb, numpy as np
 from PIL import Image
@@ -102,9 +102,12 @@ def terrain():
     # Level ground for the church and its square
     m = nd.gaussian_filter(((abs(X - 62) < 34) & (Y > -36) & (Y < 40)).astype('f4'), 1.4)
     z = z * (1 - m) + CHURCH * m
-    z = z.astype('f4')
+    # The edges meet the landscape
+    e = np.minimum.reduce([X - BOX[0], BOX[2] - X, Y - BOX[1], BOX[3] - Y])
+    wide = np.load(WORK / 'z_mid.npy')
+    wide = nd.map_coordinates(wide, [(MID[3] - Y) / 20, (X - MID[0]) / 20], order=1, mode='nearest')
+    z = (wide + (z - wide) * smooth(0, 160, e)).astype('f4')
     np.save(WORK / 'z.npy', z)
-    np.save(WORK / 'far.npy', far())
     (z * 50).round().astype('<i2').tofile(WEB / 'terrain.bin')
     print('terrain', z.shape, z.min(), z.max(), 'church', height(z, 65, 0), 'street', height(z, -640, -100))
 
@@ -118,25 +121,13 @@ def height(z, x, y):
     )
 
 
-def far():
-    a = np.load(RAW / 'dem/far.npy')
-    n = 300
-    z = nd.zoom(nd.gaussian_filter(a, 0.8), (n + 1) / a.shape[0], order=1)
-    b = {k: np.load(RAW / f's2/{k}.npy') for k in ('B03', 'B08')}
-    wet = nd.median_filter((b['B08'] < b['B03']).astype('f4'), 3)
-    wet = nd.zoom(nd.gaussian_filter(wet, 2), (n + 1) / wet.shape[0], order=1)
-    z = np.where(wet > 0.5, -6, np.maximum(z, 1.5) - 2)
-    (z * 10).round().astype('<i2').tofile(WEB / 'far.bin')
-    return z
-
-
 def s2(b, r, clean):
     """Colour of the ground, as reflectance. clean: takes out what stands on it, with the colour of the open ground around."""
     f = [
         ((np.load(RAW / f's2/{k}.npy') - 1000) / 10000).clip(0.003) for k in ('B04', 'B03', 'B02')
     ]  # 1000: offset of ESA since 2022
     if clean:
-        i, j = round((FAR[3] - BOX[3]) / 10), round((BOX[0] - FAR[0]) / 10)
+        i, j = round((AROUND[3] - BOX[3]) / 10), round((BOX[0] - AROUND[0]) / 10)
         h, w = shape(BOX, 10)
         o = np.load(RAW / 'ob/box.npy')[1]
         o = nd.gaussian_filter(o, 3)[::5, ::5][:h, :w]
@@ -149,7 +140,10 @@ def s2(b, r, clean):
             for q_ in [np.clip(k * 1.4 - 0.5, 0, 1)]
         ]
     H, W = shape(b, r)
-    y, x = (FAR[3] - b[3] + (np.arange(H) + 0.5) * r) / 10 - 0.5, (b[0] - FAR[0] + (np.arange(W) + 0.5) * r) / 10 - 0.5
+    y, x = (
+        (AROUND[3] - b[3] + (np.arange(H) + 0.5) * r) / 10 - 0.5,
+        (b[0] - AROUND[0] + (np.arange(W) + 0.5) * r) / 10 - 0.5,
+    )
     g = np.meshgrid(y, x, indexing='ij')
     return np.stack([nd.map_coordinates(c, g, order=3, mode='nearest') for c in f], -1).clip(0.004, 1).astype('f4')
 
@@ -298,8 +292,6 @@ def ground():
     save('land.avif', paint(BOX, 1.0), 60)
     for k, (b, r) in FINE.items():
         save(k + '.avif', paint(b, r, True), 66)
-    a = s2(FAR, 10, False) * 1.5
-    save('far.avif', a, 60)
 
 
 def trees():
@@ -322,7 +314,7 @@ def trees():
     pick = lambda a, res, B: a[
         ((B[3] - y) // res).astype(int).clip(0, a.shape[0] - 1), ((x - B[0]) // res).astype(int).clip(0, a.shape[1] - 1)
     ]
-    w, v, o = pick(wood, 10, FAR), pick(green, 10, FAR), pick(stop, 2, BOX)
+    w, v, o = pick(wood, 10, AROUND), pick(green, 10, AROUND), pick(stop, 2, BOX)
     k = (o < 0.5) & (r.random(n) < np.clip(w * 1.0 + v * 0.05, 0, 1))
     x, y, w = x[k], y[k], w[k]
     h = np.where(w > 0.5, r.uniform(8, 19, len(x)), r.uniform(3, 9, len(x)))

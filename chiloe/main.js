@@ -1,7 +1,8 @@
-// The sample of Castro: a scene to move around, without menus. Keys 1 to 6 go to the views; ?v=<name> opens one.
+// Castro and the landscape around it: a scene to move around, without menus. Keys 1 to 6 go to the views; ?v=<name> opens one.
 import { createScene } from './scene.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
+import { flight, view as seenFrom } from '../valle-del-elqui/viaje.js';
 import { VIEWS, NEAR } from './places.mjs';
 const $ = i => document.getElementById(i),
   c = $('c'),
@@ -36,19 +37,21 @@ const at = p => ({ x: p.x, z: p.z, h: p.h, a: p.a * RAD, d: p.d, y: p.y, f: p.f 
     for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) m = Math.max(m, s.ground(x + i * 5, z + j * 5));
     return m;
   };
-// How close the camera may come: 16 m at the letters, 30 m at the church and the palafitos, 320 m elsewhere, and in between it grows with the distance
+// How close the camera may come: 16 m at the letters, 30 m at the church and the palafitos, 420 m elsewhere, and in between it grows with the distance
 const closest = o =>
-  Math.min(320, ...NEAR.map(([x, z, r, d]) => d + Math.max(0, Math.hypot(o.x - x, o.z - z) - r) * 0.9));
+  Math.min(420, ...NEAR.map(([x, z, r, d]) => d + Math.max(0, Math.hypot(o.x - x, o.z - z) - r) * 0.9));
 const lim = o => {
-  o.x = clamp(o.x, -1500, 1300);
-  o.z = clamp(o.z, -1300, 1300);
+  o.x = clamp(o.x, -12500, 34500);
+  o.z = clamp(o.z, -20500, 22500);
   const n = closest(o);
-  o.d = clamp(o.d, n, 5200);
+  o.d = clamp(o.d, n, 48000);
   const [ex, , ez] = eye(o),
     g = s.ground(o.x, o.z),
     // Away from the places made by hand, or far back from them, the camera looks from higher up
-    k = Math.max(clamp((n - 45) / 200, 0, 1), clamp((o.d - 90) / 230, 0, 1));
-  o.y = clamp(o.y, Math.max(over(ex, ez) + 2.2 + 43 * k, g + 1.6 + o.d * 0.34 * k), g + o.d * 2.2 + 30);
+    k = Math.max(clamp((n - 45) / 200, 0, 1), clamp((o.d - 90) / 230, 0, 1)),
+    // From far away it may look lower, towards the horizon
+    tilt = 0.34 - 0.2 * clamp(Math.log2(o.d / 1500) / 3, 0, 1);
+  o.y = clamp(o.y, Math.max(over(ex, ez) + 2.2 + 43 * k, g + 1.6 + o.d * tilt * k), g + o.d * 2.2 + 30);
   return o;
 };
 let now = at(VIEWS.find(v => v.id === new URLSearchParams(location.search).get('v')) ?? VIEWS[0]),
@@ -62,14 +65,10 @@ const free = () => {
   }
 };
 const go = p => {
-  const b = at(p),
-    a = { ...now };
-  let da = (b.a - a.a) % (2 * Math.PI);
-  if (da > Math.PI) da -= 2 * Math.PI;
-  if (da < -Math.PI) da += 2 * Math.PI;
-  b.a = a.a + da;
-  const l = Math.hypot(a.x - b.x, a.z - b.z);
-  trip = { a, b, t: performance.now(), ms: clamp(1800 + l * 2.2, 1800, 5000), up: Math.min(380, l * 0.35) };
+  free();
+  const b = lim(at(p)),
+    way = flight(now, b, s.ground);
+  trip = { b, way, t: performance.now() };
 };
 const zoom = k => {
   free();
@@ -159,14 +158,9 @@ let raw = null,
   s.time((fixed ?? t) / 1000);
   if (raw) s.shot(...raw);
   else {
-    let lift = 0;
     if (trip) {
-      const u = clamp((t - trip.t) / trip.ms, 0, 1),
-        e = u * u * u * (u * (6 * u - 15) + 10);
-      for (const k in trip.a) now[k] = trip.a[k] + (trip.b[k] - trip.a[k]) * e;
-      now.y += Math.sin(Math.PI * e) * trip.up;
-      const [ex, , ez] = eye(now);
-      if (u < 1) now.y = Math.max(now.y, over(ex, ez) + 2);
+      const u = clamp((t - trip.t) / trip.way.ms, 0, 1);
+      now = u < 1 ? seenFrom(trip.way.at(u), s.ground, 40000) : trip.b;
       if (u >= 1) {
         goal = { ...now };
         trip = null;
@@ -176,7 +170,7 @@ let raw = null,
       const [ex, , ez] = eye(now);
       now.y = Math.max(now.y, over(ex, ez) + 1.6);
     }
-    s.shot(eye(now), [now.x, s.ground(now.x, now.z) + now.h + lift, now.z], now.f);
+    s.shot(eye(now), [now.x, s.ground(now.x, now.z) + now.h, now.z], now.f);
   }
   dirty = false;
   n++;

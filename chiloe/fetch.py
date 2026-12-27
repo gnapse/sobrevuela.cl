@@ -77,14 +77,14 @@ def s2():
     """Four tiles of the same day meet near Castro."""
 
     def one(b):
-        return np.max([warp(S2.format(t, b), FAR, 10, Resampling.nearest) for t in ('WU', 'WT', 'XU', 'XT')], 0)
+        return np.max([warp(S2.format(t, b), AROUND, 10, Resampling.nearest) for t in ('WU', 'WT', 'XU', 'XT')], 0)
 
     with ThreadPoolExecutor(4) as e:
         list(e.map(lambda b: save(f's2/{b}.npy', lambda: one(b)), ('B02', 'B03', 'B04', 'B08')))
 
 
 def dem():
-    save('dem/far.npy', lambda: warp(DEM, FAR, 30, Resampling.cubic))
+    save('dem/far.npy', lambda: warp(DEM, AROUND, 30, Resampling.cubic))
     save('dem/box.npy', lambda: warp(DEM, BOX, 5, Resampling.cubic))
 
 

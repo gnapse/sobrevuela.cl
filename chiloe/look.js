@@ -78,13 +78,20 @@ vec3 skyc(vec3 r){float h=max(r.y,0.);vec3 c=mix(vec3(.62,.74,.88),vec3(.12,.27,
  vec2 q=r.xz/(h+.16);float a=texture2D(uN,q*.045+vec2(.13,.4)).r,b=texture2D(uN,q*.16+a*.12).r,e=texture2D(uN,q*.5).r;float cl=smoothstep(.50,.78,a*.62+b*.30+e*.10)*smoothstep(.0,.10,r.y+.02);
  vec3 cc=mix(vec3(.70,.74,.80),vec3(1.25,1.18,1.08),smoothstep(.45,.85,b*.6+e*.2+.25*max(dot(r,uSun),0.)));c=mix(c,cc,cl*.80);
  float d=max(dot(r,uSun),0.);return c+vec3(1.5,1.2,.85)*(pow(d,40.)*.35+pow(d,900.)*4.);}
-vec3 fog(vec3 c,vec3 p){vec3 v=p-cameraPosition;float ds=length(v);vec3 rd=v/ds;float f=1.-exp(-ds*2.6e-5*exp(-max((p.y+cameraPosition.y)*.5,0.)/900.));vec3 hz=mix(vec3(.55,.68,.84),vec3(1.1,.95,.76),.10+.5*pow(max(dot(rd,uSun),0.),4.));return mix(c,hz,f);}`;
+vec3 fog(vec3 c,vec3 p){vec3 v=p-cameraPosition;float ds=length(v);vec3 rd=v/ds;float f=1.-exp(-ds*1.7e-5*exp(-max((p.y+cameraPosition.y)*.5,0.)/900.));vec3 hz=mix(vec3(.50,.64,.82),vec3(1.1,.95,.76),.08+.38*pow(max(dot(rd,uSun),0.),4.));return mix(c,hz,f);}`;
   const AO = `
 uniform highp sampler3D uA0,uA1;uniform vec3 uL0,uS0,uL1,uS1;
 float aoAt(vec3 p){vec3 q=(p-uL0)/uS0;vec3 e=min(q,1.-q);float m=min(min(e.x,e.z),e.y);if(m>0.)return mix(1.,texture(uA0,q.xzy).r,smoothstep(0.,.03,m));q=(p-uL1)/uS1;e=min(q,1.-q);m=min(min(e.x,e.z),e.y);if(m>0.)return mix(1.,texture(uA1,q.xzy).r,smoothstep(0.,.03,m));return 1.;}`;
+  // Far away, the ground falls below the horizon
+  const BEND =
+    'vec3 bp=vW;vec2 bq=vW.xz-cameraPosition.xz;bp.y-=dot(bq,bq)*6.7e-8;vec4 mvPosition=viewMatrix*vec4(bp,1.);gl_Position=projectionMatrix*mvPosition;';
   let id = 0;
-  // Adds to a three.js material: the fog, the shade of the boxes, and pieces of shader
-  const patch = (m, { v = '', vm = '', f = '', col = '', rough = '', nor = '', ao = '', em = '' } = {}, extra = {}) => {
+  // Adds to a three.js material: the fog, the shade of the boxes, the curve of the Earth, and pieces of shader. pos: moves the point wq and its normal gn
+  const patch = (
+    m,
+    { v = '', pos = '', vm = '', f = '', col = '', rough = '', nor = '', ao = '', em = '' } = {},
+    extra = {},
+  ) => {
     const key = 'ch' + ++id;
     m.customProgramCacheKey = () => key;
     m.onBeforeCompile = s => {
@@ -93,7 +100,7 @@ float aoAt(vec3 p){vec3 q=(p-uL0)/uS0;vec3 e=min(q,1.-q);float m=min(min(e.x,e.z
         .replace('#include <common>', '#include <common>\nvarying vec3 vW,vG;' + v)
         .replace(
           '#include <project_vertex>',
-          `vec4 wq=vec4(transformed,1.);vec3 gn=normal;\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;gn=mat3(instanceMatrix)*gn;\n#endif\nvW=(modelMatrix*wq).xyz;vG=normalize(mat3(modelMatrix)*gn);\n#include <project_vertex>\n` +
+          `vec4 wq=vec4(transformed,1.);vec3 gn=normal;\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;gn=mat3(instanceMatrix)*gn;\n#endif\n${pos}\nvW=(modelMatrix*wq).xyz;vG=normalize(mat3(modelMatrix)*gn);${BEND}\n` +
             vm,
         );
       s.fragmentShader = s.fragmentShader
@@ -155,15 +162,19 @@ bc*=.90+.2*n2;diffuseColor.rgb=bc;`,
     ROUGH = 'roughnessFactor=rg;metalnessFactor=mt;',
     NOR = `if(kd>0&&kd<11&&kd!=7&&gls<.5&&abs(gN.y)<.985){vec3 ss=normalize(vec3(gN.z,0.,-gN.x)),tt=cross(gN,ss);float am=kd==4||kd==8||kd==10?1.-smoothstep(.012,.045,px):1.-smoothstep(.03,.11,px);if(am>0.){float ep=max(.004,px*.6),h0=rel(vU,kd);vec2 gd=vec2(rel(vU+vec2(ep,0.),kd)-h0,rel(vU+vec2(0.,ep),kd)-h0)/ep;gd=clamp(gd,-1.4,1.4)*am;vec3 wn=normalize(gN-ss*gd.x-tt*gd.y);normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}}
 if(gls>.5){vec3 wn=normalize(gN+(texture2D(uN,vU/4.3+vK.y).gbr-.5)*vec3(.05,.03,.05));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`;
-  const built = patch(new T.MeshStandardMaterial({ vertexColors: true }), {
-    v: 'attribute vec2 aK,aU;varying vec2 vU,vK;',
-    vm: 'vU=aU;vK=aK;',
-    f: F,
-    col: COL,
-    rough: ROUGH,
-    nor: NOR,
-    em: 'if(gls>.5){vec3 rv=reflect(normalize(vW-cameraPosition),normalize((vec4(normal,0.)*viewMatrix).xyz));rv.y=abs(rv.y)+.02;float fr=.05+.95*pow(1.-max(dot(normalize(cameraPosition-vW),gN),0.),5.);outgoingLight+=skyc(normalize(rv))*fr*.75*ao;}',
-  });
+  // v, pos, vm: for the houses that are copies of one shape, see land.js
+  const surface = (v, pos, vm, vertexColors = true) =>
+    patch(new T.MeshStandardMaterial({ vertexColors }), {
+      v: v + 'varying vec2 vU,vK;',
+      pos,
+      vm,
+      f: F,
+      col: COL,
+      rough: ROUGH,
+      nor: NOR,
+      em: 'if(gls>.5){vec3 rv=reflect(normalize(vW-cameraPosition),normalize((vec4(normal,0.)*viewMatrix).xyz));rv.y=abs(rv.y)+.02;float fr=.05+.95*pow(1.-max(dot(normalize(cameraPosition-vW),gN),0.),5.);outgoingLight+=skyc(normalize(rv))*fr*.75*ao;}',
+    });
+  const built = surface('attribute vec2 aK,aU;', '', 'vU=aU;vK=aK;');
   const dome = new T.Mesh(
     new T.SphereGeometry(1, 48, 32),
     new T.ShaderMaterial({
@@ -196,5 +207,5 @@ if(gls>.5){vec3 wn=normalize(gN+(texture2D(uN,vU/4.3+vK.y).gbr-.5)*vec3(.05,.03,
     p.dispose();
     return t;
   };
-  return { U, sun, aim, noise, SKY, AO, patch, built, dome, env };
+  return { U, sun, aim, noise, SKY, AO, BEND, patch, surface, built, dome, env };
 }
