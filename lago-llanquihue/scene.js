@@ -216,6 +216,63 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return t;
   })();
 
+  // Broken basalt, 15 m that repeat: r 0 in the joints and 1 on the blocks, gb: slope, a: a tone for each block
+  const stone = (() => {
+    const n = 512,
+      c = 38,
+      rnd = (i, j, s) => {
+        const v = Math.sin((((i % c) + c) % c) * 127.1 + (((j % c) + c) % c) * 311.7 + s * 74.7) * 43758.5453;
+        return v - Math.floor(v);
+      },
+      h = new Float32Array(n * n),
+      d = new Uint8Array(n * n * 4);
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        // Bent, so that no two joints are alike
+        const w = (2 * Math.PI) / n,
+          u = (x / n) * c + 0.5 * Math.sin(3 * w * x + 5 * w * y) + 0.22 * Math.sin(9 * w * y - 4 * w * x + 1),
+          v = (y / n) * c + 0.5 * Math.sin(4 * w * x - 3 * w * y + 2) + 0.22 * Math.sin(8 * w * x + 6 * w * y),
+          I = Math.floor(u),
+          J = Math.floor(v);
+        let a = 9,
+          b = 9,
+          k;
+        for (let j = J - 1; j <= J + 1; j++)
+          for (let i = I - 1; i <= I + 1; i++) {
+            const p = u - i - 0.08 - 0.84 * rnd(i, j, 1),
+              q = v - j - 0.08 - 0.84 * rnd(i, j, 2),
+              e = Math.hypot(p, q) * (0.55 + 0.9 * rnd(i, j, 6));
+            if (e < a) {
+              b = a;
+              a = e;
+              k = [i, j, p, q];
+            } else if (e < b) b = e;
+          }
+        const t = Math.min(1, (b - a) / (0.12 + 0.35 * rnd(k[0] + 3, k[1], 8))),
+          s = t * t * (3 - 2 * t),
+          [i, j, p, q] = k;
+        // Each block has its own height and leans its own way
+        h[y * n + x] = s * 0.45 + 0.5 * rnd(i, j, 3) + (rnd(i, j, 4) - 0.5) * p * 1.5 + (rnd(i, j, 5) - 0.5) * q * 1.5;
+        d[(y * n + x) * 4] = s * 255;
+        d[(y * n + x) * 4 + 3] = rnd(i, j, 7) * 255;
+      }
+    const at = (x, y) => h[(y & 511) * n + (x & 511)],
+      by = v => 128 + Math.max(-127, Math.min(127, v * 420));
+    for (let y = 0, i = 0; y < n; y++)
+      for (let x = 0; x < n; x++, i += 4) {
+        d[i + 1] = by(at(x + 1, y) - at(x - 1, y));
+        d[i + 2] = by(at(x, y + 1) - at(x, y - 1));
+      }
+    const t = new T.DataTexture(d, n, n);
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.magFilter = T.LinearFilter;
+    t.minFilter = T.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = Math.min(4, aniso);
+    t.needsUpdate = true;
+    return t;
+  })();
+
   const maps = Promise.all(Object.values(IMG).map(n => tex(n, true))),
     pack = n => get(n + '.bin').then(unpack),
     later = [pack('woods'), pack('houses')],
@@ -255,10 +312,12 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const box = k => new T.Vector4(G[k].x0, G[k].z0, G[k].w, G[k].h);
   const GF = `uniform sampler2D uMid,uFar;uniform vec4 uMb,uFb;varying vec3 vTN;float nz(vec2 p){return texture2D(uN,p).r;}
 #ifdef SALTOS
-uniform sampler2D uNear;uniform vec4 uNb;
+uniform sampler2D uNear,uStone;uniform vec4 uNb;
+// Broken lava on any slope, from three sides. xyz: slope, w: joints and tone
+vec4 stone(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec4 A=texture2D(uStone,p.xz/15.),B=texture2D(uStone,p.zy/vec2(15.,26.)+.31),C=texture2D(uStone,p.xy/vec2(15.,26.)+.67);vec3 a=vec3(A.g-.5,0.,A.b-.5)*w.y+vec3(0.,B.b-.5,B.g-.5)*w.x+vec3(C.g-.5,C.b-.5,0.)*w.z;return vec4(a,(.58+.42*A.r)*(.6+.62*A.a)*w.y+(.58+.42*B.r)*(.6+.62*B.a)*w.x+(.58+.42*C.r)*(.6+.62*C.a)*w.z);}
 #endif
 float edge(vec2 u,vec4 b,float a,float c){vec2 e=min(u,1.-u)*b.zw;return smoothstep(a,c,min(e.x,e.y));}
-float wa=0.,rk=0.,veg=0.,sn=0.,own=0.;
+float wa=0.,rk=0.,veg=0.,sn=0.,own=0.,stk=0.;vec3 stn=vec3(0.);
 `;
   const GC = `vec3 tn=normalize(vTN);float dc=length(vW-cameraPosition),sl=1.-tn.y;
 vec2 fu=(vW.xz-uFb.xy)/uFb.zw,mu=(vW.xz-uMb.xy)/uMb.zw;vec4 gt=texture2D(uFar,fu);
@@ -266,7 +325,7 @@ vec2 fu=(vW.xz-uFb.xy)/uFb.zw,mu=(vW.xz-uMb.xy)/uMb.zw;vec4 gt=texture2D(uFar,fu
 gt=mix(gt,texture2D(uMid,mu),edge(mu,uMb,60.,2500.));
 #endif
 #ifdef SALTOS
-{vec2 nu=(vW.xz-uNb.xy)/uNb.zw;own=edge(nu,uNb,4.,40.);gt=mix(gt,texture2D(uNear,nu),own);}
+{vec2 nu=(vW.xz-uNb.xy)/uNb.zw;own=edge(nu,uNb,4.,40.);vec4 q=texture2D(uNear,nu);stk=smoothstep(.85,.97,q.a)*own;gt=mix(gt,q,own);}
 #endif
 vec3 gc=gt.rgb;wa=smoothstep(.40,.60,(1.-gt.a)*2.);
 float land=1.-wa,lum=dot(gc,vec3(.3,.6,.1)),nf=1.-smoothstep(1500.,10000.,dc),nr=1.-smoothstep(600.,4500.,dc);
@@ -292,24 +351,34 @@ float w1=nz(vec2(ra.x/210.,ra.y/54.))-.5,w2=nz(rb/24.)-.5;
 vec3 ic=mix(vec3(.80,.85,.92),gc*vec3(.96,1.,1.04),.6)*(1.+(w1*.16+w2*.10+g1*.12+g2*.08)*nf);
 gc=mix(dry,ic,sn);
 #ifdef SALTOS
-float fine=1.-smoothstep(90.,500.,dc),cob=nz(ra/6.1)*.5+nz(rb/2.7)*.5;gc=mix(gc,gt.rgb*(1.+(n4*.16+gr*.1)*nr)*(1.+(cob-.5)*2.2*fine),own);
-// The walls of the gorge: basalt in columns, which the picture from above cannot show
-{float cf=smoothstep(.28,.6,sl)*own,wx=smoothstep(.3,.7,abs(tn.x)/(abs(tn.x)+abs(tn.z)+1e-4)),y=vW.y;
-#define WALL(a,b) mix(nz(vec2(vW.x/a,y/b)),nz(vec2(vW.z/a+.4,y/b)),wx)
-float co=WALL(13.,70.),cb=WALL(9.,8.),cc=WALL(2.6,2.4);gc=mix(gc,vec3(.085,.080,.074)*(.25+.7*co+.9*cb*cb+.7*(cc-.4))*mix(vec3(1.),vec3(.75,1.,.5),smoothstep(127.,140.,y)*.8),cf*mix(.85,.6,smoothstep(127.,140.,y)));}
+gc=mix(gc,gt.rgb*(1.+(n4*.16+gr*.1)*nr),own);
+// Rock: joints and blocks of half a metre. The walls are darker than the tops, and wet near the water
+{float wall=smoothstep(.22,.6,sl)*own,hi=smoothstep(127.,140.,vW.y),big=nz(vec2((vW.x+vW.z)/23.,vW.y/31.));stk=max(stk,wall*(1.-hi*.7));
+float rough=.35+.65*smoothstep(.35,.62,nz(rb/29.));vec4 q=stone(vW+(nz(ra/5.3)-.5)*.5,tn);
+// Big blocks, two metres each
+if(own>.5){vec4 e=stone(vW/3.9+3.,tn);q.xyz+=e.xyz*.8*wall;q.w*=mix(1.,.35+.85*e.w,.35+.45*wall);}
+#ifndef LITE
+// Close by, smaller chips on the blocks
+{float k=1.-smoothstep(60.,220.,dc);if(k*stk>.02){vec4 e=stone(vW.zyx*2.6+7.,tn.zyx);q.xyz+=e.zyx*k*.55;q.w*=mix(1.,.45+.75*e.w,k*.7);}}
+#endif
+stn=q.xyz*rough;q.w=mix(.8,q.w,rough);gc=mix(gc,vec3(.060,.058,.056)*(.45+1.1*big)*mix(vec3(1.),vec3(.75,1.,.5),hi*.8),wall*mix(.9,.6,hi));
+gc*=mix(1.,(.12+1.12*q.w)*(.78+.44*nz(rb/3.1)),stk);}
 sn*=1.-own;veg*=1.-own;
 #endif
 rk=(1.-sn)*(1.-veg)*land;
 diffuseColor.rgb=gc*1.1;`;
   const GN = `{float k1=1.-smoothstep(3000.,14000.,dc),k2=1.-smoothstep(300.,2000.,dc);
-vec2 a=((texture2D(uN,ra/67.).gb-.5)*.30*k1+(texture2D(uN,rb/19.).gb-.5)*.38*k2)*rk*(1.-own*.6);
+vec2 a=((texture2D(uN,ra/67.).gb-.5)*.30*k1+(texture2D(uN,rb/19.).gb-.5)*.38*k2)*rk*(1.-own*.8);
 a+=((texture2D(uN,ra/43.).gb-.5)*1.1+(texture2D(uN,rb/19.).gb-.5)*.9)*veg*k1;
 a+=((texture2D(uN,vec2(ra.x/210.,ra.y/54.)).gb-.5)*.26+(texture2D(uN,rb/24.).gb-.5)*.16)*sn*k1;
 vec3 n=normalize(tn-vec3(a.x,0.,a.y));
 #ifdef CONE
 {vec2 tg=vec2(-vW.z,vW.x)/max(rad,1.);float s1=texture2D(uN,vec2(an*2.4,rad/2600.+an*.3)).g-.5,s2=texture2D(uN,vec2(an*7.,rad/900.)).g-.5;n=normalize(n-vec3(tg.x,0.,tg.y)*(s1*.7+s2*.6)*k1*(rk+sn*.42)*smoothstep(150.,900.,rad));}
 #endif
-n=normalize(n+vec3(texture2D(uN,ra/4.9+n4).g-.5,0.,texture2D(uN,rb/6.3).b-.5)*(.5*rk*(1.-own)+1.1*own)*(1.-smoothstep(150.,700.,dc)));
+n=normalize(n+vec3(texture2D(uN,ra/4.9+n4).g-.5,0.,texture2D(uN,rb/6.3).b-.5)*(.5*rk*(1.-own)+.5*own*(1.-stk))*(1.-smoothstep(150.,700.,dc)));
+#ifdef SALTOS
+n=normalize(n-stn*stk*1.9*(1.-smoothstep(200.,900.,dc)*.6));
+#endif
 n=normalize(mix(n,vec3(0.,1.,0.),wa));normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`;
   // Water: the sky on small waves over the colour of the water, and the light of the sun
   const GE = `if(wa>.01){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float t=uT,f0=1.-smoothstep(200.,1500.,ds),f1=1.-smoothstep(1500.,12000.,ds);
@@ -322,11 +391,12 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
       uMb: { value: box('mid') },
       uFb: { value: box('far') },
       uNear: { value: im.saltos },
+      uStone: { value: stone },
       uNb: { value: box('saltos') },
     },
     mat = k => {
       const m = new T.MeshLambertMaterial();
-      m.defines = { [k.toUpperCase()]: 1 };
+      m.defines = { [k.toUpperCase()]: 1, ...(lite && { LITE: 1 }) };
       return patch(m, { v: 'varying vec3 vTN;', vm: 'vTN=normal;', f: GF, col: GC, nor: GN, em: GE }, ex);
     };
   // One tile: (n+1)² points plus a skirt that hides the cracks between levels of detail

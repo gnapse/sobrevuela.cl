@@ -47,7 +47,9 @@ export function createFalls({ S, T, patch, height, lite, free, U, noise, SKY }, 
     vm: 'vQ=q;vS=normal;',
     f: `varying vec3 vQ;varying vec3 vS;float fm=0.;vec3 wn;
 // The pattern goes with the water: two copies, half a turn apart, so that the stretch never shows
-vec4 run(vec2 p,vec2 v,float s,float sp){float an=s*1.7,cs=cos(an),sn=sin(an);mat2 M=mat2(cs,sn,-sn,cs);p=M*p;v=M*v;p+=(texture2D(uN,p/(s*2.7)).gb-.5)*s*.45;float a=fract(uT*sp),b=fract(uT*sp+.5);vec4 A=texture2D(uN,(p-v*(a-.5)*s*.55)/s),B=texture2D(uN,(p-v*(b-.5)*s*.55)/s+.37);return mix(A,B,abs(a-.5)*2.);}`,
+vec4 run(vec2 p,vec2 v,float s,float sp){float an=s*1.7,cs=cos(an),sn=sin(an);mat2 M=mat2(cs,sn,-sn,cs);p=M*p;v=M*v;p+=(texture2D(uN,p/(s*2.7)).gb-.5)*s*.45;float a=fract(uT*sp),b=fract(uT*sp+.5);vec4 A=texture2D(uN,(p-v*(a-.5)*s*.55)/s),B=texture2D(uN,(p-v*(b-.5)*s*.55)/s+.37);return mix(A,B,abs(a-.5)*2.);}
+// White threads: where the noise crosses its middle
+float lace(vec4 r,float w){return 1.-smoothstep(0.,w,abs(r.r-.5));}`,
     col: `vec2 v=vQ.xy;float dc=length(vW-cameraPosition),st=1.-vS.y,sp=length(v);vec2 dv=v/max(sp,.05);
 // Streaks along the current
 vec2 al=vec2(dot(vW.xz,dv),dot(vW.xz,vec2(-dv.y,dv.x)));
@@ -55,43 +57,98 @@ vec4 r1=run(vW.xz,v,17.,.22),r2=run(vW.xz,v,5.3,.45),r3=run(vW.xz,v,1.9,.9);
 // On the drop the water falls: long threads that run down
 float fall=smoothstep(.05,.30,st);float th=texture2D(uN,vec2((vW.x*.8+vW.z*.6)/3.7,vW.y/16.+uT*.55)).r*.6+texture2D(uN,vec2((vW.x*.8+vW.z*.6)/1.3,vW.y/9.+uT*.8)).r*.4;
 float pt=r1.r*.45+r2.r*.35+r3.r*.20;float f=vQ.z;
-fm=smoothstep(.70-f*.80,1.02-f*.62,pt);fm=mix(fm,.55+.6*th,fall*smoothstep(.2,.5,f));fm=clamp(fm*smoothstep(.02,.18,f),0.,1.);
+float body=smoothstep(.56,.98,f*1.02+(pt-.5)*1.1),thr=max(lace(r1,.05),lace(r2,.07)*.7)*smoothstep(.34,.6,r3.r+f*.25)*smoothstep(.05,.45,f)*smoothstep(.46,.66,r1.r*.75+f*.42);fm=max(body,thr*.8);fm=mix(fm,.55+.6*th,fall*smoothstep(.2,.5,f));fm=clamp(fm*smoothstep(.02,.18,f),0.,1.);
 // Air in the water makes it pale and milky; deep and calm it is dark blue-green
-vec3 deep=vec3(.012,.066,.070),milk=vec3(.115,.31,.315);vec3 c=mix(deep,milk,clamp(f*1.15+.25*(r1.r-.5)+.10,0.,1.));
+vec3 deep=vec3(.007,.044,.049),milk=vec3(.095,.285,.285);vec3 c=mix(deep,milk,clamp(smoothstep(.0,.75,f)+.45*(r1.r-.5)*smoothstep(0.,.2,f)+.06,0.,1.));
 diffuseColor.rgb=mix(c,vec3(.70,.77,.79)*(.62+.34*r2.r+.34*r3.r),fm);`,
-    nor: `float ch=smoothstep(.1,.8,vQ.z)*.6+.25*clamp(sp,0.,1.)+.12;vec2 wq2=((r1.gb-.5)*.55+(r2.gb-.5)*.7+(r3.gb-.5)*.55*(1.-smoothstep(150.,600.,dc)))*ch;wn=normalize(normalize(vS)+vec3(-wq2.x,0.,-wq2.y));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);`,
+    nor: `float ch=smoothstep(.1,.8,vQ.z)*.6+.35*clamp(sp,0.,1.)+.18;vec2 wq2=((r1.gb-.5)*.55+(r2.gb-.5)*.7+(r3.gb-.5)*.8*(1.-smoothstep(150.,600.,dc)))*ch;wn=normalize(normalize(vS)+vec3(-wq2.x,0.,-wq2.y));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);`,
     em: `{vec3 V=normalize(cameraPosition-vW);float F=.02+.98*pow(1.-max(dot(wn,V),.05),5.);vec3 R=reflect(-V,wn);R.y=abs(R.y)+.03;vec3 h=normalize(V+uSun);float gl=pow(max(dot(wn,h),0.),220.)*2.2;outgoingLight=mix(outgoingLight,skyc(normalize(R))*.5,min(F,.5)*(1.-fm))+vec3(1.,.95,.85)*gl*(1.-fm);}`,
   });
   const water = new T.Mesh(G, m);
   water.receiveShadow = true;
   S.add(water);
-  // --- Mist where the water lands: soft round clouds that rise and fade
-  const mist = [];
+  // --- The fall itself: sheets of water in the air over the edge, one in front of the other. st: metres along the edge, seconds since the water left it
   const rnd = i => {
-    const s = Math.sin(i * 127.1) * 43758.5453;
-    return s - Math.floor(s);
-  };
-  const L = head.lip;
-  for (let i = 1; i + 1 < L.length; i++) {
-    const [x0, z0] = L[i],
-      [x1, z1] = L[i + 1],
-      l = Math.hypot(x1 - x0, z1 - z0),
-      big = x0 > 3960 ? 1 : 0.45;
-    // to the pool, across the edge
-    const ox = -(z1 - z0) / l,
-      oz = (x1 - x0) / l;
-    for (let j = 0; j < l * (lite ? 0.35 : 0.8) * (0.5 + big); j++) {
-      const t = rnd(i * 31 + j),
-        d = 4 + 9 * rnd(i * 17 + j * 3 + 1);
-      mist.push(
-        x0 + (x1 - x0) * t + ox * d,
-        115 + 1.5 * rnd(j + 5),
-        z0 + (z1 - z0) * t + oz * d,
-        big,
-        rnd(i * 7 + j * 11),
+      const s = Math.sin(i * 127.1) * 43758.5453;
+      return s - Math.floor(s);
+    },
+    L = head.lip,
+    lvl = (x, z) => {
+      const c = (x - g.x0) / g.step,
+        q = (z - g.z0) / g.step,
+        j = Math.floor(c),
+        i = Math.floor(q),
+        u = c - j,
+        v = q - i;
+      return (
+        g.base + (y(i, j) * (1 - u) + y(i, j + 1) * u) * (1 - v) + (y(i + 1, j) * (1 - u) + y(i + 1, j + 1) * u) * v
       );
+    },
+    // One place on the edge: which way is out, from what height it falls and to which, and whether a rock stands there
+    lip = L.map(([x, z], i) => {
+      const [x0, z0] = L[Math.max(0, i - 3)],
+        [x1, z1] = L[Math.min(L.length - 1, i + 3)],
+        l = Math.hypot(x1 - x0, z1 - z0),
+        ox = -(z1 - z0) / l,
+        oz = (x1 - x0) / l,
+        top = lvl(x - ox * 0.5, z - oz * 0.5),
+        low = lvl(x + ox * 9, z + oz * 9);
+      return { x, z, ox, oz, top, low, dry: height(x, z) > top - 0.4, end: Math.min(i, L.length - 1 - i) < 2 };
+    });
+  const fp = [],
+    fn = [],
+    fs = [],
+    fi = [],
+    ROWS = 9;
+  for (let k = 0; k < 3; k++)
+    for (let i = 0, a = 0; i < lip.length; i++) {
+      const p = lip[i];
+      if (i) a += Math.hypot(p.x - lip[i - 1].x, p.z - lip[i - 1].z);
+      const T1 = Math.sqrt((2 * Math.max(0.5, p.top - p.low + 0.6)) / 9.8),
+        v0 = (1.5 + 1.15 * k) * (0.8 + 0.5 * Math.sin(a * 0.31 + k) ** 2 + 0.25 * rnd(i + k * 91));
+      for (let r = 0; r < ROWS; r++) {
+        const t = (r / (ROWS - 1)) * T1,
+          d = v0 * t - 0.3;
+        fp.push(p.x + p.ox * d, p.top + 0.12 + 0.06 * k - 4.9 * t * t, p.z + p.oz * d);
+        const l = Math.hypot(9.8 * t, v0);
+        fn.push((p.ox * 9.8 * t) / l, v0 / l, (p.oz * 9.8 * t) / l);
+        fs.push(a + k * 37, t, r / (ROWS - 1), k);
+        if (r && i && !p.dry && !lip[i - 1].dry && !p.end) {
+          const B = fp.length / 3 - 1,
+            A = B - ROWS;
+          fi.push(A - 1, A, B - 1, B - 1, A, B);
+        }
+      }
     }
-  }
+  const fg = new T.BufferGeometry();
+  fg.setAttribute('position', new T.Float32BufferAttribute(fp, 3));
+  fg.setAttribute('normal', new T.Float32BufferAttribute(fn, 3));
+  fg.setAttribute('st', new T.Float32BufferAttribute(fs, 4));
+  fg.setIndex(fi);
+  const veil = new T.Mesh(
+    fg,
+    patch(new T.MeshLambertMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false }), {
+      v: 'attribute vec4 st;varying vec4 vQ;',
+      vm: 'vQ=st;',
+      f: 'varying vec4 vQ;',
+      // The pattern belongs to the moment when the water left the edge, so it stretches as it falls
+      col: `float b=uT-vQ.y,n1=texture2D(uN,vec2(vQ.x/9.+b*.02,b*.35+vQ.w*.31)).r,n2=texture2D(uN,vec2(vQ.x/2.6,b*.8)).r,n3=texture2D(uN,vec2(vQ.x/.9,b*1.7)).r;
+float m=n1*.40+n2*.36+n3*.24,cut=.43+vQ.w*.05+vQ.z*.05+.05*sin(vQ.x*.23+1.3*sin(vQ.x*.11));diffuseColor.rgb=vec3(.74,.80,.82)*(.55+.75*n3*n2+.25*n1);diffuseColor.a=smoothstep(cut,cut+.16,m)*smoothstep(0.,.14,vQ.z)*(1.-.75*smoothstep(.8,1.,vQ.z))*(.92-.14*vQ.w);if(diffuseColor.a<.01)discard;`,
+    }),
+  );
+  veil.receiveShadow = true;
+  veil.renderOrder = 4;
+  S.add(veil);
+  // --- Mist where the water lands: soft round clouds that rise and fade, most of them on the big fall
+  const mist = [];
+  lip.forEach((p, i) => {
+    if (p.dry) return;
+    const big = 0.5 + 0.75 * Math.min(1, Math.max(0, (p.x - 3940) / 60));
+    for (let j = 0; j < (lite ? 1 : 2) + (big > 0.95 ? 1 : 0); j++) {
+      const d = 3 + 8 * rnd(i * 17 + j * 3 + 1);
+      mist.push(p.x + p.ox * d, p.low + 0.6 + 1.4 * rnd(j + i * 5), p.z + p.oz * d, big, rnd(i * 7 + j * 11));
+    }
+  });
   const k2 = mist.length / 5,
     mg = new T.InstancedBufferGeometry();
   mg.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
@@ -112,9 +169,9 @@ diffuseColor.rgb=mix(c,vec3(.70,.77,.79)*(.62+.34*r2.r+.34*r3.r),fm);`,
       transparent: true,
       depthWrite: false,
       uniforms: { ...U, uN: { value: noise } },
-      vertexShader: `attribute vec3 aP;attribute vec2 aB;uniform float uT;varying vec2 u;varying float a;varying float e;void main(){float t=fract(uT*.11+aB.y);u=position.xy;e=aB.y;a=smoothstep(0.,.2,t)*(1.-t)*aB.x;vec3 p=aP+vec3(1.5*t,t*7.*aB.x,3.*t);
-vec4 v=viewMatrix*vec4(p,1.);v.xy+=position.xy*(2.2+5.*t)*(.6+aB.x*.6);gl_Position=projectionMatrix*v;}`,
-      fragmentShader: `uniform sampler2D uN;uniform float uT;varying vec2 u;varying float a;varying float e;void main(){float d=length(u),n=texture2D(uN,u*.14+e*7.+uT*.01).r;float k=smoothstep(1.,.1,d+(n-.5)*.9)*a*.30;if(k<.004)discard;gl_FragColor=vec4(vec3(.86,.92,.96),k);
+      vertexShader: `attribute vec3 aP;attribute vec2 aB;uniform float uT;varying vec2 u;varying float a;varying float e;void main(){float t=fract(uT*.11+aB.y);u=position.xy;e=aB.y;a=smoothstep(0.,.2,t)*(1.-t)*aB.x;vec3 p=aP+vec3(1.5*t,t*8.*aB.x,3.*t);
+vec4 v=viewMatrix*vec4(p,1.);v.xy+=position.xy*(1.8+6.*t)*(.6+aB.x*.6);gl_Position=projectionMatrix*v;}`,
+      fragmentShader: `uniform sampler2D uN;uniform float uT;varying vec2 u;varying float a;varying float e;void main(){float d=length(u),n=texture2D(uN,u*.14+e*7.+uT*.01).r;float k=smoothstep(1.,.1,d+(n-.5)*.9)*min(a,1.)*.27;if(k<.004)discard;gl_FragColor=vec4(vec3(.86,.92,.96),k);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`,
@@ -185,6 +242,7 @@ vec4 v=viewMatrix*vec4(p,1.);v.xy+=position.xy*(2.2+5.*t)*(.6+aB.x*.6);gl_Positi
       const d = Math.hypot(p.x - 3950, p.z - 7690);
       spray.visible = d < 2500;
       walk.visible = 1 / (d * px) > 0.3;
+      veil.visible = d < 1500;
       return false;
     },
   };

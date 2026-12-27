@@ -2,7 +2,18 @@
 export const PLACES = [
   { id: 'lago', name: 'El Osorno desde el lago', x: 0, z: 0, h: -1500, a: -68, d: 19000, y: 420, f: 26 },
   { id: 'crater', name: 'El Osorno de cerca', x: 0, z: 0, h: -700, a: -38, d: 5600, y: 2150, f: 34 },
-  { id: 'saltos', name: 'Saltos del Petrohué', x: 3915, z: 7690, h: 14, a: 25, d: 130, y: 132, f: 46 },
+  {
+    id: 'saltos',
+    name: 'Saltos del Petrohué',
+    x: 3915,
+    z: 7690,
+    h: 14,
+    a: 25,
+    d: 130,
+    y: 132,
+    f: 46,
+    tall: { x: 3924, a: 19, h: 17 },
+  },
   {
     id: 'petrohue',
     name: 'Petrohué y lago Todos los Santos',

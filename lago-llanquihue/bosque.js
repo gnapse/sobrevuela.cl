@@ -1,7 +1,7 @@
 // The forest. One tree for each wooded cell of 10 m, in squares of 320 m that are planted when the camera comes near: from chiloe/land.js. Around the falls each tree has a place of its own, and more leaves.
 // A crown is a few lumps of leaves. The shader cuts holes between the leaves and moves the light from one lump to the next
 const crown = (T, lumps, det, trunk) => {
-  const P = [],
+  let P = [],
     N = [],
     O = [];
   for (const [x, y, z, r, f] of lumps) {
@@ -30,19 +30,37 @@ const crown = (T, lumps, det, trunk) => {
       O.push(-1);
     }
   }
+  // Triangles share their corners, so the graphics card works out each corner once instead of six times
+  const I = [],
+    at = new Map(),
+    V = [[], [], []];
+  for (let i = 0; i < O.length; i++) {
+    const v = [...P.slice(i * 3, i * 3 + 3), ...N.slice(i * 3, i * 3 + 3), O[i]],
+      k = v.map(u => Math.round(u * 1e4)).join();
+    if (!at.has(k)) {
+      at.set(k, V[2].length);
+      V[0].push(...v.slice(0, 3));
+      V[1].push(...v.slice(3, 6));
+      V[2].push(v[6]);
+    }
+    I.push(at.get(k));
+  }
+  [P, N, O] = V;
   const q = new T.BufferGeometry();
+  q.setIndex(I);
   q.setAttribute('position', new T.Float32BufferAttribute(P, 3));
   q.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
   q.setAttribute('oc', new T.Float32BufferAttribute(O, 1));
   return q;
 };
 const PINE = [
-    [0, 0.78, 0, 0.3, 0.62],
-    [0.27, 0.62, 0.1, 0.29, 0.6],
-    [-0.24, 0.6, 0.18, 0.31, 0.58],
-    [0.03, 0.56, -0.29, 0.3, 0.6],
-    [-0.12, 0.42, -0.1, 0.34, 0.62],
-    [0.2, 0.42, 0.24, 0.26, 0.6],
+    [0.02, 0.8, 0.03, 0.22, 0.85],
+    [0.24, 0.64, 0.1, 0.24, 0.75],
+    [-0.22, 0.66, 0.15, 0.25, 0.8],
+    [0.05, 0.6, -0.26, 0.26, 0.8],
+    [-0.16, 0.45, -0.12, 0.3, 0.8],
+    [0.17, 0.42, 0.24, 0.25, 0.75],
+    [-0.05, 0.38, 0.3, 0.2, 0.8],
   ],
   ROUND = [
     [0, 0.6, 0, 0.44, 0.86],
@@ -79,14 +97,14 @@ export function createWoods({ S, T, patch, height, lite, inside, U, G }, { head:
     m = patch(
       new T.MeshLambertMaterial(),
       {
-        v: v + 'uniform sampler2D uMid;uniform vec4 uMb;varying vec3 vT;varying float vO;varying vec3 vL;',
+        v: v + 'uniform sampler2D uN,uMid;uniform vec4 uMb;varying vec3 vT;varying float vO;varying vec3 vL;',
         pos: 'vL=wq.xyz;' + pos,
-        vm: 'vec3 im=textureLod(uMid,(aP.xz-uMb.xy)/uMb.zw,1.).rgb;im.b=min(im.b,im.g*.5);vT=mix(im*1.25,mix(vec3(.040,.062,.018),vec3(.098,.112,.032),fract(aS.z*7.3)),.6)*(.75+aS.z*.6);vO=oc;',
+        vm: 'vec3 im=textureLod(uMid,(aP.xz-uMb.xy)/uMb.zw,1.).rgb;im.b=min(im.b,im.g*.5);float gv=texture2D(uN,aP.xz/210.).r*.6+texture2D(uN,aP.zx/67.).r*.4;vT=mix(im*1.25,mix(vec3(.040,.062,.018),vec3(.098,.112,.032),fract(aS.z*7.3)),.6)*(.62+aS.z*.75)*mix(vec3(.72,.86,.95),vec3(1.32,1.16,.80),smoothstep(.34,.64,gv));vO=oc;',
         f: 'varying vec3 vT;varying float vO;varying vec3 vL;',
         col: `float dc=length(vW-cameraPosition);if(vO<0.)diffuseColor.rgb=vec3(.085,.072,.058);else{float tn=texture2D(uN,vW.xz/7.+vW.y/9.).r,lf=texture2D(uN,(vW.xz+vW.yx*.7)/2.3).r,nr=1.-smoothstep(60.,420.,dc);
-vec3 V=normalize(cameraPosition-vW);float rim=abs(dot(normalize(vG),V));if(lf<mix(0.,.60-.42*smoothstep(.0,.55,rim),nr))discard;
-diffuseColor.rgb=vT*(.45+.75*tn+.5*(lf-.4)*nr)*mix(.32,1.25,vO);}`,
-        nor: 'vec3 tg=(texture2D(uN,vW.xz/3.1+vW.y/4.1).gbr-.5)*vec3(1.6,.9,1.6)*(1.-smoothstep(300.,1600.,dc));normal=normalize((viewMatrix*vec4(normalize(normalize(vG)+tg),0.)).xyz);',
+vec3 V=normalize(cameraPosition-vW);float rim=abs(dot(normalize(vG),V));float lg=texture2D(uN,(vW.zx+vW.yz*.6)/.83).r;lf=lf*.55+lg*.45;if(lf<mix(0.,.62-.30*smoothstep(.0,.65,rim),nr))discard;
+diffuseColor.rgb=vT*(.45+.75*tn+1.6*(lf-.45)*nr)*mix(.32,1.25,vO);}`,
+        nor: 'vec3 tg=(texture2D(uN,vW.xz/3.1+vW.y/4.1).gbr-.5)*vec3(1.6,.9,1.6)*(1.-smoothstep(300.,1600.,dc))+(texture2D(uN,(vW.zx+vW.yz*.6)/1.7).gbr-.5)*vec3(2.,1.2,2.)*(1.-smoothstep(60.,420.,dc));normal=normalize((viewMatrix*vec4(normalize(normalize(vG)+tg),0.)).xyz);',
         // Leaves let some light through
         em: 'if(vO>=0.){float bk=pow(max(dot(normalize(vW-cameraPosition),uSun),0.),2.);outgoingLight+=diffuseColor.rgb*vec3(1.1,1.2,.4)*bk*.5;}',
       },
@@ -116,6 +134,7 @@ diffuseColor.rgb=vT*(.45+.75*tn+.5*(lf-.4)*nr)*mix(.32,1.25,vO);}`,
         G: shapes.map(s => {
           const e = new T.InstancedBufferGeometry();
           for (const k in s.attributes) e.setAttribute(k, s.attributes[k]);
+          e.setIndex(s.index);
           e.setAttribute('aP', a);
           e.setAttribute('aS', c);
           e.instanceCount = P.length / 3;
@@ -144,7 +163,7 @@ diffuseColor.rgb=vT*(.45+.75*tn+.5*(lf-.4)*nr)*mix(.32,1.25,vO);}`,
           z = g.z0 + (i + 0.5 + (hs(i + 9, j + 5) - 0.5) * 0.9) * g.step;
         if (x > F.x0 && x < F.x0 + F.w && z > F.z0 && z < F.z0 + F.h) continue;
         const f = hs(i + 77, j + 31),
-          h = k === 3 ? 8 + 9 * f : k === 2 ? 4 + 5 * f : 1.2 + 1.8 * f;
+          h = k === 3 ? 6.5 + 8 * f + 9 * f ** 6 : k === 2 ? 4 + 5 * f : 1.2 + 1.8 * f;
         P.push(x, height(x, z) - 0.5, z);
         A.push(k === 3 ? 5.2 + 2.4 * e : k === 2 ? 2.8 + h * 0.2 : h, h, hs(i + 3, j + 91));
       }
@@ -186,7 +205,7 @@ diffuseColor.rgb=vT*(.45+.75*tn+.5*(lf-.4)*nr)*mix(.32,1.25,vO);}`,
       }
       if (t.o) {
         const e = (Math.hypot(d, up) * fov) / 30;
-        t.o.geometry = t.G[e < (lite ? 200 : 380) ? 0 : e < (lite ? 600 : 1100) ? 1 : 2];
+        t.o.geometry = t.G[e < (lite ? 200 : 380) ? 0 : e < (lite ? 600 : 800) ? 1 : 2];
       }
     }
     for (const [q, t] of live)
@@ -196,6 +215,7 @@ diffuseColor.rgb=vT*(.45+.75*tn+.5*(lf-.4)*nr)*mix(.32,1.25,vO);}`,
           for (const e of t.G) {
             // The shape is shared: only the copies go
             for (const k of ['position', 'normal', 'oc']) e.deleteAttribute(k);
+            e.setIndex(null);
             e.dispose();
           }
         }
@@ -204,7 +224,7 @@ diffuseColor.rgb=vT*(.45+.75*tn+.5*(lf-.4)*nr)*mix(.32,1.25,vO);}`,
     for (const t of step.own) {
       const s = t.G[0].boundingSphere,
         e = ((s.center.distanceTo(p) - s.radius) * fov) / 30;
-      t.o.geometry = t.G[e < (lite ? 130 : 260) ? 0 : e < (lite ? 450 : 1000) ? 1 : 2];
+      t.o.geometry = t.G[e < (lite ? 130 : 260) ? 0 : e < (lite ? 450 : 700) ? 1 : 2];
       t.o.visible = e < REACH;
     }
     return fresh;

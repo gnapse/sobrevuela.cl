@@ -29,6 +29,24 @@ LIP = [
     (3998, -7643),
     (4035, -7618),
 ]
+
+
+def ragged_edge(p, r=1.2, size=2.0, seed=5):
+    """The edge every r metres, in and out like broken lava. The ends stay where they are."""
+    l = shapely.LineString(p)
+    t = np.arange(0, l.length, r)
+    q = np.array([l.interpolate(v).coords[0] for v in t])
+    d = np.gradient(nd.gaussian_filter1d(q, 3, axis=0, mode='nearest'), axis=0)
+    d /= np.hypot(*d.T)[:, None]
+    g = np.random.default_rng(seed)
+    w = sum(
+        k * nd.gaussian_filter1d(g.standard_normal(len(t)), s) * np.sqrt(s) * 1.9 for s, k in ((6, 0.8), (2.2, 0.35))
+    )
+    w *= size * np.clip(np.minimum(t, l.length - t) / 10, 0, 1)
+    return [(round(float(a), 2), round(float(b), 2)) for a, b in q + np.column_stack([-d[:, 1], d[:, 0]]) * w[:, None]]
+
+
+LIP = ragged_edge(LIP)
 # Rocks that split the water at the edge and over it: x, y, radius along and across, turn, height over the upper water
 ROCKS = [
     (3921, -7699, 5.5, 6, 60, 1.2),
@@ -58,17 +76,23 @@ def noise(sizes, seed, r=R, shape=(H, W)):
     return o
 
 
-def stones(size, seed, warp=0.35):
+def stones(size, seed, warp=0.35, turn=0, long=1):
     """Lava broken in blocks: 0 in the cracks to 1 in the middle of each block, and a number of its own for each."""
     g = np.random.default_rng(seed)
     n = int((S[2] - S[0]) / size) + 3, int((S[3] - S[1]) / size) + 3
     i, j = np.mgrid[0 : n[0], 0 : n[1]].reshape(2, -1)
     p = np.column_stack([S[0] + (i - 1 + g.random(len(i))) * size, S[1] + (j - 1 + g.random(len(j))) * size])
-    q = np.column_stack(
-        [
-            (X + size * warp * noise([(size * 1.5, 1)], seed + 1)).ravel(),
-            (Y + size * warp * noise([(size * 1.5, 1)], seed + 2)).ravel(),
-        ]
+    c, k = np.cos(np.radians(turn)), np.sin(np.radians(turn))
+
+    def bed(x, y):
+        """Blocks longer in one direction than across it."""
+        x, y = x - 3900, y + 7700
+        return np.column_stack([(x * c + y * k) / long, -x * k + y * c])
+
+    p = bed(*p.T)
+    q = bed(
+        (X + size * warp * noise([(size * 1.5, 1)], seed + 1)).ravel(),
+        (Y + size * warp * noise([(size * 1.5, 1)], seed + 2)).ravel(),
     )
     d, k = cKDTree(p).query(q, k=2, workers=-1)
     return (1 - (d[:, 0] / d[:, 1]) ** 2).reshape(H, W).astype('f4'), g.random(len(p))[k[:, 0]].reshape(H, W).astype(
@@ -167,23 +191,59 @@ def main():
     up = 120.6 + 0.0085 * (Y + 7690).clip(0)
     low = 114.0 - 0.006 * (-7930 - Y).clip(0)
     # A chute near the gorge is longer than the big fall
-    long = np.where(X < 3915, 11, 4.0) + noise([(9, 1.2)], 4)
+    long = np.where(X < 3915, 11, 4.0) + 2.2 * noise([(14, 1), (5, 0.5)], 4)
     t = np.clip((drop + 0.8) / long.clip(2.5), 0, 1)
     fall = t * t * (1.6 - 0.6 * t)
     level = up + (low - up) * fall
-    small = np.zeros((H, W), 'f4')
+    # The river swells before the edge and boils where it lands
+    boil = smooth(1, 5, drop) * smooth(26, 8, drop)
+    level = (
+        level
+        + boil * 0.55 * noise([(5, 1), (2.4, 0.6)], 41)
+        + 0.18 * noise([(7, 1), (3, 0.5)], 42) * smooth(-70, -20, drop) * (drop < 12)
+        + 0.45 * noise([(8, 1), (3.5, 0.5)], 44) * smooth(-9, -2, drop) * smooth(4, 0, drop)
+    )
+    small, peak = np.zeros((H, W), 'f4'), np.zeros((H, W), 'f4')
+
+    def stand(d, h):
+        """A rock in the water: metres inside its edge, and the height of its top over the upper river."""
+        peak[d > small] = h
+        np.maximum(small, d, out=small)
+
     ragged = noise([(5, 0.9), (2.2, 0.5), (1, 0.25)], 2)
     for x, y, a, b, r, h in ROCKS:
         r = np.radians(r)
         u, v = (X - x) * np.cos(r) + (Y - y) * np.sin(r), -(X - x) * np.sin(r) + (Y - y) * np.cos(r)
-        small = np.maximum(small, (1 - np.hypot(u / a, v / b) + ragged * 0.16) * min(a, b))
-    # loose blocks in the river over the falls
+        stand((1 - np.hypot(u / a, v / b) + ragged * 0.16) * min(a, b), h)
+    # broken rock that shows through the falling water
     g = np.random.default_rng(3)
-    for _ in range(150):
-        x, y = g.uniform(3860, 3990), g.uniform(-7690, -7470)
-        a = 0.8 + g.exponential(0.9)
+    for x, y, a, h in (
+        (3933.5, -7691, 1.7, -2.6),
+        (3958, -7674, 2.6, -1.6),
+        (3961.5, -7672.5, 1.8, -3.2),
+        (3986, -7657, 3.2, -0.6),
+        (3990, -7652, 2.0, -2.4),
+        (4010, -7641, 2.6, -1.8),
+    ):
+        q = shapely.LineString(LIP).interpolate(shapely.LineString(LIP).project(shapely.Point(x, y)))
+        d = np.hypot((X - q.x - 0.8) * 0.8, (Y - q.y + 0.8) * g.uniform(0.9, 1.3)) / a
+        stand((1 - d + ragged * 0.45) * a, h)
+    # loose blocks in the river over the falls
+    heaps = [
+        (3905, -7655),
+        (3898, -7610),
+        (3938, -7590),
+        (3960, -7630),
+        (3890, -7575),
+        (3975, -7575),
+        (3925, -7530),
+        (3915, -7490),
+    ]
+    for i in range(130):
+        x, y = np.array(heaps[i % len(heaps)]) + g.standard_normal(2) * (7, 11)
+        a = 0.6 + g.exponential(0.8)
         d = (1 - np.hypot(X - x, (Y - y) * g.uniform(0.7, 1.3)) / a + ragged * 0.3) * a
-        small = np.maximum(small, np.where(drop < -3, d, 0))
+        stand(np.where(drop < -3, d, 0), 0.6)
     land = np.maximum(-riv, rock)
     wet = (land < 0) & (small <= 0)
     # --- ground
@@ -191,9 +251,10 @@ def main():
     r = STEP['mid']
     b = b[0] - 20 * r, b[1] - 20 * r, b[2] + 20 * r, b[3] + 20 * r
     far = sample(np.load(WORK / 'z_mid.npy'), b, r, X, Y, 3).astype('f4')
-    s1, id1 = stones(6.5, 11)
-    s2, id2 = stones(2.3, 21)
-    s3, id3 = stones(0.95, 31, 0.2)
+    # Lava in long smooth backs with deep joints between them. The broken face of the rock itself, half a metre to a block, is in the shader
+    s1, id1 = stones(15, 11, 0.5, 70, 1.8)
+    s2, id2 = stones(5.5, 21, 0.4, 60, 1.4)
+    s3, id3 = stones(1.6, 31, 0.2)
     east = X > np.interp(Y, [-8120, -7950, -7700, -7400], [3700, 3890, 3950, 3990])
     side = np.maximum(up + 1.9, low + 7.5)
     side = np.where(pool & (Y < -7800), low + 7.5 + 2 * smooth(-7800, -7850, Y), side)
@@ -208,22 +269,34 @@ def main():
     onrock = smooth(-0.5, 2.5, rock)
     crest = up + 1.7 + 1.3 * noise([(28, 1), (11, 0.7)], 9)
     z = z * (1 - onrock) + np.where(east, z, np.maximum(crest, up + 0.5)) * onrock
-    lump = (s1 - 0.45) * 2.2 + (s2 - 0.45) * 0.85 + (s3 - 0.4) * 0.22 + (id2 - 0.5) * 0.35
+    back = np.sqrt(1 - (1 - np.minimum(s1 * 1.5, 1)) ** 2)
+    lump = (
+        2.6 * (back - 0.75)
+        + 1.3 * (id1 - 0.5)
+        + 0.55 * (np.sqrt(s2) - 0.7)
+        + 0.5 * (id2 - 0.5) * smooth(0, 0.3, s2)
+        + 0.16 * (s3 - 0.4)
+    )
     bare = np.maximum(onrock, smooth(9, 2, d) * (land > 0)) * smooth(0, 1.8, land)
     bare = np.where(east, smooth(14, 6, d) * (land > 0), bare)
     z = z + lump * bare + (1 - bare) * 0.35 * noise([(7, 1), (3, 0.4)], 12)
     # rounded edges, then straight down into the water
-    z = z - 1.1 * np.exp(-land.clip(0) / 0.9) * (land > 0)
+    z = z - 2.6 * (1 - np.sqrt(1 - (1 - np.clip(land / 3.4, 0, 1)) ** 2)) * (land > 0)
     bed = level - 2.2
     z = np.where(land > 0, z, bed)
     side_ = smooth(-0.6, 0.6, land)
     z = bed + (z - bed) * side_
     s = small.clip(0)
+    # how much of the side of a rock is round: more where it stands in the fall
+    tall = 0.9 + 2.6 * smooth(-6, 0, drop)
     z = np.maximum(
         z,
         np.where(
             small > 0,
-            np.minimum(up, level + 7) - 0.9 + 2.0 * np.clip(s / 1.6, 0, 1) ** 0.4 + lump * 0.75 * smooth(0, 1.2, s),
+            np.minimum(up, level + 7)
+            + peak * smooth(0, 3, s)
+            - tall * (1 - np.sqrt(1 - (1 - np.clip(s / (0.5 + tall), 0, 1)) ** 2))
+            + 0.45 * lump * smooth(0, 2, s),
             -99,
         ),
     )
@@ -251,21 +324,25 @@ def main():
     v = flow(wet)
     n = np.hypot(*v) + 1e-6
     u = v / n
-    src = smooth(-1.5, 1.5, drop) * smooth(long + 7, long * 0.6, drop)
+    src = (
+        smooth(-0.5, 2.5, drop)
+        * smooth(long + 9, long * 0.8, drop)
+        * (0.82 + 0.3 * noise([(9, 1), (4, 0.5)], 43)).clip(0.4, 1)
+    )
     # white behind every rock and block in the upper river, and in the rapids further down
     edge = smooth(2.6, 0, nd.distance_transform_edt(wet) * R)
     fast = np.clip(n - 0.5, 0, 1.2)
     rapid = (
-        smooth(-7600, -7650, Y) * (drop < 0) * 0.16
-        + 0.42 * smooth(-7965, -7990, Y) * smooth(-8110, -8060, Y)
-        + 0.16 * smooth(-7480, -7520, Y) * (drop < 0)
+        smooth(-7600, -7650, Y) * (drop < 0) * 0.10
+        + 0.30 * smooth(-7965, -7990, Y) * smooth(-8110, -8060, Y)
+        + 0.05 * smooth(-7480, -7520, Y) * (drop < 0)
     )
     src = np.maximum(
         src,
         np.clip(
-            edge * fast * 0.75 * (drop < 4)
+            edge * fast * 0.6 * (drop < 4)
             + rapid * (0.55 + 0.9 * noise([(12, 1), (5, 0.6)], 14))
-            + 0.30 * edge * (drop < 0),
+            + 0.16 * edge * (drop < 0),
             0,
             0.85,
         ),
@@ -273,43 +350,48 @@ def main():
     src = np.where(wet, src, 0).astype('f4')
     f = src.copy()
     yy, xx = np.mgrid[0:H, 0:W].astype('f4')
-    keep = np.exp(-1.0 / (18 + 42 * np.clip(n, 0.2, 1.4)))
-    for _ in range(170):
+    keep = np.exp(-1.0 / np.where(drop > 0, 12 + 30 * np.clip(n, 0.2, 1.4), 3 + 9 * np.clip(n, 0.2, 1.4)))
+    for _ in range(120):
         q1 = nd.map_coordinates(f, [yy + u[1] / R, xx - u[0] / R], order=1, mode='nearest')
         f = np.maximum(src, q1 * keep)
-    f = nd.gaussian_filter(f, 1.2)
+    f = nd.gaussian_filter(f, 0.9)
     np.savez(WORK / 'saltos.npz', z=z, water=water, foam=f, wet=wet)
     # --- the picture of the ground
-    grey = np.array([0.128, 0.122, 0.116])[:, None, None]
+    grey = np.array([0.168, 0.162, 0.156])[:, None, None]
     tone = (
-        0.62
-        + 0.55 * s2 * (0.6 + 0.4 * s3)
-        + 0.35 * (id2 - 0.5)
-        + 0.25 * (id3 - 0.5)
-        + 0.2 * noise([(3, 0.6), (1.2, 0.6)], 15)
+        0.45
+        + 0.55 * smooth(0.02, 0.45, s1)
+        + 0.12 * smooth(0, 0.25, s2)
+        + 0.22 * (id1 - 0.5)
+        + 0.25 * (id2 - 0.5)
+        + 0.22 * noise([(3, 0.6), (1.2, 0.6)], 15)
     )
     c = grey * tone.clip(0.2, 1.8)
     # lichen and moss on the top, black where it is wet
-    moss = smooth(0.0, 0.9, noise([(18, 1), (6, 0.7), (2, 0.5)], 16) + 0.25 * smooth(4, 14, land) - 0.1) * smooth(
-        1.5, 4, land
-    )
+    moss = smooth(
+        0.0,
+        0.9,
+        noise([(18, 1), (6, 0.7), (2, 0.5)], 16) + 0.35 * smooth(4, 14, land) + 0.5 * smooth(0.35, 0.05, s1) - 0.3,
+    ) * smooth(1.5, 4, land)
     brown = smooth(0.1, 0.9, noise([(9, 1), (3, 0.6)], 17)) * 0.22
     c = c * (1 - brown) + np.array([0.150, 0.118, 0.080])[:, None, None] * tone * brown
     c = c * (1 - moss * 0.75) + np.array([0.075, 0.092, 0.036])[:, None, None] * (0.7 + 0.6 * s3) * moss * 0.75
     bare = np.maximum(bare, small > 0)
     damp = np.maximum(
-        smooth(2.0, 0.2, z - water) * (np.maximum(land, small) < 5), smooth(9, 2, np.hypot(X - 3985, Y + 7655))
+        smooth(1.7, 0.3, z - water) * (np.maximum(land, small) < 5), smooth(9, 2, np.hypot(X - 3985, Y + 7655))
     )
-    c = c * (1 - 0.5 * damp)
+    c = c * (1 - 0.72 * damp)
     soil = np.array([0.034, 0.046, 0.020])[:, None, None] * (1 + 0.5 * noise([(8, 0.6), (3, 0.5), (1, 0.5)], 18))
     c = c * bare + soil.clip(0.008) * (1 - bare)
     k = np.minimum(path * 1.2, 1) * (land > 0)
     c = c * (1 - k) + np.array([0.150, 0.142, 0.130])[:, None, None] * (1 + 0.12 * noise([(2, 1), (0.8, 1)], 19)) * k
     # cracks between the blocks
-    c = c * (0.45 + 0.55 * smooth(0.02, 0.20, s2)) ** bare * (0.75 + 0.25 * smooth(0.02, 0.2, s3)) ** bare
+    c = c * (0.35 + 0.65 * smooth(0.01, 0.14, s1)) ** bare * (0.7 + 0.3 * smooth(0.01, 0.12, s2)) ** bare
     c = np.where((land < 0) & (small <= 0), np.array([0.05, 0.10, 0.10])[:, None, None], c).clip(0.004)
     a = (srgb(c) * 255 + 0.5).astype('u1').transpose(1, 2, 0)
-    im = Image.fromarray(np.dstack([a, np.full((H, W), 255, 'u1')]))
+    # The fourth channel says where the rock is bare: 1 there, 0.82 on soil and moss
+    stone = (bare * (1 - 0.7 * moss) * (1 - k)).clip(0, 1)
+    im = Image.fromarray(np.dstack([a, (209 + 46 * stone).astype('u1')]))
     avif('saltos', im, 80)
     avif('saltos-m', im.resize((W // 2, H // 2), Image.LANCZOS), 78)
     # --- trees and bushes: x, z, height, kind (0 tree, 1 bush)

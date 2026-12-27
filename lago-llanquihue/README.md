@@ -24,7 +24,7 @@ Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`. Ever
 
 - **Osorno:** the plain 30 m Copernicus terrain, with nothing by hand. Compared with the skyline of three photos, half of the points are within about 10 m. Its top is at 2,674 m in the terrain and at 2,652 m on the maps.
 - **Snow:** that of 2 January 2025, midsummer. The crater is full of ice and does not show at 30 m. Crevasses are left out: made-up ones looked false.
-- **Falls:** the outline of the river and the bare rock are from OpenStreetMap. The edge, the drop of about 6.5 m, the blocks, the foam and the trees are from photos, by eye. No survey of heights was found.
+- **Falls:** the outline of the river and the bare rock are from OpenStreetMap. The edge, the drop of about 6.5 m, the shape and cracks of the lava, the rocks in the falling water, the foam, the mist and the trees are from photos, by eye. The photos were only looked at. No survey of heights was found.
 - **Forest:** where it grows is from the image. Each tree is made up.
 - **Houses:** their places are real. Shapes, colours and heights are not, and there are no streets.
 - **Retouched:** one small cloud and its shadow, north of the Calbuco.
@@ -32,21 +32,26 @@ Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`. Ever
 
 ## How near each place holds
 
-| Place               | Convinces from               | Closer                                                            |
-| ------------------- | ---------------------------- | ----------------------------------------------------------------- |
-| Falls               | about 100 m away             | At 60 m the rock looks like clay and the foam like a flat pattern |
-| Osorno from the west | 350 m over the lake or woods | The image blurs                                                   |
-| Osorno, upper cone  | about 3 km from the summit   | A blank white slope                                               |
-| Petrohué, east lake | 350 m over the ground        | The village has few buildings, and the lava is a blur             |
-| Puerto Varas        | 600 m over the town          | At 350 m it looks like a model                                    |
-| Calbuco             | about 5 km from the summit   | The rock is a blur                                                |
+| Place                | Convinces from               | Closer                                                                          |
+| -------------------- | ---------------------------- | ------------------------------------------------------------------------------- |
+| Falls                | 60 m away                    | At 35 m the rock looks wrinkled, and the rocks in the falling water look placed |
+| Osorno from the west | 350 m over the lake or woods | The image blurs                                                                 |
+| Osorno, upper cone   | about 3 km from the summit   | A blank white slope                                                             |
+| Petrohué, east lake  | 350 m over the ground        | The village has few buildings, and the lava is a blur                           |
+| Puerto Varas         | 600 m over the town          | At 350 m it looks like a model                                                  |
+| Calbuco              | about 5 km from the summit   | The rock is a blur                                                              |
 
 `room` in `main.js` keeps the camera 300 m from the ground, 550 m over Puerto Varas and 14 m at the falls. Nothing stops it near the two summits yet.
 
 ## Weight and memory
 
-- Computer: 13 MB to download. About 0.8 GB of graphics memory: 0.28 images, 0.27 shadows, 0.2 ground, the rest the screen. 60 pictures a second at 1440 by 900.
+- Computer: 13 MB to download. About 0.8 to 0.9 GB of graphics memory: 0.28 images, 0.27 shadows, 0.2 ground and trees (0.28 at the falls), the rest the screen.
 - Phone (`?movil`): 6.6 MB. About 0.25 GB. Worked out from the sizes, not measured, and not yet tried on a real phone.
+- Speed on an M4 Pro at 1440 by 900: 60 pictures a second in the flights, 30 to 41 when the camera turns 60 m from the falls. The trees are about half of that work. The phone scene at 390 by 844 gives 60 on the same computer. `window.fps` counts the loop, not the pictures drawn, so it says 60 when the camera is still.
+
+## Pending ideas
+
+- **Frutillar:** another view, from the town over the lake to the Osorno. An idea of the owner of the site, not started.
 
 ## Stories for the page, checked
 
