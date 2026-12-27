@@ -1,6 +1,6 @@
 # Lake Llanquihue and the Osorno from the sky
 
-The lake from Puerto Varas and Frutillar, the Osorno and Calbuco volcanoes, lake Todos los Santos, and the falls of Petrohué, which are made by hand and are the main piece. It has an opening flight, a menu of nine places, names and cards. It has a panel on the home page and opens from the Chile map.
+The lake from Puerto Varas and Frutillar, the Osorno and Calbuco volcanoes, lake Todos los Santos, and the falls of Petrohué. Three places are made by hand and seen from close by: the falls, the church of Puerto Varas and the Teatro del Lago of Frutillar. It has an opening flight, a menu of eleven places, names and cards. It has a panel on the home page and opens from the Chile map.
 
 `PORT=5195 pnpm run view`, then http://localhost:5195/lago-llanquihue/. `?v=saltos` opens a place (`places.mjs`), `?movil` the scene for phones. Pictures of the menu: `node tools/thumbs.mjs lago-llanquihue`.
 
@@ -13,12 +13,13 @@ The lake from Puerto Varas and Frutillar, the Osorno and Calbuco volcanoes, lake
 | `far.py`              | The horizon, up to 160 km away                                                                                  |
 | `terrain.py`          | Heights: takes 9 m off under the forest, levels the lakes and the rivers                                        |
 | `saltos.py`           | The falls of Petrohué by hand, 520 by 720 m at 0.5 m: rock, water, foam, walks, trees                           |
+| `pueblos.py`          | The ground of the church and of the theatre, two squares of 512 m: streets, levels, gardens, beach, trees, houses |
 | `casas.py`            | 74,733 houses of Overture Maps                                                                                  |
 | `export.py`,`pack.py` | Write `data/web/`. `unpack.js` reads it                                                                         |
 
-Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`. Everything runs on the processor.
+Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`, `pueblos`. Everything runs on the processor.
 
-`scene.js` draws the ground, `bosque.js` the trees, `saltos.js` the water of the falls, `casas.js` the houses. `places.mjs` has the views, the names and the cards. `path.mjs` has the opening flight. The flights between places are those of `valle-del-elqui/viaje.js`: they keep one altitude.
+`scene.js` draws the ground, `bosque.js` the trees, `saltos.js` the water of the falls, `casas.js` the houses. `iglesia.js` and `teatro.js` are the two buildings, `entorno.js` the houses, cars and lamps around them, and `obra.js` their material. These four use parts of `chiloe/` (`kit`, `look`, `shade`, `town`, `props`, `palafitos`): a change there shows here too. `places.mjs` has the views, the names and the cards. `path.mjs` has the opening flight. The flights between places are those of `valle-del-elqui/viaje.js`: they keep one altitude.
 
 ## Opening flight
 
@@ -29,6 +30,9 @@ Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`. Ever
 - **Osorno:** the plain 30 m Copernicus terrain, with nothing by hand. Compared with the skyline of three photos, half of the points are within about 10 m. Its top is at 2,674 m in the terrain and at 2,652 m on the maps.
 - **Snow:** that of 2 January 2025, midsummer. The crater is full of ice and does not show at 30 m. Crevasses are left out: made-up ones looked false.
 - **Falls:** the outline of the river and the bare rock are from OpenStreetMap. The edge, the drop of about 6.5 m, the shape and cracks of the lava, the rocks in the falling water, the foam, the mist and the trees are from photos, by eye. The photos were only looked at. No survey of heights was found.
+- **Church of Puerto Varas:** its sizes come from solving the cameras of five photos together. They agree within some 10 cm, and the outline in the map fixes its place. The tower is 32 m to the tip of the spire and 34.6 m with the cross. The colours are those of the photos of the last years: faded red spires, dark nave. Not known: the inside of the porch, the east side low down, the exact number of steps.
+- **Teatro del Lago:** the same method over the outline in the map. The pattern of the painted strips, the south side low down and the furniture of the terrace are by eye.
+- **Around both:** streets, outlines of houses and the mapped trees are real. Levels come from the 30 m terrain and are corrected by eye. The look of the houses, the cars and most garden trees are made up. The roofs next to each building have the colour seen in aerial pictures, which were only looked at.
 - **Forest:** where it grows is from the image. Each tree is made up.
 - **Houses:** their places are real. Shapes, colours and heights are not, and there are no streets.
 - **Retouched:** one small cloud and its shadow, north of the Calbuco.
@@ -39,23 +43,21 @@ Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`. Ever
 | Place                | Convinces from               | Closer                                                                          |
 | -------------------- | ---------------------------- | ------------------------------------------------------------------------------- |
 | Falls                | 60 m away                    | At 35 m the rock looks wrinkled, and the rocks in the falling water look placed |
+| Church               | 50 m away                    | Flat walls and few leaves. The houses around have a made-up look                |
+| Teatro del Lago      | 60 m away                    | The glass shows no inside                                                       |
 | Osorno from the west | 350 m over the lake or woods | The image blurs                                                                 |
 | Osorno, upper cone   | about 3 km from the summit   | A blank white slope                                                             |
 | Petrohué, east lake  | 350 m over the ground        | The village has few buildings, and the lava is a blur                           |
 | The towns            | 600 m over the town          | At 350 m it looks like a model                                                  |
 | Calbuco              | about 5 km from the summit   | The rock is a blur                                                              |
 
-`room` in `main.js` keeps the camera 300 m from the ground, 550 m over Puerto Varas and Frutillar, and 14 m at the falls. Near the two summits it stays 1.2 and 1.6 km over them.
+`room` in `main.js` keeps the camera 300 m from the ground, 550 m over Puerto Varas and Frutillar, and 14 m at the falls, the church and the theatre. `roof` in `scene.js` keeps it out of the two buildings. Near the two summits it stays 1.2 and 1.6 km over them.
 
 ## Weight and memory
 
-- Computer: 13.5 MB to download. About 0.8 to 0.9 GB of graphics memory: 0.28 images, 0.27 shadows, 0.2 ground and trees (0.28 at the falls), the rest the screen.
-- Phone (`?movil`): 6.8 MB. About 0.25 GB. Worked out from the sizes, not measured, and not yet tried on a real phone.
-- Speed on an M4 Pro at 1440 by 900: 60 pictures a second in the flights, 30 to 41 when the camera turns 60 m from the falls. The trees are about half of that work. The phone scene at 390 by 844 gives 60 on the same computer. `window.fps` counts the loop, not the pictures drawn, so it says 60 when the camera is still.
-
-## Pending ideas
-
-- **Frutillar, closer:** the Teatro del Lago by hand, on its pier. Now it is one more box among the houses.
+- Computer: 14 MB to download. About 0.8 to 0.9 GB of graphics memory: 0.28 images, 0.27 shadows, 0.2 ground and trees (0.28 at the falls), 0.07 the church and the theatre, the rest the screen.
+- Phone (`?movil`): 7 MB. About 0.3 GB. Worked out from the sizes, not measured, and not yet tried on a real phone.
+- Speed on an M4 Pro at 1440 by 900: 60 pictures a second in the flights, 30 to 41 when the camera turns 60 m from the falls. The trees are about half of that work. At the church and the theatre one picture takes 17 and 9 ms. The phone scene at 390 by 844 gives 60 on the same computer. `window.fps` counts the loop, not the pictures drawn, so it says 60 when the camera is still.
 
 ## Sources of the cards
 
@@ -68,4 +70,6 @@ Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`. Ever
 - **Lake Llanquihue:** 860 km² on Wikipedia, 877 elsewhere. The depth is left out: 317 m or more than 350 m.
 - **Lake Todos los Santos:** the names are from [Wikipedia](https://en.wikipedia.org/wiki/Todos_los_Santos_Lake).
 - **Falls:** some sources say basalt and others andesite, so the card says only «lava».
+- **Church:** ordered in 1915 from Edmundo Niklitschek and Bernardo Klenner, opened in 1918, inspired by the Marienkirche of the Black Forest, ulmo and roble covered with iron, National Monument: [Turismo Puerto Varas](https://turismo.ptovaras.cl/recursos/tou_informationdigitals/s3OZ7UZsjKZ0pCVrDj19RCfgWCmaXVNrFGvNbb92.pdf). The height on the card is ours.
+- **Theatre:** opened on 6 November 2010, 11,000 m², about 1,200 seats: [its own page](https://www.teatrodellago.cl/en/arquitectura/). Wikipedia says 10,000 m² and 1,178 seats.
 - **Frutillar:** the first Creative City of Chile, 31 October 2017: [Ministry of Cultures](https://www.cultura.gob.cl/actualidad/frutillar-es-reconocida-por-la-unesco-como-la-primera-ciudad-creativa-de-chile/). The theatre opened on 6 November 2010: [Wikipedia](https://es.wikipedia.org/wiki/Teatro_del_Lago).

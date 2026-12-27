@@ -82,12 +82,17 @@ def water():
 
 
 def near():
-    """Everything drawn around the falls of Petrohué and the ski centre."""
+    """Everything drawn around the falls of Petrohué, the ski centre, the church of Puerto Varas and the theatre of Frutillar."""
     ask(
         'osm_saltos.json',
         'way(-41.19,-72.465,-41.16,-72.43);node(-41.19,-72.465,-41.16,-72.43)[~"."~"."];rel(-41.19,-72.465,-41.16,-72.43)[natural=water]',
     )
     ask('osm_ski.json', 'way(-41.155,-72.56,-41.11,-72.49);node(-41.155,-72.56,-41.11,-72.49)[~"."~"."]')
+    for n, b in (
+        ('varas', '(-41.3242,-72.9910,-41.3170,-72.9811)'),
+        ('frutillar', '(-41.1430,-73.0305,-41.1358,-73.0205)'),
+    ):
+        ask(f'osm_{n}.json', f'way{b};node{b}[natural=tree];node{b}[highway=street_lamp]')
 
 
 if __name__ == '__main__':

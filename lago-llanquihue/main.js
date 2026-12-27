@@ -37,7 +37,7 @@ const MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 const over = (x, z, step = 12) => {
   let m = 0;
   for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) m = Math.max(m, s.ground(x + i * step, z + j * step));
-  return m;
+  return Math.max(m, s.roof(x, z) - 10);
 };
 // A tall screen sees less to the sides, so it gets a wider lens
 const at = p => {
@@ -53,19 +53,21 @@ let now = at(first ?? PLACES[0]),
   trip = null,
   t0 = performance.now(),
   dirty = true;
-// How close: 14 m from the ground at the falls. Everywhere else 300 m: closer, the images of 10 m are a blur. Over the towns 550 m: the houses have no streets. Near the two summits, from 3 and 5 km on, the snow and the rock have nothing to show
+// How close: 14 m from the ground at the falls, the church of Puerto Varas and the theatre of Frutillar. Everywhere else 300 m: closer, the images of 10 m are a blur. Over the rest of the towns 550 m: the houses have no streets. Near the two summits, from 3 and 5 km on, the snow and the rock have nothing to show
 const step = (v, a, b) => ((v = clamp((v - a) / (b - a), 0, 1)), v * v * (3 - 2 * v)),
   from = (x, z, a, b, r0, r1) => 1 - step(Math.hypot(x - a, z - b), r0, r1),
   room = (x, z) =>
     14 +
-    286 * (1 - from(x, z, 3930, 7760, 260, 1800)) +
-    250 * Math.max(from(x, z, -42500, 22500, 3500, 6000), from(x, z, -45000, 2400, 2500, 5000)) +
+    (286 * (1 - from(x, z, 3930, 7760, 260, 1800)) +
+      250 * Math.max(from(x, z, -42500, 22500, 3500, 6000), from(x, z, -45000, 2400, 2500, 5000))) *
+      (1 - from(x, z, -41643, 22904, 200, 1500)) *
+      (1 - from(x, z, -44487, 2716, 200, 1500)) +
     900 * from(x, z, 75, -20, 800, 3400) +
     1300 * from(x, z, -10053, 24751, 1200, 5000),
   lim = o => {
     o.x = clamp(o.x, -50000, 34000);
     o.z = clamp(o.z, -20000, 30000);
-    o.d = clamp(o.d, 60, 45000);
+    o.d = clamp(o.d, 50, 45000);
     const [ex, , ez] = eye(o),
       g = s.ground(o.x, o.z);
     o.y = clamp(o.y, over(ex, ez, 6) + room(ex, ez), g + 40 + o.d * 2.2);

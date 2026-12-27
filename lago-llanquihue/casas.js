@@ -27,7 +27,7 @@ const WALLS = [
     '#3f4245',
     '#6a5148',
   ];
-export function createTowns({ S, T, patch, height, lite }, { head, r }) {
+export function createTowns({ S, T, patch, height, lite, inside }, { head, r }) {
   const n = head.tiles.reduce((a, t) => a + t[0], 0),
     [X, Y, L, W] = [0, 1, 2, 3].map(() => r.raw(n, 2)),
     [A, H, C] = [0, 1, 2].map(() => r.raw(n, 1));
@@ -81,9 +81,14 @@ export function createTowns({ S, T, patch, height, lite }, { head, r }) {
         z = z0 + Y[q] / 20,
         l = L[q] / 20,
         b = W[q] / 20,
-        y = height(x, z);
+        y = height(x, z),
+        // Inside the two squares seen from close by there are better ones, see entorno.js
+        out = inside('iglesia', x, z, 4) || inside('teatro', x, z, 4) ? 0.001 : 1;
       aP.set([x, y, z, (A[q] / 255) * Math.PI], i * 4);
-      aS.set([l, b, H[q] / 5, b > 16 ? 0.6 : b * (0.28 + (C[q] % 5) * 0.05)], i * 4);
+      aS.set(
+        [l, b, H[q] / 5, b > 16 ? 0.6 : b * (0.28 + (C[q] % 5) * 0.05)].map(v => v * out),
+        i * 4,
+      );
       w[C[q] % 12].toArray(cw, i * 3);
       o[(C[q] >> 4) % 12].toArray(cr, i * 3);
       box.expandByPoint(v.set(x, y, z));

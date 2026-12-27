@@ -1,19 +1,25 @@
 // Scene of lake Llanquihue and the Osorno. Metres from the summit of the volcano: x east, y altitude above sea level, z south.
 import * as T from 'three';
+import { AO } from '../chiloe/look.js';
+import { trees } from '../chiloe/town.js';
 import { unpack } from './unpack.js';
 import { createWoods } from './bosque.js';
 import { createFalls } from './saltos.js';
 import { createTowns } from './casas.js';
+import { works } from './obra.js';
+import { createChurch } from './iglesia.js';
+import { createTheatre } from './teatro.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. IN: which ones cut a hole in each
-const LV = ['saltos', 'cone', 'mid', 'far'],
-  IN = { mid: ['saltos', 'cone'], far: ['mid'] };
+const TOWNS = ['iglesia', 'teatro'],
+  LV = ['saltos', ...TOWNS, 'cone', 'mid', 'far'],
+  IN = { mid: ['saltos', ...TOWNS, 'cone'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
   const sfx = lite ? '-m' : '',
-    IMG = { saltos: 'saltos' + sfx, mid: 'mid' + sfx, far: 'far' + sfx },
+    IMG = Object.fromEntries(['saltos', ...TOWNS, 'mid', 'far'].map(n => [n, n + sfx])),
     files = [
-      ...['terrain', 'saltos'].map(n => n + sfx + '.bin'),
+      ...['terrain', 'saltos', ...TOWNS].map(n => n + sfx + '.bin'),
       'woods.bin',
       'houses.bin',
       ...Object.values(IMG).map(n => n + '.avif'),
@@ -111,7 +117,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   // pos: code that moves a point of an instance (wq) and its normal (gn)
   const patch = (
     m,
-    { v = '', pos = '', vm = '', f = '', col = '', nor = '', em = '', sat = '1.' } = {},
+    { v = '', pos = '', vm = '', f = '', col = '', nor = '', ao = '', em = '', sat = '1.' } = {},
     extra = {},
   ) => {
     const key = 'p' + ++pid;
@@ -138,6 +144,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
         )
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + col)
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + nor)
+        .replace('#include <aomap_fragment>', ao)
         .replace(
           '#include <opaque_fragment>',
           em + `\n#include <opaque_fragment>\ngl_FragColor.rgb=haze(gl_FragColor.rgb,vW,${sat});`,
@@ -276,8 +283,9 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const maps = Promise.all(Object.values(IMG).map(n => tex(n, true))),
     pack = n => get(n + '.bin').then(unpack),
     later = [pack('woods'), pack('houses')],
-    [terrain, falls] = await Promise.all([pack('terrain' + sfx), pack('saltos' + sfx)]),
-    G = { ...terrain.head, saltos: falls.head.ground },
+    [terrain, falls, ...towns_] = await Promise.all(['terrain', 'saltos', ...TOWNS].map(n => pack(n + sfx))),
+    near = { saltos: falls, ...Object.fromEntries(TOWNS.map((n, i) => [n, towns_[i]])) },
+    G = { ...terrain.head, ...Object.fromEntries(Object.entries(near).map(([k, q]) => [k, q.head.ground])) },
     Z = {};
   for (const k of LV) {
     const g = G[k];
@@ -285,8 +293,10 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     g.h = (g.rows - 1) * g.step;
   }
   for (const k of ['cone', 'mid', 'far']) Z[k] = terrain.r.grid(G[k].rows, G[k].cols, G[k].unit);
-  Z.saltos = falls.r.grid(G.saltos.rows, G.saltos.cols, G.saltos.unit);
-  for (let i = 0; i < Z.saltos.length; i++) Z.saltos[i] += G.saltos.base;
+  for (const k in near) {
+    Z[k] = near[k].r.grid(G[k].rows, G[k].cols, G[k].unit);
+    for (let i = 0; i < Z[k].length; i++) Z[k][i] += G[k].base;
+  }
   const lin = (a, w, h, c, r) => {
     const j = Math.min(w - 2, Math.max(0, Math.floor(c))),
       i = Math.min(h - 2, Math.max(0, Math.floor(r))),
@@ -311,6 +321,9 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   // --- Ground. Detail below the 10 m of the images is made in the shader: gullies and stones on the lava, crowns in the forest, furrows of wind in the snow
   const box = k => new T.Vector4(G[k].x0, G[k].z0, G[k].w, G[k].h);
   const GF = `uniform sampler2D uMid,uFar;uniform vec4 uMb,uFb;varying vec3 vTN;float nz(vec2 p){return texture2D(uN,p).r;}
+#ifdef PUEBLO
+uniform sampler2D uNear;uniform vec4 uNb;
+#endif
 #ifdef SALTOS
 uniform sampler2D uNear,uStone;uniform vec4 uNb;
 // Broken lava on any slope, from three sides. xyz: slope, w: joints and tone
@@ -326,6 +339,9 @@ gt=mix(gt,texture2D(uMid,mu),edge(mu,uMb,60.,2500.));
 #endif
 #ifdef SALTOS
 {vec2 nu=(vW.xz-uNb.xy)/uNb.zw;own=edge(nu,uNb,4.,40.);vec4 q=texture2D(uNear,nu);stk=smoothstep(.85,.97,q.a)*own;gt=mix(gt,q,own);}
+#endif
+#ifdef PUEBLO
+{vec2 nu=(vW.xz-uNb.xy)/uNb.zw;own=edge(nu,uNb,2.,26.);gt=mix(gt,texture2D(uNear,nu),own);}
 #endif
 vec3 gc=gt.rgb;wa=smoothstep(.40,.60,(1.-gt.a)*2.);
 float land=1.-wa,lum=dot(gc,vec3(.3,.6,.1)),nf=1.-smoothstep(1500.,10000.,dc),nr=1.-smoothstep(600.,4500.,dc);
@@ -365,6 +381,10 @@ stn=q.xyz*rough;q.w=mix(.8,q.w,rough);gc=mix(gc,vec3(.060,.058,.056)*(.45+1.1*bi
 gc*=mix(1.,(.12+1.12*q.w)*(.78+.44*nz(rb/3.1)),stk);}
 sn*=1.-own;veg*=1.-own;
 #endif
+#ifdef PUEBLO
+// Painted by hand: streets, lawns, sand. Only grain, and leaves of grass
+{float gs=smoothstep(.10,.45,(gt.g-max(gt.r,gt.b))/max(gt.g,.01))*own,f1=1.-smoothstep(40.,260.,dc);gc=mix(gc,gt.rgb*(1.+(n4*.10+n2*.08)*nr+(gr*.16+(nz(rb/2.3)-.5)*mix(.24,.55,gs))*f1),own);stk=gs;sn*=1.-own;veg*=1.-own;}
+#endif
 rk=(1.-sn)*(1.-veg)*land;
 diffuseColor.rgb=gc*1.1;`;
   const GN = `{float k1=1.-smoothstep(3000.,14000.,dc),k2=1.-smoothstep(300.,2000.,dc);
@@ -379,6 +399,9 @@ n=normalize(n+vec3(texture2D(uN,ra/4.9+n4).g-.5,0.,texture2D(uN,rb/6.3).b-.5)*(.
 #ifdef SALTOS
 n=normalize(n-stn*stk*1.9*(1.-smoothstep(200.,900.,dc)*.6));
 #endif
+#ifdef PUEBLO
+{float f1=1.-smoothstep(60.,320.,dc);vec3 g=vec3(texture2D(uN,ra/1.9).g-.5,0.,texture2D(uN,rb/2.3).b-.5);n=normalize(mix(n,normalize(tn+g*f1*mix(.10,.75,stk)),own));}
+#endif
 n=normalize(mix(n,vec3(0.,1.,0.),wa));normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`;
   // Water: the sky on small waves over the colour of the water, and the light of the sun
   const GE = `if(wa>.01){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float t=uT,f0=1.-smoothstep(200.,1500.,ds),f1=1.-smoothstep(1500.,12000.,ds);
@@ -390,14 +413,26 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
       uFar: { value: im.far },
       uMb: { value: box('mid') },
       uFb: { value: box('far') },
-      uNear: { value: im.saltos },
       uStone: { value: stone },
-      uNb: { value: box('saltos') },
     },
+    build = works({ patch }),
     mat = k => {
       const m = new T.MeshLambertMaterial();
-      m.defines = { [k.toUpperCase()]: 1, ...(lite && { LITE: 1 }) };
-      return patch(m, { v: 'varying vec3 vTN;', vm: 'vTN=normal;', f: GF, col: GC, nor: GN, em: GE }, ex);
+      const town = TOWNS.includes(k);
+      m.defines = { [town ? 'PUEBLO' : k.toUpperCase()]: 1, ...(lite && { LITE: 1 }) };
+      return patch(
+        m,
+        {
+          v: 'varying vec3 vTN;',
+          vm: 'vTN=normal;',
+          f: (town ? AO : '') + GF,
+          col: GC,
+          nor: GN,
+          ao: town ? 'reflectedLight.indirectDiffuse*=aoAt(vW+vec3(0.,.4,0.));' : '',
+          em: GE,
+        },
+        { ...ex, ...(town && build.U), ...(near[k] && { uNear: { value: im[k] }, uNb: { value: box(k) } }) },
+      );
     };
   // One tile: (n+1)² points plus a skirt that hides the cracks between levels of detail
   const N = 64,
@@ -515,6 +550,30 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
     }
     for (const [P, A] of sq.values()) plant.own.push(plant.group(new Float32Array(P), new Float32Array(A)));
   }
+  // The church of Puerto Varas and the theatre of Frutillar, with the streets around them. Their trees: 0 tree, 1 bush, 2 cypress, 5 conifer
+  const sites = TOWNS.map((n, i) => {
+    const { head, r } = near[n],
+      [X, Z_] = head.at,
+      g = G[n],
+      c = [2, 2, 1, 1].map(b => r.raw(head.trees, b)),
+      grove = new T.Group(),
+      Q = [];
+    for (let j = 0; j < head.trees; j++) {
+      const x = g.x0 + c[0][j] / 50,
+        z = g.z0 + c[1][j] / 50,
+        t = c[3][j];
+      Q.push((x - X) * 10, (Z_ - z) * 10, height(x, z) * 10, (c[2][j] / 12) * 10, t === 1 ? 4 : t);
+    }
+    grove.position.set(X, 0, Z_);
+    S.add(grove);
+    const leaves = trees(grove, { patch: (m, o) => patch(m, { ...o, ao: 'float ao=1.;' }) }, Q);
+    const o = [createChurch, createTheatre][i]({ data: head, height, m: build.m, lite });
+    build.dark(i, o.near.concat(o.far), height, [X, Z_], ...o.shade, lite ? 0.8 : 0.5);
+    for (const q of [...o.near, ...o.far]) S.add(q);
+    for (const q of o.far) for (const k in q.geometry.attributes) q.geometry.attributes[k].onUpload(free);
+    for (const q of o.near) for (const k in q.geometry.attributes) q.geometry.attributes[k].onUpload(free);
+    return { X, Z: Z_, all: [...o.near, ...o.far], grove, leaves, solid: o.solid };
+  });
   // --- Sky with a few thin clouds near the horizon
   const sky = new T.Mesh(
     new T.SphereGeometry(200000, 64, 48),
@@ -550,6 +609,13 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
       const e = (o.s * (lite ? 0.6 : 1)) / (Math.max(1, o.c.distanceTo(cam.position) - o.r) * px);
       o.m.geometry = o.G4[e > 2.2 ? 0 : e > 1.1 ? 1 : e > 0.55 ? 2 : 3];
     }
+    for (const q of sites) {
+      const e = Math.hypot(q.X - cam.position.x, q.Z - cam.position.z) * px;
+      for (const o of q.all) o.visible = e < (lite ? 5 : 9);
+      q.grove.visible = e < (lite ? 1.6 : 3);
+      const c = cam.position;
+      if (q.grove.visible) q.leaves({ x: c.x - q.X, y: c.y - height(q.X, q.Z), z: c.z - q.Z }, (lite ? 14 : 24) / fov);
+    }
     const fresh = [plant(cam.position, fov), water.step(cam.position, px), towns(cam.position, px)].some(v => v);
     light(t[0], t[1], t[2], d, aim(p[0]) || fresh);
     R.render(S, cam);
@@ -558,10 +624,27 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
     R.setSize(w, h, false);
     cam.aspect = w / h;
   };
+  // Tops of the church and the theatre, that fall off around them: the camera stays over this. 0 far from them
+  const roof = (x, z, fall = 1.3) => {
+    let m = 0;
+    for (const q of sites)
+      if (Math.abs(x - q.X) < 200 && Math.abs(z - q.Z) < 200)
+        for (const [a, b, w, d, top] of q.solid)
+          m = Math.max(
+            m,
+            top - fall * Math.hypot(Math.max(0, Math.abs(x - q.X - a) - w), Math.max(0, Math.abs(z - q.Z - b) - d)),
+          );
+    return m;
+  };
   const seen = (x, y, z) => {
     const p = cam.position,
       d = Math.hypot(x - p.x, z - p.z),
       e = Math.max(0.9, 1 - 300 / d);
+    if (sites.some(q => Math.hypot(p.x - q.X, p.z - q.Z) < 500))
+      for (let s = 4; s < Math.min(d * 0.95, 500); s += 4) {
+        const t = s / d;
+        if (roof(p.x + (x - p.x) * t, p.z + (z - p.z) * t, 1e3) > p.y + (y - p.y) * t) return false;
+      }
     for (let i = 1; i <= 160; i++) {
       const t = e * (i / 160) ** 1.4;
       if (height(p.x + (x - p.x) * t, p.z + (z - p.z) * t) > p.y + (y - p.y) * t) return false;
@@ -573,6 +656,7 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
     S,
     height,
     ground: height,
+    roof,
     seen,
     cam,
     shot,

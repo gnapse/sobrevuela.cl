@@ -149,7 +149,7 @@ diffuseColor.rgb=vT*(.45+.75*tn+1.6*(lf-.45)*nr)*mix(.32,1.25,vO);}`,
     S.add(t.o);
     return t;
   };
-  const F = G.saltos;
+  const F = ['saltos', 'iglesia', 'teatro'].map(k => G[k]);
   const plant = (I, J) => {
     const P = [],
       A = [];
@@ -161,7 +161,7 @@ diffuseColor.rgb=vT*(.45+.75*tn+1.6*(lf-.45)*nr)*mix(.32,1.25,vO);}`,
         if (k === 2 && e > 0.7) continue;
         const x = g.x0 + (j + 0.5 + (hs(j, i) - 0.5) * 0.9) * g.step,
           z = g.z0 + (i + 0.5 + (hs(i + 9, j + 5) - 0.5) * 0.9) * g.step;
-        if (x > F.x0 && x < F.x0 + F.w && z > F.z0 && z < F.z0 + F.h) continue;
+        if (F.some(q => x > q.x0 && x < q.x0 + q.w && z > q.z0 && z < q.z0 + q.h)) continue;
         const f = hs(i + 77, j + 31),
           h = k === 3 ? 6.5 + 8 * f + 9 * f ** 6 : k === 2 ? 4 + 5 * f : 1.2 + 1.8 * f;
         P.push(x, height(x, z) - 0.5, z);
