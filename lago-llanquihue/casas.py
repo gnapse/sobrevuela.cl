@@ -7,7 +7,7 @@ from grid import *
 import pack
 
 REL = 's3://overturemaps-us-west-2/release/2026-12-16.0'
-BB = (-73.06, -41.37, -72.36, -41.10)
+BB = (-73.11, -41.385, -72.05, -40.93)
 
 
 def get():
