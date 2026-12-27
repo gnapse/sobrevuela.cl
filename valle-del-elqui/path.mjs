@@ -28,6 +28,10 @@ const CAM = [
     [12600, 2660, 18900],
     [12760, 2690, 18790],
   ];
+// A tall screen stops further away, so that the three telescopes are whole in the picture
+const last = (K, ...end) => [...K.slice(0, -end.length), ...end],
+  CAM_TALL = last(CAM, [14400, 2980, 17650], [13530, 2822, 18150]),
+  AIM_TALL = last(AIM, [12400, 2645, 18920], [12500, 2650, 18850]);
 // A cubic B-spline: it has no corners and does not swing past its points. u: 0 to 1
 const curve = (K, u) => {
   const n = K.length - 1,
@@ -46,5 +50,5 @@ const ease = t => (t < A ? (V * t * t) / (2 * A) : t > 1 - B ? 1 - (V * (1 - t) 
 export const DUR = 48000;
 export const path = (t, tall) => {
   const e = ease(t);
-  return [curve(CAM, e), curve(AIM, e), tall ? 52 : 40];
+  return tall ? [curve(CAM_TALL, e), curve(AIM_TALL, e), 52] : [curve(CAM, e), curve(AIM, e), 40];
 };

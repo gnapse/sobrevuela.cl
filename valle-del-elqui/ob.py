@@ -8,7 +8,7 @@ from rasterio.enums import Resampling
 from concurrent.futures import ThreadPoolExecutor
 from grid import *
 
-TOWNS = ('costa', 'vicuna', 'pisco')
+TOWNS = ('costa', 'vicuna', 'pisco', 'mamalluca')
 R = 2
 
 

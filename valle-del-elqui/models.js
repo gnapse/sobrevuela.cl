@@ -8,7 +8,7 @@ const WHITE = [0.74, 0.74, 0.73],
   DARK = [0.03, 0.032, 0.036],
   STONE = [0.36, 0.345, 0.32],
   RED = [0.33, 0.1, 0.07];
-// Collects shapes into one mesh. s: how much of the sky the surface shows, 0 to 1
+// Collects shapes into one mesh. A colour can also be a function of the point, on its own axes. s: how much of the sky the surface shows, 0 to 1
 const kit = () => {
   const P = [],
     N = [],
@@ -24,11 +24,13 @@ const kit = () => {
     const p = g.attributes.position,
       q = g.attributes.normal;
     for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i).applyMatrix4(M);
+      v.fromBufferAttribute(p, i);
+      const tone = typeof c === 'function' ? c(v) : c;
+      v.applyMatrix4(M);
       n.fromBufferAttribute(q, i).applyMatrix3(nm).normalize();
       P.push(v.x, v.y, v.z);
       N.push(n.x, n.y, n.z);
-      C.push(...c, s);
+      C.push(...tone, s);
     }
     return K;
   };
@@ -756,6 +758,228 @@ export const presa = K => {
   for (const z of [-4.6, 4.6]) K.box(-292, 292, -0.8, 1.1, z - 0.2, z + 0.2, [0.5, 0.48, 0.43]);
   K.box(-292, 292, -0.8, 0.12, -4.6, 4.6, [0.1, 0.1, 0.1]);
 };
+// The tourist observatory of Mamalluca, over Vicuña: the planetarium, a ball painted as the Moon, and the round house with its dome under a flat roof on four brick pillars. After photos from the air
+export const mamalluca = (K, g, open) => {
+  const BRICK = [0.3, 0.085, 0.065],
+    IRON = [0.05, 0.06, 0.09],
+    rail = (P, y, h = 0.95) => {
+      for (let i = 0; i + 1 < P.length; i++) {
+        const [a, b] = [P[i], P[i + 1]],
+          n = Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 1.6)),
+          at = (t, u) => [a[0] + (b[0] - a[0]) * t, y + u, a[1] + (b[1] - a[1]) * t];
+        K.beam(at(0, h), at(1, h), 0.07, 0.07, IRON);
+        K.beam(at(0, 0.12), at(1, 0.12), 0.05, 0.05, IRON);
+        for (let j = 0; j <= n; j++) K.beam(at(j / n, 0), at(j / n, h), 0.06, 0.06, IRON);
+        for (let j = 0; j < n; j++) K.beam(at(j / n, 0.12), at((j + 1) / n, h), 0.035, 0.035, IRON);
+      }
+    };
+  // The planetarium. It stands on a step: the yard with the ball is lower than the car park behind
+  const F = g(17428, -9116) + 2.4;
+  K.to(17427, F, -9122, 15);
+  const walls = (x0, x1, z0, z1, y0, y1) => {
+    K.box(x0, x1, y0, y1, z0, z1, WHITE);
+    // Parapet around a grey floor
+    K.box(x0 + 0.3, x1 - 0.3, y1 - 0.01, y1 + 0.02, z0 + 0.3, z1 - 0.3, [0.42, 0.43, 0.44]);
+  };
+  walls(-15.5, 15.5, -11.5, -3.2, -4, 3.4);
+  walls(-15.5, -6.6, -3.3, 3, -4, 3.4);
+  walls(6.8, 15.5, -3.3, 0.5, -4, 3.4);
+  walls(-15.5, -6.6, 2.9, 11, -4, 0);
+  walls(6.8, 15.5, 0.4, 8.5, -4, 0);
+  rail(
+    [
+      [-15.3, 3.2],
+      [-15.3, 10.8],
+      [-6.8, 10.8],
+      [-6.8, 3.2],
+    ],
+    0,
+  );
+  rail(
+    [
+      [7, 0.7],
+      [7, 8.3],
+      [15.3, 8.3],
+      [15.3, 0.7],
+    ],
+    0,
+  );
+  rail(
+    [
+      [-6.8, 2.8],
+      [-15.3, 2.8],
+      [-15.3, -11.3],
+      [15.3, -11.3],
+      [15.3, 0.3],
+      [7, 0.3],
+    ],
+    3.4,
+    0.8,
+  );
+  for (const x of [-13.2, -9.4]) K.box(x - 0.45, x + 0.45, 0.9, 2.5, 2.95, 3.04, DARK, 0.06);
+  for (const x of [9.2, 12.8]) K.box(x - 0.45, x + 0.45, 0.9, 2.5, 0.45, 0.54, DARK, 0.06);
+  for (let x = -13; x < 14; x += 3) K.box(x - 0.5, x + 0.5, 1.2, 2.4, -11.55, -11.48, DARK, 0.06);
+  for (const z of [-8, -4, 0]) K.box(-15.55, -15.48, 1, 2.3, z - 0.5, z + 0.5, DARK, 0.06);
+  K.box(10.4, 11.5, -2.3, -0.3, 8.45, 8.54, DARK);
+  // The yard and its low wall, with a red foot and a yellow ramp
+  K.box(-6.6, 6.8, -3, -2.36, -3.3, 14, [0.5, 0.48, 0.44]);
+  for (const [x0, x1, z0, z1] of [
+    [-6.7, -6.3, 11, 15],
+    [6.5, 6.9, 8.5, 15],
+    [-6.7, 1.6, 14.6, 15],
+    [4.8, 6.9, 14.6, 15],
+  ]) {
+    K.box(x0, x1, -3, -1.5, z0, z1, WHITE);
+    K.box(x0 - 0.04, x1 + 0.04, -3, -2.2, z0 - 0.04, z1 + 0.04, BRICK);
+  }
+  K.box(1.7, 4.7, -3, -2.3, 13.6, 17.6, [0.62, 0.42, 0.06]);
+  // The ball: pale, with the dark seas of the Moon in purple
+  const SEAS = [
+    [0.25, 0.1, 0.95, 0.5, 1],
+    [0.55, 0.35, 0.75, 0.36, 0.8],
+    [-0.12, 0.5, 0.85, 0.3, 0.6],
+    [-0.75, 0.0, 0.6, 0.28, 0.5],
+    [0.75, 0.3, -0.55, 0.45, 0.8],
+    [-0.5, 0.55, -0.65, 0.4, 0.7],
+    [0.05, -0.1, -0.98, 0.35, 0.6],
+    [0.95, -0.2, 0.15, 0.3, 0.6],
+  ].map(([x, y, z, r, k]) => {
+    const l = Math.hypot(x, y, z);
+    return [x / l, y / l, z / l, r, k];
+  });
+  const moon = v => {
+    const l = v.length(),
+      [x, y, z] = [v.x / l, v.y / l, v.z / l],
+      n =
+        Math.sin(9 * x + 4 * z + 2) * Math.sin(8 * y - 5 * x) * 0.13 +
+        Math.sin(21 * z + 9 * y) * Math.sin(19 * x + 4) * 0.08 +
+        Math.sin(47 * x - 13 * y) * Math.sin(41 * z + 31 * y) * 0.05;
+    let d = 0;
+    for (const [a, b, c, r, k] of SEAS) {
+      const e = Math.hypot(x - a, y - b, z - c) + n;
+      d = Math.max(d, k * Math.min(1, Math.max(0, (r * 1.15 - e) / (r * 0.45))));
+    }
+    d = Math.min(1, d * 0.95 + Math.abs(n) * 0.5);
+    return [0.6 - 0.44 * d, 0.55 - 0.45 * d, 0.56 - 0.42 * d];
+  };
+  const ball = new T.SphereGeometry(5.9, 128, 72);
+  K.add(ball, moon, 0.03, new T.Matrix4().makeTranslation(0.1, 4, 2.9));
+  K.cyl(0.1, 2.9, -3, -1.2, 2.5, 2.5, DARK, 0, 32);
+  // The round house «Juan Francisco Cortés»
+  const J = g(17461, -9184);
+  K.to(17461, J, -9184.3, 37.5);
+  K.box(-9.6, 9.6, -3, 0.12, -9.4, 9.4, STONE);
+  K.box(-9.2, 9.2, 0.1, 0.16, -9, 9, [0.42, 0.38, 0.33]);
+  K.cyl(0, 0, 0, 4.95, 4.25, 4.25, OFF, 0.03, 48, true);
+  for (const x of [-8.1, 8.1])
+    for (const z of [-7.7, 7.7]) {
+      K.box(x - 0.85, x + 0.85, 0, 6.7, z - 0.85, z + 0.85, BRICK);
+      K.box(x - 1.05, x + 1.05, -0.5, 0.45, z - 1.05, z + 1.05, STONE);
+    }
+  // The roof: thin, white at the edge, with its trusses under it
+  K.box(-9.3, 9.3, 4.95, 5.35, -7, 7, WHITE);
+  K.box(-9.1, 9.1, 5.34, 5.4, -6.8, 6.8, [0.33, 0.35, 0.37]);
+  for (let i = 0; i < 16; i++) {
+    const a = ((i + 0.5) / 16) * 2 * Math.PI,
+      c = Math.cos(a),
+      q = Math.sin(a),
+      r = Math.min(9 / Math.abs(c), 6.8 / Math.abs(q)) * 0.92;
+    K.beam([c * 4.2, 3.3, q * 4.2], [c * r, 4.75, q * r], 0.09, 0.09, OFF);
+    K.beam([c * 4.2, 4.75, q * 4.2], [c * r, 4.8, q * r], 0.09, 0.09, OFF);
+    K.beam(
+      [c * (r + 4.2) * 0.5, 4.02, q * (r + 4.2) * 0.5],
+      [c * (r + 4.2) * 0.5, 4.8, q * (r + 4.2) * 0.5],
+      0.07,
+      0.07,
+      OFF,
+    );
+  }
+  // Windows and door on the drum
+  for (const [a, w, y0, y1] of [
+    [1.57, 0.75, 1.9, 4],
+    [2.6, 0.35, 2.4, 3.4],
+    [3.5, 0.35, 2.4, 3.4],
+    [4.4, 0.35, 2.4, 3.4],
+    [5.4, 0.35, 2.4, 3.4],
+    [0.4, 0.35, 2.4, 3.4],
+  ]) {
+    const c = Math.cos(a),
+      q = Math.sin(a);
+    K.beam([c * 4.24, y0, q * 4.24], [c * 4.24, y1, q * 4.24], w * 2, 0.16, DARK, 0.06);
+  }
+  // The ramp around it, up to the door
+  const R0 = 4.2,
+    R1 = 6.1,
+    n = 44,
+    up = t => 0.25 + 1.6 * Math.min(1, t * 1.25);
+  for (let i = 0; i < n; i++) {
+    const a = -1.9 + (3.9 * i) / n,
+      b = -1.9 + (3.9 * (i + 1)) / n,
+      p = (t, r) => [Math.cos(t) * r, Math.sin(t) * r],
+      h = up(i / n);
+    K.slab([p(a, R0), p(a, R1), p(b, R1), p(b, R0)], -0.1, h, WHITE);
+    if (i % 2 === 0) rail([p(a, R1 - 0.1), p(-1.9 + (3.9 * (i + 2)) / n, R1 - 0.1)], h, 0.9);
+  }
+  K.dome(0, 0, 5.35, 2.95, { lift: 0.35, open, w: 1.2, e0: 5, e1: 112 });
+  // The big dome beside it, on a round floor with a rail
+  K.to(17431.4, g(17431.4, -9198.3), -9198.3, 200);
+  K.cyl(0, 0, -2, 0.15, 5.2, 5.2, STONE, 0, 40);
+  K.cyl(0, 0, 0, 3.1, 3.65, 3.65, WHITE, 0.04, 40);
+  K.cyl(0, 0, 3.05, 3.2, 3.85, 3.85, OFF, 0, 40);
+  K.dome(0, 0, 3.2, 3.65, { open, w: 1.5, e0: 4, e1: 108, seams: 0 });
+  rail(
+    Array.from({ length: 23 }, (_, i) => [Math.cos(i * 0.26 + 0.3) * 5, Math.sin(i * 0.26 + 0.3) * 5]),
+    0.15,
+  );
+  // The house with green roofs behind it
+  K.to(17449, g(17449, -9205), -9205.3, 38);
+  const wing = (x0, x1) => {
+    K.loft(
+      [0, 1].map(j => [
+        [x0, j ? 3.1 : -2, -3.4],
+        [x1, j ? 3.1 : -2, -3.4],
+        [x1, j ? 2.4 : -2, 3.4],
+        [x0, j ? 2.4 : -2, 3.4],
+      ]),
+      WHITE,
+      0,
+      false,
+    );
+    K.loft(
+      [0, 0.14].map(j => [
+        [x0 - 0.3, 3.15 + j, -3.9],
+        [x1 + 0.3, 3.15 + j, -3.9],
+        [x1 + 0.3, 2.35 + j, 3.9],
+        [x0 - 0.3, 2.35 + j, 3.9],
+      ]),
+      [0.085, 0.165, 0.12],
+      0.05,
+    );
+  };
+  wing(-8.2, -2);
+  wing(2, 8.2);
+  K.box(-2.1, 2.1, -2, 3.7, -3.9, 4, WHITE);
+  for (const x of [-5.2, 5]) K.box(x - 1.5, x + 1.5, 1.3, 1.9, 3.37, 3.44, DARK, 0.06);
+  // A small dome further up
+  K.to(17504, g(17504, -9262), -9262, 120);
+  K.box(-1.9, 1.9, -1.5, 2, -1.9, 1.9, WHITE);
+  K.dome(0, 0, 2, 1.75, { lift: 0.3, open });
+  // The stone wall of the terrace with the benches
+  K.to(0, 0, 0);
+  for (const [x0, y0, x1, y1] of [
+    [17437, 9192, 17451, 9162],
+    [17451, 9162, 17463, 9168],
+  ]) {
+    const m = 10,
+      p = t => [x0 + (x1 - x0) * t, -(y0 + (y1 - y0) * t)];
+    for (let i = 0; i < m; i++) {
+      const a = p(i / m),
+        b = p((i + 1) / m),
+        y = g(...a);
+      K.beam([a[0], y - 0.2, a[1]], [b[0], g(...b) - 0.2, b[1]], 0.6, 1.7, [0.24, 0.2, 0.155]);
+    }
+  }
+};
 export const createModels = (S, patch, ground, night) => {
   const m = patch(new T.MeshLambertMaterial(), {
     v: 'attribute vec4 tint;varying vec4 vC;varying vec3 vN2;',
@@ -768,7 +992,7 @@ export const createModels = (S, patch, ground, night) => {
       night ? '1.3' : '.95',
     ),
   });
-  for (const [f, c] of [[rubin], [gemini], [soar], [tololo], [faro], [cruz], [presa]]) {
+  for (const [f, c] of [[rubin], [gemini], [soar], [tololo], [mamalluca], [faro], [cruz], [presa]]) {
     const K = kit();
     f(K, ground, night);
     S.add(K.mesh(m));

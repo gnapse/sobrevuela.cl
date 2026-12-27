@@ -88,6 +88,9 @@ def town(k, a, put, count):
     for n, (w, g) in enumerate(zip(R, G)):
         if w[1] in SKIP or zc[n] < 1 or wet[n] or np.hypot(x[n] + 46545, y[n] - 12200) < 34:
             continue
+        # the observatory of Mamalluca has models
+        if (17395 < x[n] < 17477 and 9100 < y[n] < 9220) or np.hypot(x[n] - 17504, y[n] - 9262) < 5:
+            continue
         rg = np.random.default_rng(zlib.crc32(w[0].encode()))
         if w[2]:
             h, s = w[2], 'height'
@@ -134,7 +137,7 @@ def town(k, a, put, count):
 def main():
     B, count = {}, {}
     put = lambda e: B.setdefault((int(e[0][0, 0] // TILE), int(e[0][0, 1] // TILE)), []).append(e)
-    for k, a in (('costa', 'coast'), ('vicuna', 'valley'), ('pisco', 'valley')):
+    for k, a in (('costa', 'coast'), ('vicuna', 'valley'), ('pisco', 'valley'), ('mamalluca', 'valley')):
         town(k, a, put, count)
         print(k, count, flush=True)
     t, H, P = [], [], []

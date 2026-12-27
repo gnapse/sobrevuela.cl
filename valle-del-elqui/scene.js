@@ -4,14 +4,15 @@ import { unpack } from './unpack.js';
 import { createModels } from './models.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. NEAR: with an image of their own. IN: which ones cut a hole in each
-const UP = { rubin: 'pachon', gemini: 'pachon', cumbre: 'tololo', faro: 'costa', cruz: 'costa' }, // right around the models, and the one each lies in
-  NEAR = [...Object.keys(UP), 'puclaro', 'pachon', 'tololo', 'vicuna', 'pisco', 'costa'],
+const UP = { rubin: 'pachon', gemini: 'pachon', cumbre: 'tololo', faro: 'costa', cruz: 'costa', cupulas: 'mamalluca' }, // right around the models, and the one each lies in
+  NEAR = [...Object.keys(UP), 'puclaro', 'pachon', 'tololo', 'vicuna', 'pisco', 'mamalluca', 'costa'],
   LV = [...NEAR, 'mid', 'far'],
   IN = {
     pachon: ['rubin', 'gemini'],
     tololo: ['cumbre'],
     costa: ['faro', 'cruz'],
-    mid: ['puclaro', 'pachon', 'tololo', 'vicuna', 'pisco', 'costa'],
+    mamalluca: ['cupulas'],
+    mid: ['puclaro', 'pachon', 'tololo', 'vicuna', 'pisco', 'mamalluca', 'costa'],
     far: ['mid'],
   };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map

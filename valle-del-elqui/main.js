@@ -4,7 +4,8 @@ import { explorer } from '../portada/lugares.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path, DUR } from './path.mjs';
-import { PLACES, MARKS, SIGNS } from './places.mjs';
+import { lite, guard, fail } from '../portada/lite.js';
+import { PLACES, MARKS, SIGNS, CATS } from './places.mjs';
 import { flight, view as seenFrom } from './viaje.js';
 import { createCard } from '../chile/ficha.js';
 const $ = i => document.getElementById(i),
@@ -12,10 +13,10 @@ const $ = i => document.getElementById(i),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)],
   Q = new URLSearchParams(location.search),
-  lite = 'lite' in document.querySelector('script[data-page]').dataset,
   night = Q.has('noche') && !lite,
   // Phones do not load the night
   VIEWS = PLACES.filter(p => !p.night || !lite);
+guard(c);
 let s;
 try {
   s = await createScene(
@@ -28,6 +29,7 @@ try {
     { lite, night },
   );
 } catch (e) {
+  if (lite) fail();
   $('load').textContent = 'No se pudo cargar la escena: ' + e.message;
   throw e;
 }
@@ -42,7 +44,10 @@ const over = (x, z, step = 12) => {
   return m;
 };
 // A tall screen sees less to the sides, so it gets a wider lens
-const at = p => ({ x: p.x, z: p.z, h: p.h, a: p.a * RAD, d: p.d, y: p.y, f: p.f * (tall() ? 1.35 : 1) }),
+const at = p => {
+    const { x, z, h, a, d, y, f } = { ...p, ...(tall() && p.tall) };
+    return { x, z, h, a: a * RAD, d, y, f: f * (tall() ? 1.35 : 1) };
+  },
   eye = o => [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d];
 // The first view: the opening flight, unless the address names a place
 const first = VIEWS.find(p => !!p.night === night && (night || p.id === Q.get('v')));
@@ -98,7 +103,7 @@ const free = () => {
   }
   mark();
 };
-const mark = explorer(VIEWS, p => go(p));
+const mark = explorer(VIEWS, p => go(p), CATS);
 const go = p => {
   // The night is another scene, with a page of its own
   if (night !== !!p.night) {
@@ -263,6 +268,7 @@ window.view = {
     now = at(o);
     goal = { ...now };
     fixed = ms;
+    dirty = true;
   },
 };
 let fixed;

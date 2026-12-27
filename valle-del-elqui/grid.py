@@ -18,6 +18,7 @@ NEAR = dict(
     tololo=(4600, -12400, 7800, -9400),
     vicuna=(12000, 2200, 18400, 6800),
     pisco=(34000, -8000, 38000, 0),
+    mamalluca=(16000, 8000, 19000, 10600),
     costa=(-50000, 4000, -34000, 21000),  # La Serena and Coquimbo, at 4 m
     # Right around the models, at 0.5 m: see close.py
     rubin=(11440, -19500, 12040, -18900),
@@ -25,6 +26,7 @@ NEAR = dict(
     cumbre=(5800, -11200, 6400, -10600),
     faro=(-40088, 17006, -39088, 18006),
     cruz=(-47050, 11700, -46050, 12700),
+    cupulas=(17130, 8900, 17730, 9500),  # the observatory of Mamalluca
 )
 
 

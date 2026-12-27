@@ -9,7 +9,7 @@ from grid import *
 from heights import dem
 
 R = 2
-CLOSE = 'rubin', 'gemini', 'cumbre', 'faro', 'cruz'  # those are for close.py
+CLOSE = 'rubin', 'gemini', 'cumbre', 'faro', 'cruz', 'cupulas'  # those are for close.py
 
 
 def s2(box, r=10):

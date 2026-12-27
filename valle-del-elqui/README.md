@@ -1,6 +1,6 @@
 # The Elqui valley from the sky
 
-From the bay of Coquimbo and La Serena up the valley to Vicuña, Montegrande and Pisco Elqui, and the observatories of Cerro Tololo and Cerro Pachón. It has an opening flight, menu, names and cards. Not deployed, and not linked from any page: there is no recorded flight for phones, no picture for shared links and no panel on the home page yet.
+From the bay of Coquimbo and La Serena up the valley to Vicuña, Montegrande and Pisco Elqui, and the observatories of Mamalluca, Cerro Tololo and Cerro Pachón. It has an opening flight, a menu in three groups (coast, valley, observatories), names and cards. It has a panel on the home page and opens from the Chile map.
 
 - `PORT=5194 pnpm run view`: open http://localhost:5194/valle-del-elqui/. `?v=rubin` opens a view (ids in `places.mjs`), `?noche` the night view, which is another scene, so the page opens again, `?movil` the scene for phones.
 
@@ -14,7 +14,7 @@ From the bay of Coquimbo and La Serena up the valley to Vicuña, Montegrande and
 | `far.py`                        | The horizon                                                                                                 |
 | `terrain.py`                    | Heights, with the dam of Puclaro and the levelled summits by hand                                           |
 | `close.py`                      | 600 to 1,000 m around each model at 0.5 m: roads, levelled ground, crags, loose rocks                       |
-| `buildings.py`, `trees.py`      | 178,674 buildings of the towns and 75,000 trees of the valley                                               |
+| `buildings.py`, `trees.py`      | 178,972 buildings of the towns and 75,000 trees of the valley                                               |
 | `stars.py`                      | The night: stars, Milky Way, and how the sky is turned at that moment                                       |
 | `export.py`, `pack.py`          | Write `data/web/`. `unpack.js` reads it                                                                     |
 
@@ -24,8 +24,8 @@ Order: `fetch`, `cbers`, `ob`, `stack`, `lake`, `far`, `ground`, `terrain`, `clo
 
 ## The camera
 
-- `viaje.js`: the flight between two places of the menu. It climbs once, keeps one altitude and comes down once. The altitude is chosen before it leaves, from the highest ground on the way and the length of the flight: about 700 m of room for 8 km, 4,000 m for 80 km. The ground never moves the camera on the way. Checked in the 110 flights between two views by day.
-- `path.mjs`: the opening flight, 48 s from the sea to Cerro Pachón.
+- `viaje.js`: the flight between two places of the menu. It climbs once, keeps one altitude and comes down once. The altitude is chosen before it leaves, from the highest ground on the way and the length of the flight: about 700 m of room for 8 km, 4,000 m for 80 km. The ground never moves the camera on the way. Checked in the 132 flights between two views by day.
+- `path.mjs`: the opening flight, 48 s from the sea to Cerro Pachón. On a tall screen it stops further away, so that the three telescopes fit.
 - Over La Serena and Coquimbo the camera stays 450 m from the ground, except around the lighthouse and the Cross: `room` in `main.js`. The coast is only the start of the flight and does not get the detail of Valparaíso.
 - `CHROMIUM=... node tools/thumbs.mjs valle-del-elqui` makes the pictures of the menu, except `noche.webp`, which is taken by hand from `?noche`.
 
@@ -40,6 +40,7 @@ Order: `fetch`, `cbers`, `ob`, `stack`, `lake`, `far`, `ground`, `terrain`, `clo
 - The heights have 30 m. Cliffs and gullies near the camera are smooth, and the slopes behind the summits look soft from less than 2 km.
 - La Serena and Coquimbo are plainer than Valparaíso: ground at 4 m, no trees, no streets drawn, heights and colours of the houses made up. Good from 600 m up, poor from closer.
 - Made up: the grain of the ground, rocks, exact trees, rows in the vineyards, walls and roofs of the houses. The beach by the lighthouse is narrower than the real one.
+- Mamalluca: the planetarium, the two domes and the houses beside them are made by hand from photos. Heights and small parts are by eye.
 - Gemini South: its height is not confirmed by a source. The vents of its dome are closed.
 - The height of the Cross: 83 m in the official tourist map, 93 m in OpenStreetMap. The model has 83 m.
 
@@ -47,11 +48,11 @@ Order: `fetch`, `cbers`, `ob`, `stack`, `lake`, `far`, `ground`, `terrain`, `clo
 
 |                                                   | Computer     | Phone         |
 | ------------------------------------------------- | ------------ | ------------- |
-| Download, day                                     | 20 MB        | 9 MB          |
+| Download, day                                     | 21 MB        | 11 MB         |
 | Download, night                                   | 2.3 MB more  | -             |
 | Graphics memory, by adding up textures and shapes | about 1.3 GB | about 0.45 GB |
 
-Not tried on a real phone.
+Not tried on a real phone. The recorded flight for phones that cannot open the scene is `portada/data/web/movil-valle-del-elqui.mp4`.
 
 ## Stories in the cards
 
@@ -59,6 +60,7 @@ Not tried on a real phone.
 - **The reservoir** (Puclaro). Gualliguaica was flooded in 1999 and moved uphill, and its old place shows when the water is low ([Universidad de Chile](https://repositorio.uchile.cl/handle/2250/191598)). Not in the card: sources give 83 or 84 m for the dam.
 - **Pisco** (Pisco Elqui). The name La Unión changed with law 5798 of 1936 ([Wikipedia](https://en.wikipedia.org/wiki/Pisco_Elqui), [Embassy of Peru](https://www.embaperu.ch/wp-content/uploads/2020/07/PISCO-ELQUI-EL-NOMBRE-ENGANOSO.pdf)); in 1931 Chile kept the word pisco for Atacama and Coquimbo ([decree of the Día Nacional del Pisco](https://www.bcn.cl/leychile/navegar?i=1002182)). Why the village changed its name is in dispute with Peru, so the card gives no reason.
 - **Astronomy** (Tololo, Pachón, Rubin). The search with mules, listed as staff ([Arcadia](https://www.environmentandsociety.org/arcadia/stars-mules-and-interferometers-early-transnational-astronomy-1960s-chile)); chosen in 1962 ([CTIO](https://www.ctio.noirlab.edu/noao/content/CTIO-Historic-Highlights)); mirrors ([Gemini South](https://noirlab.edu/public/programs/gemini-observatory/gemini-south/), [SOAR](https://noirlab.edu/public/programs/ctio/soar-telescope/), [Rubin](https://rubinobservatory.org/news/first-imagery-rubin)).
+- **Mamalluca**. The first observatory in Chile for tourism, and its planetarium of 2022, paid by the municipality of Vicuña ([La Tercera](https://www.latercera.com/finde/noticia/en-el-observatorio-mamalluca-del-valle-del-elqui-abrio-sus-puertas-el-segundo-planetario-de-chile/)). Amateurs of Vicuña started it with the support of Tololo ([Turismo Astronómico](https://www.turismoastronomico.cl/observatorio-mamalluca.html)). The month of the opening is November or [December](https://turismoregiondecoquimbo.cl/wp-content/uploads/2019/05/Astroturismo2019.pdf) of 1998, and Wikipedia says 1994, so the card says «fines de 1998».
 - **The dark sky** (the night). First International Dark Sky Sanctuary, 2015, with the name of Gabriela Mistral ([DarkSky](https://darksky.org/places/gabriela-mistral-dark-sky-sanctuary/)). It joins the first and the last story.
 - Lighthouse: [decree of the monument](https://www.bcn.cl/leychile/navegar?idNorma=1023612). Cross: [Wikipedia](https://es.wikipedia.org/wiki/Cruz_del_Tercer_Milenio).
 

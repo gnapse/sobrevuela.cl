@@ -5,7 +5,7 @@ from scipy import ndimage as nd
 from grid import *
 from heights import dem
 
-STEP = dict(mid=30, puclaro=5, pachon=5, tololo=5, vicuna=10, pisco=10, costa=10)
+STEP = dict(mid=30, puclaro=5, pachon=5, tololo=5, vicuna=10, pisco=10, mamalluca=10, costa=10)
 M = 20  # extra cells around each box
 BOX = dict(mid=MID, **NEAR)
 # Levelled ground: x, y, radius east, radius north, height (None: the mean of what is there), and how wide the slope around is

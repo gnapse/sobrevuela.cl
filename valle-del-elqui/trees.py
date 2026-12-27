@@ -47,8 +47,29 @@ def one(k, a, seed):
     return np.column_stack([b[0] + x[t] * 2, -(b[3] - y[t] * 2), d])
 
 
+def lone(k, a=0.62):
+    """Single trees of a dry slope, too few for the colour of 8 m: dark spots of the grey image, away from the houses."""
+    b = NEAR[k]
+    l = nd.gaussian_filter(np.load(WORK / f'c_{k}.npy')[:3].astype('f4').mean(0), 0.6)
+    m = l < a * nd.median_filter(l, 21)
+    n, _ = nd.label(m)
+    i = np.arange(1, n.max() + 1)
+    s = nd.sum(m, n, i) * 4
+    y, x = np.array(nd.center_of_mass(m, n, i)).T
+    t = (s > 11) & (s < 130)
+    x, y, s = b[0] + (x[t] + 0.5) * 2, -(b[3] - (y[t] + 0.5) * 2), s[t]
+    # not on the roofs nor in the shadow of the observatory
+    far = np.ones(len(x), bool)
+    for u, v, r in ((17427, -9122, 21), (17461, -9184, 16), (17431, -9198, 8), (17449, -9205, 11)):
+        far &= np.hypot(x - u, y - v) > r
+    print(k, far.sum(), 'single trees')
+    return np.column_stack([x, y, np.clip(1.15 * np.sqrt(s), 3, 8)])[far]
+
+
 if __name__ == '__main__':
-    P = np.concatenate([one('vicuna', 'valley', 1), one('pisco', 'valley', 2)])
+    P = np.concatenate(
+        [one('vicuna', 'valley', 1), one('pisco', 'valley', 2), one('mamalluca', 'valley', 3), lone('mamalluca')]
+    )
     x, z, s = P.T
     T, O = [], []
     tx, tz = (x // TILE).astype(int), (z // TILE).astype(int)

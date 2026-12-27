@@ -13,7 +13,7 @@ import pack
 DEEP = np.array([0.010, 0.032, 0.048])
 LAKE = np.array([0.018, 0.070, 0.078])
 PIX = dict(
-    mid=10, costa=4, rubin=0.5, gemini=0.5, cumbre=0.5, faro=0.5, cruz=0.5
+    mid=10, costa=4, rubin=0.5, gemini=0.5, cumbre=0.5, faro=0.5, cruz=0.5, cupulas=0.5
 )  # metres of each dot of the images; 2 in the others
 
 
@@ -49,7 +49,7 @@ def picture(k):
         s = np.stack([sample(v, MID, 10, X, Y) for v in s])
         m = smooth(0.35, 0.65, lake)
         c = c * (1 - m) + s * m
-    if k in ('vicuna', 'pisco'):
+    if k in ('vicuna', 'pisco', 'mamalluca'):
         # Leaves came out too dark in the fine image: fields and trees that are green in both take the light of the other one
         s = np.load(WORK / 'c_mid.npy')
         y, x = (MID[3] - box[3]) // 10, (box[0] - MID[0]) // 10
@@ -88,12 +88,13 @@ def terrain():
     for sfx, m in (('', 1), ('-m', 2)):
         G, P = {}, []
         for k, st, u in (
-            *((n, 2.5, 0.1) for n in ('rubin', 'gemini', 'cumbre', 'faro', 'cruz')),
+            *((n, 2.5, 0.1) for n in ('rubin', 'gemini', 'cumbre', 'faro', 'cruz', 'cupulas')),
             ('puclaro', 5, 0.1),
             ('pachon', 5, 0.1),
             ('tololo', 5, 0.1),
             ('vicuna', 20, 0.2),
             ('pisco', 20, 0.2),
+            ('mamalluca', 20, 0.2),
             ('costa', 20, 0.1),
             ('mid', 30, 0.5),
             ('far', 400, 1),

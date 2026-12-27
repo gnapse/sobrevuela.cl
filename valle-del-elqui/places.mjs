@@ -57,6 +57,20 @@ const CARDS = {
     text: 'Una ley le cambió el nombre. Cinco años antes, Chile había reservado la palabra pisco para el aguardiente de Atacama y Coquimbo. Perú también reclama ese nombre.',
     link: ['Wikipedia', 'https://en.wikipedia.org/wiki/Pisco_Elqui'],
   },
+  mamalluca: {
+    name: 'Observatorio Mamalluca',
+    type: 'Un observatorio para las visitas',
+    rows: [
+      ['Abierto', 'fines de 1998'],
+      ['Dueño', 'Municipalidad de Vicuña'],
+      ['Planetario', 'desde 2022'],
+    ],
+    text: 'Fue el primer observatorio de Chile hecho para el turismo. Lo impulsaron aficionados de Vicuña, con el apoyo del observatorio Tololo. Aquí cualquiera puede mirar por el telescopio.',
+    link: [
+      'La Tercera',
+      'https://www.latercera.com/finde/noticia/en-el-observatorio-mamalluca-del-valle-del-elqui-abrio-sus-puertas-el-segundo-planetario-de-chile/',
+    ],
+  },
   tololo: {
     name: 'Cerro Tololo',
     type: 'El primer observatorio del valle',
@@ -103,10 +117,21 @@ const CARDS = {
     link: ['DarkSky', 'https://darksky.org/places/gabriela-mistral-dark-sky-sanctuary/'],
   },
 };
-// Views for the menu. The camera looks at x, z (east and south of a point near the dam, in metres; h over the ground), from d metres away in the direction a (degrees; 0: from the south, 90: from the east), at the altitude y. f: lens
+// The groups of the menu, from the sea to the summits
+export const CATS = { costa: 'Costa', valle: 'Valle', cielo: 'Observatorios' };
+const CAT = {
+  bahia: 'costa',
+  faro: 'costa',
+  cruz: 'costa',
+  mamalluca: 'cielo',
+  tololo: 'cielo',
+  rubin: 'cielo',
+  pachon: 'cielo',
+  noche: 'cielo',
+};
+// Views for the menu. The camera looks at x, z (east and south of a point near the dam, in metres; h over the ground), from d metres away in the direction a (degrees; 0: from the south, 90: from the east), at the altitude y. f: lens. tall: what changes on a tall screen, where the card covers the lower part
 // label: where its name stands: x, metres over the ground, z. far: how far away it shows
 export const PLACES = [
-  { id: 'valle', name: 'Valle del Elqui', x: 14500, z: -3600, h: 0, a: -104, d: 15500, y: 2900, f: 40 },
   {
     id: 'bahia',
     name: 'Coquimbo y La Serena',
@@ -144,6 +169,7 @@ export const PLACES = [
     label: [-46549, 92, -12194],
     far: 9000,
   },
+  { id: 'valle', name: 'Valle del Elqui', x: 14500, z: -3600, h: 0, a: -104, d: 15500, y: 2900, f: 40 },
   {
     id: 'puclaro',
     name: 'Embalse Puclaro',
@@ -197,6 +223,20 @@ export const PLACES = [
     far: 25000,
   },
   {
+    id: 'mamalluca',
+    name: 'Observatorio Mamalluca',
+    x: 17442,
+    z: -9146,
+    h: 4,
+    a: -28,
+    d: 130,
+    y: 1116,
+    f: 42,
+    tall: { h: -20, d: 150, y: 1136 },
+    label: [17440, 24, -9160],
+    far: 20000,
+  },
+  {
     id: 'tololo',
     name: 'Cerro Tololo',
     x: 6065,
@@ -219,7 +259,7 @@ export const PLACES = [
     d: 240,
     y: 2688,
     f: 38,
-    label: [11735, 40, 19200],
+    label: [11674, 32, 19184],
     far: 6000,
   },
   {
@@ -232,6 +272,7 @@ export const PLACES = [
     d: 700,
     y: 2795,
     f: 40,
+    tall: { x: 12500, z: 18850, h: 14, a: 124.2, d: 1245, y: 2822, f: 38.5 },
     label: [12760, 45, 18790],
     near: 5000,
     far: 40000,
@@ -250,7 +291,7 @@ export const PLACES = [
     y: 2220,
     f: 70,
   },
-].map(p => ({ ...p, data: CARDS[p.id] }));
+].map(p => ({ ...p, cat: CAT[p.id] ?? 'valle', data: CARDS[p.id] }));
 // Names without a view. Positions and heights from OpenStreetMap. far: metres
 const town = (name, x, z, far = 25000) => ({ kind: 'town', name, x, z, rank: 1, far }),
   peak = (name, x, z, ele, far = 35000) => ({ kind: 'mark', name, x, z, ele, rank: 2, far }),
@@ -278,7 +319,7 @@ export const MARKS = [
   peak('Cerro Embarrada', 45532, 18246, 4398),
   water('Bahía de Coquimbo', -44500, -17500, 40000),
   dome('Gemini Sur', 12910, 18727, 34),
-  dome('SOAR', 13188, 18425, 26),
+  dome('SOAR', 13191, 18410, 26),
 ];
 // On the horizon. a: degrees from north to east
 export const SIGNS = [

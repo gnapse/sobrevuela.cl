@@ -9,7 +9,7 @@ from terrain import cells, sample, BOX
 import pack
 
 R = 0.5
-UP = dict(rubin='pachon', gemini='pachon', cumbre='tololo', faro='costa', cruz='costa')
+UP = dict(rubin='pachon', gemini='pachon', cumbre='tololo', faro='costa', cruz='costa', cupulas='mamalluca')
 WIDE = dict(
     primary=9,
     secondary=8,
@@ -45,6 +45,13 @@ PADS = dict(
     ],
     faro=[(-39590, 17508, 31, 2.6, 16)],
     cruz=[(-46551, 12200, 20, None, 24), (-46524, 12212, 16, None, 18)],
+    # The car park, the planetarium on its lower step, the round house under its roof, the big dome
+    cupulas=[
+        (17388, 9158, 24, 1072.6, 14),
+        (17428, 9116, 17, 1069.6, 9),
+        (17461, 9184, 13, 1082.6, 10),
+        (17440, 9201, 11, 1081.8, 8),
+    ],
 )
 E = json.loads((RAW / 'osm_close.json').read_text())['elements']
 
@@ -129,7 +136,7 @@ def make(k):
     road = np.zeros((H, W), 'f4')
     pave = np.zeros((H, W), 'f4')
     for w, t, g in lines:
-        w = w if town else w * 1.7 if w > 3 else w  # the roads of the summits are wide shelves
+        w = w if town or k == 'cupulas' else w * 1.7 if w > 3 else w  # the roads of the summits are wide shelves
         q = nd.gaussian_filter(draw([g.buffer(w / 2)]).astype('f4'), 1.0)
         if town and t['highway'] not in ('track', 'path'):
             pave = np.maximum(pave, q)
@@ -154,7 +161,7 @@ def make(k):
         n = np.abs(fractal((H, W), R, [(26, 0.6), (11, 0.45), (5, 0.25)], 5))
         z = z + (0.9 - n) * (0.35 + 2.3 * rock) * wild
         tone = c[:3].mean((1, 2))
-        dust = tone * np.array([1.42, 1.27, 1.09])
+        dust = tone * np.array([1.42, 1.27, 1.09] if k != 'cupulas' else [1.5, 1.42, 1.3])
         g = fractal((H, W), R, [(9, 0.05), (2.5, 0.035), (1, 0.03)], 9)
         flat = np.maximum(road * 0.85, pad * 0.75)
         for i in range(3):
@@ -166,7 +173,8 @@ def make(k):
         # Grit and stones, too small for the image
         q = fractal((H, W), R, [(3.2, 0.4), (1.2, 0.5), (0.6, 0.6)], 6)
         c[:3] *= 1 + 0.17 * wild * np.tanh(q)
-        c[:3] *= 1 + (np.array([1.10, 0.99, 0.89])[:, None, None] - 1) * fade
+        if k != 'cupulas':
+            c[:3] *= 1 + (np.array([1.10, 0.99, 0.89])[:, None, None] - 1) * fade
         # Rubble pushed over the edge when the ground was levelled, and scree: pale and dark stones side by side
         rim = nd.gaussian_filter(np.maximum(pad, near), 8 / R).clip(0, 0.6) / 0.6 * wild
         q = fractal((H, W), R, [(1.5, 0.6), (0.7, 0.8)], 12)
@@ -182,6 +190,9 @@ def make(k):
         dens = rock * 0.10 + rim * 0.26 + wild * 0.012
         yy, xx = np.nonzero(g.random((H, W)) < dens * R * R)
         size = np.minimum(0.24 + g.exponential(0.26, len(xx)) * (1 + 1.2 * (g.random(len(xx)) < 0.12)), 3)
+        if k == 'cupulas':  # a slope of stones, not a summit cut open
+            t = g.random(len(xx)) < 0.45
+            yy, xx, size = yy[t], xx[t], size[t] * 0.42
         ROCKS[k] = np.column_stack([xx * R + g.random(len(xx)) * R, yy * R + g.random(len(xx)) * R, size])
         print(k, len(xx), 'rocks')
     else:
@@ -232,7 +243,7 @@ def job(k):
 if __name__ == '__main__':
     from multiprocessing import Pool
 
-    with Pool(5) as p:
+    with Pool(6) as p:
         ROCKS = {k: a for k, a in zip(UP, p.map(job, UP, 1)) if a is not None}
     H, P = {}, []
     for k, a in ROCKS.items():
