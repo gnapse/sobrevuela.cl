@@ -1,7 +1,7 @@
 // Light, sky, noise and materials of the Chiloé scene.
 import * as T from 'three';
 // Kinds of surface, drawn by the shader at their real size (aK.x):
-// 0 paint, 1 pressed iron plates, 2 scales, 3 wooden shingles (tejuelas), 4 corrugated iron, 5 boards, 6 raw wood, 7 glass, 8 iron roof, 9 louvers, 10 painted church roof, 11 dark. Over 20: a wall of the kind k - 20 with windows drawn on it, and in the decimals half its width / 64
+// 0 paint, 1 pressed iron plates, 2 scales, 3 wooden shingles (tejuelas), 4 corrugated iron, 5 boards, 6 raw wood, 7 glass, 8 iron roof, 9 louvers, 10 painted church roof, 11 dark, 12 car, 13 old wooden shingles with moss. Over 20: a wall of the kind k - 20 with windows drawn on it, and in the decimals half its width / 64
 export function look(R, aniso) {
   const sun = new T.Vector3(),
     aim = (a, e) => {
@@ -132,7 +132,7 @@ float hs(vec2 p){p=fract(p*vec2(.1031,.1030)+vK.y*.37);p+=dot(p,p.yx+33.33);retu
 float rel(vec2 u,int k){
  if(k==1){vec2 q=vec2(u.x/1.15,u.y/.43);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q);float e=min(f.y*.43,min(f.x,1.-f.x)*1.15);float d=(abs(fract(u.x/.24+u.y/.24)-.5)+abs(fract(u.x/.24-u.y/.24)-.5));return .006*smoothstep(.0,.016,e)+.0035*d;}
  if(k==2){vec2 q=vec2(u.x/.26,u.y/.25);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q);return .022*(1.-f.y)*(1.-.6*pow(abs(f.x*2.-1.),3.));}
- if(k==3){float r=floor(u.y/.2),x=u.x/.135+hs(vec2(r,3.))*7.;float i=floor(x),y=u.y+(hs(vec2(i,r))-.5)*.035,f=fract(y/.2);float g=min(fract(x),1.-fract(x))*.135;return (.016*(1.-f)+.006*hs(vec2(i,r+9.)))*smoothstep(0.,.010,g);}
+ if(k==3||k==13){float r=floor(u.y/.2),x=u.x/.135+hs(vec2(r,3.))*7.;float i=floor(x),y=u.y+(hs(vec2(i,r))-.5)*.035,f=fract(y/.2);float g=min(fract(x),1.-fract(x))*.135;return (.016*(1.-f)+.006*hs(vec2(i,r+9.)))*smoothstep(0.,.010,g);}
  if(k==4||k==8||k==10){return (k==10?.007:.012)*sin(u.x*62.83*.9);}
  if(k==5){float f=fract(u.y/.145);return .013*(1.-f);}
  if(k==6){float x=u.x/.17,g=min(fract(x),1.-fract(x))*.17;return .008*smoothstep(0.,.012,g);}
@@ -144,8 +144,8 @@ vec3 bc=diffuseColor.rgb;float gls=0.,rg=.72,mt=0.;
 if(kd==1){vec2 q=vec2(vU.x/1.15,vU.y/.43);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q);float e=min(f.y*.43,min(f.x,1.-f.x)*1.15+.012),s=1.-smoothstep(.003,.014+px,e);bc*=1.-.20*s*(1.-smoothstep(.03,.16,px));bc*=.93+.12*hs(floor(q))*(1.-smoothstep(.2,.6,px));
  bc=mix(bc,bc*vec3(.52,.55,.50),smoothstep(.50,.86,n1*.75+n3*.35)*.62);rg=.58;}
 else if(kd==2){float f=fract(vU.y/.25);bc*=1.-.25*(1.-smoothstep(0.,.18,f))*(1.-smoothstep(.04,.14,px));bc=mix(bc,bc*vec3(.6,.6,.52),smoothstep(.58,.88,n1*.75+n3*.3)*.5);rg=.6;}
-else if(kd==3){float r=floor(vU.y/.2),x=vU.x/.135+hs(vec2(r,3.))*7.,i=floor(x),y=vU.y+(hs(vec2(i,r))-.5)*.035,f=fract(y/.2),nr=1.-smoothstep(.03,.12,px);float g=min(fract(x),1.-fract(x))*.135;
- bc*=mix(1.,.72+.56*hs(vec2(i+5.,r)),nr);bc*=1.-.55*nr*(1.-smoothstep(.0,.13,f));bc*=1.-.5*nr*(1.-smoothstep(.002,.012+px,g));bc=mix(bc,vec3(dot(bc,vec3(.4)))*vec3(1.15,1.08,1.),.30*smoothstep(.45,.8,n1)+.12);rg=.88;}
+else if(kd==3||kd==13){float r=floor(vU.y/.2),x=vU.x/.135+hs(vec2(r,3.))*7.,i=floor(x),y=vU.y+(hs(vec2(i,r))-.5)*.035,f=fract(y/.2),nr=1.-smoothstep(.03,.12,px),ny=1.-smoothstep(.03,.12,fw.y);float g=min(fract(x),1.-fract(x))*.135;
+ bc*=mix(mix(1.,.86+.28*hs(vec2(r,7.)),ny),.72+.56*hs(vec2(i+5.,r)),nr);bc*=1.-.55*ny*(1.-smoothstep(.0,.13+fw.y*2.,f));bc*=1.-.5*nr*(1.-smoothstep(.002,.012+px,g));bc=mix(bc,vec3(dot(bc,vec3(.4)))*vec3(1.15,1.08,1.),.30*smoothstep(.45,.8,n1)+.12);if(kd==13){float m1=texture2D(uN,vU/vec2(3.7,5.3)+vK.y).r,m2=texture2D(uN,vU.yx/1.1).r;bc*=.62+.8*m1;bc=mix(bc,vec3(.115,.125,.050)*(.6+.8*m2),smoothstep(.50,.74,m1*.55+m2*.5)*.6);}rg=.88;}
 else if(kd==4||kd==8){float w=.82,i=floor(vU.x/w),j=floor(vU.y/2.35+hs(vec2(i,1.))*.3),t=hs(vec2(i,j));bc*=.86+.24*t;float nr=1.-smoothstep(.012,.05,px);bc*=1.+.20*nr*sin(vU.x*56.5+1.2);
  bc*=1.-.25*(1.-smoothstep(.0,.03+px,abs(fract(vU.x/w)*w-.01)))*(1.-smoothstep(.05,.2,px));float ru=smoothstep(.62-.25*hs(vec2(2.,7.)),1.02,n1*.55+n3*.45+.22*t);if(kd==8)bc=mix(bc,vec3(.20,.085,.045)*(.7+.7*n3),ru*.75);else bc=mix(bc,bc*vec3(.62,.5,.42),ru*.5);rg=kd==8?.55:.62;mt=kd==8?.25*(1.-ru):0.;}
 else if(kd==10){float w=.85,i=floor(vU.x/w),j=floor(vU.y/1.9+hs(vec2(i,1.)));bc*=.9+.16*hs(vec2(i,j));bc*=1.-.3*(1.-smoothstep(.0,.03+px,abs(fract(vU.y/1.9+hs(vec2(i,1.)))*1.9-.02)))*(1.-smoothstep(.06,.25,px));bc=mix(bc,bc*vec3(.72,.70,.66),smoothstep(.5,.85,n1*.6+n3*.4)*.6);bc*=1.+.12*(1.-smoothstep(.012,.05,px))*sin(vU.x*56.5+1.2);rg=.55;}
@@ -160,7 +160,7 @@ if(dr&&hw>.9){float W=hw*2.,N=max(1.,floor(W/2.7)),b=(vU.x+hw)/W*N,i=floor(b),c=
 if(gls>0.){vec3 cur=vec3(.32,.30,.27)*smoothstep(.35,.65,texture2D(uN,vec2(vU.x*.9,.3+vK.y)).r)*step(.55,hs(floor(vU/1.7)));bc=mix(bc,vec3(.018,.024,.028)+cur*.35,gls);rg=mix(rg,.07,gls);mt=mix(mt,.0,gls);}
 bc*=.90+.2*n2;diffuseColor.rgb=bc;`,
     ROUGH = 'roughnessFactor=rg;metalnessFactor=mt;',
-    NOR = `if(kd>0&&kd<11&&kd!=7&&gls<.5&&abs(gN.y)<.985){vec3 ss=normalize(vec3(gN.z,0.,-gN.x)),tt=cross(gN,ss);float am=kd==4||kd==8||kd==10?1.-smoothstep(.012,.045,px):1.-smoothstep(.03,.11,px);if(am>0.){float ep=max(.004,px*.6),h0=rel(vU,kd);vec2 gd=vec2(rel(vU+vec2(ep,0.),kd)-h0,rel(vU+vec2(0.,ep),kd)-h0)/ep;gd=clamp(gd,-1.4,1.4)*am;vec3 wn=normalize(gN-ss*gd.x-tt*gd.y);normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}}
+    NOR = `if(kd>0&&(kd<11||kd==13)&&kd!=7&&gls<.5&&abs(gN.y)<.985){vec3 ss=normalize(vec3(gN.z,0.,-gN.x)),tt=cross(gN,ss);float am=kd==4||kd==8||kd==10?1.-smoothstep(.012,.045,px):1.-smoothstep(.03,.11,px);if(am>0.){float ep=max(.004,px*.6),h0=rel(vU,kd);vec2 gd=vec2(rel(vU+vec2(ep,0.),kd)-h0,rel(vU+vec2(0.,ep),kd)-h0)/ep;gd=clamp(gd,-1.4,1.4)*am;vec3 wn=normalize(gN-ss*gd.x-tt*gd.y);normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}}
 if(gls>.5){vec3 wn=normalize(gN+(texture2D(uN,vU/4.3+vK.y).gbr-.5)*vec3(.05,.03,.05));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`;
   // v, pos, vm: for the houses that are copies of one shape, see land.js
   const surface = (v, pos, vm, vertexColors = true) =>

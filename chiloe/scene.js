@@ -10,6 +10,7 @@ import { pole, wires, globes, car } from './props.js';
 import { around, done, sign, lamp as post, light as signal, stop, pot } from './around.js';
 import { land as island, woods, cottages, farms, roads } from './land.js';
 import { unpack } from './unpack.js';
+import { ACHAO, inAchao, level, achao, planted, known, skip } from './achao.js';
 const D = 'data/web/',
   BOX = { x: -1700, z: -1500, w: 3200, h: 3000, s: 4, c: 801, r: 751 },
   CASTRO = { x0: BOX.x, z0: BOX.z, w: BOX.w, h: BOX.h },
@@ -43,9 +44,13 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     aniso = Math.min(lite ? 4 : 16, R.capabilities.getMaxAnisotropy()),
     L = look(R, aniso);
   // A morning of December: the only hours when the sun reaches the front of the church, which looks south
-  L.aim(107, 19);
+  // The church of Achao looks north: there it is later, with a higher sun from the north-east
+  const SUN = [107, 19],
+    LATE = { x: 22746, z: -790, near: 3500, far: 12000, sun: [52, 36] },
+    warm = [new T.Color(1, 0.86, 0.68), new T.Color(1, 0.92, 0.8)];
+  L.aim(...SUN);
   const SH = lite ? 2048 : 4096,
-    lamp = new T.DirectionalLight(new T.Color(1, 0.86, 0.68), 5.4),
+    lamp = new T.DirectionalLight(warm[0], 5.4),
     sc = lamp.shadow.camera;
   lamp.castShadow = true;
   lamp.shadow.mapSize.setScalar(SH);
@@ -53,11 +58,19 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   S.add(lamp, lamp.target, L.dome);
   S.environment = L.env();
   S.environmentIntensity = 0.9;
-  let half = 0;
+  let half = 0,
+    hour = 0;
   const lit = new T.Vector3(1e9, 0, 0),
     light = (p, d) => {
       const h = 2 ** (Math.round(Math.log2(Math.min(14000, Math.max(45, d * 0.8))) * 2) / 2);
-      if (h === half && p.distanceTo(lit) < half * 0.2) return;
+      let u = Math.min(1, Math.max(0, (LATE.far - Math.hypot(p.x - LATE.x, p.z - LATE.z)) / (LATE.far - LATE.near)));
+      u = Math.round(u * u * (3 - 2 * u) * 40) / 40;
+      if (h === half && u === hour && p.distanceTo(lit) < half * 0.2) return;
+      if (u !== hour) {
+        hour = u;
+        L.aim(...SUN.map((a, i) => a + (LATE.sun[i] - a) * u));
+        lamp.color.lerpColors(...warm, u);
+      }
       half = h;
       sc.left = sc.bottom = -h;
       sc.right = sc.top = h;
@@ -89,16 +102,17 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   };
   const m = lite ? '-m' : '',
     pack = async n => unpack(await (await get(n)).blob()),
-    [Zi, Ti, plan, sea, LP, WP, HP, RP, land, plaza, gamboa, mid, far, streaks] = await Promise.all([
+    [Zi, Ti, plan, sea, LP, WP, HP, RP, square, land, plaza, gamboa, mid, far, map, streaks] = await Promise.all([
       int('terrain.bin'),
       int('trees.bin'),
       ...['houses.json', 'farms.json'].map(n => get(n).then(r => r.json())),
       ...[`land${m}.bin`, 'woods.bin', 'houses.bin', 'roads.bin'].map(pack),
-      ...['land', 'plaza', 'gamboa', 'mid' + m, 'far' + m].map(n => tex(n + '.avif')),
+      get('achao.json').then(r => r.json()),
+      ...['land', 'plaza', 'gamboa', 'mid' + m, 'far' + m, 'achao'].map(n => tex(n + '.avif')),
       tex(`water${m}.avif`, false),
     ]);
   await progress(0.5);
-  const isle = island(S, L, LP, { mid, far }, CASTRO, lite);
+  const isle = island(S, L, LP, { mid, far }, CASTRO, lite, { ...ACHAO, level, map });
   await progress(0.55);
   const lin = (a, w, h, c, r, k) => {
       const j = Math.min(w - 2, Math.max(0, Math.floor(c))),
@@ -118,33 +132,37 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     ground = (x, z) => Math.max(0, height(x, z)),
     // Height of what is built, for the camera to stay above it
     tops = new Uint8Array(BOX.c * BOX.r),
-    built = (x, z, l, w, a, h) => {
+    ABOX = { x: ACHAO.x0, z: ACHAO.z0, s: 4, c: ACHAO.w / 4 + 1, r: ACHAO.h / 4 + 1 },
+    tops2 = new Uint8Array(ABOX.c * ABOX.r),
+    built = (x, z, l, w, a, h, B = BOX, to = tops) => {
       const R = Math.hypot(l, w) / 2 + 5,
         c = Math.cos(a),
         s = Math.sin(a);
-      for (let i = Math.floor((z - R - BOX.z) / BOX.s); i <= (z + R - BOX.z) / BOX.s; i++)
-        for (let j = Math.floor((x - R - BOX.x) / BOX.s); j <= (x + R - BOX.x) / BOX.s; j++) {
-          const dx = BOX.x + j * BOX.s - x,
-            dz = z - BOX.z - i * BOX.s;
+      for (let i = Math.floor((z - R - B.z) / B.s); i <= (z + R - B.z) / B.s; i++)
+        for (let j = Math.floor((x - R - B.x) / B.s); j <= (x + R - B.x) / B.s; j++) {
+          const dx = B.x + j * B.s - x,
+            dz = z - B.z - i * B.s;
           if (
             i < 0 ||
             j < 0 ||
-            i >= BOX.r ||
-            j >= BOX.c ||
+            i >= B.r ||
+            j >= B.c ||
             Math.abs(dx * c + dz * s) > l / 2 + 3 ||
             Math.abs(dz * c - dx * s) > w / 2 + 3
           )
             continue;
-          tops[i * BOX.c + j] = Math.max(tops[i * BOX.c + j], h);
+          to[i * B.c + j] = Math.max(to[i * B.c + j], h);
         }
     },
     // Elsewhere, the trees
     top = (x, z) =>
       x > BOX.x && z > BOX.z && x < BOX.x + BOX.w - 2 && z < BOX.z + BOX.h - 2
         ? tops[Math.round((z - BOX.z) / BOX.s) * BOX.c + Math.round((x - BOX.x) / BOX.s)]
-        : isle.height(x, z) > 0
-          ? 18
-          : 0;
+        : inAchao(x, z, 2)
+          ? tops2[Math.round((z - ABOX.z) / ABOX.s) * ABOX.c + Math.round((x - ABOX.x) / ABOX.s)]
+          : isle.height(x, z) > 0
+            ? 18
+            : 0;
   // --- Ground
   const sheet = (x0, z0, c, r, s, h, skip) => {
     const P = new Float32Array(c * r * 3),
@@ -450,21 +468,45 @@ diffuseColor.rgb=gc;`,
       add(k);
     }
   }
+  // The square of Achao, and the houses of the map around it
+  const A1 = achao(isle.height, square.beds),
+    A2 = new Kit(),
+    homes = cottages(S, L, HP, isle.height, h => {
+      const [x, y, , l, w, a, e] = h;
+      if (!inAchao(x, -y, 5)) return false;
+      if (skip(x, y)) return true;
+      const c = Math.cos(a) * l * 0.35,
+        s = Math.sin(a) * l * 0.35;
+      h[2] = Math.min(isle.height(x, -y), isle.height(x + c, -y - s), isle.height(x - c, -y + s));
+      // The image, one point every 10 m, mixes the colours of the roofs with the ground
+      const g = (h[7] + h[8] + h[9]) / 3;
+      for (const i of [7, 8, 9]) h[i] = g + (h[i] - g) * 0.5;
+      home(A2, random(Math.round(x * 31 + y * 17)), h, l * w < 420, known(x, y)?.slice(3), 0.55);
+      built(x, -y, l, w, a, e + 3, ABOX, tops2);
+      return true;
+    });
+  for (const k of [A1.church, A1.k, A2]) add(k);
+  built(22742, -731, 47, 15.5, Math.PI / 2 - 0.166, 12, ABOX, tops2);
+  built(22745.5, -752.5, 5, 5, 0, 22, ABOX, tops2);
+  built(22728, -743, 13, 11.5, Math.PI / 2 - 0.166, 9, ABOX, tops2);
   await progress(0.9);
-  // --- Shade
-  for (const [i, [k, at, size, cell, least]] of [
+  // --- Shade. Only two boxes fit in the shader: the second one is for the palafitos or for Achao, whichever is nearer
+  const dim = [];
+  for (const [k, at, size, cell, least] of [
     [[K1.p, K3.p], [10, 39.5, -62], [102, 35, 108], 0.6, 0.26],
     [[K2.p], [-662, -4, 0], [76, 16, 320], 0.7, 0.06],
-  ].entries()) {
-    const s = shade(k, height, at, size, cell, least);
+    [[A1.church.p, A1.k.p], [22708, 4, -774], [62, 27, 78], 0.6, 0.5],
+  ])
+    dim.push(shade(k, height, at, size, cell, least));
+  const use = (i, s) => {
     L.U['uA' + i].value = s.t;
     L.U['uL' + i].value = s.lo;
     L.U['uS' + i].value = s.size;
-  }
-  const lod = trees(S, L, Ti),
-    plant = woods(S, L, WP, isle.U, isle.height, CASTRO, lite),
-    homes = cottages(S, L, HP, isle.height),
-    ways = roads(S, L, RP, isle.height);
+  };
+  use(0, dim[0]);
+  const lod = trees(S, L, [...Ti, ...planted(isle.height, square.beds)]),
+    plant = woods(S, L, WP, isle.U, isle.height, CASTRO, lite, inAchao),
+    ways = roads(S, L, RP, isle.height, ACHAO);
   farms(S, L, sea);
   await progress(0.93);
   // --- Water, with a mirror for what stands over it
@@ -636,6 +678,7 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
       light(to, d);
       const e = cam.position,
         px = (2 * Math.tan((f * Math.PI) / 360)) / R.domElement.height;
+      use(1, dim[e.x > 11000 ? 2 : 1]);
       lod(e);
       isle.lod(e, px);
       // New trees bring their shadows, not more than three times a second

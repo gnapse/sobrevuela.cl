@@ -4,6 +4,7 @@ export const VIEWS = [
   { id: 'canales', name: 'Canales', x: 13500, z: 3200, h: 0, a: 262, d: 8500, y: 1900, f: 38 },
   { id: 'dalcahue', name: 'Dalcahue', x: 9575, z: -11150, h: 0, a: 160, d: 2200, y: 800, f: 36 },
   { id: 'achao', name: 'Achao', x: 22400, z: -800, h: 0, a: 60, d: 2200, y: 750, f: 36 },
+  { id: 'loreto', name: 'Iglesia de Achao', x: 22746, z: -752, h: 8, a: 150, d: 44, y: 19, f: 46 },
   { id: 'chonchi', name: 'Chonchi', x: -900, z: 15700, h: 0, a: 80, d: 2200, y: 750, f: 36 },
   { id: 'lejos', name: 'Castro', x: -200, z: 60, h: 0, a: 62, d: 1500, y: 520, f: 35 },
   { id: 'medio', name: 'Gamboa', x: -625, z: 110, h: 4, a: 62, d: 230, y: 62, f: 35 },
@@ -17,6 +18,8 @@ export const VIEWS = [
 export const NEAR = [
   [65, -8, 45, 30],
   [64, 38, 12, 16],
+  [22746, -748, 40, 28],
+  [22746, -790, 40, 28],
   [-606, 60, 40, 30],
   [-606, 110, 45, 30],
   [-612, 165, 45, 30],

@@ -35,7 +35,8 @@ const SEEN = [
   [55, 75, '#9c4a42'],
 ];
 // Walls and a roof for one rectangle of the map. near: with real windows; the others have them drawn by the shader
-export function home(k, r, [x, y, z, l, w, a, h, cr, cg, cb], near) {
+// given: colours of the roof and the walls, where a photo shows them
+export function home(k, r, [x, y, z, l, w, a, h, cr, cg, cb], near, given, dull = 0.3) {
   // The gable is on the short side, and x of the house runs along the long one
   k.seed = r();
   k.place(x, z - 0.3, -y, a);
@@ -53,18 +54,20 @@ export function home(k, r, [x, y, z, l, w, a, h, cr, cg, cb], near) {
               ),
               0.85 + r() * 0.2,
             )
-          : mute(col(pick(WALLS, r), 0.8 + r() * 0.2), shore ? 0.12 : 0.3),
-    pale = r() < (shore ? 0.1 : 0.22) ? col(pick(['#bfc0bb', '#a6a8a4', '#c6c2b4'], r)) : c,
+          : mute(col(pick(WALLS, r), 0.8 + r() * 0.2), shore ? 0.12 : dull),
+    pale = given ? col(given[1]) : r() < (shore ? 0.1 : 0.22) ? col(pick(['#bfc0bb', '#a6a8a4', '#c6c2b4'], r)) : c,
     kind = big ? pick([0, 4], r) : pick([3, 3, 5, 5, 4, 4, 4], r),
     seen = SEEN.find(s => Math.hypot(s[0] - x, s[1] - y) < 13),
     bright = cr + cg + cb > 0 && Math.max(cr, cg, cb) > 1.25 * Math.min(cr, cg, cb),
-    roof = seen
-      ? col(seen[2])
-      : cr + cg + cb > 0
-        ? bright
-          ? [cr / 330, cg / 330, cb / 330]
-          : [0.32, 0.32, 0.31].map(v => v * (0.6 + r() * 0.8))
-        : col(pick(GREY, r), 0.85 + r() * 0.3),
+    roof = given
+      ? col(given[0])
+      : seen
+        ? col(seen[2])
+        : cr + cg + cb > 0
+          ? bright
+            ? [cr / 330, cg / 330, cb / 330]
+            : (([a, b, c]) => [0.32, 0.32, 0.31].map(v => v * (0.6 + ((a + b + c) / 3) * 0.8)))([r(), r(), r()])
+          : col(pick(GREY, r), 0.85 + r() * 0.3),
     rise = Math.min(big ? 3.4 : 2.6, w * (big ? 0.13 : 0.2 + r() * 0.1)),
     H = h + 0.3,
     b = l / 2,
@@ -175,7 +178,7 @@ const leaves = (kind, n = 256) => {
   t.anisotropy = 4;
   return t;
 };
-// A tree of unit height: cards with leaves around a dark heart, and a trunk. 0 round, 1 willow, 2 tall and dark, 3 clipped round
+// A tree of unit height: cards with leaves around a dark heart, and a trunk. 0 round, 1 willow, 2 tall and dark, 3 clipped round, 4 bush, 5 conifer
 const tree = (kind, cards) => {
   const r = random(kind * 7 + cards),
     P = [],
@@ -189,6 +192,7 @@ const tree = (kind, cards) => {
       [0.17, 0.48, 0.52],
       [0.42, 0.37, 0.62],
       [0.62, 0.5, 0.42],
+      [0.27, 0.5, 0.5],
     ][kind];
   const card = (p, n, s, up) => {
     const u = new T.Vector3().crossVectors(up, n).normalize(),
@@ -227,17 +231,28 @@ const tree = (kind, cards) => {
     const taper = kind === 2 ? 1 - 0.55 * Math.max(0, d.y) : 1,
       p = new T.Vector3(d.x * S[0] * e * taper, S[2] + d.y * S[1] * e, d.z * S[0] * e * taper);
     if (p.y < 0.1) p.y = 0.1 + r() * 0.05;
+    if (kind === 5) {
+      // Branches in floors, wide below, that hang a little
+      const u = ((i + 0.5) / cards) ** 1.25,
+        f = Math.min(0.99, 0.65 * (Math.round(u * 15) / 15) + 0.35 * u + 0.03 * (r() - 0.5)),
+        q = 0.25 * (1 - f) ** 0.8 * (i % 3 ? 1 : 0.5) * (0.75 + 0.45 * r()) + 0.008;
+      p.set(Math.cos(t) * q, 0.09 + 0.87 * f + 0.02 * r() - q * 0.22, Math.sin(t) * q);
+    }
     const n =
-      kind === 1
-        ? new T.Vector3(d.x, 0.15, d.z).normalize()
-        : d
-            .clone()
-            .add(new T.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(1.5))
-            .normalize();
+      kind === 5
+        ? new T.Vector3(Math.cos(t) * (0.6 + r()), 0.9, Math.sin(t) * (0.6 + r())).normalize()
+        : kind === 1
+          ? new T.Vector3(d.x, 0.15, d.z).normalize()
+          : d
+              .clone()
+              .add(new T.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(1.5))
+              .normalize();
     card(
       p,
       n,
-      (kind === 2 ? 0.13 : kind === 1 ? 0.16 : 0.15) * Math.sqrt(90 / cards) * (0.8 + 0.4 * r()),
+      (kind === 5 ? 0.035 + 0.13 * (1 - p.y) : kind === 2 ? 0.13 : kind === 1 ? 0.16 : 0.15) *
+        Math.sqrt(90 / cards) *
+        (0.8 + 0.4 * r()),
       Math.abs(n.y) > 0.95 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0),
     );
   }
@@ -253,13 +268,10 @@ const tree = (kind, cards) => {
       c = [];
     for (let i = 0; i < p.count; i++) {
       const d = new T.Vector3().fromBufferAttribute(p, i),
-        k = 0.5 + 0.1 * Math.sin(d.x * 7 + d.y * 5) * Math.cos(d.z * 6);
-      p.setXYZ(
-        i,
-        d.x * S[0] * k * (kind === 2 ? 1 - 0.5 * Math.max(0, d.y) : 1),
-        S[2] + d.y * S[1] * k,
-        d.z * S[0] * k,
-      );
+        k = (0.5 + 0.1 * Math.sin(d.x * 7 + d.y * 5) * Math.cos(d.z * 6)) * (kind === 5 ? 1.25 : 1),
+        // The conifer narrows to its top
+        f = kind === 2 ? 1 - 0.5 * Math.max(0, d.y) : kind === 5 ? 0.62 * (1 - d.y) * 0.5 + 0.05 : 1;
+      p.setXYZ(i, d.x * S[0] * k * f, S[2] + d.y * S[1] * k * (kind === 5 ? 0.75 : 1), d.z * S[0] * k * f);
       const q = 0.13 + 0.07 * d.y;
       c.push(q, q, q);
     }
@@ -299,8 +311,8 @@ export function trees(scene, L, data) {
       q = `${k},${Math.floor(x / 220)},${Math.floor(z / 220)}`;
     (by[q] ||= []).push([x, data[i * 5 + 2] / 10, z, data[i * 5 + 3] / 10]);
   }
-  const G = [0, 1, 2, 3, 4].map(k => [tree(k, 130), tree(k, 34)]),
-    M = [0, 1, 2, 3, 4].map(k => [leaf(k), depth(k)]),
+  const G = [0, 1, 2, 3, 4, 5].map(k => (k === 5 ? [tree(k, 640), tree(k, 130)] : [tree(k, 130), tree(k, 34)])),
+    M = [0, 1, 2, 3, 4, 5].map(k => [leaf(k), depth(k)]),
     out = [],
     m = new T.Matrix4(),
     Q = new T.Quaternion(),
@@ -315,7 +327,7 @@ export function trees(scene, L, data) {
     let X = 0,
       Z = 0;
     for (const [x, y, z, h] of A) {
-      const s = (k === 1 ? 6 + h * 0.75 : h > 11 && k !== 2 ? 5 + h * 0.6 : h) * (0.75 + 0.5 * r());
+      const s = (k === 1 ? 6 + h * 0.75 : h > 11 && k !== 2 && k !== 5 ? 5 + h * 0.6 : h) * (0.75 + 0.5 * r());
       mats.push(
         m.compose(new T.Vector3(x, y - 0.25, z), Q.setFromAxisAngle(up, r() * 6.28), new T.Vector3(s, h, s)).clone(),
       );
@@ -323,13 +335,15 @@ export function trees(scene, L, data) {
       cols.push(
         (k === 1
           ? c.setRGB(0.2 + 0.06 * t, 0.27 + 0.05 * t, 0.09)
-          : k === 2
-            ? c.setRGB(0.05 + 0.025 * t, 0.085 + 0.025 * t, 0.04)
-            : k === 4
-              ? c.setRGB(0.1 + 0.07 * t * t, 0.155 + 0.05 * t, 0.045)
-              : k === 3
-                ? c.setRGB(0.1 + 0.03 * t, 0.17 + 0.03 * t, 0.042)
-                : c.setRGB(0.085 + 0.13 * t * t, 0.14 + 0.09 * t, 0.05 + 0.03 * t)
+          : k === 5
+            ? c.setRGB(0.05 + 0.02 * t, 0.1 + 0.02 * t, 0.045)
+            : k === 2
+              ? c.setRGB(0.05 + 0.025 * t, 0.085 + 0.025 * t, 0.04)
+              : k === 4
+                ? c.setRGB(0.1 + 0.07 * t * t, 0.155 + 0.05 * t, 0.045)
+                : k === 3
+                  ? c.setRGB(0.1 + 0.03 * t, 0.17 + 0.03 * t, 0.042)
+                  : c.setRGB(0.085 + 0.13 * t * t, 0.14 + 0.09 * t, 0.05 + 0.03 * t)
         ).clone(),
       );
       X += x / A.length;

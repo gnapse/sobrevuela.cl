@@ -4,7 +4,8 @@ import * as T from 'three';
 import { col, random } from './palafitos.js';
 import { Kit } from './kit.js';
 const N = 64; // cells on a side of a tile
-export function land(S, L, { head, r }, { mid, far }, castro, lite) {
+// patch: a piece made even by hand for a square, with its own painted ground: { x0, z0, w, h, level, map }
+export function land(S, L, { head, r }, { mid, far }, castro, lite, patch) {
   const G = {},
     Z = {};
   for (const k of ['mid', 'far']) {
@@ -30,7 +31,14 @@ export function land(S, L, { head, r }, { mid, far }, castro, lite) {
       ? a[q] + (a[q + 1] - a[q]) * u + (a[q + w] - a[q]) * v
       : a[q + w + 1] + (a[q + w] - a[q + w + 1]) * (1 - u) + (a[q + 1] - a[q + w + 1]) * (1 - v);
   };
-  const height = (x, z) => at(inside(G.mid, x, z) ? 'mid' : 'far', x, z);
+  const wild = (x, z) => at(inside(G.mid, x, z) ? 'mid' : 'far', x, z),
+    height = (x, z) => {
+      const y = wild(x, z);
+      if (!inside(patch, x, z)) return y;
+      const e = Math.min(x - patch.x0, patch.x0 + patch.w - x, z - patch.z0, patch.z0 + patch.h - z) / 40,
+        k = e < 1 ? e * e * (3 - 2 * e) : 1;
+      return y + (patch.level(x, z) - y) * k;
+    };
   // --- Ground
   // uR: how far the trees go
   const V4 = g => ({ value: new T.Vector4(g.x0, g.z0, g.w, g.h) }),
@@ -40,6 +48,8 @@ export function land(S, L, { head, r }, { mid, far }, castro, lite) {
       uFar: { value: far },
       uMb: V4(G.mid),
       uFb: V4(G.far),
+      uPa: { value: patch.map },
+      uPb: V4(patch),
     },
     soil = def => {
       const m = new T.MeshStandardMaterial({ roughness: 0.96 });
@@ -50,7 +60,7 @@ export function land(S, L, { head, r }, { mid, far }, castro, lite) {
           v: 'attribute vec3 nrm;',
           vm: 'vNormal=normalMatrix*normal;',
           ao: 'reflectedLight.directSpecular*=.25;reflectedLight.indirectSpecular*=.4;',
-          f: 'uniform float uR;uniform sampler2D uMid,uFar;uniform vec4 uMb,uFb;float lake=0.;',
+          f: 'uniform float uR;uniform sampler2D uMid,uFar,uPa;uniform vec4 uMb,uFb,uPb;float lake=0.;',
           col: `float dc=length(vW-cameraPosition);vec4 g4=texture2D(uFar,(vW.xz-uFb.xy)/uFb.zw);
 #ifdef MID
 {vec2 u=(vW.xz-uMb.xy)/uMb.zw,e=min(u,1.-u)*uMb.zw;vec4 m4=texture2D(uMid,u);g4=vec4(mix(g4.rgb,m4.rgb,smoothstep(40.,900.,min(e.x,e.y))),m4.a);}
@@ -65,6 +75,10 @@ float ct=clamp((1.-g4.a)*7.3,0.,1.)*(1.-lake);gc=mix(gc,mix(vec3(dot(gc,vec3(.3,
 float sh=smoothstep(1.2,.1,vW.y);gc=mix(gc,vec3(.13,.115,.09)*(1.+n3),sh*.55*(1.-smoothstep(1500.,6000.,dc)));gc*=1.-.4*smoothstep(.5,.05,vW.y)*(1.-smoothstep(3000.,9000.,dc));
 // Under the trees, and where they are too far to be drawn, the colour of their tops with the shade between them
 gc=mix(gc,mix(gc,vec3(.040,.066,.022),.35)*(.80+.9*n3*nr)*mix(1.,.82,smoothstep(uR*.7,uR,dc)),wd*(1.-lake));gc=mix(vec3(dot(gc,vec3(.3,.6,.1))),gc,1.14)*1.16;
+#ifdef PATCH
+{vec2 u=(vW.xz-uPb.xy)/uPb.zw,e=min(u,1.-u)*uPb.zw;vec3 q=texture2D(uPa,u).rgb;float g=smoothstep(.02,.3,(q.g-max(q.b,q.r))/max(q.g,.01)),c=texture2D(uN,mat2(.8,.6,-.6,.8)*vW.xz/2.3).r,w=1.-smoothstep(60.,300.,dc);
+q*=mix(1.,.55+.9*c,g*w*.8)*(1.+(1.-g)*w*(texture2D(uN,vW.xz/1.3).a-.5)*.16);gc=mix(gc,q,smoothstep(0.,16.,min(e.x,e.y)));}
+#endif
 diffuseColor.rgb=gc;`,
           nor: `{vec2 g=((texture2D(uN,vW.xz/71.).gb-.5)*.30+(texture2D(uN,mat2(.8,.6,-.6,.8)*vW.xz/23.).gb-.5)*.55*(.35+dk))*nr+(texture2D(uN,vW.xz/7.).gb-.5)*.5*nn;g*=1.-lake;normal=normalize((viewMatrix*vec4(normalize(normalize(vG)-vec3(g.x,0.,g.y)),0.)).xyz);}`,
           em: 'if(lake>.01){vec3 V=normalize(cameraPosition-vW);vec2 q=(texture2D(uN,vW.xz/41.+uT*.012).gb+texture2D(uN,vW.zx/23.-uT*.016).gb-1.)*.08;vec3 n=normalize(vec3(-q.x,1.,-q.y));float F=.02+.98*pow(1.-max(dot(n,V),.04),5.);vec3 rr=reflect(-V,n);rr.y=abs(rr.y)+.02;outgoingLight=mix(outgoingLight,mix(vec3(.012,.026,.026),skyc(normalize(rr)),min(F,.7)),lake);}',
@@ -102,7 +116,7 @@ diffuseColor.rgb=gc;`,
     free = function () {
       this.array = null;
     };
-  const tile = (g, h, c0, r0, hole) => {
+  const tile = (g, h, c0, r0, hole, k_) => {
     const w = N + 1,
       e = w * w,
       n = e + 4 * w,
@@ -113,7 +127,8 @@ diffuseColor.rgb=gc;`,
       const x = g.x0 + Math.min(g.cols - 1, c0 + c) * s,
         z = g.z0 + Math.min(g.rows - 1, r0 + r) * s;
       P[i * 3] = x;
-      P[i * 3 + 1] = h(c0 + c, r0 + r) - d - (inside(hole, x, z, s * 0.6) ? s * 4 : 0);
+      P[i * 3 + 1] =
+        h(c0 + c, r0 + r) - d - (inside(hole, x, z, s * 0.6) ? s * 4 : k_ && inside(patch, x, z, 1) ? 4 : 0);
       P[i * 3 + 2] = z;
       const a = (h(c0 + c - 1, r0 + r) - h(c0 + c + 1, r0 + r)) / (2 * s),
         b = (h(c0 + c, r0 + r - 1) - h(c0 + c, r0 + r + 1)) / (2 * s),
@@ -153,7 +168,7 @@ diffuseColor.rgb=gc;`,
         let top = -99;
         for (let r = 0; r <= N; r += 1) for (let c = 0; c <= N; c += 1) top = Math.max(top, h(j + c, i + r));
         if (top < -6) continue;
-        const q = tile(g, h, j, i, hole);
+        const q = tile(g, h, j, i, hole, k === 'mid');
         for (const n in q.attributes) q.attributes[n].onUpload(free);
         const G4 = BI.map(ix => {
             const b = new T.BufferGeometry();
@@ -177,6 +192,38 @@ diffuseColor.rgb=gc;`,
         tiles.push({ by, o, G4, s: g.step, c: q.boundingSphere.center, r: q.boundingSphere.radius });
       }
   }
+  // The patch, with a point every metre, a little over the ground at its edges
+  {
+    const c = patch.w + 1,
+      n = patch.h + 1,
+      P = new Float32Array(c * n * 3),
+      Q = new Float32Array(c * n * 3),
+      I = [];
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < c; j++) {
+        const x = patch.x0 + Math.min(patch.w - 0.01, Math.max(0.01, j)),
+          z = patch.z0 + Math.min(patch.h - 0.01, Math.max(0.01, i)),
+          e = Math.min(j, i, c - 1 - j, n - 1 - i),
+          a = height(x - 1, z) - height(x + 1, z),
+          b = height(x, z - 1) - height(x, z + 1),
+          l = Math.hypot(a, 2, b),
+          o = i * c + j;
+        P.set([x, height(x, z) + 0.12 * Math.max(0, 1 - e / 24), z], o * 3);
+        Q.set([a / l, 2 / l, b / l], o * 3);
+        if (i + 1 < n && j + 1 < c) I.push(o, o + c, o + 1, o + 1, o + c, o + c + 1);
+      }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(P, 3));
+    g.setAttribute('normal', new T.BufferAttribute(Q, 3));
+    g.setIndex(I);
+    const m = soil({ MID: 1, PATCH: 1 }),
+      o = new T.Mesh(g, m);
+    m.polygonOffset = true;
+    m.polygonOffsetFactor = -1;
+    m.polygonOffsetUnits = -4;
+    o.castShadow = o.receiveShadow = true;
+    S.add(o);
+  }
   return {
     height,
     G,
@@ -192,7 +239,7 @@ diffuseColor.rgb=gc;`,
   };
 }
 // --- Trees. One for each wooded cell of 10 m, in squares of 320 m that are planted when the camera comes near. Their colour is the one of the image under them
-export function woods(S, L, { head: g, r }, U, height, castro, lite) {
+export function woods(S, L, { head: g, r }, U, height, castro, lite, bare) {
   const b = r.bytes((g.rows * g.cols) / 4),
     w = g.cols / 4,
     Q = 32,
@@ -288,6 +335,7 @@ export function woods(S, L, { head: g, r }, U, height, castro, lite) {
           z = g.z0 + (i + 0.5 + (hs(i + 9, j + 5) - 0.5) * 0.9) * g.step;
         if (x > castro.x0 + 4 && x < castro.x0 + castro.w - 4 && z > castro.z0 + 4 && z < castro.z0 + castro.h - 4)
           continue;
+        if (bare(x, z)) continue;
         const f = hs(i + 77, j + 31),
           h = k === 3 ? 9 + 9 * f : k === 2 ? 5 + 6 * f : 5 + 5 * f;
         P.push(x, height(x, z) - 0.6, z);
@@ -404,7 +452,8 @@ const WALLS = [
     '#7e8280',
     '#93493f',
   ];
-export function cottages(S, L, { head, r }, height) {
+// apart: takes the houses that are built by hand somewhere else, and says so
+export function cottages(S, L, { head, r }, height, apart) {
   const n = head.tiles.reduce((a, t) => a + t[0], 0),
     X = r.diff(n, 2),
     Y = r.diff(n, 2),
@@ -465,7 +514,8 @@ float ca=cos(aP.w),sa=sin(aP.w);mat3 ro=mat3(ca,0.,-sa,0.,1.,0.,sa,0.,ca);float 
       D = new Uint8Array(k * 3),
       box = new T.Box3(),
       p = new T.Vector3();
-    for (let i = 0; i < k; i++, e++) {
+    let i = 0;
+    for (const end = e + k; e < end; e++) {
       const x = ox + X[e] / 20,
         z = -(oy + Y[e] / 20),
         t = a[e] / 10000,
@@ -475,6 +525,7 @@ float ca=cos(aP.w),sa=sin(aP.w);mat3 ro=mat3(ca,0.,-sa,0.,1.,0.,sa,0.,ca);float 
         d = Math.sin(t) * L2 * 0.7,
         big = L2 * W2 > 65,
         u = (s[e] * 0.618) % 1;
+      if (apart([x, -z, 0, L2 * 2, W2 * 2, t, h[e] / 20, cr[e], cg[e], cb[e]])) continue;
       p.set(x, Math.min(height(x, z), height(x + c, z - d), height(x - c, z + d)) + 0.3, z);
       box.expandByPoint(p);
       A.set([p.x, p.y, p.z, t], i * 4);
@@ -486,6 +537,7 @@ float ca=cos(aP.w),sa=sin(aP.w);mat3 ro=mat3(ca,0.,-sa,0.,1.,0.,sa,0.,ca);float 
         C[i * 3 + j] = Math.min(255, wl[j] * q * 255);
         D[i * 3 + j] = Math.min(255, rf[j] * (cr[e] ? 1 : q) * 255);
       }
+      i++;
     }
     const g = new T.InstancedBufferGeometry();
     for (const j in g0) g.setAttribute(j, g0[j]);
@@ -495,7 +547,7 @@ float ca=cos(aP.w),sa=sin(aP.w);mat3 ro=mat3(ca,0.,-sa,0.,1.,0.,sa,0.,ca);float 
     g.setAttribute('aR', new T.InstancedBufferAttribute(D, 3, true));
     // three.js takes the colours from here when a material has them
     g.setAttribute('color', g.attributes.aW);
-    g.instanceCount = k;
+    g.instanceCount = i;
     g.boundingSphere = box.getBoundingSphere(new T.Sphere());
     g.boundingSphere.radius += 25;
     const o = new T.Mesh(g, m);
@@ -510,7 +562,8 @@ float ca=cos(aP.w),sa=sin(aP.w);mat3 ro=mat3(ca,0.,-sa,0.,1.,0.,sa,0.,ca);float 
   };
 }
 // --- Roads, laid on the ground
-export function roads(S, L, { head, r }, height) {
+// box: the piece whose streets are painted on its ground
+export function roads(S, L, { head, r }, height, box) {
   const n = head.tiles.reduce((a, b) => a + b, 0),
     N = r.raw(n, 2),
     K = r.raw(n, 1),
@@ -526,9 +579,10 @@ export function roads(S, L, { head, r }, height) {
       {
         v: 'attribute vec3 aK;varying vec3 vR;',
         vm: 'vR=aK;',
-        f: 'varying vec3 vR;',
+        f: 'varying vec3 vR;uniform vec4 uPb;',
         // vR: metres across, half the width, paved
-        col: `float dc=length(vW-cameraPosition),n1=texture2D(uN,vW.xz/7.3).r,n2=texture2D(uN,vW.xz/41.).r,fx=fwidth(vR.x),e=vR.y-abs(vR.x);
+        col: `{vec2 e=min(vW.xz-uPb.xy,uPb.xy+uPb.zw-vW.xz);if(min(e.x,e.y)>9.)discard;}
+float dc=length(vW-cameraPosition),n1=texture2D(uN,vW.xz/7.3).r,n2=texture2D(uN,vW.xz/41.).r,fx=fwidth(vR.x),e=vR.y-abs(vR.x);
 if(vR.z<.5&&dc<900.&&e<(n1-.35)*1.6)discard;
 vec3 rc=vR.z>.5?vec3(.115,.115,.118)*(.8+.45*n2):vec3(.27,.235,.185)*(.62+.5*n1+.3*n2);
 if(vR.z<.5)rc*=1.-.22*smoothstep(.5,0.,abs(abs(vR.x)-.85))*(1.-smoothstep(.3,1.,fx));
@@ -536,6 +590,7 @@ if(vR.z>.5&&vR.y>3.2)rc=mix(rc,vec3(.62,.60,.52),(1.-smoothstep(.07,.09+fx,min(a
 diffuseColor.rgb=rc;`,
         ao: 'reflectedLight.directSpecular*=.4;reflectedLight.indirectSpecular*=.4;',
       },
+      { uPb: { value: new T.Vector4(box.x0, box.z0, box.w, box.h) } },
     ),
     all = [];
   let l = 0,

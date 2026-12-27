@@ -1,6 +1,6 @@
 # Chiloé, a sample
 
-A sample of a flyover of central Chiloé: the church of San Francisco and the palafitos of Gamboa of Castro, seen from close by, and the landscape around them, 50 by 46 km, with the volcanoes of the mainland on the horizon. What is online is older: only Castro. It has no menu of places and no recorded flight for phones. Published on 27 December 2026 at `/chiloe/` to try it on a phone, without a link from the home page and hidden from search engines (`noindex`).
+A sample of a flyover of central Chiloé: the church of San Francisco and the palafitos of Gamboa of Castro, and the church and the square of Achao, seen from close by, and the landscape around them, 50 by 46 km, with the volcanoes of the mainland on the horizon. What is online is older: only Castro. It has no menu of places and no recorded flight for phones. Published on 27 December 2026 at `/chiloe/` to try it on a phone, without a link from the home page and hidden from search engines (`noindex`).
 
 `PORT=5193 pnpm run view`, then http://localhost:5193/chiloe/. The buttons go to the views, and so do the keys 1 to 9. `?v=medio` opens one (`places.mjs`).
 
@@ -9,6 +9,9 @@ A sample of a flyover of central Chiloé: the church of San Francisco and the pa
 | Thing | Real | Invented or by eye |
 |---|---|---|
 | Church | Place, size of the plan, proportions and colours from photos. About 30 m to the crosses | No survey was found: heights are measured on photos. Wikipedia says 42 m, which does not fit the photos |
+| Church of Achao (`loreto.js`) | Place and plan from the map. 46.3 by 14.3 m and 22 m high, from its [official record](https://surdoc.cl/registro/22-78/pdf). Parts and colours, from photos of 2009 to 2020 | The west side, which the parish house hides: its windows repeat the east side |
+| Square of Achao (`achao.js`, `achao.py`) | Streets and paths from the map. The steps, paving, benches, lamps, conifers, busts, bollards and fences are in photos of 2013 to 2024 | Where each thing stands, and the shape of the beds: no photo from above was found. The heights of the ground, because the terrain data has the roofs in it. The photos of 2024 show lighter benches |
+| Parish house of Achao | Place, two floors, gable, shingles, red roof, from photos of 2013 | Its sides and back |
 | Letters of the square (`sign` in `around.js`) | Colours, order, base of shingles and place, from a photo of about a year ago given by the owner of the site and others of 2025. The place is good to about 1 or 2 m | Exact size: about 1.2 m the letters, 7 m the base |
 | Blocks beside the church (`around.js`) | Place, height, roofs and colours, measured with the church as the ruler on an aerial photo published in December 2026. It is older than the letters, which it does not show | The sides that the photo does not show, shop windows, posters |
 | 12 palafitos (`KNOWN` in `palafitos.js`) | Order, place, shape and colours, from photos of 2016 and 2019 | Small details, and any change after the photos |
@@ -29,9 +32,9 @@ The colours of the church are the present ones: worn yellow and purple. A new co
 
 ## How close you can go
 
-16 m at the letters, 30 m at the church and the palafitos, 420 m elsewhere. In between, the limit grows with the distance from them (`NEAR` in `places.mjs`, `closest` in `main.js`). The camera also stays above the roofs (`top` in `scene.js`). Far from the places made by hand, or more than 90 m back from them, it has to look from higher up, because the invented houses look like a scale model from low down.
+16 m at the letters, 30 m at the church and the palafitos, 28 m at the church and the square of Achao, 420 m elsewhere. In between, the limit grows with the distance from them (`NEAR` in `places.mjs`, `closest` in `main.js`). The camera also stays above the roofs (`top` in `scene.js`). Far from the places made by hand, or more than 90 m back from them, it has to look from higher up, because the invented houses look like a scale model from low down.
 
-The sun is fixed: a morning of December (azimuth 107°, height 19°). The front of the church looks south, so it gets direct sun only on summer mornings and evenings.
+The sun depends on the place, not on the clock. In Castro it is an early morning of December (azimuth 107°, height 19°), because the front of the church looks south and gets direct sun only on summer mornings and evenings. The church of Achao looks north: there the sun is in the north-east (52°, height 36°). It moves from one to the other between 12 and 3.5 km from Achao (`LATE` in `scene.js`). The two do not belong to the same hour or the same day.
 
 ## Rebuild the data
 
@@ -39,6 +42,7 @@ The sun is fixed: a morning of December (azimuth 107°, height 19°). The front 
 
 ```sh
 .venv/bin/python chiloe/wide.py && .venv/bin/python chiloe/land.py && .venv/bin/python chiloe/farms.py
+.venv/bin/python chiloe/achao.py
 .venv/bin/python chiloe/fetch.py && .venv/bin/python chiloe/prep.py
 ```
 
@@ -50,7 +54,8 @@ The sun is fixed: a morning of December (azimuth 107°, height 19°). The front 
 | `pack.py`, `unpack.js` | Compact files |
 | `land.js` | Draws the landscape: ground, woods, houses, roads, farms |
 | `kit.js` | Builds walls with holes, frames, posts and turned shapes |
-| `church.js`, `palafitos.js` | The models made by hand |
+| `achao.py`, `achao.js` | The painted ground of the square of Achao, and what stands on it |
+| `church.js`, `loreto.js`, `palafitos.js` | The models made by hand |
 | `around.js`, `letters.js` | The letters of the square, the blocks beside the church, the street |
 | `town.js`, `props.js` | Houses, trees, cars, poles, lamps |
 | `look.js`, `shade.js` | Light, materials drawn by the shader, soft shade |
