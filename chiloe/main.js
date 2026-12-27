@@ -113,6 +113,10 @@ const state = () => ({ now, goal }),
     },
   });
 hands.playing(false);
+$('cr').hidden = false;
+// The help shared by the flyovers names a menu that this page does not have yet
+for (const p of $('panel').querySelectorAll('p'))
+  if (/«Explorar»/.test(p.textContent)) p.textContent = p.textContent.replace(/ (Toca|Tap) .*$/, '');
 addEventListener('resize', () => {
   s.resize(...size());
   dirty = true;

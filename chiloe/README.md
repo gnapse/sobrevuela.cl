@@ -1,6 +1,6 @@
 # Castro, a sample
 
-A sample to decide on a flyover of central Chiloé: the church of San Francisco and the palafitos of Gamboa, seen from close by. It has no menus, no phone version and no link from the home page. **It is not meant to be published as it is.** `tools/build.mjs` takes every folder with an `index.html`, so it would go into a build.
+A sample to decide on a flyover of central Chiloé: the church of San Francisco and the palafitos of Gamboa, seen from close by. It has no menu of places and no recorded flight for phones. Published on 27 December 2026 at `/chiloe/` to try it on a phone, without a link from the home page and hidden from search engines (`noindex`).
 
 `PORT=5193 pnpm run view`, then http://localhost:5193/chiloe/. The buttons and the keys 1 to 7 go to the views. `?v=medio` opens one (`places.mjs`).
 
