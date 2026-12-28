@@ -20,7 +20,8 @@ if(!no){const e=document.createElement('script');e.type='module';e.src='https://
 process.chdir(path.join(import.meta.dirname, '..'));
 await checkLinks();
 fs.rmSync('dist', { recursive: true, force: true });
-for (const p of pages()) {
+const flyovers = pages();
+for (const p of flyovers) {
   const out = 'dist/' + p;
   await bundle(p);
   fs.writeFileSync(
@@ -41,6 +42,21 @@ for (const p of pages()) {
   console.log(out, (n / 1e6).toFixed(1), 'MB');
 }
 for (const f of ['index.html', '404.html']) fs.writeFileSync('dist/' + f, count(fs.readFileSync(f, 'utf8')));
+const origin = 'https://sobrevuela.cl/';
+const locations = ['', ...flyovers.map(p => p + '/')].map(path => {
+  const url = origin + path;
+  if (
+    !/^[a-z0-9-]*\/?$/.test(path) ||
+    !fs.readFileSync('dist/' + path + 'index.html', 'utf8').includes(`rel=canonical href="${url}"`)
+  )
+    throw Error('Check canonical URL for ' + url);
+  return `  <url><loc>${url}</loc></url>`;
+});
+fs.writeFileSync(
+  'dist/sitemap.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locations.join('\n')}\n</urlset>\n`,
+);
+fs.writeFileSync('dist/robots.txt', `Sitemap: ${origin}sitemap.xml\n`);
 for (const f of ['favicon.svg', 'apple-touch-icon.png']) fs.cpSync(f, 'dist/' + f);
 fs.cpSync('portada/movil.js', 'dist/portada/movil.js');
 fs.cpSync('portada/data/web', 'dist/portada/data/web', {

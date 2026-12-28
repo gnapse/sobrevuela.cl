@@ -1,4 +1,4 @@
-// www.sobrevuela.cl sends visitors to the same page on sobrevuela.cl. Upload with: pnpm wrangler deploy -c tools/www.jsonc
+// Redirect www and plain HTTP to the same page over HTTPS. Deploy with tools/www.jsonc.
 export default {
   fetch(q) {
     const u = new URL(q.url);

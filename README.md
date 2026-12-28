@@ -38,10 +38,10 @@ That is all you need to change the pages: cameras, menus, labels, shaders, the h
 ## Commands
 
 - `pnpm run view`: serve every page at http://localhost:5180, on this computer only.
-- `pnpm build`: write `dist/`, with the home page and one folder per flyover. Any static web host can serve it.
+- `pnpm build`: write `dist/`, with the home page and one folder per flyover. The build checks the canonical URLs and lists them in `sitemap.xml`, linked from `robots.txt`. Any static web host can serve it.
 - `pnpm format`: format the JavaScript, CSS and Python (Prettier and Ruff). Ruff comes with `requirements.txt`.
 - `pnpm run deploy`: build and upload to Cloudflare, with the settings in `wrangler.jsonc`. Needs `pnpm wrangler login` once. It uploads the data on this computer, so all the `data/web/` folders must be complete.
-- `pnpm wrangler deploy -c tools/www.jsonc`: upload the redirect from `www.sobrevuela.cl` to `sobrevuela.cl`. Only needed if `tools/www.js` changes.
+- `pnpm wrangler deploy -c tools/www.jsonc`: deploy the redirect from HTTP and `www.sobrevuela.cl` to `https://sobrevuela.cl/`, keeping the path and query. Run it when the redirect script or its routes change.
 
 ## Local checks
 
