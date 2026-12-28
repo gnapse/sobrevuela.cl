@@ -32,8 +32,7 @@ try {
       .catch(() => []),
   ]);
 } catch (e) {
-  if (lite) fail();
-  $('load').textContent = 'No se pudo cargar la escena: ' + e.message;
+  fail(e);
   throw e;
 }
 // Where the camera may come close: x, z, how far around, closest zoom

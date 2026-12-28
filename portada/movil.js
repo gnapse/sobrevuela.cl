@@ -64,7 +64,7 @@ try {
   }
   v.src = URL.createObjectURL(new Blob(P, { type: 'video/mp4' }));
 } catch (e) {
-  $('load').textContent = 'No se pudo cargar el vuelo. Revisa tu conexión y recarga la página.';
+  $('retry').hidden = false;
   throw e;
 }
 await v.play().catch(() => {});

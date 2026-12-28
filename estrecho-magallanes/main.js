@@ -25,8 +25,7 @@ try {
     { lite },
   );
 } catch (e) {
-  if (lite) fail();
-  $('load').textContent = 'No se pudo cargar la escena: ' + e.message;
+  fail(e);
   throw e;
 }
 const tall = () => innerHeight > innerWidth,

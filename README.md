@@ -111,7 +111,9 @@ On computers the 3D scenes need 0.7 to 2.7 GB of graphics memory. Safari on an i
 
 Each flyover then loads a lighter 3D scene: about 0.15 GB for Glaciar Unión, 0.21 GB for Aysén, 0.25 GB for Valdivia, San Pedro de Atacama, Valparaíso and Canal Beagle, 0.3 GB for Concepción, Lake Villarrica, Antofagasta, the Estrecho and Lake Llanquihue, 0.35 GB for Rapa Nui and Torres del Paine, 0.45 GB for the Elqui valley and Chiloé, 0.6 GB for Chile and 0.7 GB for Santiago. Each README says what is left out. Add `?movil` to the address to see it on a computer.
 
-If the lighter scene fails, or Safari closed the page on the last visit, the phone gets `portada/movil.js` in the place of `main.js`: a recorded vertical flight with the place names, and a button to try 3D again. `portada/lite.js` keeps this in `localStorage` under `3d-<page>`.
+If WebGL fails in the lighter scene, or Safari closed the page on the last visit, the phone gets `portada/movil.js` in the place of `main.js`: a recorded vertical flight with the place names, and a button to try 3D again. `portada/lite.js` keeps this in `localStorage` under `3d-<page>`.
+
+A failed download shows “Reintentar”. It clears the pending Safari marker and leaves 3D available. A desktop WebGL failure offers “Recargar”. Run `pnpm check:recovery` with Chrome installed (or set `CHROMIUM` to its executable) to test both cases, video playback and optional layers locally.
 
 The canvas is `100dvh` high, never `100vh`: in Safari on an iPhone `100vh` goes behind the bar of the browser, 40 points more than `innerHeight`. The picture stretches, and the names come off the ground.
 

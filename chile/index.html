@@ -33,9 +33,10 @@ details{position:fixed}
 <div id=points></div>
 <button id=src>© ESA WorldCover, OpenStreetMap y otros</button>
 <div id=load>Cargando Chile…</div>
+<div id=retry hidden role=alert><span>No se pudo cargar el vuelo. Revisa tu conexión.</span><button onclick="location.reload()">Reintentar</button></div>
 <script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
 <script>
 // Phones and tablets get a lighter 3D scene (?movil forces it on a computer). If it failed or closed the page before, they get the recorded flight: see portada/lite.js and portada/movil.js
 {const e=document.createElement('script'),m=matchMedia('(hover:none) and (pointer:coarse)').matches||/[?&]movil\b/.test(location.search);let t=null;try{t=localStorage.getItem('3d-chile')}catch{}
- const f=m&&(t=='try'||t=='fail');e.type='module';e.src=f?'../portada/movil.js':'main.js';e.dataset.page='chile';if(m)e.dataset.lite='';if(f)e.dataset.fallback='';document.body.append(e)}
+ const f=m&&(t=='try'||t=='fail');e.type='module';e.src=f?'../portada/movil.js':'main.js';e.dataset.page='chile';if(m)e.dataset.lite='';if(f)e.dataset.fallback='';e.onerror=()=>document.getElementById('retry').hidden=false;document.body.append(e)}
 </script></html>

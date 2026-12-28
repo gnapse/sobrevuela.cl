@@ -22,22 +22,15 @@ const $ = i => document.getElementById(i),
   MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 // The scene is built in steps. The page is drawn between them, so it shows how it goes
 const say = v => {
-    $('load').textContent = `Cargando Chiloé… ${Math.floor(v * 100)}%`;
-    return new Promise(r => setTimeout(r, 30));
-  },
-  broken = m => {
-    $('load').textContent = 'No se pudo cargar la escena: ' + m;
-    $('load').className = '';
-  };
-// A phone goes to the recorded flight instead, see portada/lite.js
+  $('load').textContent = `Cargando Chiloé… ${Math.floor(v * 100)}%`;
+  return new Promise(r => setTimeout(r, 30));
+};
 guard(c);
-if (!lite) c.addEventListener('webglcontextlost', () => broken('el navegador cerró los gráficos. Recarga la página.'));
 let s;
 try {
   s = await createScene(c, ...size(), say, { lite });
 } catch (e) {
-  if (lite) fail();
-  broken(e.message);
+  fail(e);
   throw e;
 }
 // A tall screen sees less to the sides: from far away, and at the letters, it gets a wider lens

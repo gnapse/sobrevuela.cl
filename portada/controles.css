@@ -357,3 +357,20 @@
     transition: none;
   }
 }
+
+#retry:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 20px;
+  text-align: center;
+  background: #10161f;
+}
+#retry button {
+  background: #f3efe4;
+  color: #14202e;
+}

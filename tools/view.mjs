@@ -29,8 +29,8 @@ const allowed = f => {
       ? p[1] == 'three'
       : pages().includes(p[0]) && (p[1] != 'data' || p[2] == 'web');
 };
-http
-  .createServer((q, r) => {
+export const viewer = () =>
+  http.createServer((q, r) => {
     let u;
     try {
       u = decodeURIComponent(q.url.split('?')[0]);
@@ -63,8 +63,9 @@ http
     }
     r.writeHead(200, { ...h, 'content-length': size });
     fs.createReadStream(f).pipe(r);
-  })
-  .listen(+process.env.PORT || 5180, process.env.HOST || '127.0.0.1', function () {
+  });
+if (process.argv[1] === path.join(import.meta.dirname, 'view.mjs'))
+  viewer().listen(+process.env.PORT || 5180, process.env.HOST || '127.0.0.1', function () {
     const port = this.address().port,
       hosts = ['localhost'];
     if (process.env.HOST)

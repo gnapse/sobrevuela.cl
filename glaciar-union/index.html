@@ -33,9 +33,10 @@ details{position:fixed}
 <div id=ui hidden><button id=play class=ic aria-label="Pausar el vuelo"><svg class=go viewBox="0 0 24 24" aria-hidden=true><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg><svg class=stop viewBox="0 0 24 24" aria-hidden=true><path d="M8.5 5v14M15.5 5v14" stroke-width="3"/></svg></button><button id=sun class=ic aria-pressed=false aria-label="Sol de medianoche"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M12 3v5M9 5.5 12 2.5l3 3M4.6 10.6l1.7 1.7M19.4 10.6l-1.7 1.7M2 18h2.5M19.5 18H22M7.5 18a4.5 4.5 0 0 1 9 0M3 21.5h18"/></svg></button><button id=lab class=ic aria-pressed=true aria-label="Nombres en el mapa"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 3.5h8.6l9 9a1.8 1.8 0 0 1 0 2.5l-5.6 5.6a1.8 1.8 0 0 1-2.5 0L3 11.7z"/><circle cx="7.7" cy="8.2" r="1.3" fill="currentColor" stroke="none"/></svg></button></div>
 <button id=src>© PGC (REMA), Copernicus, OpenStreetMap</button>
 <div id=load>Cargando Glaciar Unión…</div>
+<div id=retry hidden role=alert><span>No se pudo cargar el vuelo. Revisa tu conexión.</span><button onclick="location.reload()">Reintentar</button></div>
 <script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
 <script>
 // Phones and tablets get a lighter 3D scene (?movil forces it on a computer). If it failed or closed the page before, they get the recorded flight: see main.js and portada/movil.js
 {const e=document.createElement('script'),m=matchMedia('(hover:none) and (pointer:coarse)').matches||/[?&]movil\b/.test(location.search);let t=null;try{t=localStorage.getItem('3d-glaciar-union')}catch{}
- const f=m&&(t=='try'||t=='fail');e.type='module';e.src=f?'../portada/movil.js':'main.js';e.dataset.page='glaciar-union';if(m)e.dataset.lite='';if(f)e.dataset.fallback='';document.body.append(e)}
+ const f=m&&(t=='try'||t=='fail');e.type='module';e.src=f?'../portada/movil.js':'main.js';e.dataset.page='glaciar-union';if(m)e.dataset.lite='';if(f)e.dataset.fallback='';e.onerror=()=>document.getElementById('retry').hidden=false;document.body.append(e)}
 </script></html>
