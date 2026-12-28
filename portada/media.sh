@@ -1,11 +1,11 @@
 #!/bin/sh
-# Pictures and hover loops for the home page, into portada/data/web/: sh portada/media.sh [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [estrecho] [elqui] [llanquihue] [chiloe] [desierto]. Without names it makes all of them again.
+# Pictures and hover loops for the home page, into portada/data/web/: sh portada/media.sh [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [estrecho] [elqui] [llanquihue] [chiloe] [valdivia] [antofagasta] [desierto]. Without names it makes all of them again.
 # Needs those flyovers with their data, and pnpm run view running. After it, node portada/share.mjs makes the pictures for shared links.
 # Each clip is 13 s; the last second fades into the first, so that it repeats without a jump. The still is the first frame.
 set -e
 cd "$(dirname "$0")/.."
 : "${CHROMIUM:?Set CHROMIUM to a Chrome or Chromium executable}"
-[ $# -gt 0 ] || set -- santiago chile isla paine atacama valparaiso beagle estrecho elqui llanquihue chiloe desierto
+[ $# -gt 0 ] || set -- santiago chile isla paine atacama valparaiso beagle estrecho elqui llanquihue chiloe valdivia antofagasta desierto
 R=portada/data/raw W=portada/data/web; mkdir -p $R $W
 for n in "$@"; do
  rm -rf "$R/$n"
@@ -13,7 +13,9 @@ for n in "$@"; do
  p=
  [ $n != chile ] || { node portada/chile.mjs $R/chile-ancho.png; cwebp -quiet -q 80 $R/chile-ancho.png -o $W/chile-ancho.webp; }
  for r in '0 195' '195 390'; do
-  if [ $n = santiago ]; then CAM=../portada/santiago.mjs node santiago/render.mjs clip $R/santiago $r 390 2560 2880 & else node portada/$n.mjs $R/$n $r 390 & fi
+  if [ $n = santiago ]; then CAM=../portada/santiago.mjs node santiago/render.mjs clip $R/santiago $r 390 2560 2880 &
+  elif [ "$n" = valdivia ] || [ "$n" = antofagasta ]; then node portada/ciudades.mjs "$n" $R/$n $r 390 &
+  else node portada/$n.mjs $R/$n $r 390 & fi
   p="$p $!"
  done
  for i in $p; do wait $i; done

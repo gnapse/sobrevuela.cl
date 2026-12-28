@@ -2,15 +2,7 @@
 
 La Portada and its cliffs, the city between the hills and the sea, and the peninsula of Mejillones. La Portada is made by hand and is the main piece. The cliffs, the ruins of Huanchaca, the old pier, the clock tower, the cathedral, the old customs house and the stadium are made by hand too. It has an opening flight, a menu of ten places, names and cards.
 
-It is a trial, not published yet: `noindex`, with no panel on the home page and no link from the Chile map. Phones try the lighter 3D scene first. If it fails, the next visit plays the recorded flight.
-
-## Before linking Antofagasta
-
-- [ ] Make the home page picture and loop, add the panel and link the Chile map.
-- [ ] **Remove `<meta name=robots content=noindex>` from `antofagasta/index.html` in the same change.** Check the built page and the live response, including the `X-Robots-Tag` header.
-- [ ] Include Antofagasta in the default runs of `portada/movil.sh` and `portada/share.mjs`.
-
-Until then, with the local viewer running and `CHROMIUM` set, run `PORT=5196 heavy sh portada/movil.sh antofagasta` and then `PORT=5196 heavy node portada/share.mjs antofagasta` from the project root. These write the vertical flight, its still and the shared link picture to `portada/data/web/`.
+[Open Antofagasta](https://sobrevuela.cl/antofagasta/). Phones try the lighter 3D scene first. If it fails, the next visit plays the recorded flight.
 
 ## Local viewer
 
@@ -91,7 +83,7 @@ Names and positions are from OpenStreetMap and Overture. These were checked in a
 - **Neighbourhoods:** Coviefi and La Chimba: [CREO Antofagasta](https://a.fme.cl/creo/201030-Estudio_de_Potencial_Urbano_Antofagasta.pdf). Bonilla and Jardines del Sur: [census districts](https://telencuestas.com/censos-de-poblacion/chile/2017/antofagasta/antofagasta/antofagasta). **The others come from the map only.**
 - **Army and air force:** [Ministry of Energy](https://www.energia.gob.cl/noticias/antofagasta/3deg-brigada-acorazada-la-concepcion-se-suma-la-revolucion-solar-e-inaugura-proyecto-techos-solares-publicos?page=8), [Defensa.com](https://www.defensa.com/chile/v-brigada-aerea-fuerza-aerea-chile-cumple-27-anos).
 - **Clínica Bupa:** [Superintendencia de Salud](https://www.superdesalud.gob.cl/registro/clinica-bupa-antofagasta/). **Bus terminal:** [Pasajebus](https://www.pasajebus.com/en/bus-terminal/terminal-de-buses-de-antofagasta).
-- **Shops:** Parque Angamos: [Modaes](https://www.modaes.com/equipamiento/parque-arauco-apuesta-por-los-malls-regionales-en-chile-y-abre-en-antofagasta). Paseo La Portada: [environmental authority](https://snifa.sma.gob.cl/General/DescargarPdcReporte/3120); we could not confirm that it is open today.
+- **Shops:** Parque Angamos: [Modaes](https://www.modaes.com/equipamiento/parque-arauco-apuesta-por-los-malls-regionales-en-chile-y-abre-en-antofagasta). Paseo La Portada: [environmental authority](https://snifa.sma.gob.cl/General/DescargarPdcReporte/3120) and [the shopping centre’s directory](https://paseolaportada.cl/tiendas/).
 - **Towers:** [Icono](https://skyscraperpage.com/b58993), [Rapallo](https://www.diarioestrategia.cl/texto-diario/mostrar/1486800/almagro-construye-antofagasta-edificio-habitacional-alto-latinoamerica), [Pérez Zujovic](https://www.urbipedia.org/hoja/Torre_Edmundo_P%C3%A9rez_Zujovic).
 
 Left out: heights of the towers (the sources do not agree), the neighbourhoods Miramar and Prat B (no position), an old name of a regiment, the prison, and the clinics Cumbres and La Portada.

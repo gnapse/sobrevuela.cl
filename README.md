@@ -10,7 +10,9 @@ Chile from the air: one website with a folder for each flyover. Each page loads 
 | [chile](chile/README.md) | `/chile/` | The whole country from north to south, seen from about 80 km up. Prototype |
 | [san-pedro-de-atacama](san-pedro-de-atacama/README.md) | `/san-pedro-de-atacama/` | The Valle de la Luna, the Salar de Atacama and its lagoons, the volcanoes, ALMA and the Tatio |
 | [glaciar-union](glaciar-union/README.md) | `/glaciar-union/` | The glacier in the Antarctic with its blue ice runway and the Chilean summer station. No panel on the home page: it opens from the map of Chile |
+| [antofagasta](antofagasta/README.md) | `/antofagasta/` | La Portada, the coast, the city and the Mejillones peninsula |
 | [valle-del-elqui](valle-del-elqui/README.md) | `/valle-del-elqui/` | The Elqui valley from the bay of Coquimbo to its villages and the observatories of Mamalluca, Cerro Tololo and Cerro Pachón, with a view of the night sky |
+| [valdivia](valdivia/README.md) | `/valdivia/` | The rivers, the market, the wetlands and the forts of Corral Bay |
 | [lago-llanquihue](lago-llanquihue/README.md) | `/lago-llanquihue/` | Lake Llanquihue with Puerto Varas and Frutillar, the Osorno and Calbuco volcanoes, lake Todos los Santos, and, by hand, the falls of Petrohué, the church of Puerto Varas and the Teatro del Lago |
 | [chiloe](chiloe/README.md) | `/chiloe/` | The middle of Chiloé, its channels and islands, with the churches of Castro, Achao, Dalcahue and Chonchi and the palafitos of Gamboa made by hand |
 | [torres-del-paine](torres-del-paine/README.md) | `/torres-del-paine/` | The Paine massif, its lakes and the Grey glacier, with the W and O trails |
@@ -24,7 +26,7 @@ Needs Node.js 22 or newer and pnpm.
 
 ```sh
 pnpm install
-pnpm data:get   # download the files the pages load, about 400 MB
+pnpm data:get   # download the files the pages load, about 550 MB
 pnpm run view   # open http://localhost:5180
 ```
 
@@ -94,7 +96,7 @@ CHROMIUM=/path/to/chromium sh portada/media.sh          # all the panels
 CHROMIUM=/path/to/chromium sh portada/media.sh paine    # only one
 ```
 
-- `portada/santiago.mjs`, `portada/chile.mjs`, `portada/isla.mjs`, `portada/paine.mjs`, `portada/atacama.mjs`, `portada/valparaiso.mjs`, `portada/beagle.mjs`, `portada/estrecho.mjs`, `portada/elqui.mjs`, `portada/llanquihue.mjs` and `portada/chiloe.mjs` hold the camera moves. The loops come from the real flyovers.
+- `portada/santiago.mjs`, `portada/chile.mjs`, `portada/isla.mjs`, `portada/paine.mjs`, `portada/atacama.mjs`, `portada/valparaiso.mjs`, `portada/beagle.mjs`, `portada/estrecho.mjs`, `portada/elqui.mjs`, `portada/llanquihue.mjs`, `portada/chiloe.mjs` and `portada/ciudades.mjs` (Antofagasta and Valdivia) hold the camera moves. The loops come from the real flyovers.
 
 `404.html` is the page for addresses that do not exist. Its picture of the Atacama Desert comes from `portada/desierto.mjs`. It can appear at any path, so its links start with `/`.
 
@@ -104,7 +106,7 @@ CHROMIUM=/path/to/chromium sh portada/media.sh paine    # only one
 
 On computers the 3D scenes need 0.7 to 2.7 GB of graphics memory. Safari on an iPhone closes a page that uses that much. Most of it goes to large ground images and an 8192² shadow map. Each flyover checks for a touch screen without a mouse.
 
-Each flyover then loads a lighter 3D scene: about 0.15 GB for Glaciar Unión, 0.25 GB for San Pedro de Atacama, Valparaíso and Canal Beagle, 0.3 GB for the Estrecho and Lake Llanquihue, 0.35 GB for Rapa Nui and Torres del Paine, 0.45 GB for the Elqui valley and Chiloé, 0.6 GB for Chile and 0.7 GB for Santiago. Each README says what is left out. Add `?movil` to the address to see it on a computer.
+Each flyover then loads a lighter 3D scene: about 0.15 GB for Glaciar Unión, 0.25 GB for Valdivia, San Pedro de Atacama, Valparaíso and Canal Beagle, 0.3 GB for Antofagasta, the Estrecho and Lake Llanquihue, 0.35 GB for Rapa Nui and Torres del Paine, 0.45 GB for the Elqui valley and Chiloé, 0.6 GB for Chile and 0.7 GB for Santiago. Each README says what is left out. Add `?movil` to the address to see it on a computer.
 
 If the lighter scene fails, or Safari closed the page on the last visit, the phone gets `portada/movil.js` in the place of `main.js`: a recorded vertical flight with the place names, and a button to try 3D again. `portada/lite.js` keeps this in `localStorage` under `3d-<page>`.
 

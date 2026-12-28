@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."
 : "${CHROMIUM:?Set CHROMIUM to a Chrome or Chromium executable}"
-[ $# -gt 0 ] || set -- santiago chile rapa-nui torres-del-paine san-pedro-de-atacama glaciar-union valparaiso canal-beagle estrecho-magallanes valle-del-elqui lago-llanquihue chiloe
+[ $# -gt 0 ] || set -- santiago chile rapa-nui torres-del-paine san-pedro-de-atacama glaciar-union valparaiso canal-beagle estrecho-magallanes valle-del-elqui lago-llanquihue chiloe valdivia antofagasta
 R=portada/data/raw-movil W=portada/data/web; mkdir -p "$R" "$W"
 for n in "$@"; do
  # Parts recorded at the same time, quality and size. Chile is three times as long, so it is smaller. Lake Llanquihue and Chiloé have woods in most of their pictures, which take more room

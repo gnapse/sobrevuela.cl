@@ -1,7 +1,7 @@
-// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-12] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [estrecho] [elqui] [llanquihue] [chiloe] [union] [valdivia] [antofagasta] [icon]. The pictures of Chile, Glaciar Unión, Valdivia and Antofagasta come from their own pages. Without names it makes the listed pages and icon again. The page must be running (pnpm run view)
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-13] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [estrecho] [elqui] [llanquihue] [chiloe] [union] [valdivia] [antofagasta] [icon]. The pictures of Chile, Glaciar Unión, Valdivia and Antofagasta come from their own pages. Without names it makes the listed pages and icon again. The page must be running (pnpm run view)
 import { chromium } from 'playwright-core';
 const only = process.argv.slice(2),
-  want = n => (only.length ? only.includes(n) : !['valdivia', 'antofagasta'].includes(n)); // these two are still unlisted
+  want = n => !only.length || only.includes(n);
 const base = `http://localhost:${process.env.PORT || 5180}/`,
   out = 'portada/data/web/';
 const b = await chromium.launch({
@@ -13,9 +13,9 @@ const b = await chromium.launch({
 await p.goto(base, { waitUntil: 'networkidle' });
 await p.addStyleTag({
   content:
-    'footer{display:none!important}h1{font-size:40px!important}header p{font-size:20px!important}.p.ch div{bottom:18px!important}.p h2{font-size:25px!important}.p h2 small,.p p{font-size:16px!important}.p.cb h2 small,.p.va h2 small,.p.sp h2 small,.p.rn h2 small{display:none}',
+    'footer{display:none!important}h1{font-size:40px!important}header p{font-size:20px!important}.p.ch div{bottom:18px!important}.p h2{font-size:23px!important}.p p{font-size:14px!important}.p.cb h2 small,.p.va h2 small,.p.sp h2 small,.p.rn h2 small{display:none}',
 });
-if (want('home-12')) await shot('home-12');
+if (want('home-13')) await shot('home-13');
 // Pictures from the page itself: its address and the camera. Chile lies on its side, because its panel is too tall for this shape
 const PAGES = {
   valdivia: ['valdivia/', { x: -30, z: -60, h: 6, a: -70, d: 330, y: 62, f: 38 }, 5000],

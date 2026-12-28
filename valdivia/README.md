@@ -2,17 +2,7 @@
 
 The city between its rivers, the wetlands of the river Cruces, and the bay of Corral with its Spanish forts. The river front of the centre is made by hand and seen from close by: the river market, the bridge Pedro de Valdivia, the municipal market, the cathedral, the hotel and the submarine O'Brien. The opening flight ends at the market. The menu has thirteen places. Punucapa keeps its name on the map.
 
-[Test page](https://sobrevuela.cl/valdivia/) with `noindex` and no links from the home page or the Chile map. Anyone with the URL can open it. Phones try the lighter 3D scene first. If it fails, the next visit plays the recorded flight.
-
-## Before linking Valdivia
-
-- [ ] Make the home page picture and loop, add the panel and link the Chile map.
-- [ ] **Remove `<meta name=robots content=noindex>` from `valdivia/index.html` in the same change.** Check the built page and the live response, including the `X-Robots-Tag` header.
-- [ ] Include Valdivia in the default runs of `portada/movil.sh` and `portada/share.mjs`.
-
-Until then, with the local viewer running and `CHROMIUM` set, run `PORT=5196 heavy sh portada/movil.sh valdivia` and then `PORT=5196 heavy node portada/share.mjs valdivia` from the project root. These write the vertical flight, its still and the shared link picture to `portada/data/web/`.
-
-Until Valdivia is in `main`, a build from `main` alone drops the test page. For subsequent approved deployments, copy the contents of this worktree's `valdivia/data/produccion/` into the built `dist/` before uploading. It contains only the built `valdivia/` and its three files under `portada/data/web/`.
+[Open Valdivia](https://sobrevuela.cl/valdivia/). Phones try the lighter 3D scene first. If it fails, the next visit plays the recorded flight.
 
 ## Local viewer
 
