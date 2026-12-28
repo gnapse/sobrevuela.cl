@@ -8,7 +8,7 @@
 | Outlines of buildings, streets | [Overture Maps](https://docs.overturemaps.org/attribution/) 2026-12-16.0 | ODbL 1.0; the outlines of Google also [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | © OpenStreetMap contributors, Overture Maps Foundation, Microsoft, Google |
 | Heights of buildings | [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/), June 2023 | CC BY 4.0 | Google Open Buildings |
 | Colour of the horizon | [ESA WorldCover 2021](https://esa-worldcover.org/) Sentinel-2 mosaic | CC BY 4.0 | © ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium |
-| Shape of the pieces made by hand, by eye | Photos on Wikimedia Commons and views of the forts in Esri World Imagery. Used for visual reference only. No images or tiles are included | - | None |
+| Estimates of shapes and sizes | Photos on Wikimedia Commons and views of the forts in Esri World Imagery. Used for visual reference only. No images or tiles are included | - | None |
 | Rendering | [three.js](https://threejs.org) | MIT | © three.js authors |
 
 Terrain notice: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.

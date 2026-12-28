@@ -2,6 +2,8 @@
 
 How to make a flyover of another city or place, like Santiago or Rapa Nui. Be warned: this is not a template yet. Each flyover is its own set of scripts, written for that place. Making a new one means copying the closest one and changing the parts that name the old place. Expect a few days of work, not an afternoon.
 
+Read the [editorial guide](EDITORIAL.md) before writing names, cards and descriptions.
+
 ## Pick a starting point
 
 | Copy | When | What you get |
