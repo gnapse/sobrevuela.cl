@@ -154,6 +154,21 @@ CONIFER = (
 )
 
 
+def slopes(rg):
+    """Around the castle of Niebla: trees on the slope to the south, bushes on the cliffs over the sea."""
+    import niebla
+
+    z = np.load(WORK / 'niebla_z.npy')
+    n = 5200
+    x, y = rg.uniform(-13440, -13250, n), rg.uniform(-6190, -5905, n)
+    h = sample(z, niebla.BOX, niebla.R, x, y)
+    south = y < -6126
+    ok = ~shapely.contains_xy(niebla.poly(niebla.TOP).buffer(0.8), x, y) & (h > np.where(south, 2.5, 6))
+    ok &= rg.random(n) < np.where(south, 0.55, 0.30)
+    x, y, south = x[ok], y[ok], south[ok]
+    return np.column_stack([x, y, np.where(south, rg.uniform(4, 9, len(x)), rg.uniform(1.6, 3.4, len(x))), 0 * x])
+
+
 def trees():
     """The trees of OpenStreetMap, each in its place, with their height and kind where the map has them. Others, made up, where the image is green between the houses."""
     rg = np.random.default_rng(5)
@@ -203,6 +218,7 @@ def trees():
         x, y, p = x[far], y[far], p[far]
         print(n, 'from the image', len(x))
         T = np.vstack([T, np.column_stack([x, y, rg.uniform(3, 8, len(x)) + 3 * p, np.zeros(len(x))])])
+    T = np.vstack([T, slopes(rg)])
     T = T[sample(np.load(WORK / 'sd_mid.npy'), MID, 10, T[:, 0], T[:, 1]) > -3]
     T = T[(T[:, 0] > MID[0]) & (T[:, 0] < MID[2]) & (T[:, 1] > MID[1]) & (T[:, 1] < MID[3])]
     S, O, D = 400, [], []

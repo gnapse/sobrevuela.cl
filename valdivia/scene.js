@@ -7,15 +7,20 @@ import { createWoods } from './bosque.js';
 import { createCentre } from './centro.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. IN: which ones cut a hole in each
-const LV = ['centro', 'city', 'bay', 'mid', 'far'],
-  IN = { city: ['centro'], mid: ['city', 'bay'], far: ['mid'] };
+const LV = ['centro', 'niebla', 'city', 'bay', 'mid', 'far'],
+  // Made by hand: the image is theirs alone
+  HAND = { centro: 'city', niebla: 'bay' },
+  IN = { city: ['centro'], bay: ['niebla'], mid: ['city', 'bay'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
   const sfx = lite ? '-m' : '',
-    IMG = Object.fromEntries(['centro', 'city', 'bay', 'mid', 'far', 'city-r', 'bay-r'].map(n => [n, n + sfx])),
+    IMG = Object.fromEntries(
+      ['centro', 'niebla', 'city', 'bay', 'mid', 'far', 'city-r', 'bay-r'].map(n => [n, n + sfx]),
+    ),
     files = [
       'terrain' + sfx + '.bin',
       'centro' + sfx + '.bin',
+      'niebla' + sfx + '.bin',
       'woods.bin',
       'trees.bin',
       'buildings.bin',
@@ -206,8 +211,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const maps = Promise.all(Object.entries(IMG).map(([k, n]) => tex(n, !k.endsWith('-r')))),
     pack = n => get(n + '.bin').then(unpack),
     later = [pack('woods'), pack('trees'), pack('buildings')],
-    [terrain, centre] = await Promise.all([pack('terrain' + sfx), pack('centro' + sfx)]),
-    G = { ...terrain.head, centro: centre.head.ground },
+    [terrain, centre, fort] = await Promise.all(['terrain', 'centro', 'niebla'].map(n => pack(n + sfx))),
+    G = { ...terrain.head, centro: centre.head.ground, niebla: fort.head.ground },
     Z = {};
   for (const k of LV) {
     const g = G[k];
@@ -215,8 +220,13 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     g.h = (g.rows - 1) * g.step;
   }
   for (const k of ['city', 'bay', 'mid', 'far']) Z[k] = terrain.r.grid(G[k].rows, G[k].cols, G[k].unit);
-  Z.centro = centre.r.grid(G.centro.rows, G.centro.cols, G.centro.unit);
-  for (let i = 0; i < Z.centro.length; i++) Z.centro[i] += G.centro.base;
+  for (const [k, q] of [
+    ['centro', centre],
+    ['niebla', fort],
+  ]) {
+    Z[k] = q.r.grid(G[k].rows, G[k].cols, G[k].unit);
+    for (let i = 0; i < Z[k].length; i++) Z[k][i] += G[k].base;
+  }
   const lin = (a, w, h, c, r) => {
     const j = Math.min(w - 2, Math.max(0, Math.floor(c))),
       i = Math.min(h - 2, Math.max(0, Math.floor(r))),
@@ -248,7 +258,7 @@ uniform sampler2D uIn,uInR;uniform vec4 uIb;
 uniform sampler2D uNear;uniform vec4 uNb;
 #endif
 float edge(vec2 u,vec4 b,float a,float c){vec2 e=min(u,1.-u)*b.zw;return smoothstep(a,c,min(e.x,e.y));}
-float wa=0.,rk=0.,veg=0.,sn=0.,own=0.,grs=0.,foam=0.;
+float wa=0.,rk=0.,veg=0.,sn=0.,own=0.,grs=0.,foam=0.,cut=0.;
 `;
   const GC = `vec3 tn=normalize(vTN);float dc=length(vW-cameraPosition),sl=1.-tn.y;
 vec2 fu=(vW.xz-uFb.xy)/uFb.zw,mu=(vW.xz-uMb.xy)/uMb.zw;vec4 gt=texture2D(uFar,fu);float sd=(gt.a*255.-128.)*2.;vec2 rw=vec2(9.);
@@ -276,7 +286,17 @@ vec3 fo=gc*mix(vec3(1.06,1.,.90),vec3(1.42,1.32,1.05),dk)*(1.+(crw-.5)*mix(.5,1.
 vec3 dry=gc*(1.+(n2*.20+n4*.16)*nr+gr*.12*n9);
 gc=mix(dry,fo,veg*(1.-own));
 #ifdef CENTRO
-grs=smoothstep(.10,.45,(gt.g-max(gt.r,gt.b))/max(gt.g,.01))*own;{float f1=1.-smoothstep(40.,300.,dc);gc=mix(gc,gt.rgb*(1.+(n4*.10+n2*.08)*nr+(gr*.13+(nz(rb/2.3)-.5)*mix(.20,.55,grs))*f1),own);}
+grs=smoothstep(.10,.45,(gt.g-max(gt.r,gt.b))/max(gt.g,.01))*own;
+#ifdef ROCK
+// Cancagua, cut by hand: beds that lie almost flat, cracks, and dark streaks where the rain runs down
+{cut=smoothstep(.16,.34,sl)*own*(1.-grs*.7)*land;vec3 w3=pow(abs(tn),vec3(3.));w3/=w3.x+w3.y+w3.z;float f2=1.-smoothstep(120.,700.,dc);
+#define TR(s) (nz(vW.zy/s)*w3.x+nz(vW.xz/s)*w3.y+nz(vW.xy/s)*w3.z)
+float a1=TR(23.),a2=TR(6.3),a3=TR(1.9),hb=nz(vec2(.3,(vW.y+(a1-.5)*5.)/9.)),st=nz(vec2((vW.x+vW.z)/6.,vW.y/70.));
+vec3 rc=mix(vec3(.105,.088,.072),vec3(.215,.175,.138),smoothstep(.3,.7,a1*.55+hb*.45));rc*=mix(1.,(.62+.76*a2)*(.70+.60*st),f2*.85)*mix(1.,.62+.76*a3,1.-smoothstep(40.,260.,dc));
+rc*=1.-.55*smoothstep(.035,.008,abs(a2-.5))*f2;rc=mix(rc,vec3(.062,.082,.030),smoothstep(.56,.70,a1*.6+a2*.4)*.55);rc*=mix(.55,1.,smoothstep(1.5,5.,vW.y+(a2-.5)*4.));
+gt.rgb=mix(gt.rgb,rc,cut*.88);}
+#endif
+{float f1=1.-smoothstep(40.,300.,dc);gc=mix(gc,gt.rgb*(1.+(n4*.10+n2*.08)*nr+(gr*.13+(nz(rb/2.3)-.5)*mix(.20,.55,grs))*f1),own);}
 #endif
 #ifdef INSET
 // Streets and pavements
@@ -295,7 +315,11 @@ vec2 a=(texture2D(uN,rb/19.).gb-.5)*.16*k2*rk*(1.-own*.8);
 a+=((texture2D(uN,ra/43.).gb-.5)*1.0+(texture2D(uN,rb/19.).gb-.5)*.8)*veg*k1*(1.-own)*mix(.25,1.,dk);
 vec3 n=normalize(tn-vec3(a.x,0.,a.y));
 #ifdef CENTRO
-{float f1=1.-smoothstep(60.,320.,dc);vec3 g=vec3(texture2D(uN,ra/1.9).g-.5,0.,texture2D(uN,rb/2.3).b-.5);n=normalize(mix(n,normalize(tn+g*f1*mix(.08,.70,grs)),own));}
+{float f1=1.-smoothstep(60.,320.,dc);vec3 g=vec3(texture2D(uN,ra/1.9).g-.5,0.,texture2D(uN,rb/2.3).b-.5);n=normalize(mix(n,normalize(tn+g*f1*mix(.08,.70,grs)),own));
+#ifdef ROCK
+vec3 r1=vec3(nz(vW.zy/6.3+.01)-nz(vW.zy/6.3-.01),nz(vW.xy/6.3+vec2(0.,.012))-nz(vW.xy/6.3-vec2(0.,.012)),nz(vW.xy/6.3+.01)-nz(vW.xy/6.3-.01));n=normalize(n+r1*2.6*cut*(1.-smoothstep(150.,900.,dc)));
+#endif
+}
 #endif
 n=normalize(mix(n,vec3(0.,1.,0.),wa));normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`;
   // Water: the sky on small waves over the colour of the water, and the light of the sun
@@ -314,9 +338,14 @@ wc=mix(wc,vec3(.74,.78,.78),foam*.75);outgoingLight=mix(outgoingLight,wc,wa);}`;
     build = works({ patch }),
     mat = k => {
       const m = new T.MeshLambertMaterial(),
-        c = k === 'centro',
-        i = c ? 'city' : k === 'city' || k === 'bay' ? k : null;
-      m.defines = { ...(k === 'far' && { FAR: 1 }), ...(i && { INSET: 1 }), ...(c && { CENTRO: 1 }) };
+        c = k in HAND,
+        i = c ? HAND[k] : k === 'city' || k === 'bay' ? k : null;
+      m.defines = {
+        ...(k === 'far' && { FAR: 1 }),
+        ...(i && { INSET: 1 }),
+        ...(c && { CENTRO: 1 }),
+        ...(k === 'niebla' && { ROCK: 1 }),
+      };
       return patch(
         m,
         {
@@ -331,7 +360,7 @@ wc=mix(wc,vec3(.74,.78,.78),foam*.75);outgoingLight=mix(outgoingLight,wc,wa);}`;
         {
           ...ex,
           ...(i && { uIn: { value: im[i] }, uInR: { value: im[i + '-r'] }, uIb: { value: box(i) } }),
-          ...(c && { ...build.U, uNear: { value: im.centro }, uNb: { value: box('centro') } }),
+          ...(c && { ...build.U, uNear: { value: im[k] }, uNb: { value: box(k) } }),
         },
       );
     };

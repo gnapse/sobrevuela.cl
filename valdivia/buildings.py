@@ -19,6 +19,8 @@ HAND = {
     'Catedral de Valdivia': 0,
     'Hotel & Spa Pedro de Valdivia': 0,
     'Glorieta': 0,
+    'Casa del Castellano': 0,
+    'Polvorín': 0,
 }
 srgb = lambda *c: (np.array(c, 'f4') / 255) ** 2.2
 # Walls, counted by eye in photos: painted wood in light colours, bare wood, and some strong ones
@@ -186,7 +188,8 @@ def main():
     top_ = np.where(hill | ~town | (ar < 130), np.where(ar > 260, 8.6, 5.9), np.where(ar < 220, 14, 60))
     B, src, kinds = {}, dict(height=0, floors=0, google=0, none=0), [0] * 4
     for n, (r, g) in enumerate(zip(rows, G)):
-        if r[1] in HAND or wet[n]:
+        # the last one is where the tower of the bridge Cau Cau stands
+        if r[1] in HAND or wet[n] or g.distance(shapely.Point(-324, 1392)) < 9:
             continue
         rg = np.random.default_rng(zlib.crc32(r[0].encode()))
         if r[2]:

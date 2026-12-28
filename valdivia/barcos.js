@@ -214,6 +214,8 @@ export function boats(k, f, r) {
     BLUE = col('#2c5da0');
   ship(k, f, -61.2, 121, up, 25, RED, col('#cf4a3e'));
   ship(k, f, -51.5, 152, up, 27, BLUE, WHITE);
+  // One that has just passed between the raised arms of the bridge Cau Cau
+  ship(k, f, -338, 1348, -0.5, 25, BLUE, WHITE);
   // Floating piers
   const FLOAT = col('#8b8478');
   for (const [x, n, a, l, w] of [

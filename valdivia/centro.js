@@ -1,5 +1,7 @@
 // The river front of the centre, by hand from photos: the bridge Pedro de Valdivia, the river market and its quay, the municipal market, the cathedral, the hotel and the submarine O'Brien. Their outlines are on the map (OpenStreetMap). The heights are measured in the photos, against railings and floors. Also the other bridges, plainer.
 // In the arguments n is north, so z = -n.
+import { castle } from './castillo.js';
+import { cauCau } from './caucau.js';
 import { forts } from './fuertes.js';
 import * as T from 'three';
 import { Kit } from '../chiloe/kit.js';
@@ -437,7 +439,8 @@ export function createCentre({ height, m, lite, head }) {
     f = new Kit(), // rails, lamps, tables: only near the camera
     y0 = head.level,
     way = pedro(k, f, height);
-  for (const b of head.bridges) plain(k, f, b, height);
+  for (const b of head.bridges) if (b.name !== 'Puente Cau Cau') plain(k, f, b, height);
+  const lift = cauCau(k, f, height, rail);
   quay(k, f, head, lite, r);
   market(k, f, lite, y0, r);
   municipal(k, f, height(-24, -35) - 0.3);
@@ -447,6 +450,7 @@ export function createCentre({ height, m, lite, head }) {
   boats(k, f, r);
   kiosk(k, 145, -106, height(145, 106));
   forts(k, head.forts, height);
+  const niebla = castle({ height, m, lite, r });
   // Lamps and benches of the map
   for (const [x, z] of head.lamps) {
     const y = height(x, z);
@@ -477,13 +481,14 @@ export function createCentre({ height, m, lite, head }) {
       [p, h] = way(s);
     list.push([p.x + Math.sin(DIR) * 2 * e, h + 0.02, p.z + Math.cos(DIR) * 2 * e, DIR + (e > 0 ? 0 : Math.PI)]);
   }
+  list.push(...lift.cars);
   const cars = new T.InstancedMesh(g, m, list.length),
     M = new T.Matrix4(),
     PAINT = ['#e8e8e6', '#e8e8e6', '#b9bcc0', '#8c9095', '#3a3d42', '#24262a', '#8d2a26', '#2f4a72', '#c8c2b2'].map(
       q => new T.Color(q),
     );
-  list.forEach(([x, y, z, a], i) => {
-    M.makeRotationY(a).setPosition(x, y, z);
+  list.forEach(([x, y, z, a, up = 0], i) => {
+    M.makeRotationFromEuler(new T.Euler(0, a, up, 'YZX')).setPosition(x, y, z);
     cars.setMatrixAt(i, M);
     cars.setColorAt(i, PAINT[Math.floor(r() * PAINT.length)]);
   });
@@ -495,12 +500,13 @@ export function createCentre({ height, m, lite, head }) {
     [-24, -35, 18],
     [-68, -50, 11],
   ];
+  solid.push(...lift.solid, ...niebla.solid);
   for (let s = 0; s < L; s += 10) {
     const [p, y] = way(s);
     solid.push([p.x, p.z, y + 9]);
   }
   return {
-    meshes: [...meshes, cars],
+    meshes: [...meshes, cars, ...niebla.meshes],
     big: meshes,
     // Boxes of soft shade: the market with its quay and the municipal market, and the bridge
     shade: [
@@ -515,6 +521,7 @@ export function createCentre({ height, m, lite, head }) {
     ],
     solid,
     step(p, px) {
+      niebla.step(p, px);
       const d = Math.hypot(p.x + 40, p.y, p.z + 40);
       fine.visible = d * px < (lite ? 0.9 : 1.6);
       cars.visible = d * px < (lite ? 1.4 : 2.6);

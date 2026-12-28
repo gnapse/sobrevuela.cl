@@ -56,12 +56,18 @@ let now = at(first ?? PLACES[0]),
   trip = null,
   t0 = performance.now(),
   dirty = true;
-// How close: 20 m over the roofs in the centre, where the streets and the river front are made by hand. Elsewhere higher: the images have 2.5 m in the city and in the bay, and 10 m outside
+// How close: 20 m over the roofs in the centre, where the streets and the river front are made by hand, and 40 m by the bridge Cau Cau and the castle of Niebla. Elsewhere higher: the images have 2.5 m in the city and in the bay, and 10 m outside
 const step = (v, a, b) => ((v = clamp((v - a) / (b - a), 0, 1)), v * v * (3 - 2 * v)),
   from = (x, z, a, b, r0, r1) => 1 - step(Math.hypot(x - a, z - b), r0, r1),
   room = (x, z) =>
     20 +
-    90 * (1 - from(x, z, -60, -40, 430, 900)) +
+    90 *
+      (1 -
+        Math.max(
+          from(x, z, -60, -40, 430, 900),
+          0.8 * from(x, z, -371, -1360, 320, 700),
+          0.8 * from(x, z, -13350, 6050, 330, 800),
+        )) +
     170 * (1 - Math.max(from(x, z, 384, 512, 4300, 6500), from(x, z, -14464, 7552, 2300, 4000))),
   lim = o => {
     o.x = clamp(o.x, -22000, 13000);

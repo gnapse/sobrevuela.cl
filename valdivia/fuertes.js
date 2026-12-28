@@ -1,4 +1,4 @@
-// The Spanish forts at the mouth of the river: walls of stone along the lines of the map (OpenStreetMap), with cannons, and the lighthouse of Niebla. The map says where a wall stands, not how high: 2 m over the ground behind it, as in photos of Niebla. See centro.js.
+// The Spanish forts at the mouth of the river: walls of stone along the lines of the map (OpenStreetMap), with cannons, The map says where a wall stands, not how high: 2 m over the ground behind it, as in photos of Niebla. See centro.js.
 import * as T from 'three';
 import { col } from '../chiloe/palafitos.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
@@ -9,7 +9,6 @@ const v = (x, y, z) => new T.Vector3(x, y, z),
   WHITE = col('#e9e7e1'),
   // [x, z, where it points]: degrees from the north, to the east
   CANNONS = [
-    ...[0, 1, 2, 3, 4, 5].map(i => [-13425 + i * 6.5, 6030 + i * 7.5, 235]),
     [-15512, 8033, 320],
     [-15500, 8022, 330],
     [-15487, 8012, 335],
@@ -59,33 +58,12 @@ const wall = (k, L, height) => {
 export function forts(k, L, height) {
   k.place(0, 0, 0);
   k.seed = 0.3;
-  for (const l of L) wall(k, l, height);
+  // The one at Niebla is made in castillo.js
+  for (const l of L) if (Math.hypot(l[0][0] + 13350, l[0][1] - 6090) > 300) wall(k, l, height);
   for (const [x, z, a] of CANNONS) {
     k.place(x, height(x, z), z, ((90 - a) * Math.PI) / 180);
     k.log([-1.3, 0.95, 0], [1.6, 1.15, 0], 0.27, 0.18, IRON, 0, 7);
     for (const e of [-0.42, 0.42]) k.box(-1.2, 0.7, 0.15, 0.85, e - 0.09, e + 0.09, col('#5a4433'), 6);
     k.box(-1.3, 0.9, 0, 0.2, -0.6, 0.6, col('#6d675d'));
   }
-  // Lighthouse Morro Niebla: 7 m, white and red
-  k.place(-13381, height(-13381, 6029), 6029);
-  k.turn(
-    0,
-    0,
-    [
-      [1.55, -1, WHITE],
-      [1.4, 1.8, WHITE],
-      [1.4, 1.8, RED],
-      [1.3, 3.4, RED],
-      [1.3, 3.4, WHITE],
-      [1.2, 5, WHITE],
-      [1.7, 5.05, RED],
-      [1.7, 5.3, RED],
-      [0.95, 5.3, col('#9fb2b8')],
-      [0.95, 6.3, col('#9fb2b8')],
-      [1.2, 6.3, RED],
-      [0.15, 7.1, RED],
-      [0.05, 7.8, RED],
-    ],
-    12,
-  );
 }

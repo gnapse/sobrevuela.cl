@@ -72,8 +72,11 @@ def near(c):
 
 def open_ground():
     """Where the grass of the forts is cut."""
+    from niebla import EAST, TOP, poly
+
     L, A = forts()
-    return [g.buffer(16) for g in L] + [g.buffer(14) for g in A] + [shapely.Point(-13381, -6029).buffer(25)]
+    yard = poly(TOP).buffer(1.5).difference(poly(EAST)).intersection(shapely.box(-13450, -6200, -13262, -5900))
+    return [yard] + [g.buffer(16) for g in L] + [g.buffer(14) for g in A] + [shapely.Point(-13381, -6029).buffer(25)]
 
 
 def tr(box, r):
