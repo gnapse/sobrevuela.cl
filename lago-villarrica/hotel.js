@@ -89,8 +89,22 @@ const dormers = (k, f, a0, a1, n, h, o, gable) => {
       const p = (x, y, z) => f.at(x, y, z),
         t = h + 1.75;
       k.tri(p(a - q - 0.35, t, o + 0.6), p(a + q + 0.35, t, o + 0.6), p(a, t + 0.85, o + 0.6), TIMBER);
-      k.quad(p(a - q - 0.35, t, o - 2), p(a - q - 0.35, t, o + 0.6), p(a, t + 0.85, o + 0.6), p(a, t + 0.85, o - 2), ROOF, SCALES);
-      k.quad(p(a + q + 0.35, t, o + 0.6), p(a + q + 0.35, t, o - 2), p(a, t + 0.85, o - 2), p(a, t + 0.85, o + 0.6), ROOF, SCALES);
+      k.quad(
+        p(a - q - 0.35, t, o - 2),
+        p(a - q - 0.35, t, o + 0.6),
+        p(a, t + 0.85, o + 0.6),
+        p(a, t + 0.85, o - 2),
+        ROOF,
+        SCALES,
+      );
+      k.quad(
+        p(a + q + 0.35, t, o + 0.6),
+        p(a + q + 0.35, t, o - 2),
+        p(a, t + 0.85, o - 2),
+        p(a, t + 0.85, o + 0.6),
+        ROOF,
+        SCALES,
+      );
     }
   }
 };
@@ -131,7 +145,8 @@ export function hotel(k, fine, height) {
   }
   for (const h of [E + 0.7, E + 3.3]) {
     dormers(k, k.face([-9.6, 0, 20.6], 0), 1.7, 17.5, 4, h, h < E + 2 ? -0.4 : -1.3, false);
-    for (const x of [-24.6, 9.6]) dormers(k, k.face([x, 0, 12.6], 0), 0.6, 14.4, 4, h, h < E + 2 ? -0.4 : -1.3, h > E + 2);
+    for (const x of [-24.6, 9.6])
+      dormers(k, k.face([x, 0, 12.6], 0), 0.6, 14.4, 4, h, h < E + 2 ? -0.4 : -1.3, h > E + 2);
     dormers(k, k.face([37.5, 0, 0], 180), 3, 72, 15, h, h < E + 2 ? -0.4 : -1.3, false);
   }
   // balconies in the middle

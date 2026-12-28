@@ -132,7 +132,13 @@ def colours(G):
 class Ground:
     def __init__(s):
         s.L = [
-            (np.load(WORK / f'z_{k}.npy'), b, r) for k, b, r in (('villa', VILLA, 5), ('pucon', PUCON, 5), ('cone', BOX['cone'], STEP['cone']), ('mid', MID, 20))
+            (np.load(WORK / f'z_{k}.npy'), b, r)
+            for k, b, r in (
+                ('villa', VILLA, 5),
+                ('pucon', PUCON, 5),
+                ('cone', BOX['cone'], STEP['cone']),
+                ('mid', MID, 20),
+            )
         ]
 
     def __call__(s, x, y):

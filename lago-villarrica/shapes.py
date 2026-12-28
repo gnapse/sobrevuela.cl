@@ -74,7 +74,8 @@ def water():
         f"select ST_AsWKB(geom) from {tab('water')} where ST_Area(geom)>0 and class not in ('swimming_pool','bay','strait','cape')"
     )
     g = shapely.make_valid(g)
-    return [x for x in g if x.area > 150]
+    # The map has the lava lake of the crater as water
+    return [x for x in g if x.area > 150 and x.distance(shapely.Point(0, 0)) > 400]
 
 
 def wetlands():

@@ -108,7 +108,10 @@ def osm():
         ask(f'osm_{n}.json', f'nwr{b}[~"."~"."]')
     # Summits and places farther away, for the names of the horizon
     F = '(-40.6,-73.6,-38.2,-70.3)'
-    ask('osm_far.json', f'node{F}[natural~"volcano|peak"][name][ele];node{F}[place~"city|town"][name];node{F}[natural=volcano][name]')
+    ask(
+        'osm_far.json',
+        f'node{F}[natural~"volcano|peak"][name][ele];node{F}[place~"city|town"][name];node{F}[natural=volcano][name]',
+    )
 
 
 if __name__ == '__main__':

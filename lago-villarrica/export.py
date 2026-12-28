@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from shapes import *
 from terrain import BOX, STEP
+
 SEA = np.array([0.0060, 0.0200, 0.0260])
 import pack
 
@@ -69,7 +70,8 @@ def images():
     im = horizon()
     J += [('far', im), ('far-m', half(im))]
     with ThreadPoolExecutor(3) as e:
-        list(e.map(lambda j: avif(*j, 76), J))
+        # The big one is most of the download
+        list(e.map(lambda j: avif(*j, 60 if j[0] == 'mid' else 66 if j[0] == 'mid-m' else 76), J))
 
 
 def streets():
@@ -85,7 +87,7 @@ def streets():
 def terrain():
     for sfx, m in (('', 1), ('-m', 2)):
         G, P = {}, []
-        for k, st, u in (('villa', 10, 0.1), ('pucon', 10, 0.1), ('cone', 10, 0.1), ('mid', 30, 0.2), ('far', 400, 1)):
+        for k, st, u in (('villa', 10, 0.1), ('pucon', 10, 0.1), ('cone', 10, 0.2), ('mid', 30, 0.4), ('far', 400, 1)):
             s = st * (1 if k == 'far' else m)
             a, box, r = (
                 (np.load(WORK / 'far_z.npy'), FAR, 200)
@@ -121,6 +123,14 @@ def woods():
     ).astype('u1')
     k[(sd < 5) | (cover(wetlands(), MID, 10, 2) > 0.5)] = 0
     k[built() > 0.45] = 0
+    # A single cell that differs from all around it is noise, and heavy to send
+    around = np.stack([nd.uniform_filter((k == i).astype('f4'), 3) for i in range(4)])
+    k = np.where(np.take_along_axis(around, k[None].astype('i8'), 0)[0] < 0.2, around.argmax(0), k).astype('u1')
+    far = [slice(None, 200), slice(-300, None)], [slice(None, 100), slice(-1300, None)]
+    for a in far[0]:
+        k[a] = 0  # out of reach of the camera: the image is enough
+    for a in far[1]:
+        k[:, a] = 0
     print('woods', (np.bincount(k.ravel(), minlength=4) / k.size).round(3))
     np.save(WORK / 'kind.npy', k)
     H, W = k.shape

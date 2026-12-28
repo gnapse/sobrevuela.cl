@@ -7,7 +7,7 @@ import { path, DUR, END } from './path.mjs';
 import { lite, guard, fail } from '../portada/lite.js';
 import { PLACES, MARKS, WATERS, SIGNS, CATS } from './places.mjs';
 import { RIVERS } from './rios.mjs';
-import { createNames } from '../valdivia/nombres.js';
+import { createNames } from './nombres.js';
 import { flight, view as seenFrom } from '../valle-del-elqui/viaje.js';
 import { createCard } from '../chile/ficha.js';
 const $ = i => document.getElementById(i),
@@ -22,7 +22,8 @@ try {
     c,
     ...size(),
     v => {
-      $('load').textContent = v < 1 ? `Cargando el lago Villarrica… ${Math.floor(v * 100)}%` : 'Levantando los pueblos…';
+      $('load').textContent =
+        v < 1 ? `Cargando el lago Villarrica… ${Math.floor(v * 100)}%` : 'Levantando los pueblos…';
     },
     { lite },
   );
@@ -347,7 +348,9 @@ const q = new s.T.Vector3(),
           !under(x, y, w) &&
           y < innerHeight - 60 &&
           !boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 38 - (b[3] ? 12 : 0)) &&
-          (m.kind === 'mark' || m.kind === 'lake' ? s.seen(v.x, v.y + 30, v.z) : s.seen(v.x, v.y + 4, v.z, 60));
+          (m.kind === 'mark' || m.kind === 'lake'
+            ? s.seen(v.x, v.y + (m.kind === 'mark' ? 8 : 30), v.z)
+            : s.seen(v.x, v.y + 4, v.z, 60));
         if (!on) continue;
         boxes.push([x, y, w]);
         if (m.few) left--;

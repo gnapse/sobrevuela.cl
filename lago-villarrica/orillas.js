@@ -61,9 +61,45 @@ const bridge = (k, f, b, height) => {
     step = Math.min(8, L / 3);
   k.place(0, 0, 0);
   f.place(0, 0, 0);
-  loft(k, at, s => [[-w, y(s) - t], [-w, y(s)], [w, y(s)], [w, y(s) - t]], 0, L, step, foot ? BOARD : CONC);
-  if (!foot) loft(k, at, s => [[-w + 1.5, y(s) + 0.02], [w - 1.5, y(s) + 0.02]], 0, L, step, ROAD);
-  loft(k, at, s => [[w, y(s) - t], [-w, y(s) - t]], 0, L, step, OLD);
+  loft(
+    k,
+    at,
+    s => [
+      [-w, y(s) - t],
+      [-w, y(s)],
+      [w, y(s)],
+      [w, y(s) - t],
+    ],
+    0,
+    L,
+    step,
+    foot ? BOARD : CONC,
+  );
+  if (!foot)
+    loft(
+      k,
+      at,
+      s => [
+        [-w + 1.5, y(s) + 0.02],
+        [w - 1.5, y(s) + 0.02],
+      ],
+      0,
+      L,
+      step,
+      ROAD,
+    );
+  loft(
+    k,
+    at,
+    s => [
+      [w, y(s) - t],
+      [-w, y(s) - t],
+    ],
+    0,
+    L,
+    step,
+    OLD,
+  );
   const gap = foot ? 7 : 26,
     n = Math.max(1, Math.round(L / gap));
   for (let i = 1; i < n; i++) {
@@ -72,7 +108,8 @@ const bridge = (k, f, b, height) => {
       g = height(p.x, p.z) - 3;
     for (const o of foot || w < 4 ? [0] : [-w * 0.5, w * 0.5])
       k.log(at(s, o, g).toArray(), at(s, o, y(s) - t).toArray(), foot ? 0.15 : 0.7, foot ? 0.15 : 0.7, OLD, 0, 8);
-    if (!foot) k.bar(at(s, -w * 0.8, y(s) - t - 0.35).toArray(), at(s, w * 0.8, y(s) - t - 0.35).toArray(), 1.3, OLD, 0, 0.8);
+    if (!foot)
+      k.bar(at(s, -w * 0.8, y(s) - t - 0.35).toArray(), at(s, w * 0.8, y(s) - t - 0.35).toArray(), 1.3, OLD, 0, 0.8);
   }
   const m = Math.max(1, Math.round(L / 3));
   for (const o of [-w + 0.12, w - 0.12])
@@ -117,9 +154,24 @@ const piers = (k, f, height, r) => {
   const HULLS = ['#b8302b', '#2c5da0', '#24384f', '#d8d5cc', '#3f7f78'].map(c => col(c));
   for (const line of WALKS) {
     const { L, at } = track(line);
-    loft(k, at, () => [[-1, Y - 0.3], [-1, Y], [1, Y], [1, Y - 0.3]], 0, L, 5, BOARD, 19);
+    loft(
+      k,
+      at,
+      () => [
+        [-1, Y - 0.3],
+        [-1, Y],
+        [1, Y],
+        [1, Y - 0.3],
+      ],
+      0,
+      L,
+      5,
+      BOARD,
+      19,
+    );
     for (let s = 1; s < L; s += 5)
-      for (const o of [-0.95, 0.95]) f.log(at(s, o, LAKE - 2).toArray(), at(s, o, Y + 0.6).toArray(), 0.12, 0.11, PILE, 6, 6);
+      for (const o of [-0.95, 0.95])
+        f.log(at(s, o, LAKE - 2).toArray(), at(s, o, Y + 0.6).toArray(), 0.12, 0.11, PILE, 6, 6);
     // Boats at both sides, the bow to the pier
     if (L < 24) continue;
     for (let s = 5; s < L - 2; s += 4.6)
@@ -170,9 +222,26 @@ const shades = (f, height, r) => {
     f.place(x, height(x, z), z, r() * 6);
     const c = C[Math.floor(r() * C.length)];
     f.log([0, -0.2, 0], [0, 2.2, 0], 0.03, 0.03, CONC, 0, 4);
-    f.turn(0, 0, [[1.25, 1.9, c], [0, 2.35, c]], 8);
-    f.turn(0, 0, [[0, 2.3, c], [1.25, 1.88, c]], 8);
-    for (const e of [-1, 1]) if (r() < 0.8) f.box(e * 1.1 - 0.35, e * 1.1 + 0.35, 0.02, 0.1, -0.9, 0.9, TOWEL[Math.floor(r() * 4)]);
+    f.turn(
+      0,
+      0,
+      [
+        [1.25, 1.9, c],
+        [0, 2.35, c],
+      ],
+      8,
+    );
+    f.turn(
+      0,
+      0,
+      [
+        [0, 2.3, c],
+        [1.25, 1.88, c],
+      ],
+      8,
+    );
+    for (const e of [-1, 1])
+      if (r() < 0.8) f.box(e * 1.1 - 0.35, e * 1.1 + 0.35, 0.02, 0.1, -0.9, 0.9, TOWEL[Math.floor(r() * 4)]);
   }
 };
 export function createShores({ height, m, lite }) {
@@ -218,7 +287,13 @@ export function createShores({ height, m, lite }) {
     level: y,
     solid,
     step(p, px) {
-      const d = Math.min(...[[-2700, -16900], [-23900, -16500], [0, -15000]].map(([x, z]) => Math.hypot(p.x - x, p.y - 220, p.z - z)));
+      const d = Math.min(
+        ...[
+          [-2700, -16900],
+          [-23900, -16500],
+          [0, -15000],
+        ].map(([x, z]) => Math.hypot(p.x - x, p.y - 220, p.z - z)),
+      );
       fine.visible = d * px < (lite ? 1.6 : 3);
     },
   };

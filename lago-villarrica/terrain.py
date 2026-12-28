@@ -89,7 +89,12 @@ def main():
     np.save(WORK / 'wood.npy', f)
     print('forest', (f > 0.5).mean().round(3), flush=True)
     L = levels()
-    print(len([1 for _, l in L if l]), 'lakes', sorted(((l, round(g.area / 1e6, 1)) for g, l in L if l and g.area > 1e6)), flush=True)
+    print(
+        len([1 for _, l in L if l]),
+        'lakes',
+        sorted(((l, round(g.area / 1e6, 1)) for g, l in L if l and g.area > 1e6)),
+        flush=True,
+    )
     river = [g for g, l in L if not l]
     for k in sys.argv[1:] or BOX:
         r, m = STEP[k], 20 * STEP[k]
@@ -136,7 +141,17 @@ def main():
             z = np.where(near, np.clip(z, l + 0.25 + e.clip(0, 40) * 0.05, l + 0.4 + e * 0.8), z)
             z = np.where(q > 0.5, l, z)
         np.save(WORK / f'z_{k}.npy', z[20:-20, 20:-20].astype('f4'))
-        print(k, z.shape, 'highest', z.max().round(1), 'lowest', z.min().round(1), round(time.time() - t0), 's', flush=True)
+        print(
+            k,
+            z.shape,
+            'highest',
+            z.max().round(1),
+            'lowest',
+            z.min().round(1),
+            round(time.time() - t0),
+            's',
+            flush=True,
+        )
 
 
 if __name__ == '__main__':

@@ -49,10 +49,16 @@ def main():
         q = shapely.Point(x, y)
         d = wet.distance(q) if beach.contains(q) else 0
         # fewer to the north, far from the town
-        if 9 < d < 34 and rg.random() < 1.1 - (y - y0) / (y1 - y0) and all((x - a) ** 2 + (y - b) ** 2 > 12 for a, b in P):
+        if (
+            9 < d < 34
+            and rg.random() < 1.1 - (y - y0) / (y1 - y0)
+            and all((x - a) ** 2 + (y - b) ** 2 > 12 for a, b in P)
+        ):
             P.append((x, y))
     P = [[round(x, 1), round(-y, 1)] for x, y in P]
-    out = ['// Written by orillas.py from OpenStreetMap: decks and lines of the piers, bridges and ski lifts. The parasols are made up. x, z in metres']
+    out = [
+        '// Written by orillas.py from OpenStreetMap: decks and lines of the piers, bridges and ski lifts. The parasols are made up. x, z in metres'
+    ]
     for k, v in dict(DECKS=decks, WALKS=lines, BRIDGES=B, LIFTS=lifts, SHADES=P).items():
         out.append(f'export const {k} = {json.dumps(v, ensure_ascii=False)};')
     (HERE / 'orillas.mjs').write_text('\n'.join(out) + '\n')

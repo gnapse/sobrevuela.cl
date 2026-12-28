@@ -109,7 +109,16 @@ def build():
     # meets the terrain
     k = step(120, 300, np.hypot(X, Y))
     z = (z + base) * (1 - k) + q * k
-    print('highest', round(float(z.max()), 1), 'crest', [round(float(v)) for v in (z[np.abs(e) < 2].min(), np.median(z[np.abs(e) < 2]))], 'bottom', round(float(z[R < 40].min()), 1), 'terrain 30 m', q.max())
+    print(
+        'highest',
+        round(float(z.max()), 1),
+        'crest',
+        [round(float(v)) for v in (z[np.abs(e) < 2].min(), np.median(z[np.abs(e) < 2]))],
+        'bottom',
+        round(float(z[R < 40].min()), 1),
+        'terrain 30 m',
+        q.max(),
+    )
     return z.astype('f4'), base, X, Y, R, A, deep, loose
 
 

@@ -13,9 +13,7 @@ const LV = ['crater', 'villa', 'pucon', 'cone', 'mid', 'far'],
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
   const sfx = lite ? '-m' : '',
-    IMG = Object.fromEntries(
-      ['crater', ...TOWNS, 'mid', 'far', ...TOWNS.map(k => k + '-r')].map(n => [n, n + sfx]),
-    ),
+    IMG = Object.fromEntries(['crater', ...TOWNS, 'mid', 'far', ...TOWNS.map(k => k + '-r')].map(n => [n, n + sfx])),
     files = [
       'terrain' + sfx + '.bin',
       'crater' + sfx + '.bin',
@@ -406,8 +404,11 @@ float shd=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,v
       P[i * 3] = x;
       P[i * 3 + 1] = h(c0 + c, r0 + r) - d - (skip ? skip(x, z) : 0);
       P[i * 3 + 2] = z;
-      const a = (h(c0 + c - 1, r0 + r) - h(c0 + c + 1, r0 + r)) / (2 * s),
-        b = (h(c0 + c, r0 + r - 1) - h(c0 + c, r0 + r + 1)) / (2 * s),
+      // The last cell of a grid is flatter than it should be. The edge takes the slope from one step inside, or it draws a pale line on the snow
+      const X = Math.min(g.cols - 3, Math.max(2, c0 + c)),
+        Y = Math.min(g.rows - 3, Math.max(2, r0 + r)),
+        a = (h(X - 1, Y) - h(X + 1, Y)) / (2 * s),
+        b = (h(X, Y - 1) - h(X, Y + 1)) / (2 * s),
         l = 32767 / Math.hypot(a, b, 1);
       Q[i * 4] = a * l;
       Q[i * 4 + 1] = l;
