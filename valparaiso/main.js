@@ -246,6 +246,7 @@ window.view = {
     now = at(o);
     goal = { ...now };
     fixed = ms;
+    dirty = true;
   },
 };
 let fixed;
@@ -330,10 +331,10 @@ let was = null, // where the camera was in the last frame, unless that was part 
   if (intro.active || trip) was = null;
   if (intro.active) {
     const u = intro.frame(t);
-    s.shot(...path(u, tall()));
+    if (intro.playing || MOVE || dirty) s.shot(...path(u, tall()));
     labels();
     if (u >= 1) free();
-    dirty = true;
+    dirty = u >= 1;
   } else if (trip) {
     const u = clamp((t - trip.t) / trip.ms, 0, 1),
       e = u * u * u * (u * (6 * u - 15) + 10),

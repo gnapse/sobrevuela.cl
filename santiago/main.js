@@ -691,6 +691,7 @@ const draw = o => {
   s.shot(eye(o), [o.x, g, o.z], o.f);
   labels();
 };
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let last = 0,
   n = 0,
   tick = performance.now();
@@ -698,13 +699,13 @@ let last = 0,
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
-  if (intro.active || trip) s.step(trip?.b, false);
+  if ((intro.active || trip) && s.step(trip?.b, calm && intro.active && !intro.playing)) dirty = true;
   if (intro.active) {
     const u = intro.frame(t);
-    s.shot(...path(u, tall()));
+    if (intro.playing || !calm || dirty || s.lanes?.fresh()) s.shot(...path(u, tall()));
     labels();
     if (u >= 1) free();
-    dirty = true;
+    dirty = u >= 1;
   } else if (trip) {
     const u = clamp((t - trip.t) / trip.ms, 0, 1),
       e = u * u * u * (u * (6 * u - 15) + 10),

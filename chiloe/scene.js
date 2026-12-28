@@ -740,6 +740,9 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
     get busy() {
       return plant.busy;
     },
+    get shadowDue() {
+      return fresh && performance.now() - drawn > 300;
+    },
     shot(p, t, f) {
       cam.position.set(...p);
       cam.lookAt(to.set(...t));

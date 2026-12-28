@@ -376,13 +376,13 @@ let was = null, // where the camera was in the last frame, unless that was part 
   if (intro.active || trip) was = null;
   if (intro.active) {
     const u = intro.frame(t);
-    s.shot(...path(u, tall()));
+    if (intro.playing || MOVE || dirty || s.busy) s.shot(...path(u, tall()));
     labels();
     if (u >= 1) {
       free();
       arrive(PLACES.find(p => p.id === 'saltos'));
     }
-    dirty = true;
+    dirty = u >= 1;
   } else if (trip) {
     const u = clamp((t - trip.t) / trip.ms, 0, 1),
       v = trip.way.at(u);
@@ -400,12 +400,15 @@ let was = null, // where the camera was in the last frame, unless that was part 
     dirty = true;
   } else {
     const k = 1 - Math.exp(-dt / 140);
-    const m = ease(now, goal, k, s.ground);
+    const y = now.y;
+    let m = ease(now, goal, k, s.ground);
     // A drag moves the camera at once, but its height follows more slowly: without this it would go through the hills, and a frame inside one is a flash
     // The faster it goes, the more room it leaves around: a hilltop right in front for one frame is a flash too
     const [ex, , ez] = eye(now),
       way = was ? Math.hypot(ex - was[0], ez - was[1]) : 0;
     now.y = Math.max(now.y, over(ex, ez, clamp(way * 0.15, 6, 400)) + 6);
+    // A view below the clearance limit keeps the same height even as ease tries to lower it.
+    if (!MOVE && now.y === y) m -= Math.abs(goal.y - y);
     was = [ex, ez];
     // The water moves: 30 pictures a second are enough when nothing else does
     if (hands.fresh() || m > 0.02 || dirty || s.busy || (MOVE && n % 2)) {

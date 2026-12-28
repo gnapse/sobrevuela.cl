@@ -182,6 +182,7 @@ const layer = (id, load) => {
     try {
       show ??= await load();
       show(on);
+      dirty = true;
       b.setAttribute('aria-pressed', on);
       t.textContent = name;
     } catch (e) {
@@ -241,6 +242,7 @@ window.view = {
     goal = { ...now };
     fixed = ms;
     raw = null;
+    dirty = true;
   },
   shot(p, t, f, ms = 3000) {
     if (intro.active) free();
@@ -257,17 +259,21 @@ let raw = null,
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
   if (MOVE) s.time((fixed ?? t) / 1000);
+  const redraw = MOVE || dirty || s.busy || s.shadowDue;
+  dirty = false;
   if (raw) s.shot(...raw);
   else if (intro.active) {
     const u = intro.frame(t);
-    s.shot(...path(u, tall()));
+    if (intro.playing || redraw) s.shot(...path(u, tall()));
     if (u >= 1) {
       free();
       goal = lim(at(PLACES.find(p => p.id === 'iglesia')));
       now = { ...goal };
       arrive(PLACES.find(p => p.id === 'iglesia'));
+      dirty = true;
     }
   } else {
+    let moved = !!trip;
     if (trip) {
       const u = clamp((t - trip.t) / trip.ms, 0, 1);
       now = u < 1 ? (trip.way.view?.(u) ?? seenFrom(trip.way.at(u), s.ground, 40000)) : trip.b;
@@ -279,14 +285,13 @@ let raw = null,
         else arrive(p);
       }
     } else if (!fixed) {
-      ease(now, goal, 1 - Math.exp(-dt / 140), s.ground);
+      moved = ease(now, goal, 1 - Math.exp(-dt / 140), s.ground) > 0.02;
       const [ex, , ez] = eye(now);
       now.y = Math.max(now.y, over(ex, ez) + 1.6);
     }
-    s.shot(eye(now), [now.x, s.ground(now.x, now.z) + now.h, now.z], now.f);
+    if (redraw || moved || hands.fresh()) s.shot(eye(now), [now.x, s.ground(now.x, now.z) + now.h, now.z], now.f);
   }
   names.update();
-  dirty = false;
   n++;
   if (t - tick > 1000) {
     window.fps = (n * 1000) / (t - tick);
