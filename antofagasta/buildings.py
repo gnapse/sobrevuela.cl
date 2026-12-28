@@ -133,8 +133,9 @@ def ring(q):
 
 def tame(c):
     """A roof as paint in the weather: no colour brighter or purer than old brick."""
-    if c[1] < min(c[0], c[2]) and c[2] > 0.6 * c[0]:
-        c = np.array([c[0], min(c[0], c[2]), c[2]])  # no violet roofs: that is the light of the sky on zinc
+    if c[1] < 1.08 * min(c[0], c[2]) and c[2] > 0.6 * c[0]:
+        c = np.array([c[0], max(c[1], min(c[0], c[2])), c[2]])  # no violet roofs: that is the light of the sky on zinc
+        c = c + (c.mean() - c) * 0.65
     c = np.maximum(c, c.max() * (np.array([0.30, 0.34, 0.24]) if c[0] == c.max() else 0.5))
     return c * min(1, (0.27 if c.max() > 2.2 * c.min() else 0.62) / c.max())
 
