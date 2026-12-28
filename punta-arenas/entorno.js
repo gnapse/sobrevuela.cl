@@ -232,6 +232,9 @@ export function districts({ S, ground, patch, lite }, list) {
     models = {},
     all = [];
   for (const [key, x, z, a, h] of list) {
+    if (Math.abs(x - 40363) < 62 && z > -26165 && z < -26102) continue;
+    if (key === 'v' && x > 39680 && x < 39780 && Math.abs(z + 25931 + (x - 39746) * 0.53) < 6) continue;
+    if (Math.abs(x - 39735) < 39 && Math.abs(z + 25872) < 27) continue;
     if (key === 'c' && rng() > 0.405) continue;
     if (key === 't' && Math.hypot(x - 40249, z + 27378) < 19) continue;
     const size = key === 'v' ? 160 : 350;

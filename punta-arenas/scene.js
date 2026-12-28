@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { landmarks } from '../estrecho-magallanes/plaza.js';
+import { waterfront as buildWaterfront } from './costanera.js';
 import { blocks } from './edificios.js';
 import { districts } from './entorno.js';
 import { oldPiers, pierMirror, distanceToPier } from './muelles.js';
@@ -35,7 +36,7 @@ export async function createScene(canvas, lite) {
       return m;
     };
   const suffix = lite ? '-m' : '';
-  const [h, far, buildings, props, photo, region, streets, area, core] = await Promise.all([
+  const [h, far, buildings, props, photo, region, streets, area, core, waterfront] = await Promise.all([
     binary('arenas'),
     binary('mid'),
     binary('edificios'),
@@ -45,6 +46,7 @@ export async function createScene(canvas, lite) {
     tex(base + 'calles' + suffix + '.webp'),
     tex(web + 'barrio' + suffix + '.webp'),
     tex(web + 'plaza' + suffix + '.webp'),
+    tex(web + 'costa' + suffix + '.webp'),
   ]);
   const heights = new Int16Array(h),
     horizon = new Int16Array(far);
@@ -98,6 +100,7 @@ export async function createScene(canvas, lite) {
     uRoad: { value: streets },
     uArea: { value: area },
     uCore: { value: core },
+    uCoast: { value: waterfront },
     clock: { value: 0 },
   };
   const patch = (m, { col = '', em = '', f = '', v = '', vm = '' } = {}) => {
@@ -129,7 +132,7 @@ export async function createScene(canvas, lite) {
     mirror = pierMirror(R, historic, lite);
   Object.assign(uniforms, mirror.uniforms);
   const surface = patch(new T.MeshLambertMaterial(), {
-    f: `uniform sampler2D uPhoto,uRegion,uRoad,uArea,uCore,uMirror; uniform vec2 uScreen; uniform float uStrength;
+    f: `uniform sampler2D uPhoto,uRegion,uRoad,uArea,uCore,uCoast,uMirror; uniform vec2 uScreen; uniform float uStrength;
  float edge(vec2 p){vec2 q=min(p,1.-p);return smoothstep(0.,.03,min(q.x,q.y));}
  float noiseAt(vec2 p){return texture2D(uN,p).r-.5;}`,
     col: `vec2 p=vW.xz,a=(p-vec2(22000.,-46000.))/vec2(30000.,36000.);
@@ -137,6 +140,8 @@ export async function createScene(canvas, lite) {
  vec2 b=(p-vec2(35500.,-33000.))/vec2(8000.,12000.),c=(p-vec2(38100.,-27900.))/3000.,d=(p-vec2(39200.,-26600.))/800.;
  vec4 road=mix(texture2D(uRoad,b),texture2D(uArea,c),edge(c));
  road=mix(road,texture2D(uCore,d),edge(d));
+ vec2 shore=(p-vec2(39600.,-26500.))/1000.;
+ road=mix(road,texture2D(uCoast,shore),edge(shore));
  float sea=mix(1.-smoothstep(.73,.9,land.a),step(road.r+.04,road.b)*road.a,edge(b));
  float grain=noiseAt(p/39.)*.15+noiseAt(p/270.)*.18+noiseAt(p/6.)*.11;
  vec3 soil=mix(land.rgb*1.3,vec3(.165,.147,.12),edge(c)*.67);
@@ -242,7 +247,7 @@ export async function createScene(canvas, lite) {
   const ctx = { S, ground, patch, lite };
   const update = blocks(ctx, new DataView(buildings)),
     details = districts(ctx, JSON.parse(new TextDecoder().decode(props)));
-  S.add(...landmarks(ground, patch, { historic: false }), ...port(patch), ...historic);
+  S.add(...landmarks(ground, patch, { historic: false }), ...port(patch), ...historic, ...buildWaterfront(ctx));
   let previous;
   function shot(p, t, fov, ms) {
     cam.position.set(...p);

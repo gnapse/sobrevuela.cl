@@ -90,6 +90,15 @@ export function blocks({ S, ground, patch, lite }, data) {
         spread = Math.max(...across) - Math.min(...across);
       const ridge =
         !holes.length && spread > 1 && spread < 19 && h < 10 ? Math.min(3.2, spread * (0.12 + 0.14 * rand())) : 0;
+      // The surveyed outlines also include the fountain and viewing platforms.
+      if (Math.abs(x - 40363) < 60 && Math.abs(z + 26126) < 20) continue;
+      // Custom models replace the two hotel footprints and a small annex.
+      if (
+        Math.hypot(x - 39750, z + 25875) < 4 ||
+        Math.hypot(x - 40369, z + 26214) < 4 ||
+        Math.hypot(x - 40343, z + 26212) < 3
+      )
+        continue;
       const top = across.map(s => y + h + (ridge ? ridge * Math.max(0, 1 - (Math.abs(s) * 2) / spread) : 0));
       // Chimneys on gables, roof access and vents on larger flat roofs.
       if (Math.hypot(x - 39592, z + 26250) < 950 && n === 4 && spread > 5 && detail() < 0.57) {

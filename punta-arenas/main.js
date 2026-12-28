@@ -21,7 +21,7 @@ const s = await createScene($('c'), lite).catch(e => {
   throw e;
 });
 const card = createCard(),
-  intro = opening(29000, first),
+  intro = opening(41000, first),
   rad = Math.PI / 180;
 const at = p => {
   const tall = innerHeight > innerWidth,
@@ -30,6 +30,7 @@ const at = p => {
 };
 const eye = o => [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d];
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const ancudDistance = (x, z) => Math.hypot(x - 40363, z + 26126);
 const floor = o => {
   const [x, , z] = eye(o);
   const tower =
@@ -38,8 +39,14 @@ const floor = o => {
       : Math.hypot(x - 39677, z + 26223) < 35
         ? 26
         : 0;
-  const low = 4.2 + 14.8 * clamp((distanceToPier(x, z) - 6) / 30, 0, 1);
-  return s.ground(x, z) + Math.max(tower, Math.min(190, Math.max(low, o.d * 0.067)));
+  const pier = 4.2 + 14.8 * clamp((distanceToPier(x, z) - 6) / 30, 0, 1);
+  const d = ancudDistance(x, z);
+  const low = Math.min(pier, 8 + 11 * clamp((d - 51) / 14, 0, 1));
+  const dx = x - 40368,
+    dz = z + 26199;
+  const outside = Math.max(0, Math.abs(0.936 * dx - 0.352 * dz) - 31, Math.abs(0.352 * dx + 0.936 * dz) - 11);
+  const hotel = Math.max(0, 44 - 2 * Math.max(0, Math.hypot(x - 39742, z + 25876) - 24), 30 - 2.5 * outside);
+  return s.ground(x, z) + Math.max(tower, hotel, 15 - d * 0.71, Math.min(190, Math.max(low, o.d * 0.067)));
 };
 const lim = o => {
   o.x = clamp(o.x, 36000, 43200);
@@ -49,7 +56,7 @@ const lim = o => {
     ...PLACES.slice(1).map(p => Math.max(38, (Math.hypot(o.x - p.x, o.z - p.z) - 55) * 1.2)),
   );
   const pier = distanceToPier(o.x, o.z);
-  o.d = clamp(o.d, Math.min(closest, 6 + Math.max(0, pier - 6) * 1.5), 6400);
+  o.d = clamp(o.d, Math.min(closest, 14 + ancudDistance(o.x, o.z) * 0.67, 6 + Math.max(0, pier - 6) * 1.5), 6400);
   o.y = clamp(o.y, floor(o), s.ground(o.x, o.z) + o.d * 2.8);
   return o;
 };
@@ -119,7 +126,9 @@ function arrive(p) {
     },
   });
   dirty = true;
-  $('compare').href = '../estrecho-magallanes/?v=' + (p.cat === 'norte' || p.id === 'muelles' ? 'arenas' : p.id);
+  $('compare').href =
+    '../estrecho-magallanes/?v=' +
+    (p.cat === 'norte' || (p.cat === 'costa' && p.id !== 'muelle-prat') ? 'arenas' : p.id);
 }
 function go(p) {
   free();
@@ -152,9 +161,13 @@ intro.connect(hands, () => {
 // Continuous arrival from offshore. Targets travel along the quay before
 // rising above the civic centre. Hermite slopes vanish at both endpoints.
 const path = [
-  [39650, -25528, 0, 63, 3350, 970, 45],
-  [39630, -25512, 3, 60, 1170, 350, 43],
-  [39630, -25550, 5, 49, 503, 152, 43],
+  [39834, -25982, 0, 51, 2920, 924, 44],
+  [40128, -26079, 3, 42, 1020, 363, 44],
+  [40350, -26131, 5, 29, 322, 148, 46],
+  [40362, -26151, 6, 18, 157, 77, 46],
+  [40115, -26003, 5, 44, 252, 98, 46],
+  [39888, -25892, 4, 61, 319, 119, 45],
+  [39662, -25622, 5, 63, 454, 147, 44],
   [39616, -25871, 5, 43, 467, 144, 44],
   [39582, -26137, 5, 36, 358, 133, 45],
   [39583, -26249, 5, 16, 220, 127, 44],
@@ -195,7 +208,20 @@ const labels = PLACES.filter(p => p.far).map(p => {
   };
   $('labels').append(b);
   const [x, z] = p.id === 'cerro-cruz' ? [39075, -26538] : p.id === 'muelles' ? [39914, -25827] : [p.x, p.z];
-  const pos = new s.T.Vector3(x, s.ground(x, z) + (p.id === 'catedral' ? 31 : p.id === 'sara-braun' ? 17 : 11), z);
+  const pos = new s.T.Vector3(
+    x,
+    s.ground(x, z) +
+      (p.id === 'catedral'
+        ? 31
+        : p.id === 'sara-braun'
+          ? 17
+          : p.id === 'dreams'
+            ? 44
+            : p.id === 'diego-de-almagro'
+              ? 29
+              : 11),
+    z,
+  );
   return { p, b, pos };
 });
 function names() {
@@ -209,6 +235,8 @@ function names() {
       w = b.offsetWidth;
     const show =
       p !== chosen &&
+      !(chosen?.id === 'dreams' && p.id === 'muelles') &&
+      !(chosen?.id === 'colon' && p.id === 'ancud') &&
       v.z < 1 &&
       v.z > 0 &&
       pos.distanceTo(s.cam.position) < p.far &&

@@ -75,8 +75,12 @@ roads = [
 
 
 def ground():
-    # Two overlapping high resolution orthophoto overlays, with paths and painted crossings.
-    for name, x, z, n, step in [('barrio', 38100, -27900, 8000, 0.375), ('plaza', 39200, -26600, 6400, 0.125)]:
+    # Overlapping street maps with paths and painted crossings.
+    for name, x, z, n, step in [
+        ('barrio', 38100, -27900, 8000, 0.375),
+        ('plaza', 39200, -26600, 6400, 0.125),
+        ('costa', 39600, -26500, 8000, 0.125),
+    ]:
         im = Image.new('RGBA', (n, n))
         d = ImageDraw.Draw(im)
 
@@ -89,6 +93,38 @@ def ground():
         def poly(p, c):
             d.polygon(points(p), c)
 
+        if name == 'costa':
+            # Gravel beach and the landscaped strip between the avenue and the Strait.
+            line(coast, '#aea187', 78)
+            line(coast, '#877b68', 21)
+            poly(
+                [
+                    [39842, -25958],
+                    [39986, -25995],
+                    [40112, -26053],
+                    [40235, -26105],
+                    [40337, -26147],
+                    [40550, -26146],
+                    [40550, -26108],
+                    [40330, -26092],
+                    [40250, -26089],
+                    [40150, -26060],
+                    [40070, -26039],
+                    [39990, -25992],
+                    [39842, -25950],
+                ],
+                '#737b50',
+            )
+            poly(
+                [[40306, -26125], [40349, -26145], [40395, -26145], [40436, -26132], [40426, -26101], [40308, -26101]],
+                '#a49d91',
+            )
+            line([[40240, -26071], [40320, -26091], [40450, -26107], [40520, -26112]], '#b7ada0', 5)
+            poly(
+                [[40303, -26178], [40340, -26196], [40370, -26184], [40393, -26195], [40409, -26169], [40347, -26164]],
+                '#958f82',
+            )
+            poly([[39720, -25839], [39692, -25889], [39756, -25927], [39793, -25869], [39752, -25835]], '#928d83')
         for park in parks + [cem]:
             if park.geom_type == 'Polygon':
                 poly(park.exterior.coords, '#657843')
@@ -127,6 +163,16 @@ def ground():
                     for i in np.arange(-w * 0.4, w * 0.4, 0.94):
                         j = c + np.array([-a[1], a[0]]) * i
                         line([j - a * 1.45, j + a * 1.45], '#c9c5b8', 0.49)
+        if name == 'costa':
+            for t, p in F:
+                if t.get('highway') == 'cycleway' and (p[:, 1] > -26165).any():
+                    line(p, '#d4cbb9', 3.35)
+                    line(p, '#a35646', 2.96)
+            line([[40303, -26147], [40327, -26152], [40351, -26154], [40389, -26154], [40478, -26151]], '#c9c6b0', 2.8)
+            line([[40303, -26147], [40327, -26152], [40351, -26154], [40389, -26154], [40478, -26151]], '#687445', 2.25)
+            for x0 in [40319, 40403]:
+                for i in range(12):
+                    line([[x0, -26164 + i * 1.53], [x0 + 3.2, -26164 + i * 1.53]], '#dfd5c2', 0.57)
         for rad, c in [(12, '#c7bda9'), (10, '#a59a88'), (9, '#c8bdab'), (6, '#968e82')]:
             d.ellipse(points([[39592 - rad, -26250 - rad], [39592 + rad, -26250 + rad]]), c)
         line([[39503, -26264], [39520, -26253]], '#b1aa9a', 4)

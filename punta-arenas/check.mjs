@@ -32,6 +32,9 @@ await inBrowser(async (browser, base) => {
       await page.waitForFunction('!view.busy');
       assert.equal(new URL(page.url()).searchParams.get('v'), p.id);
       assert.equal(await page.textContent('#where'), p.name);
+      if (p.id === 'ancud') {
+        assert.equal(await page.getAttribute('#card .end a', 'href'), '../estrecho-magallanes/?v=viaje-ancud');
+      }
       const expected = strait.some(q => q.id === p.id) ? p.id : 'arenas';
       assert.equal(await page.getAttribute('#compare', 'href'), '../estrecho-magallanes/?v=' + expected);
       assert(await page.evaluate(() => view.scene.R.info.render.triangles > 0));

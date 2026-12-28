@@ -16,7 +16,7 @@ PORT=5180 pnpm run view
 
 Open http://localhost:5180/punta-arenas/ for the flight or use
 `?v=plaza` for a fixed view. The comparison link opens the same stop in
-the Strait when available. The three additional stops use the city overview.
+the Strait when available. Stops exclusive to the city use the overview. The Goleta Ancud card also links to the 1843 voyage.
 
 The study reuses the Strait terrain, satellite imagery, street map and landmark
 models. The build retains the outlines of buildings within 1,560 m of the plaza,
@@ -25,6 +25,12 @@ rectangles. OpenStreetMap floor counts and Overture heights take priority over
 estimates. Roof colours use Sentinel imagery as a guide. Facades, roof details,
 vegetation, road markings, vehicles, vessels and cemetery monuments are illustrative.
 The help panel lists credits and licences.
+
+The waterfront has two modelled hotels and an interpretation of Guillermo Meriño’s
+[monument to the crew of the Ancud](https://guillermomerino.com/esculturas.shtml).
+Building outlines and road alignments come from the map. Sculpture poses, dimensions,
+materials and street furniture are estimates from photographs. The Colón view
+approximates the view from the hotel side of the avenue.
 
 Run `node punta-arenas/check.mjs` to check the menu, images and comparison
 links in desktop Chrome and a simulated touch viewport.
