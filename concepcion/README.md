@@ -33,7 +33,7 @@ Run them in this order, through `heavy`. `terrain.py` and `export.py` take argum
 
 `places.mjs` holds the views, cards and fixed names. Bays, ocean and gulf are part of the general names. **Vista → Nombres de los ríos** starts off. To move a river name, edit `SITES` in `rivers.py` and run it.
 
-A name must not blink. The name of a town ignores the roofs around it, only hills hide it. For the others, what is in the way counts after 0.4 s, and a hidden name rests 0.9 s (`steady`, `resting` and `show` in `main.js`).
+A name must not blink. The name of a town ignores the roofs around it, only hills hide it. For the others, what is in the way counts after 0.4 s, and a hidden name rests 0.9 s (`portada/firme.js`).
 
 Turn to 32° on the map grid for the sign to Santiago, 435 km in a straight line. The volcanoes on the horizon use the summit heights of OpenStreetMap. In the terrain grid each one is within 130 m of them.
 

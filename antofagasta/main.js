@@ -5,6 +5,7 @@ import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path, DUR, END } from './path.mjs';
 import { lite, guard, fail } from '../portada/lite.js';
+import { firm } from '../portada/firme.js';
 import { PLACES, MARKS, WATERS, SIGNS, CATS } from './places.mjs';
 import { createNames } from '../valdivia/nombres.js';
 import { flight, view as seenFrom } from '../valle-del-elqui/viaje.js';
@@ -280,10 +281,13 @@ window.view = {
   },
 };
 let fixed;
+// The names stay still, see portada/firme.js
+const { steady, resting, show } = firm({ ask: () => (dirty = true), moving: () => flying || trip });
 const q = new s.T.Vector3(),
   labels = () => {
     if ($('labels').hidden) return;
-    const put = [],
+    const t = performance.now(),
+      put = [],
       boxes = [],
       top0 = 40,
       bar = $('top').getBoundingClientRect(),
@@ -309,17 +313,19 @@ const q = new s.T.Vector3(),
             p.v.distanceTo(s.cam.position) > (p.near ?? 0) &&
             y > top0 &&
             !under(((q.x + 1) / 2) * innerWidth, y, w) &&
-            s.seen(p.v.x, p.v.y, p.v.z);
-        p.el.style.visibility = on ? '' : 'hidden';
-        if (on) put.push([p, ((q.x + 1) / 2) * innerWidth, y]);
+            !resting(p, t) &&
+            steady(p, s.seen(p.v.x, p.v.y, p.v.z), t);
+        if (!on) show(p, false, t);
+        else put.push([p, ((q.x + 1) / 2) * innerWidth, y]);
       }
     put.sort((a, b) => b[2] - a[2]);
     // Keep each leader on its landmark. If two names compete, show the nearer one.
     for (const [p, x, y] of put) {
       if (boxes.some(b => Math.abs(b[0] - x) < (b[2] + p.w) / 2 + 6 && Math.abs(b[1] - y) < 30)) {
-        p.el.style.visibility = 'hidden';
+        show(p, false, t);
         continue;
       }
+      show(p, true, t);
       p.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
       boxes.push([x, y, p.w]);
     }
@@ -346,7 +352,15 @@ const q = new s.T.Vector3(),
           !under(x, y, w) &&
           y < innerHeight - 60 &&
           !boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 38 - (b[3] ? 12 : 0)) &&
-          (m.kind === 'mark' || m.kind === 'lake' ? s.seen(v.x, v.y + 30, v.z) : s.seen(v.x, v.y + 4, v.z, 60));
+          !resting(m, t) &&
+          // The name of a town is for all of it: the roofs around its point do not hide it, only hills do
+          steady(
+            m,
+            m.kind === 'mark' || m.kind === 'lake' || m.kind === 'town'
+              ? s.seen(v.x, v.y + 30, v.z)
+              : s.seen(v.x, v.y + 4, v.z, 60),
+            t,
+          );
         if (!on) continue;
         boxes.push([x, y, w]);
         if (m.few) left--;
@@ -354,7 +368,7 @@ const q = new s.T.Vector3(),
         m.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
         break;
       }
-      m.el.style.visibility = on ? '' : 'hidden';
+      show(m, on, t);
     };
     tags.forEach(placeTag);
     const freeWater = (x, y, w) =>
@@ -378,8 +392,8 @@ const q = new s.T.Vector3(),
       on &&= !under(x, y, w) && !boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 34);
       // Not on the slope of a mountain that hides the horizon
       const c = s.cam.position;
-      on &&= s.seen(c.x + g.at.x * 25000, c.y + 200, c.z + g.at.z * 25000);
-      g.el.style.visibility = on ? '' : 'hidden';
+      on &&= !resting(g, t) && steady(g, s.seen(c.x + g.at.x * 25000, c.y + 200, c.z + g.at.z * 25000), t);
+      show(g, on, t);
       if (!on) continue;
       boxes.push([x, y, w]);
       g.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
@@ -436,8 +450,8 @@ t0 = performance.now();
     was = [ex, ez];
     // The water moves: 30 pictures a second are enough when nothing else does
     if (hands.fresh() || m > 0.02 || dirty || s.busy || (MOVE && n % 2)) {
+      dirty = false; // before: a name that waits asks for one more frame
       draw(now);
-      dirty = false;
     }
   }
   n++;

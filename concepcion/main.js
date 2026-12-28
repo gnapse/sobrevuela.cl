@@ -5,6 +5,7 @@ import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path, DUR, END } from './path.mjs';
 import { lite, guard, fail } from '../portada/lite.js';
+import { firm } from '../portada/firme.js';
 import { PLACES, MARKS, WATERS, SIGNS, CATS } from './places.mjs';
 import { RIVERS } from './rios.mjs';
 import { createNames } from './nombres.js';
@@ -286,33 +287,8 @@ window.view = {
   },
 };
 let fixed;
-// A name must not blink. What is in the way of its point counts only when it lasts, and a name that goes away stays away for a moment
-const KEEP = 400,
-  REST = 900,
-  steady = (m, seen, t) => {
-    if (m.clear === undefined || t - m.asked > KEEP) m.clear = seen;
-    if (m.clear === seen) m.same = t;
-    else if (t - m.same > KEEP) m.clear = seen;
-    else dirty = true;
-    m.asked = t;
-    return m.clear;
-  },
-  resting = (m, t) => {
-    const r = t - m.gone < REST;
-    dirty ||= r;
-    return r;
-  },
-  show = (m, on, t) => {
-    // In a flight a name also waits before it comes, so that none is there for only a few pictures
-    if (!on) m.due = undefined;
-    else if (!m.on) {
-      m.due ??= t;
-      on = !(flying || trip) || t - m.due > 250;
-    }
-    if (m.on && !on) m.gone = t;
-    m.on = on;
-    m.el.style.visibility = on ? '' : 'hidden';
-  };
+// The names stay still, see portada/firme.js
+const { steady, resting, show } = firm({ ask: () => (dirty = true), moving: () => flying || trip });
 const q = new s.T.Vector3(),
   labels = () => {
     if ($('labels').hidden) return;

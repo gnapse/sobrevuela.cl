@@ -77,17 +77,44 @@ const mall = (k, f, height) => {
   const block = (P, h, wall = TAN, top = WHITE, kind = 0, y0 = H - 0.2) => {
     solid(k, P, y0, [[h, wall]], top, kind);
   };
-  solid(k, MALL, -5, [[1, col('#7d7469')], [4.2, BRICK], [H - 0.7, TAN], [H, WHITE]], PALE);
+  solid(
+    k,
+    MALL,
+    -5,
+    [
+      [1, col('#7d7469')],
+      [4.2, BRICK],
+      [H - 0.7, TAN],
+      [H, WHITE],
+    ],
+    PALE,
+  );
   // The three big shops, taller and nearly blank, with a band at the top
   for (const [x0, x1, z0, z1, h, w, t] of [
     [-1317, -1256.5, -4029, -3971, 16, WHITE, WHITE],
     [-1362, -1307, -3970, -3907, 15, TAN, STONE],
     [-1316.5, -1257, -3783, -3718, 22, col('#d9d5cb'), WHITE],
   ]) {
-    solid(k, rect(x0, x1, z0, z1), -3, [[4.4, BRICK], [h - 2.2, w], [h - 1.4, STONE], [h, w]], null);
+    solid(
+      k,
+      rect(x0, x1, z0, z1),
+      -3,
+      [
+        [4.4, BRICK],
+        [h - 2.2, w],
+        [h - 1.4, STONE],
+        [h, w],
+      ],
+      null,
+    );
     // a low wall round the roof
     solid(k, rect(x0 + 0.6, x1 - 0.6, z0 + 0.6, z1 - 0.6), h - 0.9, [[h - 0.9, w]], t);
-    for (const [a, b, c, d] of [[x0, x1, z0, z0 + 0.6], [x0, x1, z1 - 0.6, z1], [x0, x0 + 0.6, z0, z1], [x1 - 0.6, x1, z0, z1]]) // prettier-ignore
+    for (const [
+      a,
+      b,
+      c,
+      d,
+    ] of [[x0, x1, z0, z0 + 0.6], [x0, x1, z1 - 0.6, z1], [x0, x0 + 0.6, z0, z1], [x1 - 0.6, x1, z0, z1]]) // prettier-ignore
       k.box(a, b, h - 1, h, c, d, w);
   }
   // Skylights of the big shops: small roofs of glass
@@ -139,15 +166,34 @@ const mall = (k, f, height) => {
     const [x, z] = [-1384.6, -3877];
     k.turn(x, z, [[23, 8, TAN, 0], [23, 14, WHITE, 0], [23.4, 14, WHITE, 0], [23.4, 14.8, col('#c2b8a7'), 0], [5, 17.2, WHITE, 0], [5, 18, GREEN, 17], [3.4, 19.6, GREEN, 17], [0, 20.4, GREEN, 17]], 40); // prettier-ignore
     const on = (r, t) => v(x + Math.sin(t) * r, 14.95 + ((23.4 - r) / 18.4) * 2.4, z + Math.cos(t) * r);
-    for (const [a, b] of [[160, 205], [255, 295], [318, 338]]) for (let i = 0; i < 4; i++) { // prettier-ignore
-      const [p, q] = [i, i + 1].map(j => (a + ((b - a) * j) / 4) * RAD);
-      k.quad(on(18.5, p), on(18.5, q), on(6, q), on(6, p), GREEN, 17);
-    }
-    for (const [a, b] of [[-1416, -3866], [-1432, -3853], [-1414, -3850]])
+    for (const [a, b] of [
+      [160, 205],
+      [255, 295],
+      [318, 338],
+    ])
+      for (let i = 0; i < 4; i++) {
+        // prettier-ignore
+        const [p, q] = [i, i + 1].map(j => (a + ((b - a) * j) / 4) * RAD);
+        k.quad(on(18.5, p), on(18.5, q), on(6, q), on(6, p), GREEN, 17);
+      }
+    for (const [a, b] of [
+      [-1416, -3866],
+      [-1432, -3853],
+      [-1414, -3850],
+    ])
       solid(k, oval(a, b, 8.5, 8.5, 20 * RAD, 4), 12.8, [[13.7, WHITE]], GREEN, 17);
   }
   // North-east: an oval hall with a cross of green glass, a curved wing around it, a tower of brick
-  solid(k, oval(-1200, -3953.5, 24, 15, 42 * RAD), 8.5, [[16.5, TAN], [18, WHITE]], WHITE);
+  solid(
+    k,
+    oval(-1200, -3953.5, 24, 15, 42 * RAD),
+    8.5,
+    [
+      [16.5, TAN],
+      [18, WHITE],
+    ],
+    WHITE,
+  );
   for (const [a, b] of [[16, 3.4], [3.4, 11]]) solid(k, oval(-1200, -3953.5, a, b, 42 * RAD, 20), 17.9, [[18.6, WHITE]], GREEN, 17); // prettier-ignore
   block([[-1196, -3994], [-1173, -3978], [-1155, -3958], [-1147, -3935], [-1147, -3898], [-1158, -3898], [-1158, -3931], [-1165, -3950], [-1179, -3968], [-1200, -3984]], 13, TAN, PALE); // prettier-ignore
   block(rect(-1191, -1173, -3936, -3906), 15);
@@ -167,11 +213,23 @@ const mall = (k, f, height) => {
   solid(k, L, 8.8, [[10.8, WHITE]], GREEN, 17);
   for (let x = -1274; x < -1196; x += 6) k.box(x, x + 0.4, 10.7, 10.95, -3808, -3792.2, WHITE);
   for (let z = -3859; z < -3826; z += 6) k.box(-1178.8, -1162.2, 10.7, 10.95, z, z + 0.4, WHITE);
-  for (const [x, z] of [[-1243, -3786], [-1219, -3786], [-1200, -3785], [-1150, -3828], [-1152, -3816]]) { // prettier-ignore
+  for (const [x, z] of [
+    [-1243, -3786],
+    [-1219, -3786],
+    [-1200, -3785],
+    [-1150, -3828],
+    [-1152, -3816],
+  ]) {
+    // prettier-ignore
     k.square(x, z, [[5.2, -3, TAN, 0], [5.2, 8.6, WHITE, 0], [5.8, 8.6, WHITE, 0], [5.8, 9.4, col('#8f8a80'), 0], [0, 13, WHITE, 0]]);
   }
   // Doors: tall arches of glass
-  for (const [x, z, t] of [[-1231, -3777.4, 0], [-1208, -3777.2, 0], [-1138.6, -3917, 90]]) { // prettier-ignore
+  for (const [x, z, t] of [
+    [-1231, -3777.4, 0],
+    [-1208, -3777.2, 0],
+    [-1138.6, -3917, 90],
+  ]) {
+    // prettier-ignore
     const F = k.face([x, 0, z], t),
       P = [[-5, 0], [5, 0], ...Array.from({ length: 9 }, (_, i) => [5 * Math.cos((i / 8) * Math.PI), 8 + 5 * Math.sin((i / 8) * Math.PI)])]; // prettier-ignore
     F.wall(P, [], 0.9, WHITE, 0, 1);
@@ -243,7 +301,17 @@ const tortuga = (k, f, height) => {
     k.bar([C.x, 12.3, C.z], [C.x, 14, C.z], 0.35, PALE);
   }
   // Vents in a line on the top
-  for (let i = -3; i <= 4; i++) k.turn(x + i * 4.4, z, [[0.5, 26.5, GREY, 0], [0.5, 28.2, GREY, 0], [0, 28.6, GREY, 0]], 8);
+  for (let i = -3; i <= 4; i++)
+    k.turn(
+      x + i * 4.4,
+      z,
+      [
+        [0.5, 26.5, GREY, 0],
+        [0.5, 28.2, GREY, 0],
+        [0, 28.6, GREY, 0],
+      ],
+      8,
+    );
   // The block: eight floors on a lower one, with ribs of concrete, windows and pale green panels
   const [x0, x1, z0, z1, top] = [-4927, -4859, -11955, -11938.5, 33];
   k.box(x0, x1, -3, 7.4, z0, z1, PALE);
@@ -258,7 +326,8 @@ const tortuga = (k, f, height) => {
     for (let i = 0; i <= N; i++) {
       const a = -W / 2 + (W * i) / N;
       F.block(a - 0.28, a + 0.28, 7.4, top, 0, 1, PALE);
-      if (i < N) for (let j = 0; j < 8; j++) F.block(a + 0.5, a + W / N - 0.5, 8.6 + j * 3.1, 10.3 + j * 3.1, 0, 0.06, DARK, 7);
+      if (i < N)
+        for (let j = 0; j < 8; j++) F.block(a + 0.5, a + W / N - 0.5, 8.6 + j * 3.1, 10.3 + j * 3.1, 0, 0.06, DARK, 7);
     }
   }
   for (const s of [90, 270]) {
@@ -282,9 +351,38 @@ const mercado = (k, f, height) => {
     RIB = col('#a29a88');
   k.place(0, g, 0);
   k.seed = 0.6;
-  solid(k, NORTH, -4, [[3.1, col('#7a6a5c')], [3.9, col('#b9b3a4')], [6.6, WALL]], MOSS);
-  solid(k, SOUTH, -4, [[3.1, col('#7a6a5c')], [3.9, col('#b9b3a4')], [6.6, WALL]], MOSS);
-  solid(k, WEST, -4, [[3.1, col('#7a6a5c')], [3.8, col('#94533f')]], col('#94533f'));
+  solid(
+    k,
+    NORTH,
+    -4,
+    [
+      [3.1, col('#7a6a5c')],
+      [3.9, col('#b9b3a4')],
+      [6.6, WALL],
+    ],
+    MOSS,
+  );
+  solid(
+    k,
+    SOUTH,
+    -4,
+    [
+      [3.1, col('#7a6a5c')],
+      [3.9, col('#b9b3a4')],
+      [6.6, WALL],
+    ],
+    MOSS,
+  );
+  solid(
+    k,
+    WEST,
+    -4,
+    [
+      [3.1, col('#7a6a5c')],
+      [3.8, col('#94533f')],
+    ],
+    col('#94533f'),
+  );
   // The outlines run from the west to the south to the east, or the other way: the shops need the first
   for (const P of [NORTH, SOUTH]) shops(k, turned(P), 0);
   k.place(x, g, z, 25.8 * RAD);
@@ -310,7 +408,8 @@ const mercado = (k, f, height) => {
   // The two ends: posts and rails that held the glass, over a wall
   for (const e of [-1, 1]) {
     k.box(e * L - 0.3, e * L + 0.3, -2, 4.4, -W, W, WALL);
-    for (const m of [-10.5, -7, -3.5, 0, 3.5, 7, 10.5]) k.bar([e * L, 4, m], [e * L, H * (1 - (m / W) ** 2) ** 0.46, m], 0.45, RIB);
+    for (const m of [-10.5, -7, -3.5, 0, 3.5, 7, 10.5])
+      k.bar([e * L, 4, m], [e * L, H * (1 - (m / W) ** 2) ** 0.46, m], 0.45, RIB);
     for (const y of [7.4, 10.4, 13.4]) {
       const w = W * Math.sqrt(Math.max(0, 1 - (y / H) ** 2.2));
       k.bar([e * L, y, -w], [e * L, y, w], 0.28, RIB);
