@@ -7,6 +7,11 @@ import { pipeline } from 'node:stream/promises';
 import { pages } from './pages.mjs';
 
 export const release = {
+  tag: 'data-2026-12-28-d',
+  sha256: 'cdf8d95325f5ba23692d2cbe21c1ff7cac0b7551eead861fe34b447bd8886aaa',
+};
+// Until the candidate is published, keep the default download on the last available release.
+const published = {
   tag: 'data-2026-12-28-c',
   sha256: '48e8f8cc89b26d5e44065d555396a042aba35a247cf0df2427861f8214ff8e9a',
 };
@@ -84,18 +89,25 @@ export async function install(base, paths, source, expected, signal) {
 if (process.argv[1] === path.join(import.meta.dirname, 'data.mjs')) {
   const [, , cmd, option, localFile] = process.argv;
   if (cmd === 'get' && (!option || option === '--local')) {
+    const expected = option ? release : published;
     const source = option
       ? localFile || path.join(root, archive)
       : new URL(
           process.env.DATA_URL ||
-            `https://github.com/gnapse/sobrevuela.cl/releases/download/${release.tag}/data-web.tar.gz`,
+            `https://github.com/gnapse/sobrevuela.cl/releases/download/${expected.tag}/data-web.tar.gz`,
         );
-    console.log('Installing', release.tag, 'from', String(source));
+    console.log('Installing', expected.tag, 'from', String(source));
     const cancel = new AbortController();
     // Abort downloads cleanly. The synchronous swap finishes before signal handlers run.
     for (const event of ['SIGINT', 'SIGTERM']) process.once(event, () => cancel.abort());
-    await install(root, folders(), source, release, cancel.signal);
-    console.log('Installed', release.tag);
+    await install(root, folders(), source, expected, cancel.signal);
+    console.log('Installed', expected.tag);
+    if (expected.tag !== release.tag)
+      console.warn(
+        'This checkout expects',
+        release.tag,
+        'for pnpm check. Install the candidate with pnpm data:get --local.',
+      );
   } else if (cmd === 'pack') {
     const out = path.join(root, 'dist-data');
     fs.mkdirSync(out, { recursive: true });

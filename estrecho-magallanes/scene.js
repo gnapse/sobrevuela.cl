@@ -1,4 +1,5 @@
 // Strait of Magellan scene, copied from canal-beagle/. Metres from 53.4° S 71.5° W: x east, y altitude above sea level, z south.
+import { city } from './ciudad.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpack.js';
@@ -60,7 +61,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   let half = 0;
   const lit = new T.Vector3(1e9, 0, 0);
   const light = (x, y, z, d, force) => {
-    const h = 2 ** (Math.round(Math.log2(Math.min(110000, Math.max(900, d * 0.95))) * 1.5) / 1.5);
+    const minimum = d < 700 && Math.hypot(x - 39592, z + 26250) < 1500 ? 160 : 900;
+    const h = 2 ** (Math.round(Math.log2(Math.min(110000, Math.max(minimum, d * 0.95))) * 1.5) / 1.5);
     if (!force && h === half && Math.hypot(x - lit.x, z - lit.z) < half * 0.2) return;
     half = h;
     sc.left = sc.bottom = -h;
@@ -210,8 +212,23 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const im = Object.fromEntries((await maps).map((t, i) => [LV[i], t]));
   // --- Ground. Detail below the 10 m of the satellite image is made in the shader: the edge between rock and snow, the cracks of the ice, the grain of the forest
   const box = k => new T.Vector4(G[k].x0, G[k].z0, G[k].w, G[k].h);
+  // These samplers are only present on the Punta Arenas tiles.
+  const streets = { uRoads: { value: null }, uCentre: { value: null }, uLoaded: { value: false } };
+  let town;
+  const loadCity = async () => {
+    town = await city({ ground, patch, lite, tex });
+    S.add(town.group);
+    streets.uRoads.value = town.roads;
+    streets.uCentre.value = town.centre;
+    streets.uLoaded.value = true;
+    half = 0;
+  };
   const GF = `uniform sampler2D uMid,uFar;uniform vec4 uMb,uFb;varying vec3 vTN;float nz(vec2 p){return texture2D(uN,p).r;}
 #ifdef NEAR
+#ifdef CITY
+uniform sampler2D uRoads,uCentre;
+uniform bool uLoaded;
+#endif
 uniform sampler2D uNear;uniform vec4 uNb;
 #endif
 float edge(vec2 u,vec4 b,float a,float c){vec2 e=min(u,1.-u)*b.zw;return smoothstep(a,c,min(e.x,e.y));}
@@ -224,11 +241,7 @@ gt=mix(gt,texture2D(uMid,mu),edge(mu,uMb,60.,4000.));
 #endif
 #ifdef NEAR
 {vec2 nu=(vW.xz-uNb.xy)/uNb.zw;
-#ifdef TOWN
-gt=texture2D(uNear,nu);
-#else
 gt=mix(gt,texture2D(uNear,nu),edge(nu,uNb,20.,900.));
-#endif
 }
 #endif
 vec3 gc=gt.rgb;wa=smoothstep(.35,.65,(1.-gt.a)*2.);
@@ -239,6 +252,18 @@ ice=snow*smoothstep(.005,.05,gc.b-gc.r)*(1.-smoothstep(.62,.80,lm));
 gc*=1.+land*(1.-snow)*(n1*.35*nf+n2*.55*nf+n3*.5*nr);
 gc*=1.+ice*(n2*.3*nf+n3*.35*nr);
 gc*=1.+land*(1.-snow)*.35;
+#ifdef CITY
+if(uLoaded && dc<12500.){
+ vec4 cityBox=vec4(35500.,-33000.,8000.,12000.),core=vec4(38900.,-26700.,1500.,1500.);
+ vec2 u=(vW.xz-cityBox.xy)/cityBox.zw,v=(vW.xz-core.xy)/core.zw;
+ float w=edge(u,cityBox,10.,300.)*(1.-smoothstep(6500.,12500.,dc));
+ vec4 road=mix(texture2D(uRoads,u),texture2D(uCentre,v),edge(v,core,2.,60.));
+ float sea=step(road.r+.042,road.b)*road.a;
+ wa=mix(wa,sea,w);
+ vec3 landColor=mix(mix(gc,vec3(.19,.174,.143),.42),road.rgb,road.a);
+ gc=mix(gc,mix(landColor,vec3(.008,.028,.047),sea)*(1.+n2*.14+n3*.12),w);
+}
+#endif
 diffuseColor.rgb=gc;`;
   const GN = `{float k1=1.-smoothstep(2500.,14000.,dc),k2=1.-smoothstep(300.,2500.,dc),rg=land*mix(1.,.18+ice*.5,snow);vec2 a=((texture2D(uN,vW.xz/97.).gb-.5)*.5*k1+(texture2D(uN,vW.xz/17.).gb-.5)*.55*k2)*rg;
 vec3 n=normalize(tn-vec3(a.x,0.,a.y));n=normalize(mix(n,vec3(0.,1.,0.),wa));normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`;
@@ -259,11 +284,11 @@ vec3 w=diffuseColor.rgb*1.25*(.8+.4*nz(vW.xz/2900.+uT*.0002));outgoingLight=mix(
       const m = new T.MeshLambertMaterial(),
         near = NEAR.includes(k);
       m.defines = { [near ? 'NEAR' : k.toUpperCase()]: 1 };
-      if (k == 'town') m.defines.TOWN = 1;
+      if (k === 'arenas') m.defines.CITY = 1;
       return patch(
         m,
         { v: 'varying vec3 vTN;', vm: 'vTN=normal;', f: GF, col: GC, nor: GN, em: GE },
-        near ? { ...ex, uNear: { value: im[k] }, uNb: { value: box(k) } } : ex,
+        near ? { ...ex, ...(k === 'arenas' ? streets : {}), uNear: { value: im[k] }, uNb: { value: box(k) } } : ex,
       );
     };
   // One tile: (n+1)² points plus a skirt that hides the cracks between levels of detail
@@ -392,6 +417,12 @@ vec3 w=diffuseColor.rgb*1.25*(.8+.4*nz(vW.xz/2900.+uT*.0002));outgoingLight=mix(
     cam.updateMatrixWorld();
     sky.position.copy(cam.position);
     const d = Math.hypot(t[0] - p[0], t[1] - p[1], t[2] - p[2]);
+    if (town) {
+      const visible = Math.hypot(p[0] - 39592, p[1], p[2] + 26250) < 15000;
+      if (visible !== town.group.visible) half = 0;
+      town.group.visible = visible;
+      if (visible) town.show(cam.position);
+    }
     light(t[0], t[1], t[2], d);
     // Points about two pixels apart on the screen are enough
     const px = (2 * Math.tan((fov * Math.PI) / 360)) / R.domElement.height;
@@ -423,6 +454,7 @@ vec3 w=diffuseColor.rgb*1.25*(.8+.4*nz(vW.xz/2900.+uT*.0002));outgoingLight=mix(
     cam,
     shot,
     resize,
+    loadCity,
     ground,
     setSun,
     patch,

@@ -391,7 +391,23 @@ async function special(browser, baseURL) {
     await choose(page, 'f-isidro');
     await address(page, '/estrecho-magallanes/?v=faro-isidro');
     await card(page);
-    console.log('Voyage and lighthouse');
+    const city = () =>
+      page.evaluate(() => performance.getEntriesByType('resource').filter(r => r.name.endsWith('/ciudad.bin')).length);
+    assert.equal(await city(), 0);
+    await choose(page, 'arenas');
+    await page.locator('#labels .go').filter({ hasText: 'Plaza Muñoz Gamero' }).tap();
+    await ready(page);
+    await address(page, '/estrecho-magallanes/?v=plaza');
+    await card(page);
+    await layout(page);
+    await choose(page, 'catedral');
+    assert(
+      await page.evaluate(
+        () => view.now.d < 120 && view.scene.S.children.some(g => g.isGroup && g.children.some(m => m.isInstancedMesh)),
+      ),
+    );
+    assert.equal(await city(), 1);
+    console.log('Voyage, lighthouse and Punta Arenas');
   });
   await withPage(browser, baseURL, false, async page => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
