@@ -2,8 +2,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const root = path.join(import.meta.dirname, '..');
-export const pages = () =>
+// Studies are available locally, outside the release, sitemap and data archive.
+export const pages = ({ local = false } = {}) =>
   fs
     .readdirSync(root)
-    .filter(d => d != 'dist' && d != 'node_modules' && fs.existsSync(path.join(root, d, 'index.html')))
+    .filter(
+      d =>
+        d != 'dist' &&
+        d != 'node_modules' &&
+        (local || !fs.existsSync(path.join(root, d, 'LOCAL_ONLY'))) &&
+        fs.existsSync(path.join(root, d, 'index.html')),
+    )
     .sort((a, b) => (b == 'santiago') - (a == 'santiago') || a.localeCompare(b));

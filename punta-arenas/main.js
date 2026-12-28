@@ -1,0 +1,285 @@
+import { createScene } from './scene.js';
+import { PLACES, CATS } from './places.mjs';
+import { controls } from '../portada/controles.js';
+import { plane, ease } from '../portada/agarre.js';
+import { navigation } from '../portada/enlace.js';
+import { opening } from '../portada/vuelo.js';
+import { explorer } from '../portada/lugares.js';
+import { createCard } from '../portada/ficha.js';
+const $ = id => document.getElementById(id),
+  lite = matchMedia('(hover:none) and (pointer:coarse)').matches || new URLSearchParams(location.search).has('movil');
+const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const { first, select } = navigation(PLACES, lite);
+const failed = () => {
+  $('load').hidden = true;
+  $('retry').hidden = false;
+};
+$('c').addEventListener('webglcontextlost', failed);
+const s = await createScene($('c'), lite).catch(e => {
+  failed();
+  throw e;
+});
+const card = createCard(),
+  intro = opening(29000, first),
+  rad = Math.PI / 180;
+const at = p => {
+  const tall = innerHeight > innerWidth,
+    { x, z, h, a, d, y, f } = { ...p, ...(tall ? p.tall : {}) };
+  return { x, z, h, a: a * rad, d, y, f: f * (tall ? 1.37 : 1) };
+};
+const eye = o => [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d];
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const floor = o => {
+  const [x, , z] = eye(o);
+  const tower =
+    Math.hypot(x - 39501, z + 26265) < 10 || Math.hypot(x - 39615, z + 26130) < 31
+      ? 35
+      : Math.hypot(x - 39677, z + 26223) < 35
+        ? 26
+        : 0;
+  return s.ground(x, z) + Math.max(tower, Math.min(190, Math.max(19, o.d * 0.067)));
+};
+const lim = o => {
+  o.x = clamp(o.x, 36000, 43200);
+  o.z = clamp(o.z, -32220, -22200);
+  const closest = Math.min(
+    260,
+    ...PLACES.slice(1).map(p => Math.max(38, (Math.hypot(o.x - p.x, o.z - p.z) - 55) * 1.2)),
+  );
+  o.d = clamp(o.d, closest, 6400);
+  o.y = clamp(o.y, floor(o), s.ground(o.x, o.z) + o.d * 2.8);
+  return o;
+};
+let now = at(first ?? PLACES[0]),
+  goal = { ...now },
+  trip,
+  chosen,
+  dirty = true;
+const free = () => {
+  if (!intro.active && !trip) return;
+  goal = lim({ ...now });
+  if (intro.active) {
+    intro.stop();
+    hands.playing(false);
+  }
+  trip = null;
+  mark();
+  chosen = null;
+  select();
+  dirty = true;
+};
+const state = () => ({ now, goal });
+const hands = controls({
+  state,
+  free,
+  hold: plane({ state, ground: s.ground, lim }),
+  tap: () => {
+    card.close();
+    dirty = true;
+  },
+  move: (r, f) => {
+    free();
+    const { x, z, a, d } = goal;
+    goal.x += (Math.cos(a) * r - Math.sin(a) * f) * d;
+    goal.z -= (Math.sin(a) * r + Math.cos(a) * f) * d;
+    goal.y += s.ground(goal.x, goal.z) - s.ground(x, z);
+    lim(goal);
+  },
+  turn: (a, p) => {
+    free();
+    goal.a -= a * rad;
+    goal.y += p * goal.d * 0.012;
+    lim(goal);
+  },
+  zoom: k => {
+    free();
+    const y = s.ground(goal.x, goal.z) + goal.h;
+    goal.y = y + (goal.y - y) * k;
+    goal.d *= k;
+    lim(goal);
+  },
+  north: () => {
+    free();
+    goal.a = Math.round(goal.a / 2 / Math.PI) * 2 * Math.PI;
+    lim(goal);
+  },
+  heading: () => now.a / rad,
+});
+const mark = explorer(PLACES, go, CATS);
+function arrive(p) {
+  goal.y = now.y = Math.max(floor(now), now.y);
+  mark(p.id);
+  chosen = p;
+  card.show(p.data, {
+    onclose: () => {
+      dirty = true;
+    },
+  });
+  dirty = true;
+  $('compare').href = '../estrecho-magallanes/?v=' + (p.cat === 'norte' || p.id === 'muelles' ? 'arenas' : p.id);
+}
+function go(p) {
+  free();
+  card.close();
+  select(p);
+  mark(p.id);
+  const end = at(p),
+    diff = end.a - now.a;
+  end.a = now.a + Math.atan2(Math.sin(diff), Math.cos(diff));
+  const [x, , z] = eye(now),
+    [u, , v] = eye(end);
+  const l = Math.hypot(x - u, z - v);
+  trip = {
+    p,
+    from: { ...now },
+    end,
+    start: performance.now(),
+    ms: reduced ? 1 : clamp(1300 + Math.sqrt(l) * 58, 1650, 5500),
+    rise: l * 0.18,
+  };
+}
+intro.connect(hands, () => {
+  trip = null;
+  card.close();
+  mark();
+  chosen = null;
+  select();
+  $('compare').href = '../estrecho-magallanes/?v=arenas';
+});
+// Continuous arrival from offshore. Targets travel along the quay before
+// rising above the civic centre. Hermite slopes vanish at both endpoints.
+const path = [
+  [39650, -25528, 0, 63, 3350, 970, 45],
+  [39630, -25512, 3, 60, 1170, 350, 43],
+  [39630, -25550, 5, 49, 503, 152, 43],
+  [39616, -25871, 5, 43, 467, 144, 44],
+  [39582, -26137, 5, 36, 358, 133, 45],
+  [39583, -26249, 5, 16, 220, 127, 44],
+  [39588, -26258, 5, -4, 161, 114, 43],
+];
+const flight = u => {
+  const t = u * (path.length - 1),
+    i = Math.min(path.length - 2, Math.floor(t)),
+    q = t - i;
+  const [x, z, h, a, d, y, f] = path[i].map((v, k) => {
+    const b = path[i + 1][k],
+      m = i ? (b - path[i - 1][k]) * 0.5 : 0,
+      n = path[i + 2] ? (path[i + 2][k] - v) * 0.5 : 0;
+    return v + (b - v) * q * q * (3 - 2 * q) + q * (1 - q) * ((1 - q) * m - q * n);
+  });
+  const o = at({ x, z, h, a, d, y, f });
+  if (innerHeight > innerWidth) {
+    const k = u * u * (3 - 2 * u),
+      end = at(PLACES[1]),
+      base = path.at(-1);
+    for (const [j, key] of ['x', 'z', 'h', 'a', 'd', 'y', 'f'].entries())
+      o[key] += k * (end[key] - base[j] * (key === 'a' ? rad : key === 'f' ? 1.37 : 1));
+  }
+  return o;
+};
+const labels = PLACES.filter(p => p.far).map(p => {
+  const b = document.createElement('span');
+  b.className = 'go';
+  b.role = 'button';
+  b.tabIndex = 0;
+  b.textContent = p.name;
+  b.onclick = () => go(p);
+  b.onkeydown = e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      go(p);
+    }
+  };
+  $('labels').append(b);
+  const [x, z] = p.id === 'cerro-cruz' ? [39075, -26538] : [p.x, p.z];
+  const pos = new s.T.Vector3(x, s.ground(x, z) + (p.id === 'catedral' ? 31 : p.id === 'sara-braun' ? 17 : 11), z);
+  return { p, b, pos };
+});
+function names() {
+  if ($('labels').hidden) return;
+  const screen = [];
+  const rect = card.open ? $('card').getBoundingClientRect() : null;
+  for (const { p, b, pos } of labels) {
+    const v = pos.clone().project(s.cam),
+      x = ((1 + v.x) * innerWidth) / 2,
+      y = ((1 - v.y) * innerHeight) / 2 - 11,
+      w = b.offsetWidth;
+    const show =
+      p !== chosen &&
+      v.z < 1 &&
+      v.z > 0 &&
+      pos.distanceTo(s.cam.position) < p.far &&
+      x > w / 2 + 5 &&
+      x < innerWidth - w / 2 - 5 &&
+      y > 94 &&
+      y < innerHeight - 79 &&
+      hands.room(x, y, w) &&
+      (!rect || x + w / 2 < rect.left || y < rect.top || y - 34 > rect.bottom) &&
+      !(x + w / 2 > innerWidth - 100 && y < 224) &&
+      !screen.some(([u, v, t]) => Math.abs(u - x) < (t + w) / 2 + 8 && Math.abs(y - v) < 37);
+    b.style.visibility = show ? '' : 'hidden';
+    if (show) {
+      b.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-100%)';
+      screen.push([x, y, w]);
+    }
+  }
+}
+$('lab').onclick = () => {
+  const hidden = !$('labels').hidden;
+  $('lab').setAttribute('aria-pressed', !hidden);
+  $('labels').hidden = $('mini').hidden = hidden;
+  dirty = true;
+};
+for (const id of ['ui', 'mini', 'cr', 'go']) $(id).hidden = false;
+$('load').className = 'off';
+if (first) arrive(first);
+addEventListener('resize', () => {
+  s.resize();
+  dirty = true;
+});
+window.view = {
+  scene: s,
+  get busy() {
+    return intro.playing || !!trip;
+  },
+  get now() {
+    return now;
+  },
+  go: id => go(PLACES.find(p => p.id === id)),
+};
+let last = 0;
+function loop(t) {
+  requestAnimationFrame(loop);
+  const dt = clamp(t - last, 1, 90);
+  last = t;
+  let draw = hands.fresh() || dirty || (!reduced && !intro.active);
+  if (intro.active) {
+    const u = intro.frame(t);
+    now = flight(u);
+    goal = { ...now };
+    draw ||= intro.playing;
+    if (u >= 1) {
+      intro.stop();
+      hands.playing(false);
+      arrive(PLACES[1]);
+    }
+  } else if (trip) {
+    const v = clamp((t - trip.start) / trip.ms, 0, 1),
+      k = v * v * (3 - 2 * v);
+    for (const key in now) now[key] = trip.from[key] * (1 - k) + trip.end[key] * k;
+    now.y += trip.rise * 4 * k * (1 - k);
+    draw = true;
+    if (v === 1) {
+      goal = { ...now };
+      arrive(trip.p);
+      trip = null;
+    }
+  } else if (ease(now, goal, 1 - Math.exp(-dt / 140), s.ground) > 0.001) draw = true;
+  now.y = Math.max(now.y, floor(now));
+  if (draw) {
+    s.shot(eye(now), [now.x, s.ground(now.x, now.z) + now.h, now.z], now.f, reduced ? 0 : t);
+    names();
+    dirty = false;
+  }
+}
+requestAnimationFrame(loop);

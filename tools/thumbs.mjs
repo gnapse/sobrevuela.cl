@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core';
 import { pages } from './pages.mjs';
 const [page, ...only] = process.argv.slice(2),
   PORT = 5197;
-if (!pages().includes(page)) throw Error('Page? ' + pages().join(', '));
+if (!pages({ local: true }).includes(page)) throw Error('Page? ' + pages({ local: true }).join(', '));
 const { PLACES } = await import(`../${page}/places.mjs`),
   dir = path.join(import.meta.dirname, '..', page, 'data/web/places');
 fs.mkdirSync(dir, { recursive: true });

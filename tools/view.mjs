@@ -27,7 +27,7 @@ const allowed = f => {
     ? ['index.html', 'favicon.svg', 'apple-touch-icon.png'].includes(p[0])
     : p[0] == 'node_modules'
       ? p[1] == 'three'
-      : pages().includes(p[0]) && (p[1] != 'data' || p[2] == 'web');
+      : pages({ local: true }).includes(p[0]) && (p[1] != 'data' || p[2] == 'web');
 };
 export const viewer = () =>
   http.createServer((q, r) => {
@@ -38,7 +38,7 @@ export const viewer = () =>
       r.writeHead(400);
       return r.end();
     }
-    if (pages().includes(u.slice(1))) {
+    if (pages({ local: true }).includes(u.slice(1))) {
       r.writeHead(302, { location: u + '/' + new URL(q.url, 'http://localhost').search });
       return r.end();
     }
@@ -73,6 +73,6 @@ if (process.argv[1] === path.join(import.meta.dirname, 'view.mjs'))
         if (l.family == 'IPv4' && !l.internal) hosts.push(l.address);
     for (const h of hosts) {
       console.log(`http://${h}:${port}/`);
-      for (const p of pages()) console.log(`http://${h}:${port}/${p}/`);
+      for (const p of pages({ local: true })) console.log(`http://${h}:${port}/${p}/`);
     }
   });
