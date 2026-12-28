@@ -185,7 +185,7 @@ def main():
     G = shapely.make_valid(G)
     c = shapely.centroid(G)
     cx, cy, ar = shapely.get_x(c), shapely.get_y(c), shapely.area(G)
-    k = (cx > MID[0] + 40) & (cx < MID[2] - 40) & (cy > MID[1] + 40) & (cy < MID[3] - 40) 
+    k = (cx > MID[0] + 40) & (cx < MID[2] - 40) & (cy > MID[1] + 40) & (cy < MID[3] - 40)
     # Outside the fine image only what is bigger than a shed: it is seen from far
     k &= ar > np.where((cx > CITY[0]) & (cx < CITY[2]) & (cy > CITY[1]) & (cy < CITY[3]), 26, 42)
     # What the fire of January 2026 took, see fire.py

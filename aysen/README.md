@@ -2,7 +2,7 @@
 
 [Visor local](http://localhost:5196/aysen/) · [Capilla](http://localhost:5196/aysen/?v=capilla) · [Catedral](http://localhost:5196/aysen/?v=catedral) · [teléfono](http://localhost:5196/aysen/?movil)
 
-Primera versión local, sin publicar. Tiene `noindex`. Quedan pendientes la revisión del usuario, el video de respaldo, la imagen para compartir y los enlaces de la portada y del mapa de Chile.
+La [página de Aysén](https://sobrevuela.cl/aysen/) se abre desde la portada y el mapa de Chile.
 
 ## Recorrido
 

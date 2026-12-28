@@ -1,9 +1,28 @@
-// Slow orbits of La Portada and the Valdivia riverfront for the home page.
+// Slow orbits for the home page.
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 const [city, out, from, to, n] = process.argv.slice(2),
   mix = (a, b, t) => a + (b - a) * t,
   cameras = {
+    'lago-villarrica': t => ({
+      x: -2770,
+      z: -16620,
+      h: 36,
+      a: mix(-167, -174, t),
+      d: mix(820, 710, t),
+      y: mix(323, 270, t),
+      f: 32,
+    }),
+    aysen: t => ({ x: -13557, z: -14, h: 6, a: mix(-35, -54, t), d: mix(43, 39, t), y: mix(211, 209, t), f: 33 }),
+    concepcion: t => ({
+      x: -2050,
+      z: 420,
+      h: 0,
+      a: mix(-112, -97, t),
+      d: mix(2900, 2350, t),
+      y: mix(820, 560, t),
+      f: 38,
+    }),
     antofagasta: t => ({
       x: -3198,
       z: -15428,

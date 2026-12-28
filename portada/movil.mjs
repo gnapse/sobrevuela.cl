@@ -1,4 +1,4 @@
-// Frames for the phone videos: node portada/movil.mjs santiago|chile|rapa-nui|torres-del-paine|san-pedro-de-atacama|glaciar-union|valparaiso|canal-beagle|estrecho-magallanes|valle-del-elqui|lago-llanquihue|chiloe|valdivia|antofagasta outdir from to [step]. The page must be running (pnpm run view)
+// Frames for the phone videos: node portada/movil.mjs santiago|chile|rapa-nui|torres-del-paine|san-pedro-de-atacama|glaciar-union|valparaiso|canal-beagle|estrecho-magallanes|valle-del-elqui|lago-llanquihue|chiloe|valdivia|antofagasta|lago-villarrica|aysen|concepcion outdir from to [step]. The page must be running (pnpm run view)
 // It opens the real page in a tall window and moves its clock by hand, so every frame is drawn in full and the place names are in the picture.
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
@@ -17,6 +17,9 @@ export const SPEED = {
   chiloe: 1,
   valdivia: 1,
   antofagasta: 1,
+  'lago-villarrica': 1,
+  aysen: 1,
+  concepcion: 1,
 }; // Chile flies faster than on the page: 77 s instead of 115 s
 // A tall picture sees less to the sides: each page's path.mjs has a wider lens and its own camera path for tall screens
 const [page, out, from, to, step = 1] = process.argv.slice(2),
@@ -100,6 +103,8 @@ if (page == 'chile')
     if (n > 60 && !(await p.evaluate('view.stats.busy'))) break;
     await p.waitForTimeout(30);
   }
+// Rebuild the label visibility history before a cut.
+if (page != 'chile' && +from > 0) for (let i = Math.max(0, +from - 60); i < +from; i++) await at(i);
 for (let i = +from; i < +to; i += +step) {
   await at(i);
   if (page == 'chile')

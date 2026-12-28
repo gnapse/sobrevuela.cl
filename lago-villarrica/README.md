@@ -2,7 +2,7 @@
 
 The lake with a town at each end, Villarrica and Pucón, and the volcano between them and lake Calafquén. The crater is made by hand from a measured plan. The opening flight takes 72 seconds: around the crater, down to Villarrica and the start of the river Toltén, and along the lake to the black beach of Pucón. The menu has ten places.
 
-First local version. Not published, `noindex`, no panel on the home page and no link from the Chile map. The recorded flight for phones and the picture for sharing are missing.
+The [live page](https://sobrevuela.cl/lago-villarrica/) opens from the home page and the map of Chile.
 
 What it has that `lago-llanquihue` does not: an open crater to look into, the grey tracks of the lahars down to two lakes, three volcanoes in a line, and two towns with different stories on the same lake.
 

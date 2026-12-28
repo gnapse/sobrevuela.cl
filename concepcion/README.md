@@ -2,7 +2,7 @@
 
 The mouth of the Biobío, the city on its north bank, the hills between them and the two bays of Talcahuano. The opening flight comes in from the ocean and ends over the bridges. The menu has eleven places.
 
-First local version, 28 December 2026. Not published: `noindex`, no panel on the home page, no link from the map of Chile. It has no fallback video and no share image yet. Not tried on a real iPhone.
+The [live page](https://sobrevuela.cl/concepcion/) opens from the home page and the map of Chile.
 
 ## Local viewer
 
