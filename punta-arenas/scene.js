@@ -3,6 +3,7 @@ import { sunShadow } from '../portada/sombra.js';
 import { landmarks } from '../estrecho-magallanes/plaza.js';
 import { blocks } from './edificios.js';
 import { districts } from './entorno.js';
+import { oldPiers, pierMirror, distanceToPier } from './muelles.js';
 import { port } from './puerto.js';
 import { random } from '../portada/color.js';
 const web = 'data/web/',
@@ -47,6 +48,15 @@ export async function createScene(canvas, lite) {
   ]);
   const heights = new Int16Array(h),
     horizon = new Int16Array(far);
+  // Remove low shore returns from the DEM over the water under both decks.
+  for (let i = 0; i < heights.length; i++) {
+    if (
+      heights[i] > 0 &&
+      heights[i] <= 10 &&
+      distanceToPier(33500 + (i % 651) * 20, -33500 + Math.floor(i / 651) * 20) < 36
+    )
+      heights[i] = 0;
+  }
   function ground(x, z) {
     const u = Math.max(0, Math.min(649.999, (x - 33500) / 20)),
       v = Math.max(0, Math.min(649.999, (z + 33500) / 20)),
@@ -59,7 +69,9 @@ export async function createScene(canvas, lite) {
       0.1
     );
   }
-  S.fog = new T.FogExp2(0xbacbd6, 0.000047);
+  const haze = new T.Color(0xbacbd6),
+    marineHaze = new T.Color(0x92a8b9);
+  S.fog = new T.FogExp2(haze, 0.000047);
   const sun = new T.DirectionalLight(0xffe0b8, 3.65),
     hemi = new T.HemisphereLight(0xe2eeff, 0xa19581, 1.62);
   S.add(sun, sun.target, hemi);
@@ -113,8 +125,11 @@ export async function createScene(canvas, lite) {
     };
     return m;
   };
+  const historic = oldPiers(patch),
+    mirror = pierMirror(R, historic, lite);
+  Object.assign(uniforms, mirror.uniforms);
   const surface = patch(new T.MeshLambertMaterial(), {
-    f: `uniform sampler2D uPhoto,uRegion,uRoad,uArea,uCore;
+    f: `uniform sampler2D uPhoto,uRegion,uRoad,uArea,uCore,uMirror; uniform vec2 uScreen; uniform float uStrength;
  float edge(vec2 p){vec2 q=min(p,1.-p);return smoothstep(0.,.03,min(q.x,q.y));}
  float noiseAt(vec2 p){return texture2D(uN,p).r-.5;}`,
     col: `vec2 p=vW.xz,a=(p-vec2(22000.,-46000.))/vec2(30000.,36000.);
@@ -139,6 +154,19 @@ export async function createScene(canvas, lite) {
  vec3 water=mix(vec3(.013,.057,.086),vec3(.07,.21,.24),.22+.22*noiseAt(p/22000.)+.18*ripple);
  float light=smoothstep(.0,.014,reflectedLight.directDiffuse.b);
  outgoingLight=mix(outgoingLight,mix(water,vec3(.45,.59,.72),reflection*.84)*(.59+.41*light),sea);
+ if(uStrength>0.){
+ vec2 uv=gl_FragCoord.xy/uScreen;
+ vec2 wave=vec2(noiseAt(p*vec2(.03,.092)+clock*.019),noiseAt(p*vec2(.022,.164)-clock*.028));
+ float crests=noiseAt(p*vec2(.006,.038)+wave*.0017-clock*.003);
+ float sheen=pow(max(0.,1.-viewDir.y),5.);
+ outgoingLight=mix(outgoingLight,vec3(.048,.09,.137)+vec3(.33,.36,.39)*reflection+
+ vec3(.13,.146,.173)*(crests+.58*wave.y+.44*ripple)*(.8+sheen),.55*uStrength);
+ float near=1.-smoothstep(26.,170.,length(cameraPosition-vW));
+ vec4 reflected=texture2D(uMirror,uv+(wave*.009+sw*.008)*vec2(.8,1.4)*near);
+ float strength=uStrength*near;
+ outgoingLight=mix(outgoingLight,vec3(.076,.127,.16)+vec3(.31,.35,.4)*reflection,.25*strength);
+ outgoingLight=mix(outgoingLight,reflected.rgb+vec3(.01,.019,.022),.94*strength*reflected.a);
+ }
  }`,
   });
   // Split the terrain into frustum-culled tiles. Stitch the outer grid to
@@ -197,10 +225,11 @@ export async function createScene(canvas, lite) {
       depthWrite: false,
       uniforms,
       vertexShader: `varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 ray; uniform sampler2D uN;
+      fragmentShader: `varying vec3 ray; uniform sampler2D uN; uniform float uStrength;
  void main(){vec3 d=normalize(ray);float h=max(0.,d.y);vec2 p=d.xz/(h+.035);
  float cloud=texture2D(uN,p*.008).r*.6+texture2D(uN,p*.026).r*.28+texture2D(uN,p*.072).r*.12;
  vec3 c=mix(vec3(.5,.6,.67),vec3(.072,.24,.49),1.-exp(-h*4.));
+ c+=vec3(.34,.205,.088)*exp(-h*11.)*uStrength;
  gl_FragColor=vec4(mix(c,vec3(1.,.95,.88),smoothstep(.49,.78,cloud)*smoothstep(.025,.23,h)*.76),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -213,7 +242,7 @@ export async function createScene(canvas, lite) {
   const ctx = { S, ground, patch, lite };
   const update = blocks(ctx, new DataView(buildings)),
     details = districts(ctx, JSON.parse(new TextDecoder().decode(props)));
-  S.add(...landmarks(ground, patch), ...port(patch));
+  S.add(...landmarks(ground, patch, { historic: false }), ...port(patch), ...historic);
   let previous;
   function shot(p, t, fov, ms) {
     cam.position.set(...p);
@@ -237,6 +266,10 @@ export async function createScene(canvas, lite) {
       sun.position.copy(sun.target.position).add(new T.Vector3(8900, 6800, -4500));
       R.shadowMap.needsUpdate = true;
     }
+    mirror.render(cam);
+    const strength = mirror.uniforms.uStrength.value;
+    S.fog.density = 0.000047 - 0.000025 * strength;
+    S.fog.color.lerpColors(haze, marineHaze, strength);
     R.render(S, cam);
   }
   return { S, R, ground, cam, resize, shot, T };

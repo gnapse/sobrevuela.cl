@@ -379,7 +379,7 @@ function square(k, ground) {
   }
 }
 
-function piers(k) {
+function piers(k, historic) {
   const concrete = col('#918d86'),
     yellow = col('#d7a231');
   // From the shoreline outwards. The historic piers have lost their decks.
@@ -388,6 +388,7 @@ function piers(k) {
     [39888, -25954, 0.201, 243, 4],
     [40057, -25999, 0.45, 162, 6],
   ]) {
+    if (!historic && w < 10) continue;
     k.place(x, 0, z, a);
     const old = w < 10,
       b = w / 2;
@@ -419,7 +420,7 @@ function piers(k) {
   }
 }
 
-export function landmarks(ground, patch) {
+export function landmarks(ground, patch, { historic = true } = {}) {
   const mat = patch(new T.MeshLambertMaterial({ vertexColors: true }), {
     em: 'outgoingLight+=diffuseColor.rgb*.16;',
     col: 'diffuseColor.rgb*=.88+.24*texture2D(uN,vW.xz/3.+vW.y*.13).r;',
@@ -429,6 +430,6 @@ export function landmarks(ground, patch) {
   cathedral(centre.place(39486, ground(39486, -26275), -26275, angle + Math.PI / 2));
   palace(centre.place(39609, ground(39609, -26347), -26347, angle));
   square(centre, ground);
-  piers(port);
+  piers(port, historic);
   return [centre.mesh(mat), port.mesh(mat)];
 }

@@ -98,33 +98,5 @@ export function port(patch) {
   ship(k.place(39638, 0, -25504, 0.445), false);
   dock(k.place(42886, 0, -30412, 0.663));
   ship(k.place(42951, 0, -30367, 0.663), true);
-  // Cormorants on what remains of the timber decks.
-  const rng = random(55);
-  for (const [x, z, a, l, w] of [
-    [39888, -25954, 0.201, 243, 4],
-    [40057, -25999, 0.45, 162, 6],
-  ]) {
-    k.place(x, 0, z, a);
-    for (let i = 15; i < l; i += 5)
-      for (const s of [-1, 1]) {
-        if (rng() > 0.76) continue;
-        const u = s * (w * 0.5 - 0.6),
-          y = 2.5 + Math.sin(i * 7) * 0.35;
-        k.turn(
-          u,
-          i,
-          [
-            [0.04, y, black],
-            [0.175, y + 0.22, black],
-            [0.142, y + 0.44, white],
-            [0.068, y + 0.53, black],
-            [0.058, y + 0.77, black],
-            [0, y + 0.84],
-          ],
-          7,
-        );
-        k.bar([u, y + 0.76, i], [u + 0.17 * s, y + 0.72, i], 0.046, yellow);
-      }
-  }
   return [k.mesh(patch(new T.MeshLambertMaterial({ vertexColors: true })))];
 }

@@ -1,3 +1,4 @@
+import { distanceToPier } from './muelles.js';
 import { createScene } from './scene.js';
 import { PLACES, CATS } from './places.mjs';
 import { controls } from '../portada/controles.js';
@@ -37,7 +38,8 @@ const floor = o => {
       : Math.hypot(x - 39677, z + 26223) < 35
         ? 26
         : 0;
-  return s.ground(x, z) + Math.max(tower, Math.min(190, Math.max(19, o.d * 0.067)));
+  const low = 4.2 + 14.8 * clamp((distanceToPier(x, z) - 6) / 30, 0, 1);
+  return s.ground(x, z) + Math.max(tower, Math.min(190, Math.max(low, o.d * 0.067)));
 };
 const lim = o => {
   o.x = clamp(o.x, 36000, 43200);
@@ -46,7 +48,8 @@ const lim = o => {
     260,
     ...PLACES.slice(1).map(p => Math.max(38, (Math.hypot(o.x - p.x, o.z - p.z) - 55) * 1.2)),
   );
-  o.d = clamp(o.d, closest, 6400);
+  const pier = distanceToPier(o.x, o.z);
+  o.d = clamp(o.d, Math.min(closest, 6 + Math.max(0, pier - 6) * 1.5), 6400);
   o.y = clamp(o.y, floor(o), s.ground(o.x, o.z) + o.d * 2.8);
   return o;
 };
@@ -191,7 +194,7 @@ const labels = PLACES.filter(p => p.far).map(p => {
     }
   };
   $('labels').append(b);
-  const [x, z] = p.id === 'cerro-cruz' ? [39075, -26538] : [p.x, p.z];
+  const [x, z] = p.id === 'cerro-cruz' ? [39075, -26538] : p.id === 'muelles' ? [39914, -25827] : [p.x, p.z];
   const pos = new s.T.Vector3(x, s.ground(x, z) + (p.id === 'catedral' ? 31 : p.id === 'sara-braun' ? 17 : 11), z);
   return { p, b, pos };
 });
