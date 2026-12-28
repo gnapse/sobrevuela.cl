@@ -64,3 +64,7 @@ Then make the pictures of the menu, from the repository root: `CHROMIUM=/path/to
 - **Missing:** the buildings of the archaeological sites and most ruins.
 
 See [CREDITS.md](CREDITS.md) for sources and licences.
+
+## Sources for the place cards
+
+The [University of Chile](https://geofisica.uchile.cl/noticias/163643/los-moais-que-derrumbo-el-tsunami-del-terremoto-de-valdivia) describes how the tsunami moved the fallen moai at Tongariki and how the team rebuilt the platform. [Ma’u Henua](https://mauhenuarapanui.com/producto/tonariki/) counts fifteen moai on it.

@@ -2,6 +2,63 @@
 // h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance, y: camera altitude above sea level, sun: direction and height of the sun if not the usual one,
 // far: hide the label beyond this distance, near: [how far around, closest zoom] for places drawn in enough detail.
 export const CATS = { isla: 'Isla y costa', pueblo: 'Hanga Roa', moai: 'Moáis', volcanes: 'Volcanes y Orongo' };
+const CARDS = {
+  tongariki: {
+    type: 'Plataforma ceremonial',
+    rows: [
+      ['Moai', '15'],
+      ['Restauración', '1992 a 1995'],
+    ],
+    text: 'Es el ahu más grande de la isla. En 1960, el tsunami del terremoto de Valdivia destruyó la plataforma y arrastró los moai tierra adentro. Isleños y arqueólogos de la Universidad de Chile volvieron a levantarlos.',
+    link: [
+      'Universidad de Chile',
+      'https://geofisica.uchile.cl/noticias/163643/los-moais-que-derrumbo-el-tsunami-del-terremoto-de-valdivia',
+    ],
+  },
+  raraku: {
+    type: 'Cantera de Rapa Nui',
+    rows: [['Moai en la cantera', 'cerca de 400']],
+    text: 'Los rapanui tallaron moai en las laderas de este volcán. Algunos siguen unidos a la roca y otros están semienterrados.',
+    link: ['Chile Travel', 'https://chile.travel/atractivos/rano-raraku/'],
+  },
+  orongo: {
+    type: 'Aldea ceremonial',
+    rows: [['Volcán', 'Rano Kau']],
+    text: 'Las casas de piedra de Orongo miran hacia los islotes. En la competencia del hombre pájaro, los participantes debían conseguir el primer huevo del manutara.',
+    link: ['Chile Travel', 'https://chile.travel/atractivos/orongo/'],
+  },
+  kau: {
+    type: 'Volcán de Rapa Nui',
+    rows: [['Diámetro del cráter', 'más de 1 km']],
+    text: 'En el fondo del cráter hay una laguna de agua dulce cubierta de totora. En el borde que da al mar, entre la laguna y el acantilado, está la aldea de Orongo.',
+    link: ['Chile Travel', 'https://chile.travel/atractivos/rano-kau/'],
+  },
+  anakena: {
+    type: 'Playa de Rapa Nui',
+    rows: [['Moai en Ahu Nau Nau', '7']],
+    text: 'Los moai de Ahu Nau Nau aún conservan detalles finos de la talla. Cuando cayeron, la arena los cubrió y los protegió de la erosión durante siglos.',
+    link: ['Ma’u Henua', 'https://mauhenuarapanui.com/producto/hana-rau/'],
+  },
+  akivi: {
+    type: 'Plataforma ceremonial',
+    rows: [['Restauración', '1960 y 1961']],
+    text: 'Los siete moai de Akivi miran hacia el mar desde el interior de la isla. Los trajeron desde Rano Raraku, una cantera a unos 15 km de aquí.',
+    link: ['Ma’u Henua', 'https://mauhenuarapanui.com/producto/ahu-akivi/'],
+  },
+  tahai: {
+    type: 'Conjunto ceremonial',
+    rows: [['Ubicación', 'al norte de Hanga Roa']],
+    text: 'El altar de Tahai está entre Ko Te Riku, al norte, y Vai Uri, al sur. De la antigua aldea queda una rampa de piedra que baja al agua.',
+    link: ['Ma’u Henua', 'https://mauhenuarapanui.com/producto/tahai/'],
+  },
+  poike: {
+    type: 'Volcán de Rapa Nui',
+    rows: [['Cráter', 'Puakatiki']],
+    text: 'Poike forma la punta oriental de la isla. En uno de sus cerros hay una cavidad natural, Vai a Heva, donde los isleños recogían agua de lluvia.',
+    link: ['Ma’u Henua', 'https://mauhenuarapanui.com/producto/poike/'],
+  },
+};
+
 export const PLACES = [
   { id: 'isla', cat: 'isla', name: 'Toda la isla', x: -900, z: 1900, h: 0, a: -24, d: 20500, y: 12800, f: 37 },
   { id: 'sur', cat: 'isla', name: 'Costa sur', x: 3600, z: -900, h: 0, a: -68, d: 8200, y: 1500, f: 34 },
@@ -187,7 +244,7 @@ export const PLACES = [
     near: [220, 80],
     label: [-9780, 14, 7380],
   },
-];
+].map(p => (CARDS[p.id] ? { ...p, data: { name: p.name, ...CARDS[p.id] } } : p));
 // Names shown on the map only. Lower rank wins when two names collide; far: hide beyond this distance in metres. Heights from OpenStreetMap
 export const MARKS = [
   { name: 'Maunga Terevaka', ele: 506, x: -3420, z: -3980, rank: 1 },

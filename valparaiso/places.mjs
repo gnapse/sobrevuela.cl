@@ -4,6 +4,58 @@
 export const CATS = { valpo: 'Valparaíso', norte: 'Viña y el norte' };
 const V = 'valpo',
   N = 'norte';
+const CARDS = {
+  cerros: {
+    type: 'Barrios de Valparaíso',
+    rows: [['Protección', 'zona típica desde 1979']],
+    text: 'La calle Urriola separa los dos cerros. Entre las casas, los pasajes y las escaleras se adaptan a la pendiente. Uno de esos pasajes cruza por dentro el edificio Bavestrello.',
+    link: ['Puerto Valparaíso', 'https://www.puertovalparaiso.cl/cerros-alegre-y-concepcion'],
+  },
+  ascensor: {
+    type: 'Funicular de Valparaíso',
+    rows: [['Inauguración', '1883']],
+    text: 'El ascensor más antiguo de Valparaíso une el plan con el paseo Gervasoni. La entrada por la calle Prat queda al fondo de un pasillo estrecho entre dos edificios.',
+    link: ['Puerto Valparaíso', 'https://www.puertovalparaiso.cl/cerros-alegre-y-concepcion'],
+  },
+  puerto: {
+    type: 'Puerto del litoral central',
+    rows: [['Temporada de fruta', 'octubre a abril']],
+    text: 'Por estos muelles salen uvas, cerezas y arándanos rumbo a otros continentes. Parte de la fruta viaja en contenedores refrigerados y otra parte en las bodegas frías de los barcos.',
+    link: [
+      'Puerto Valparaíso',
+      'https://www.puertovalparaiso.cl/tps-moviliza-mas-de-15-mil-contenedores-de-fruta-en-febrero-y-marzo',
+    ],
+    name: 'Puerto de Valparaíso',
+  },
+  sotomayor: {
+    type: 'Plaza de Valparaíso',
+    rows: [['Monumento', '1886']],
+    text: 'Cada 21 de mayo, el desfile de las Glorias Navales pasa frente al monumento a los Héroes de Iquique. En la cripta descansan Arturo Prat, Ignacio Serrano y Juan de Dios Aldea.',
+    link: [
+      'Armada de Chile',
+      'https://www.armada.cl/armada/articulos-sin-seccion/vigia/monumento-y-cripta-a-los-heroes-de-iquique/2014-02-24/114511.html',
+    ],
+  },
+  quinta: {
+    type: 'Parque de Viña del Mar',
+    rows: [['Festival', 'febrero']],
+    text: 'El anfiteatro de la Quinta Vergara acoge el Festival de Viña. En el mismo parque, entre jardines y árboles centenarios, el Palacio Vergara alberga el Museo de Bellas Artes.',
+    link: ['Chile Travel', 'https://chile.travel/atractivos/quinta-vergara/'],
+  },
+  reloj: {
+    type: 'Jardín de Viña del Mar',
+    rows: [['Inauguración', '15 de mayo de 1962']],
+    text: 'Los punteros giran sobre un jardín de flores. La ciudad trajo de Suiza el mecanismo original cuando la eligieron como una de las sedes del Mundial de Fútbol.',
+    link: ['Municipalidad de Viña del Mar', 'https://www.munivina.cl/noticias/nuestro-hermoso-reloj-de-flores/'],
+  },
+  concon: {
+    type: 'Dunas del litoral central',
+    rows: [['Altura sobre el mar', 'unos 100 m']],
+    text: 'Las dunas están sobre una terraza en lo alto del acantilado. Ya no les llega arena nueva de la playa, pero el viento sigue moviendo la que se acumuló aquí.',
+    link: ['Municipalidad de Concón', 'https://www.concon.cl/medio_ambiente/campo_dunar'],
+  },
+};
+
 export const PLACES = [
   { id: 'todo', cat: V, name: 'La bahía', x: -1500, z: 1900, h: 0, a: 200, d: 5600, y: 1400, f: 40 },
   { id: 'cerros', cat: V, name: 'Cerros Alegre y Concepción', x: -3380, z: 1430, h: 20, a: 120, d: 900, y: 300, f: 36 },
@@ -173,7 +225,7 @@ export const PLACES = [
     y: 480,
     f: 40,
   },
-];
+].map(p => (CARDS[p.id] ? { ...p, data: { name: p.name, ...CARDS[p.id] } } : p));
 const mark = (name, x, z, ele, rank = 1, far = 260000) => ({ name, x, z, ele, rank, far, kind: 'mark' });
 const spot = (name, x, z, rank = 3, far = 7000) => ({ name, x, z, rank, far, kind: 'spot' });
 // A building, a square or a beach: its name stands over its roof

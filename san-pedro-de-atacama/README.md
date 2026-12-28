@@ -49,3 +49,9 @@ Images at half size, half the points of the ground and a smaller shadow map: abo
 - Distances on the horizon are straight lines from the town: the coast 205 km, Antofagasta 239, Arica 540, Santiago 1,195.
 
 See [CREDITS.md](CREDITS.md) for sources and licences.
+
+## Sources for the place cards
+
+- The [local account of the salt mines](https://valledelaluna.com/el-valle-de-la-luna/) gives the old name of the Valle de la Luna. [Chile Travel](https://chile.travel/blog/que-hacer-en-san-pedro-de-atacama-y-sus-alrededores-2/) confirms the age and location of Quitor.
+- [Chile Travel](https://chile.travel/blog/7-salares-de-chile-que-te-sorprenderan-y-como-visitarlos/) places Chaxa in the Salar de Atacama. The municipal site describes the feeding grounds. For swimming at Cejar, the [specific guide](https://chile.travel/atractivos/laguna-cejar/) distinguishes the neighbouring Laguna Piedra.
+- The [ALMA fact sheet](https://www.almaobservatory.org/es/ficha-basica-de-alma/) gives the antenna count and the location on the Chajnantor plateau.

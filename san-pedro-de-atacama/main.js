@@ -1,5 +1,6 @@
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
+import { placeCard, underCard } from '../portada/ficha.js';
 import { explorer } from '../portada/lugares.js';
 import { navigation } from '../portada/enlace.js';
 import { opening } from '../portada/vuelo.js';
@@ -82,6 +83,7 @@ const free = () => {
   }
   mark();
 };
+const card = placeCard(() => (dirty = true));
 const mark = explorer(PLACES, p => go(p), CATS);
 const SUN = [292, 34], // the afternoon sun, from the west
   LOW = [284, 14];
@@ -98,6 +100,7 @@ const light = (m, at = m ? LOW : SUN) => {
 const go = p => {
   select(p);
   free();
+  card.close();
   light(!!p.morning, p.sun);
   const b = lim(at(p)),
     a = { ...now };
@@ -109,6 +112,7 @@ const go = p => {
     [bx, , bz] = eye(b),
     l = Math.hypot(ax - bx, az - bz);
   trip = {
+    p,
     a,
     b,
     t: performance.now(),
@@ -147,6 +151,7 @@ const turn = (a, p) => {
 // Mouse, touch, keyboard and buttons, see portada/controles.js
 const state = () => ({ now, goal }),
   hands = controls({
+    tap: card.close,
     state,
     free,
     hold: plane({
@@ -219,6 +224,7 @@ createDetails(s)
   .catch(e => console.warn(e.message));
 intro.connect(hands, () => {
   select();
+  card.close();
   trip = null;
   mark();
   light(am);
@@ -241,6 +247,7 @@ $('load').className = 'off';
 if (first) {
   light(!!first.morning, first.sun);
   mark(first.id);
+  card.arrive(first);
 }
 window.view = {
   scene: s,
@@ -268,10 +275,12 @@ const q = new s.T.Vector3(),
     const boxes = [],
       top0 = 40,
       bar = $('top').getBoundingClientRect(),
+      box = card.bounds(),
       map = $('mini').getBoundingClientRect(),
       under = (x, y, w) =>
         (x + w / 2 > map.left - 6 && y < map.bottom + 44) ||
         (x - w / 2 < bar.right + 6 && y < bar.bottom + 44) ||
+        underCard(box, x, y, w) ||
         !hands.room(x, y, w);
     // Mountains and other names: only when no hill hides them, and never on top of another label
     for (const m of tags) {
@@ -368,6 +377,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
     if (u >= 1) {
       goal = { ...b };
       now = { ...b };
+      card.arrive(trip.p);
       trip = null;
       dirty = true;
     }

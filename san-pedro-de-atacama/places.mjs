@@ -6,6 +6,63 @@ export const CATS = {
   lagunas: 'Lagunas',
   andes: 'Los Andes',
 };
+const CARDS = {
+  luna: {
+    type: 'Valle en la cordillera de la Sal',
+    rows: [['Nombre antiguo', 'Las Salinas']],
+    text: 'Entre las dunas se levantan crestas de roca y sal que al atardecer pasan del dorado al violeta. La sal que se extraía aquí le dio al valle su primer nombre.',
+    link: ['Chile Travel', 'https://chile.travel/atractivos/valle-de-la-luna/'],
+  },
+  pueblo: {
+    type: 'Oasis de Atacama',
+    rows: [['Desde Calama', 'unos 100 km']],
+    text: 'Desde San Pedro salen las excursiones al Valle de la Luna, los géiseres del Tatio y las lagunas del altiplano. En el pueblo se conservan las calles de tierra y las casas de adobe.',
+    link: ['Chile Travel', 'https://chile.travel/blog/querras-visitarlos-todos-pueblos-magicos-de-chile/'],
+  },
+  quitor: {
+    type: 'Fortaleza atacameña',
+    rows: [['Construcción', 'siglo XII']],
+    text: 'A unos tres kilómetros de San Pedro, los atacameños levantaron una fortaleza en la ladera de un cerro. Sus muros de piedra siguen la pendiente.',
+    link: ['GoChile', 'https://www.gochile.cl/es/pukara-de-quitor/'],
+  },
+  cejar: {
+    type: 'Laguna del salar de Atacama',
+    rows: [['Comunidad', 'Solor']],
+    text: 'Desde los miradores de Cejar se ve el agua turquesa rodeada de sal blanca. El baño se permite en la laguna vecina, Piedra, donde hay tanta sal que se flota sin esfuerzo.',
+    link: ['Chile Travel', 'https://chile.travel/atractivos/laguna-cejar/'],
+  },
+  chaxa: {
+    type: 'Laguna del salar de Atacama',
+    rows: [['Comunidad', 'Toconao']],
+    text: 'Los flamencos encuentran alimento en el fondo de Chaxa. La laguna es poco profunda y en el barro abundan los diminutos organismos que comen estas aves.',
+    link: [
+      'Municipalidad de San Pedro',
+      'https://munispa.cl/inauguracion-proyecto-de-mejora-centro-turistico-laguna-chaxa/',
+    ],
+  },
+  alma: {
+    type: 'Observatorio de Chajnantor',
+    rows: [
+      ['Antenas', '66'],
+      ['Altura', 'unos 5.000 m'],
+    ],
+    text: 'ALMA combina las ondas de radio que reciben sus antenas. Juntas distinguen detalles tan pequeños como los que captaría un solo radiotelescopio de hasta 16 km de diámetro.',
+    link: ['Observatorio ALMA', 'https://www.almaobservatory.org/es/sobre-alma/observando-con-alma/'],
+  },
+  tatio: {
+    type: 'Campo geotérmico',
+    rows: [['Altura', '4.320 m']],
+    text: 'Al amanecer se distinguen mejor las columnas de vapor que salen de los géiseres. Algunas alcanzan diez metros sobre el suelo, entre rocas amarillas y rojas.',
+    link: ['Chile Travel', 'https://chile.travel/blog/no-vayas-a-visitar-los-geysers-del-tatio-sin-saber-esto/'],
+  },
+  miscanti: {
+    type: 'Lagunas del altiplano',
+    rows: [['Altura', 'más de 4.100 m']],
+    text: 'Una franja de lava separa las dos lagunas al pie de los volcanes que les dan nombre. En sus aguas azules viven flamencos y taguas cornudas.',
+    link: ['Chile Travel', 'https://chile.travel/atractivos/lagunas-altiplanicas/'],
+  },
+};
+
 export const PLACES = [
   { id: 'todo', cat: 'sal', name: 'Cordillera de la Sal', x: -1500, z: 1200, h: 0, a: 235, d: 11000, y: 5100, f: 36 },
   { id: 'luna', cat: 'sal', name: 'Valle de la Luna', x: -4400, z: 2100, h: 0, a: 215, d: 3400, y: 3350, f: 40 },
@@ -67,7 +124,7 @@ export const PLACES = [
     y: 6700,
     f: 38,
   },
-];
+].map(p => (CARDS[p.id] ? { ...p, data: { name: p.name, ...CARDS[p.id] } } : p));
 // Names on the map. ele: metres, only where the sources more or less agree: see README.md. rank: which one stays when two names meet, near and far: from what distances it shows
 const mark = (name, x, z, ele, rank = 2, far = 60000) => ({ name, x, z, ele, rank, far, kind: 'mark' });
 const spot = (name, x, z, rank = 3, far = 9000) => ({ name, x, z, rank, far, kind: 'spot' });

@@ -1,6 +1,48 @@
 // Views for the menu. x east and z south of the middle of the massif, in metres.
 // h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance, y: camera altitude above sea level, sun: direction and height of the sun if not the usual one
 export const CATS = { macizo: 'El macizo', agua: 'Lagos y glaciar' };
+const CARDS = {
+  torres: {
+    type: 'Cumbres del Paine',
+    rows: [['Sendero', 'Base Torres']],
+    text: 'Las tres agujas de granito que dan nombre al parque se alzan sobre una laguna. Al amanecer, los primeros rayos de sol tiñen de rojo sus paredes.',
+    link: ['Chile Travel', 'https://chile.travel/atractivos/base-torres/'],
+  },
+  cuernos: {
+    type: 'Cumbres del Paine',
+    rows: [['Lago al pie', 'Nordenskjöld']],
+    text: 'Los Cuernos se reconocen por sus puntas casi negras. El color cambia justo donde termina el granito claro y empieza la capa de roca sedimentaria.',
+    link: [
+      'Las Torres Patagonia',
+      'https://blog.lastorres.com/es/montanas-de-torres-del-paine-conoce-los-senderos-picos-e-historias-de-este-iconico-escenario-de-la-patagonia-chilena',
+    ],
+  },
+  glaciar: {
+    type: 'Glaciar de la Patagonia',
+    rows: [['Largo', 'unos 28 km']],
+    text: 'El Grey baja del Campo de Hielo Sur hasta el lago del mismo nombre. Al llegar al agua, el hielo se quiebra y se desprenden témpanos azules.',
+    link: ['Chile Travel', 'https://chile.travel/atractivos/glaciar-grey/'],
+  },
+  frances: {
+    type: 'Valle del Paine',
+    rows: [['Circuitos', 'W y O']],
+    text: 'Un glaciar cuelga sobre el bosque del valle. Cuando se desprenden bloques de nieve, el ruido de la caída resuena entre las paredes de roca.',
+    link: ['Chile Travel', 'https://chile.travel/blog/5-imperdibles-de-torres-del-paine-mas-alla-del-sendero-base/'],
+  },
+  pehoe: {
+    type: 'Lago del Paine',
+    rows: [['Mirador', 'del Cóndor']],
+    text: 'En el agua turquesa del Pehoé se reflejan los Cuernos del Paine. Una pasarela de madera une la orilla con la isla donde está la hostería.',
+    link: ['Chile Travel', 'https://chile.travel/blog/5-imperdibles-de-torres-del-paine-mas-alla-del-sendero-base/'],
+  },
+  sarmiento: {
+    type: 'Lago del Paine',
+    rows: [['Cuenca', 'cerrada']],
+    text: 'Las estructuras blancas de la orilla se llaman trombolitos. Las forman diminutas bacterias que viven en el agua salada y acumulan carbonato de calcio.',
+    link: ['Instituto Antártico Chileno', 'https://site.inach.cl/geositios/lago-sarmiento.html'],
+  },
+};
+
 export const PLACES = [
   { id: 'macizo', cat: 'macizo', name: 'Todo el macizo', x: -1700, z: -300, h: 0, a: 38, d: 19500, y: 4300, f: 36 },
   { id: 'torres', cat: 'macizo', name: 'Las Torres', x: 1330, z: -3600, h: -150, a: 97, d: 4300, y: 2150, f: 36 },
@@ -36,7 +78,7 @@ export const PLACES = [
   { id: 'sarmiento', cat: 'agua', name: 'Lago Sarmiento', x: 14000, z: 7000, h: 0, a: 70, d: 16000, y: 2200, f: 38 },
   { id: 'toro', cat: 'agua', name: 'Lago del Toro', x: 6000, z: 19000, h: 0, a: 30, d: 16000, y: 2600, f: 38 },
   { id: 'dickson', cat: 'agua', name: 'Lago Dickson', x: -5600, z: -12800, h: 0, a: 188, d: 9000, y: 2100, f: 42 },
-];
+].map(p => (CARDS[p.id] ? { ...p, data: { name: p.name, ...CARDS[p.id] } } : p));
 // Names on the map. spots: where the name may stand, the first one in sight. ele: metres, only where the sources more or less agree: see README.md. h: above the ground, rank: which one stays when two names meet, far: from how near it shows
 const peak = (name, x, z, ele, rank = 2, far = 30000) => ({ name, x, z, ele, rank, far, kind: 'mark' });
 const water = (name, x, z, rank = 1, far = 45000) => ({ name, x, z, rank, far, kind: 'lake' });

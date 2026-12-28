@@ -1,5 +1,6 @@
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
+import { placeCard, underCard } from '../portada/ficha.js';
 import { explorer } from '../portada/lugares.js';
 import { navigation } from '../portada/enlace.js';
 import { flightNames, placeNames } from '../portada/firme.js';
@@ -99,6 +100,7 @@ const free = () => {
   }
   mark();
 };
+const card = placeCard(() => (dirty = true));
 const mark = explorer(PLACES, p => go(p), CATS);
 let am = false,
   sunAt = '300,21';
@@ -113,6 +115,7 @@ const light = (m, at = m ? [62, 24] : [300, 21]) => {
 const go = p => {
   select(p);
   free();
+  card.close();
   light(!!p.morning, p.sun);
   const b = lim(at(p)),
     a = { ...now };
@@ -124,6 +127,7 @@ const go = p => {
     [bx, , bz] = eye(b),
     l = Math.hypot(ax - bx, az - bz);
   trip = {
+    p,
     a,
     b,
     t: performance.now(),
@@ -163,6 +167,7 @@ const turn = (a, p) => {
 // Mouse, touch, keyboard and buttons, see portada/controles.js
 const state = () => ({ now, goal }),
   hands = controls({
+    tap: card.close,
     state,
     free,
     hold: plane({
@@ -294,11 +299,17 @@ const clear = (x, y, z, skip) => {
 };
 intro.connect(hands, () => {
   select();
+  card.close();
   trip = null;
   mark();
   light(am);
 });
 $('sun').onclick = () => light(!am);
+// On a phone the card and the layer key share the same space.
+for (const id of ['metro', 'bikes'])
+  $(id).addEventListener('click', () => {
+    if (matchMedia('(max-width:600px)').matches) card.close();
+  });
 // The metro and the cycle lanes are never on together
 const off = id => $(id).getAttribute('aria-pressed') === 'true' && $(id).click();
 // Metro: downloaded the first time. The city loses most of its colour under it
@@ -425,6 +436,7 @@ $('load').className = 'off';
 if (first) {
   light(!!first.morning, first.sun);
   mark(first.id);
+  card.arrive(first);
 }
 window.view = {
   go: p => go(PLACES.find(q => q.id === p) ?? p),
@@ -449,12 +461,14 @@ const visibility = flightNames(() => intro.playing || !!trip),
       top0 = 40,
       bord = !!borders?.group.visible,
       bar = $('top').getBoundingClientRect(),
+      box = card.bounds(),
       map = $('mini').getBoundingClientRect(),
       leg = $(rail ? 'legend' : 'bikeleg').getBoundingClientRect(),
       under = (x, y, w) =>
         (x - w / 2 < bar.right + 6 && y < bar.bottom + 44) ||
         (x + w / 2 > map.left - 6 && y < map.bottom + 44) ||
         (leg.width && x - w / 2 < leg.right + 6 && y > leg.top - 4) ||
+        underCard(box, x, y, w) ||
         !hands.room(x, y, w),
       free = (x, y, w) =>
         x > w / 2 + 4 && x < innerWidth - w / 2 - 4 && y > top0 && y < innerHeight - 60 && !under(x, y, w);
@@ -720,6 +734,7 @@ let last = 0,
     if (u >= 1) {
       goal = { ...b };
       now = { ...b };
+      card.arrive(trip.p);
       trip = null;
       dirty = true;
     }
