@@ -1,7 +1,7 @@
 {
   "bundles": {
     "santiago/build.worker.js": "243509df093ca40609fe266e8a63adf4cc7caa66238b4d95a5b8ec5a3c10b342",
-    "santiago/main.js": "a6396c34586d119266c190955c109cdb4abf3170bfd8d4cafb223e13de04ad60",
+    "santiago/main.js": "39b5562f602cbff5b35a7a8fb45731105f0f38a23d419d86330b9470b58abaed",
     "santiago/picture.worker.js": "43f0f22f3c27354af90fe7824d409106e48be8d3be9cbdd0d9856c413003b13c",
     "antofagasta/build.worker.js": "8c2658274b25829e903548f6bc009dec90804829a82be41578278facd841e336",
     "antofagasta/main.js": "599caff96a17ca9e19c9367814df7fb1020e3e799485624ce0c557372634b01e",

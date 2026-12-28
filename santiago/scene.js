@@ -253,9 +253,15 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       C0 = Math.floor((cols - 1) / K) + 1,
       NV = R0 * C0 + (cut ? cut.X.length : 0),
       p = new Float32Array(NV * 3),
-      uv = new Float32Array(NV * 2),
-      I = [];
-    let gone = 0;
+      uv = new Float32Array(NV * 2);
+    // The near mesh drops the river squares. The far mesh leaves room for the near one.
+    let squares = (R0 - 1) * (C0 - 1) - (cut ? cut.L.length : 0);
+    if (skip)
+      for (let r = 0; r < R0 - 1; r++)
+        for (let c = 0; c < C0 - 1; c++) if (skip(e0 + c * K * st, r * K * st - n0, -400)) squares--;
+    const I = new Uint32Array(6 * squares + (cut ? cut.I.length : 0));
+    let gone = 0,
+      next = 0;
     for (let r = 0, i = 0; r < R0; r++)
       for (let c = 0; c < C0; c++, i++) {
         const x = e0 + c * K * st,
@@ -266,8 +272,14 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
         uv[i * 2] = (c * K + 0.25) / cols;
         uv[i * 2 + 1] = 1 - (r * K + 0.25) / rows;
         if (cut && cut.L[gone] === i) gone++;
-        else if (r < R0 - 1 && c < C0 - 1 && !(skip && skip(x, y, -400)))
-          I.push(i, i + C0, i + 1, i + 1, i + C0, i + C0 + 1);
+        else if (r < R0 - 1 && c < C0 - 1 && !(skip && skip(x, y, -400))) {
+          I[next++] = i;
+          I[next++] = i + C0;
+          I[next++] = i + 1;
+          I[next++] = i + 1;
+          I[next++] = i + C0;
+          I[next++] = i + C0 + 1;
+        }
       }
     if (cut) {
       const W = K * st;
@@ -290,13 +302,13 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
         p.set([x, drape(x, y), y], o * 3);
         uv.set([(cut.X[i] / 100 / st + 0.25) / cols, 1 - (cut.Z[i] / 100 / st + 0.25) / rows], o * 2);
       }
-      for (const i of cut.I) I.push(R0 * C0 + i);
+      for (const i of cut.I) I[next++] = R0 * C0 + i;
     }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(p, 3));
     g.setAttribute('uv', new T.BufferAttribute(uv, 2));
     g.setAttribute('normal', new T.BufferAttribute(new Int8Array(NV * 3).fill(127), 3, true));
-    g.setIndex(new T.BufferAttribute(new Uint32Array(I), 1));
+    g.setIndex(new T.BufferAttribute(I, 1));
     const nr = k == 'near',
       [map, ne, nn, city, roads] = await Promise.all([
         tex(k, true),
