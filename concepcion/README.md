@@ -97,3 +97,4 @@ Turn to 32° on the map grid for the sign to Santiago, 435 km in a straight line
 - The two hill heights at the river mouth come from OpenStreetMap. [Hualpén](https://www.openstreetmap.org/#map=13/-36.76/-73.18).
 - The proclamation and the Mexican gift to the university. [Universidad del Bío-Bío](https://revistas.ubiobio.cl/index.php/RU/article/download/484/447/1939), [Atenea](https://revistas.udec.cl/index.php/atenea/article/download/12868/11046/33463#page=3).
 - The port and naval base. [Chilean Navy](https://www.armada.cl/dos-mil-deportistas-de-diversos-lugares-del-pais-participaron-en-la).
+- Hualpén and the crew of the Dresden. [Consejo de Monumentos Nacionales](https://www.monumentos.gob.cl/sites/default/files/articles-48024_doc_pdf.pdf#page=72), [Armada de Chile](https://www.armada.cl/tradicion-e-historia/efemerides-navales/marzo/14-de-marzo-de-1915).

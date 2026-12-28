@@ -292,7 +292,7 @@ export const PARKS = [
     105500,
     2018,
     'melimoyu',
-    'Entre el volcán Melimoyu y los fiordos se alternan bosques lluviosos, turberas y praderas húmedas. En los bosques habitan el carpintero negro y el chucao.',
+    'Entre el volcán Melimoyu y los fiordos se alternan bosques lluviosos, turberas y praderas húmedas. Entre las aves que se pueden ver están el carpintero negro y el chucao.',
     { route: true },
   ],
   [

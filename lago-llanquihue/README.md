@@ -79,3 +79,4 @@ Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`, `pue
 - Ski facilities and the eruption Darwin saw. [Chile Travel](https://chile.travel/atractivos/centro-de-montana-volcan-osorno/), [Darwin Correspondence Project](https://darwinproject.ac.uk/commentary/geology/darwin-s-earthquakes).
 - The two dates for the last eruption. [Sernageomin](https://rnvv.sernageomin.cl/volcanes/osorno), [Smithsonian](https://volcano.si.edu/volcano.cfm?vn=358010).
 - The date of the national park. [Marca Chile](https://www.marcachile.cl/en/cien-anos-de-parques-nacionales-en-chile-la-evolucion-de-un-sistema-para-proteger-la-naturaleza/).
+- The lava at the falls and the sand in the river. [Chile Travel](https://chile.travel/blog/parques-nacionales-de-chile-5-senderos-y-cascadas-imperdibles/), [Wikipedia](https://en.wikipedia.org/wiki/Petrohu%C3%A9_Waterfalls).

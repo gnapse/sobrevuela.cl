@@ -76,7 +76,10 @@ const CARDS = {
       ['Protección', 'Santuario desde 1976'],
     ],
     text: 'El río entra al mar entre una playa larga y la península de Hualpén. Los dos cerros redondos son las Tetas del Biobío. Bosque, acantilados y caletas quedan a pocos kilómetros de la ciudad.',
-    link: ['Santuario de Hualpén', 'https://en.wikipedia.org/wiki/Pen%C3%ADnsula_de_Hualp%C3%A9n_Nature_Sanctuary'],
+    link: [
+      'Consejo de Monumentos Nacionales',
+      'https://www.monumentos.gob.cl/sites/default/files/articles-48024_doc_pdf.pdf#page=72',
+    ],
   },
   bahias: {
     name: 'Talcahuano, entre dos bahías',
@@ -110,7 +113,10 @@ const CARDS = {
       ['Visita de Darwin', 'marzo de 1835'],
     ],
     text: 'En los acantilados de la isla hay fósiles conocidos en todo el mundo. Durante la Primera Guerra Mundial estuvo aquí prisionera la tripulación del crucero alemán Dresden.',
-    link: ['Wikipedia', 'https://en.wikipedia.org/wiki/Quiriquina_Island'],
+    link: [
+      'Armada de Chile',
+      'https://www.armada.cl/tradicion-e-historia/efemerides-navales/marzo/14-de-marzo-de-1915',
+    ],
   },
   penco: {
     name: 'Penco',

@@ -8,8 +8,8 @@ const CARDS = {
       ['Largo', 'unos 570 km'],
       ['Primer cruce europeo', '1520'],
     ],
-    text: 'Antes de que se abriera el canal de Panamá, los vapores cruzaban del Atlántico al Pacífico por este paso. En Punta Arenas se detenían a cargar carbón para seguir viaje.',
-    link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-641.html'],
+    text: 'En el siglo XIX, los vapores preferían este paso para ir del Atlántico al Pacífico. Era la ruta más corta y, a diferencia de los veleros, podían avanzar contra el viento.',
+    link: ['Faros del Estrecho de Magallanes', 'https://www.puntaarenas.cl/archivos/500/FAROS.pdf#page=12'],
   },
   dungeness: {
     name: 'Punta Dungeness',

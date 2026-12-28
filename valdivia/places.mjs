@@ -10,8 +10,8 @@ const CARDS = {
   costanera: {
     name: 'La costanera',
     type: 'Paseo junto al río',
-    rows: [['Desagüe del Riñihue', 'mayo a julio de 1960']],
-    text: 'En 1960, dos meses después del terremoto, el río inundó la costanera. Los derrumbes habían tapado la salida del lago Riñihue y cientos de obreros cavaron un desagüe para que el agua bajara de a poco. Evitaron un desastre mayor.',
+    rows: [['Desagüe del Riñihue', 'de mayo a julio']],
+    text: 'Dos meses después del terremoto de 1960, el río inundó la costanera. Los derrumbes habían tapado la salida del lago Riñihue y cientos de obreros cavaron un desagüe para evitar una inundación mayor.',
     link: [
       'El Mostrador',
       'https://www.elmostrador.cl/destacado/2020/07/25/a-60-anos-del-rinihuazo-la-amenaza-y-la-tragedia-podrian-repetirse/',

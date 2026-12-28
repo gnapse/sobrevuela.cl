@@ -28,7 +28,7 @@ const CARDS = {
       ['Roca', 'lava del volcán Osorno'],
     ],
     text: 'El río baja del lago y se reparte entre brazos de lava. El agua suele ser clara y verde. Cuando bajan aluviones del volcán llega cargada de arena, que pule la roca.',
-    link: ['Wikipedia', 'https://en.wikipedia.org/wiki/Petrohu%C3%A9_Waterfalls'],
+    link: ['Chile Travel', 'https://chile.travel/blog/parques-nacionales-de-chile-5-senderos-y-cascadas-imperdibles/'],
   },
   petrohue: {
     name: 'Lago Todos los Santos',

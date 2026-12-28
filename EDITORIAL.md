@@ -7,7 +7,7 @@ Write for someone who lives in Chile and may know the place. Use neutral Chilean
 - Above the name, say what it is and where it is. Use «Puente en Valdivia» or «Volcán». Avoid slogans and lines that start with «Y».
 - Use one to three rows for facts a reader might ask for. Earthquakes can have five. Keep the same fact out of the paragraph.
 - Write two or three sentences, usually 120 to 220 characters. With three rows, aim for 200 or less. A shorter text is fine. The first sentence can be a phrase. Connect ideas with «y», «porque», «cuando» or «hasta que». Avoid three sentences in a row with fewer than eight words each.
-- Add a note only when the view could mislead someone. For example, «El puente suele estar cerrado al paso de barcos». Keep modelling details in the page documentation.
+- Add a note only when the view could mislead someone. For example, «Lo normal es verlo con los brazos abajo.». Keep modelling details in the page documentation.
 - Open the source and check the main claim. Link one source on the card, in Spanish if available. Link to the page of a PDF. Put other sources and measurements in the page README. Find independent support for claims from Wikipedia.
 - If reliable sources disagree, give both values or a range in a row. Keep the debate out of the paragraph. Give a year for facts that can change.
 

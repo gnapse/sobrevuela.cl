@@ -34,7 +34,7 @@ const CARDS = {
       ['Largo', 'unos 123 km'],
       ['Desembocadura', 'océano Pacífico'],
     ],
-    text: 'El Toltén es la única salida del lago Villarrica. Más abajo, después de recibir al Allipén, el Toltén se divide en brazos que vuelven a juntarse y dejan islas entre ellos.',
+    text: 'El Toltén es la única salida del lago Villarrica. Después de recibir al Allipén, se divide en brazos que vuelven a juntarse y dejan islas entre ellos.',
     note: 'El trazado de los puentes es real. Las barandas son ilustrativas.',
     link: ['Cuenca del Toltén', 'https://mma.gob.cl/wp-content/uploads/2017/12/Tolten.pdf#page=7'],
   },
@@ -46,7 +46,7 @@ const CARDS = {
       ['Profundidad', 'hasta 165 m'],
     ],
     text: 'El agua entra por Pucón y sale por Villarrica. Antes de que hubiera un buen camino, los pasajeros del tren cruzaban el lago en barco para llegar al Gran Hotel.',
-    link: ['Cuenca del Toltén', 'https://mma.gob.cl/wp-content/uploads/2017/12/Tolten.pdf#page=7'],
+    link: ['Biblioteca Nacional', 'https://www.bibliotecanacionaldigital.gob.cl/bnd/629/w3-article-613328.html'],
   },
   crater: {
     name: 'El cráter',

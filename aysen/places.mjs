@@ -5,7 +5,7 @@ const cards = {
     text: 'La Capilla es el menor de los dos islotes. El agua del lago disuelve el mármol a lo largo de las grietas y deja en pie los pilares. Arriba, donde no llegan las olas, crecen arbustos.',
     note: 'La forma de los pilares es aproximada.',
     link: [
-      'Centro de Investigación en Ecosistemas de la Patagonia',
+      'Guía del CIEP',
       'https://ciep.cl/inicio/wp-content/uploads/2025/04/Guia-Rutas-Cientificas-Archipielagos-Version-3.pdf#page=94',
     ],
   },
@@ -21,7 +21,7 @@ const cards = {
       ['Superficie', '1.850 km² entre los dos países'],
       ['Profundidad', 'hasta 590 m'],
     ],
-    text: 'Es el lago más grande de Chile y lo comparte con Argentina, donde se llama Buenos Aires. Su agua turquesa pasa al lago Bertrand y da origen al Baker, el río más caudaloso del país.',
+    text: 'Chile comparte su lago más grande con Argentina, donde se llama Buenos Aires. Sus aguas turquesas pasan al lago Bertrand y dan origen al Baker, el río más caudaloso de Chile.',
     link: [
       'Interpatagonia',
       'https://www.interpatagonia.com/puerto-tranquilo/lago-general-carrera-desde-puerto-rio-tranquilo.html',

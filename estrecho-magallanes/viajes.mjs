@@ -10,7 +10,7 @@ export const VOYAGES = {
     note: 'Ruta aproximada, sin las idas y vueltas. Fechas del calendario de la época.',
     link: [
       'Martinić, Una travesía memorable',
-      'https://www.schhg.cl/wp-content/uploads/2019/01/Libro-Una-travesia-Memorable-Mateo-Martinic.pdf#page=61',
+      'https://www.schhg.cl/wp-content/uploads/2019/01/Libro-Una-travesia-Memorable-Mateo-Martinic.pdf#page=94',
     ],
     stops: [
       {
