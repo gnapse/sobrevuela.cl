@@ -2,7 +2,17 @@
 
 La Portada and its cliffs, the city between the hills and the sea, and the peninsula of Mejillones. La Portada is made by hand and is the main piece. The cliffs, the ruins of Huanchaca, the old pier, the clock tower, the cathedral, the old customs house and the stadium are made by hand too. It has an opening flight, a menu of ten places, names and cards.
 
-It is a trial: `noindex`, with no panel on the home page and no link from the Chile map. There is no recorded flight for phones and no picture for shared links yet.
+It is a trial, not published yet: `noindex`, with no panel on the home page and no link from the Chile map. Phones try the lighter 3D scene first. If it fails, the next visit plays the recorded flight.
+
+## Before linking Antofagasta
+
+- [ ] Make the home page picture and loop, add the panel and link the Chile map.
+- [ ] **Remove `<meta name=robots content=noindex>` from `antofagasta/index.html` in the same change.** Check the built page and the live response, including the `X-Robots-Tag` header.
+- [ ] Include Antofagasta in the default runs of `portada/movil.sh` and `portada/share.mjs`.
+
+Until then, with the local viewer running and `CHROMIUM` set, run `PORT=5196 heavy sh portada/movil.sh antofagasta` and then `PORT=5196 heavy node portada/share.mjs antofagasta` from the project root. These write the vertical flight, its still and the shared link picture to `portada/data/web/`.
+
+## Local viewer
 
 `PORT=5196 pnpm run view`, then http://localhost:5196/antofagasta/. `?v=huanchaca` opens a place (`places.mjs`), `?movil` the scene for phones. Pictures of the menu: `node tools/thumbs.mjs antofagasta`.
 
@@ -18,7 +28,7 @@ It is a trial: `noindex`, with no panel on the home page and no link from the Ch
 | `cliff.py`            | The edge and the foot of the cliff, read in the shadow of the 2 m image                    |
 | `terrain.py`          | Heights without houses, the cut of the cliff, the terraces of Huanchaca, the flat port     |
 | `ground.py`           | Ground colour: `sharp` puts the 2 m grey over the 10 m colour, `bare` takes the houses out |
-| `buildings.py`        | 85,952 buildings: outline, height, roof, colour                                            |
+| `buildings.py`        | 85,926 buildings: outline, height, roof, colour                                            |
 | `roads.py`            | Distance to the edge of the streets                                                        |
 | `arco.py`             | La Portada: a volume from photos, turned into a surface (`nets.py`)                        |
 | `muro.py`             | The wall of the cliff, beds of sandstone along the edge                                 |
@@ -26,17 +36,20 @@ It is a trial: `noindex`, with no panel on the home page and no link from the Ch
 
 Order: as in the table. `terrain.py`, `ground.py` and `export.py` take an argument to do only a part. `shapes.py` and `grid.py` are shared pieces. Everything runs on the processor.
 
-`scene.js` draws the ground and the sea, `build.worker.js` the buildings, `roca.js` the arch and the cliff, `ruinas.js` Huanchaca, `centro.js` the pier, the square, the port and the stadium, `palmas.js` the palms, `aves.js` the birds. Trees come from `valdivia/bosque.js`, the tools for pieces by hand from `chiloe/`, the flights between places from `valle-del-elqui/viaje.js`: a change there shows here too.
+`scene.js` draws the ground and the sea, `build.worker.js` the buildings, `roca.js` the arch and the cliff, `ruinas.js` Huanchaca, `centro.js` the pier, the square, the cathedral and the stadium, `puerto.js` the port, `palmas.js` the palms, `aves.js` the birds. `muelles.mjs` has the outline of the quays, their edges and berths: the page and `shapes.py` read the same file. After changing it, run `terrain.py`, `buildings.py` and `export.py terrain` again.
+
+Trees come from `valdivia/bosque.js`, the names of the water from `valdivia/nombres.js`, the tools for pieces by hand from `chiloe/`, the flights between places from `valle-del-elqui/viaje.js`: a change there shows here too.
 
 ## What is real and what is not
 
 - **La Portada:** its place, direction and length are from the 2 m image: 68 to 71 m, as the 70 m that are published. The shape is from photos, by eye. It is 36.6 m high. **Many pages say 43 m**, but the proportions in the photos give 34 to 38 m over the water. We could not settle it, so no height is on the card. The back is seen in fewer photos than the front.
 - **Cliffs:** the edge is from the 2 m image. The height is from the 30 m terrain, 35 to 49 m in most of it. The beds of rock are like those of the photos, not each in its place.
 - **Huanchaca:** the plan is from one photo from straight above, heights by eye. Broken tops of walls are ours.
-- **Pier, clock, cathedral, customs house, stadium:** outlines from the map, heights from photos. The cranes of the pier stand about where the photos show them. The colours of the panels and the seats of the stadium are not in their real order.
-- **Port:** quays and breakwater are from the 2 m image. The map did not have the outer breakwater. Ships, containers and cranes are made up. The works to make it longer, begun in June 2026, are not drawn.
+- **Cathedral:** the front, the tower and the side that shows over the roofs are from photos, with the outline of the map. The back has no photo and is ours. The two banks beside it and the white tower behind are simple shapes, also from photos.
+- **Pier, clock, customs house, stadium:** outlines from the map, heights from photos. The cranes of the pier stand about where the photos show them. The colours of the panels and the seats of the stadium are not in their real order.
+- **Port:** the lines of the quays and the breakwater are from the 2 m image, made straight. The map did not have the outer breakwater. The slabs, rails, lamps, bollards and blocks are ours. Ships, containers and cranes are made up. The long sheds are blue, as in the photos. The works to make it longer, begun in June 2026, are not drawn.
 - **Outlines** of the other buildings and the streets are real.
-- **Heights of buildings:** 488 from the map, 68,010 from Google, 17,452 by a rule. Where it can be checked Google is 4 m off, and 9.5 m for those over 20 m. On slopes, towers of Google without a shadow in the image are cut down.
+- **Heights of buildings:** 488 from the map, 67,998 from Google, 17,438 by a rule. Where it can be checked Google is 4 m off, and 9.5 m for those over 20 m. On slopes, towers of Google without a shadow in the image are cut down.
 - **Fronts** are made up. Hangars and large shops have no windows.
 - **Trees and palms:** 21,914. The map says which trees are palms only for some. Half of the others in squares and by the sea are made palms, in the way of the photos.
 - **Sea:** the white water is where the image has it, that morning. It moves in the shader.
@@ -52,7 +65,7 @@ Order: as in the table. `terrain.py`, `ground.py` and `export.py` take an argume
 | Pier                    | 26 m high            | Fine. The bank behind is a blur           |
 | Square                  | 46 m high            | The other fronts are all alike            |
 | Stadium, seafront       | 90 m over the roofs  | Fronts repeat                             |
-| Port                    | 90 m high            | Bare quays                                |
+| Port                    | 90 m high            | Quays without trucks or people            |
 | City                    | 200 m high           | Fronts repeat                             |
 | Morro Moreno, peninsula | 1,000 m high         | Image of 10 m, terrain of 30 m            |
 
@@ -65,10 +78,28 @@ Order: as in the table. `terrain.py`, `ground.py` and `export.py` take an argume
 - **The town of Mejillones:** only a name and its houses, seen from high up. The ground there has 10 m and no streets.
 - The War of the Pacific is not told: a card is too short to be fair to it.
 
+## Names
+
+`places.mjs` has the names that are not in the menu: neighbourhoods, water, hills, health, universities, government, shops, towers and land. Each one is fixed to its point, always the same size, and hides when something covers it or when it does not fit. `far` and `near` say from how far it shows: hills and large neighbourhoods from high up, buildings only from near. In no view that we tried were they crowded, so there is no layer to turn them off apart from the button.
+
+Santiago has a sign of its own under the horizon, in its true direction: 1,085 km in a straight line, measured from plaza Colón to plaza de Armas.
+
+A hill on the horizon is named only where the terrain lets it be seen. Cerro Paranal and Cerro Armazones show from about 3,000 m. The telescope being built on Armazones: [ESO](https://elt.eso.org/).
+
+Names and positions are from OpenStreetMap and Overture. These were checked in a second source:
+
+- **Neighbourhoods:** Coviefi and La Chimba: [CREO Antofagasta](https://a.fme.cl/creo/201030-Estudio_de_Potencial_Urbano_Antofagasta.pdf). Bonilla and Jardines del Sur: [census districts](https://telencuestas.com/censos-de-poblacion/chile/2017/antofagasta/antofagasta/antofagasta). **The others come from the map only.**
+- **Army and air force:** [Ministry of Energy](https://www.energia.gob.cl/noticias/antofagasta/3deg-brigada-acorazada-la-concepcion-se-suma-la-revolucion-solar-e-inaugura-proyecto-techos-solares-publicos?page=8), [Defensa.com](https://www.defensa.com/chile/v-brigada-aerea-fuerza-aerea-chile-cumple-27-anos).
+- **Clínica Bupa:** [Superintendencia de Salud](https://www.superdesalud.gob.cl/registro/clinica-bupa-antofagasta/). **Bus terminal:** [Pasajebus](https://www.pasajebus.com/en/bus-terminal/terminal-de-buses-de-antofagasta).
+- **Shops:** Parque Angamos: [Modaes](https://www.modaes.com/equipamiento/parque-arauco-apuesta-por-los-malls-regionales-en-chile-y-abre-en-antofagasta). Paseo La Portada: [environmental authority](https://snifa.sma.gob.cl/General/DescargarPdcReporte/3120); we could not confirm that it is open today.
+- **Towers:** [Icono](https://skyscraperpage.com/b58993), [Rapallo](https://www.diarioestrategia.cl/texto-diario/mostrar/1486800/almagro-construye-antofagasta-edificio-habitacional-alto-latinoamerica), [Pérez Zujovic](https://www.urbipedia.org/hoja/Torre_Edmundo_P%C3%A9rez_Zujovic).
+
+Left out: heights of the towers (the sources do not agree), the neighbourhoods Miramar and Prat B (no position), an old name of a regiment, the prison, and the clinics Cumbres and La Portada.
+
 ## Weight and memory
 
-- Computer: 11.5 MB to download. 1.3 GB of graphics memory, 0.54 of it the shadows.
-- Phone (`?movil`): 5.5 MB. 0.27 GB.
+- Computer: 11.6 MB of data to download. 1.4 GB of graphics memory, 0.54 of it the shadows.
+- Phone (`?movil`): 5.5 MB of data. 0.28 GB.
 - Memory is the sum of what the page asks from WebGL, counted on a computer. The browser and the screen take a little more. Not yet tried on a real phone.
 
 ## Sources of the cards
