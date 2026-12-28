@@ -1,0 +1,404 @@
+import assert from 'node:assert/strict';
+import { inBrowser } from './browser.mjs';
+import { pages } from './pages.mjs';
+import { checkLinks } from './links.mjs';
+import { destinations, slug } from '../portada/enlace.js';
+import { PLACES, flyover } from '../chile/places.mjs';
+import { VOLCANES, OBSERVATORIOS } from '../chile/puntos.mjs';
+import { CARDS } from '../chiloe/fichas.mjs';
+
+// Public routes from Chile. Changing the menu or a layer must not silently change these.
+const links = new Map([
+  ['rapanui', '/rapa-nui/'],
+  ['sanpedro', '/san-pedro-de-atacama/?v=pueblo'],
+  ['elqui', '/valle-del-elqui/'],
+  ['villarrica', '/lago-villarrica/?v=volcan'],
+  ['osorno', '/lago-llanquihue/?v=osorno'],
+  ['chiloe', '/chiloe/'],
+  ['generalcarrera', '/aysen/?v=lago'],
+  ['paine', '/torres-del-paine/'],
+  ['magallanes', '/estrecho-magallanes/'],
+  ['beagle', '/canal-beagle/'],
+  ['union', '/glaciar-union/'],
+  ['pn-villarrica', '/lago-villarrica/?v=volcan'],
+  ['pn-paine', '/torres-del-paine/'],
+  ['pn-rapanui', '/rapa-nui/'],
+  ['antofagasta', '/antofagasta/?v=antofagasta'],
+  ['laserena', '/valle-del-elqui/?v=bahia'],
+  ['valparaiso', '/valparaiso/'],
+  ['santiago', '/santiago/'],
+  ['concepcion', '/concepcion/'],
+  ['ciudadvillarrica', '/lago-villarrica/?v=lago'],
+  ['valdivia', '/valdivia/'],
+  ['puertovaras', '/lago-llanquihue/?v=varas'],
+  ['castro', '/chiloe/?v=castro'],
+  ['puntaarenas', '/estrecho-magallanes/?v=arenas'],
+  ['puertowilliams', '/canal-beagle/?v=williams'],
+  ['hornos', '/canal-beagle/?v=hornos'],
+  ['pn-hornos', '/canal-beagle/?v=hornos'],
+  ['atacama', '/san-pedro-de-atacama/?v=chaxa'],
+  ['pn-morromoreno', '/antofagasta/?v=moreno'],
+  ['pn-perezrosales', '/lago-llanquihue/?v=todos-los-santos'],
+  ['pn-agostini', '/canal-beagle/?v=pia'],
+  ['pn-yendegaia', '/canal-beagle/?v=yendegaia'],
+  ['pn-kawesqar', '/estrecho-magallanes/?v=nevado'],
+  ['Volcán Licancabur', '/san-pedro-de-atacama/?v=licancabur'],
+  ['Volcán Láscar', '/san-pedro-de-atacama/?v=lascar'],
+  ['Volcán Villarrica', '/lago-villarrica/?v=volcan'],
+  ['Volcán Osorno', '/lago-llanquihue/?v=osorno'],
+  ['Volcán Calbuco', '/lago-llanquihue/?v=calbuco'],
+  ['ALMA', '/san-pedro-de-atacama/?v=alma'],
+  ['Cerro Tololo', '/valle-del-elqui/?v=tololo'],
+  ['Rubin y Gemini Sur', '/valle-del-elqui/?v=rubin'],
+]);
+await checkLinks();
+const menu = PLACES.filter(p => p.fly);
+const points = [...VOLCANES.points, ...OBSERVATORIOS.points].filter(p => p.fly);
+assert.equal(menu.length, 33);
+assert.equal(points.length, 8);
+for (const p of [...menu, ...points]) {
+  const link = p.id ? flyover(p.fly, p.at) : p.fly;
+  assert.equal(link.href.slice(2), links.get(p.id ?? p.name));
+}
+assert.throws(() => destinations('chiloe', [{ id: 'lejos' }, { id: 'medio' }, { id: 'castro' }]), /Invalid alias/);
+const samples = {
+  santiago: 'moneda',
+  antofagasta: 'moreno',
+  aysen: 'chico',
+  'canal-beagle': 'hornos',
+  chile: 'pn-hornos',
+  chiloe: 'lejos',
+  concepcion: 'trenes',
+  'estrecho-magallanes': 'f-isidro',
+  'glaciar-union': 'estacion',
+  'lago-llanquihue': 'petrohue',
+  'lago-villarrica': 'pucon',
+  'rapa-nui': 'tahai',
+  'san-pedro-de-atacama': 'lascar',
+  'torres-del-paine': 'torres',
+  valdivia: 'mercado',
+  'valle-del-elqui': 'puclaro',
+  valparaiso: 'cerros',
+};
+const cases = process.argv.slice(2);
+for (const arg of cases) assert(['links', 'desktop', 'phone', 'still', 'special'].includes(arg), arg);
+console.log('41 links, including both routes to Cape Horn');
+if (cases.length === 1 && cases[0] === 'links') process.exit(0);
+
+const phone = { width: 390, height: 844 },
+  desktop = { width: 1120, height: 700 };
+async function withPage(browser, baseURL, mobile, test) {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: mobile ? phone : desktop,
+    isMobile: mobile,
+    hasTouch: mobile,
+  });
+  page.setDefaultTimeout(30000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  try {
+    await test(page);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+}
+async function ready(page) {
+  await page.waitForFunction(() => window.view && !view.busy && !document.querySelector('#retry:not([hidden]),video'));
+}
+async function address(page, path) {
+  const url = new URL(page.url());
+  assert.equal(url.pathname + (url.searchParams.has('v') ? '?v=' + url.searchParams.get('v') : ''), path);
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://sobrevuela.cl' + path);
+}
+async function card(page) {
+  await page.locator('#card:not([hidden])').waitFor();
+  assert(await page.locator('#card-name').textContent());
+}
+async function layout(page) {
+  await page.locator('#mini').waitFor();
+  const overlap = await page.evaluate(() => {
+    const mini = document.getElementById('mini');
+    const a = mini.getBoundingClientRect();
+    if (!mini.contains(document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2))) return 'blocked map';
+    const boxes = [...document.querySelectorAll('#mini,#card:not([hidden]),#viaje:not([hidden]),#top,#pad,#ui')];
+    for (const el of boxes) {
+      if (!['mini', 'card', 'viaje'].includes(el.id)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.x < 0 || r.y < 0 || r.right > innerWidth || r.bottom > innerHeight) return el.id + ' off screen';
+      for (const other of boxes) {
+        if (el === other) continue;
+        const b = other.getBoundingClientRect();
+        if (r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom)
+          return el.id + ' overlaps ' + other.id;
+      }
+    }
+    return '';
+  });
+  assert.equal(overlap, '', page.url() + ' ' + overlap);
+}
+async function sample(page, name, mobile) {
+  const { PLACES } = await import('../' + name + '/places.mjs');
+  const id = samples[name],
+    p = PLACES.find(p => p.id === id);
+  const path = '/' + name + '/?v=';
+  await page.goto(path + (mobile ? slug(name, id) : id));
+  await ready(page);
+  await address(page, path + slug(name, id));
+  assert((await page.title()).startsWith(p.name + ' · '));
+  assert.equal(await page.locator('#places [aria-pressed=true]').getAttribute('data-id'), id);
+  const target = mobile ? { ...p, ...p.tall } : p;
+  const now = await page.evaluate(() => view.now);
+  for (const field of name === 'chile' ? ['lat', 'lon'] : ['x', 'z'])
+    assert(Math.abs(now[field] - target[field]) < 0.0001, name + ' ' + field);
+  if (p.data || p.park || (name === 'chiloe' && CARDS[id])) await card(page);
+  if (p.faro || p.park)
+    assert.equal(await page.locator(p.faro ? '#faros' : '#parques').getAttribute('aria-pressed'), 'true');
+  if (await page.locator('#sun').count())
+    assert.equal(await page.locator('#sun').getAttribute('aria-pressed'), String(!!p.morning));
+  if (name !== 'chile') await layout(page);
+  await page.keyboard.press('ArrowLeft');
+  await address(page, path + slug(name, id));
+  await page.click('#play');
+  await address(page, '/' + name + '/');
+  assert(!(await page.title()).startsWith(p.name + ' · '));
+  await page.waitForSelector('#play.on');
+  await page.click('#play');
+  await page.waitForSelector('#play:not(.on)');
+}
+await inBrowser(async (browser, baseURL) => {
+  const failures = [];
+  for (const mode of cases.length ? cases : ['desktop', 'phone', 'still', 'special']) {
+    if (mode === 'special') await special(browser, baseURL);
+    else if (mode !== 'links')
+      for (const name of pages()) {
+        console.log(mode, name);
+        try {
+          if (mode === 'still') await withPage(browser, baseURL, true, page => still(page, name));
+          else await withPage(browser, baseURL, mode === 'phone', page => sample(page, name, mode === 'phone'));
+        } catch (error) {
+          console.error(mode, name, error.message);
+          failures.push(error);
+        }
+      }
+  }
+  if (failures.length) throw new AggregateError(failures, 'Navigation failures');
+});
+
+async function still(page, name) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/' + name + '/?v=unknown');
+  await ready(page);
+  await address(page, '/' + name + '/');
+  const play = page.locator('#play');
+  assert.equal(await play.getAttribute('aria-label'), 'Ver el vuelo');
+  const drift = await page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    const from = { ...view.now };
+    for (let i = 0; i < 5; i++) await frame();
+    return Object.keys(from).filter(k => Math.abs(from[k] - view.now[k]) > 0.001);
+  });
+  assert.deepEqual(drift, [], name + ' moved at rest');
+  await play.tap();
+  await page.waitForSelector('#play.on');
+  if (name === 'chile') await page.waitForFunction(() => view.sec > 0);
+  await play.tap();
+  assert.equal(await play.getAttribute('aria-label'), 'Reanudar el vuelo');
+  await play.tap();
+  assert.equal(await play.getAttribute('aria-label'), 'Pausar el vuelo');
+}
+async function choose(page, id) {
+  await page.click('#go summary');
+  await page.locator('#places button[data-id="' + id + '"]').press('Enter');
+  await ready(page);
+}
+
+async function special(browser, baseURL) {
+  await withPage(browser, baseURL, false, async page => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route('**/parques.json', r => r.abort(), { times: 1 });
+    await page.goto('/chile/?v=pn-hornos');
+    await ready(page);
+    await page.click('#layers summary');
+    await page.locator('#parques').filter({ hasText: 'Probar de nuevo' }).click();
+    await card(page);
+    await address(page, '/chile/?v=pn-hornos');
+    await page.goto('/chile/?v=te-valdivia1960');
+    await ready(page);
+    await card(page);
+    assert.equal(await page.locator('#terremotos').getAttribute('aria-pressed'), 'true');
+    const count = await page.evaluate(() => history.length);
+    for (const p of menu) {
+      await choose(page, p.id);
+      await address(page, '/chile/?v=' + slug('chile', p.id));
+      await card(page);
+      assert.equal(new URL(await page.locator('#card .enter').evaluate(a => a.href)).href, baseURL + links.get(p.id));
+    }
+    for (const layer of ['volcanes', 'observatorios']) {
+      await page.evaluate(id => document.getElementById(id).click(), layer);
+      await page.waitForFunction(id => document.getElementById(id).getAttribute('aria-pressed') === 'true', layer);
+    }
+    for (const p of points) {
+      await page.locator('#points [aria-label="' + p.name + '"]').evaluate(b => b.click());
+      assert.equal(await page.locator('#card .enter').evaluate(a => a.href), baseURL + links.get(p.name));
+    }
+    assert.equal(await page.evaluate(() => history.length), count);
+    console.log('Chile: all menu offers and layer cards');
+    await choose(page, 'hornos');
+    await page.locator('#card .enter').press('Enter');
+    await page.waitForURL('**/canal-beagle/?v=hornos');
+    await ready(page);
+    await card(page);
+    await layout(page);
+    for (const [width, height] of [
+      [820, 600],
+      [680, 420],
+      [568, 320],
+      [320, 568],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await layout(page);
+    }
+    await page.setViewportSize(desktop);
+    await page.goBack();
+    await ready(page);
+    await address(page, '/chile/?v=hornos');
+    await card(page);
+    await page.goForward();
+    await ready(page);
+    await page.click('#mini');
+    await page.waitForURL('**/chile/?v=beagle');
+    await ready(page);
+    await card(page);
+    console.log('Back, Forward, keyboard, short screens and map link');
+
+    await page.goto('/valle-del-elqui?v=PUCLARO&ayuda&no-contar&debug=1#local');
+    await ready(page);
+    await card(page);
+    await address(page, '/valle-del-elqui/?v=puclaro');
+    assert(!new URL(page.url()).searchParams.has('no-contar'));
+    const length = await page.evaluate(() => history.length);
+    await page.click('#go summary');
+    await page.locator('[data-id=noche]').press('Enter');
+    await page.waitForURL(/v=noche/);
+    await ready(page);
+    await address(page, '/valle-del-elqui/?v=noche');
+    assert(await page.locator('#play').isHidden());
+    await card(page);
+    await page.click('#go summary');
+    await page.locator('[data-id=puclaro]').press('Enter');
+    await page.waitForURL(/v=puclaro/);
+    await ready(page);
+    assert.equal(await page.evaluate(() => history.length), length);
+    assert(new URL(page.url()).searchParams.has('ayuda'));
+    await page.reload();
+    await ready(page);
+    await card(page);
+    await address(page, '/valle-del-elqui/?v=puclaro');
+    const shared = new URL(await page.locator('link[rel=canonical]').evaluate(link => link.href));
+    await page.goto(shared.pathname + shared.search);
+    await ready(page);
+    await card(page);
+    assert.equal(page.url(), baseURL + '/valle-del-elqui/?v=puclaro');
+    await page.goto('/valle-del-elqui/?noche');
+    await ready(page);
+    await address(page, '/valle-del-elqui/?v=noche');
+    await card(page);
+    console.log('Elqui: old and new URLs, address bar, canonical, history and reload');
+  });
+  await withPage(browser, baseURL, true, async page => {
+    await page.goto('/valle-del-elqui/?v=noche&movil&contar');
+    await ready(page);
+    await address(page, '/valle-del-elqui/?v=tololo');
+    await card(page);
+    await layout(page);
+    await page.tap('#go summary');
+    await page.tap('[data-id=puclaro]');
+    await address(page, '/valle-del-elqui/?v=puclaro');
+    assert(new URL(page.url()).searchParams.has('movil'));
+    assert(!new URL(page.url()).searchParams.has('contar'));
+    await page.reload();
+    await ready(page);
+    await card(page);
+    await page.evaluate(() =>
+      document.getElementById('c').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(),
+    );
+    await page.waitForFunction(() => document.querySelector('video')?.currentTime > 0);
+    await address(page, '/valle-del-elqui/?v=puclaro');
+    await page.getByRole('button', { name: 'Probar de nuevo' }).tap();
+    await ready(page);
+    await card(page);
+    await address(page, '/valle-del-elqui/?v=puclaro');
+    console.log('Phone: Tololo, tap, sharing, video and retry');
+    await page.goto('/estrecho-magallanes/?v=v-beagle');
+    await ready(page);
+    await page.waitForSelector('#viaje');
+    await address(page, '/estrecho-magallanes/?v=viaje-darwin');
+    await layout(page);
+    await page.reload();
+    await ready(page);
+    await page.waitForSelector('#viaje');
+    await page.tap('#viaje .x');
+    await choose(page, 'f-isidro');
+    await address(page, '/estrecho-magallanes/?v=faro-isidro');
+    await card(page);
+    console.log('Voyage and lighthouse');
+  });
+  await withPage(browser, baseURL, false, async page => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/chile/?v=unknown');
+    await ready(page);
+    await address(page, '/chile/');
+    await page.click('#play');
+    await page.waitForFunction(() => view.sec > 0.35);
+    await page.click('#play');
+    const paused = await page.evaluate(() => view.sec);
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => view.sec), paused);
+    await page.click('#play');
+    await page.waitForFunction(p => view.sec > p, paused);
+    assert(await page.evaluate(p => view.sec < p + 0.5, paused));
+    await page.goto('/valle-del-elqui/?v=unknown');
+    await ready(page);
+    await page.click('#play');
+    await page.waitForTimeout(850);
+    const positions = await page.evaluate(async () => {
+      const play = document.getElementById('play'),
+        read = () => view.scene.cam.position.toArray();
+      const frame = () => new Promise(requestAnimationFrame);
+      play.click();
+      const a = read();
+      await frame();
+      await frame();
+      const b = read();
+      play.click();
+      await frame();
+      const c = read();
+      await frame();
+      return [a, b, c, read()];
+    });
+    assert.deepEqual(positions[0], positions[1]);
+    assert.deepEqual(positions[1], positions[2]);
+    assert.notDeepEqual(positions[2], positions[3]);
+    await page.click('#play');
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.locator('#play').getAttribute('aria-label'), 'Ver el vuelo');
+    await page.click('#play');
+    await page.waitForSelector('#play.on');
+    // The video recorder restarts at a fixed time and can jump straight to a cut.
+    const cut = await page.evaluate(async () => {
+      const { opening } = await import('/portada/vuelo.js');
+      const clock = opening(60000, true);
+      const start = performance.now();
+      clock.toggle();
+      return clock.frame(start + 30000);
+    });
+    assert(Math.abs(cut - 0.5) < 0.001);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/rapa-nui/?v=unknown');
+    await page.waitForFunction(() => window.view && view.busy);
+    await address(page, '/rapa-nui/');
+    console.log('Reduced motion, pause and resume, invalid URLs and free controls');
+  });
+}

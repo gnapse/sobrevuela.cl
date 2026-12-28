@@ -102,8 +102,11 @@ await inBrowser(async (browser, baseURL) => {
       } else {
         const { PLACES } = await import('../' + name + '/places.mjs');
         const places = PLACES.filter(p => !p.night);
-        await page.goto('/' + name + '/');
+        // Start Chile in the north as before. Fine tiles can stay in memory for
+        // another 400 km. Starting at the southern end changes the whole-country shot.
+        await page.goto('/' + name + '/' + (name === 'chile' ? '?v=arica' : ''));
         await page.waitForFunction(() => window.view);
+        if (name === 'chile') await page.waitForFunction(() => !view.scene.moving);
         assert.equal(await page.evaluate(() => 'lite' in document.querySelector('[data-page]').dataset), mobile);
         assert.equal(await page.locator('#places button').count(), PLACES.filter(p => !mobile || !p.night).length);
         await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -124,6 +127,10 @@ await inBrowser(async (browser, baseURL) => {
           if (name !== 'santiago' && name !== 'chile') await page.evaluate(p => view.look(p, 3000), p);
           await page.waitForFunction(() => !view.busy && !view.scene?.moving && view.done !== false);
           await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+          const camera = await page.evaluate(() => view.now);
+          const target = mobile ? { ...p, ...p.tall } : p;
+          for (const field of name === 'chile' ? ['lat', 'lon'] : ['x', 'z'])
+            assert(Math.abs(camera[field] - target[field]) < 0.0001, key + ' ' + p.id + ' ' + field);
           picture(key + '-' + p.id, await page.screenshot({ style: 'body > :not(#c){visibility:hidden!important}' }));
         }
         await page.click('#go summary');
@@ -134,6 +141,10 @@ await inBrowser(async (browser, baseURL) => {
           document.getElementById('c').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(),
         );
         if (mobile) {
+          await page.waitForSelector('video');
+          await page.waitForSelector('#ui:not([hidden])');
+          assert(await page.locator('video').evaluate(v => v.paused));
+          await page.click('#play');
           await page.waitForFunction(() => document.querySelector('video')?.currentTime > 0);
           await page.getByRole('button', { name: 'Probar de nuevo' }).waitFor();
         } else await page.getByRole('button', { name: 'Recargar' }).waitFor();
