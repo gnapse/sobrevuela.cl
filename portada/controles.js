@@ -10,7 +10,7 @@
 //   heading()      where the view on screen points, in degrees from north to east
 //   tap(x, y, r)   optional: a click or touch on the map that was not a drag. r: how near counts, in pixels
 //   hover(x, y, r) optional: the mouse moves over the map. Returns true over something to click
-// Returns { playing(on), busy, fresh, room }. playing: call it when the flight starts and stops. busy: something holds the map. fresh(): the view on screen moved without the goal, and needs a new picture. room(x, y, w): is a label there clear of the buttons
+// Returns { playing(on, paused), busy, fresh, room }. playing: call it when the flight starts and stops. busy: something holds the map. fresh(): the view on screen moved without the goal, and needs a new picture. room(x, y, w): is a label there clear of the buttons
 import { guide } from './ayuda.js';
 const $ = i => document.getElementById(i),
   clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
@@ -25,6 +25,7 @@ export const controls = ({ state, free, hold, move, turn, zoom, north, heading, 
     from = null, // where it began
     pair = null, // what two fingers are doing
     trail = [], // the last moves, for the speed at the end
+    paused = false,
     glide = 0,
     moved = false; // the view on screen changed since the last picture
   const reach = e => (e.pointerType === 'mouse' ? 14 : 24),
@@ -127,7 +128,8 @@ export const controls = ({ state, free, hold, move, turn, zoom, north, heading, 
     if (name && e.button) return;
     if (!name) {
       c.setPointerCapture(e.pointerId);
-      rest();
+      // A tap without a drag can close a card without leaving a paused flight.
+      if (!paused) rest();
     }
     down.set(e.pointerId, [e.clientX, e.clientY]);
     if (down.size === 1) {
@@ -155,10 +157,8 @@ export const controls = ({ state, free, hold, move, turn, zoom, north, heading, 
     const m = turning(e) ? 'turn' : 'move';
     if (!mode) {
       if (Math.hypot(x - from.x, y - from.y) < (e.pointerType === 'mouse' ? 4 : 8)) return;
-      if (from.name) {
-        c.setPointerCapture(e.pointerId);
-        rest();
-      }
+      if (from.name) c.setPointerCapture(e.pointerId);
+      if (from.name || paused) rest();
       from.tap = false;
       from.moved = true;
       c.style.cursor = '';
@@ -346,10 +346,11 @@ export const controls = ({ state, free, hold, move, turn, zoom, north, heading, 
   let box = null;
   addEventListener('resize', () => (box = null));
   return {
-    playing(on) {
+    playing(on, resume = false) {
+      paused = resume;
       const b = $('play');
       b.classList.toggle('on', on);
-      b.setAttribute('aria-label', on ? 'Pausar el vuelo' : 'Ver el vuelo');
+      b.setAttribute('aria-label', on ? 'Pausar el vuelo' : paused ? 'Reanudar el vuelo' : 'Ver el vuelo');
       aid.flight(on);
     },
     get busy() {

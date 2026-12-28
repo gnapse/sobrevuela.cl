@@ -1,6 +1,8 @@
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
+import { navigation } from '../portada/enlace.js';
+import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path } from './path.mjs';
@@ -10,6 +12,7 @@ const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
+const { first, select } = navigation(PLACES, lite);
 guard(c);
 let s, top, ways;
 try {
@@ -54,11 +57,10 @@ const over = (x, z) => {
 };
 const at = p => ({ x: p.x, z: p.z, h: p.h, a: p.a * RAD, d: p.d, y: p.y ?? s.ground(p.x, p.z) + p.up, f: p.f }),
   eye = o => [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d];
-let now = at(PLACES[0]),
+const intro = opening(DUR, first);
+let now = at(first ?? PLACES[0]),
   goal = { ...now },
-  flying = true,
   trip = null,
-  t0 = performance.now(),
   dirty = true;
 const SOUTH = 12400,
   lim = o => {
@@ -74,9 +76,9 @@ const SOUTH = 12400,
     return o;
   };
 const free = () => {
-  if (flying) {
-    flying = false;
-    const [p, t, f] = path(clamp((performance.now() - t0) / DUR, 0, 1), tall());
+  if (intro.active) {
+    intro.stop();
+    const [p, t, f] = path(intro.progress, tall());
     now = {
       x: t[0],
       z: t[2],
@@ -107,6 +109,7 @@ const light = (m, at = m ? [62, 24] : [300, 21]) => {
   dirty = true;
 };
 const go = p => {
+  select(p);
   free();
   light(!!p.morning, p.sun);
   const b = lim(at(p)),
@@ -289,15 +292,12 @@ const clear = (x, y, z, skip) => {
   }
   return true;
 };
-$('play').onclick = () => {
-  if (flying) return free();
+intro.connect(hands, () => {
+  select();
   trip = null;
   mark();
   light(am);
-  flying = true;
-  t0 = performance.now();
-  hands.playing(true);
-};
+});
 $('sun').onclick = () => light(!am);
 // The metro and the cycle lanes are never on together
 const off = id => $(id).getAttribute('aria-pressed') === 'true' && $(id).click();
@@ -419,9 +419,12 @@ $('lab').onclick = () => {
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = $('mini').hidden = !m;
 };
-hands.playing(true);
 for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
+if (first) {
+  light(!!first.morning, first.sun);
+  mark(first.id);
+}
 window.view = {
   go: p => go(PLACES.find(q => q.id === p) ?? p),
   get now() {
@@ -431,7 +434,7 @@ window.view = {
     return s.done;
   },
   get busy() {
-    return !!trip || flying;
+    return !!trip || intro.playing;
   },
 };
 const q = new s.T.Vector3(),
@@ -562,7 +565,7 @@ const districts = (boxes, free, all) => {
     W = innerWidth,
     H = innerHeight,
     small = Math.min(W, H) < 600,
-    near = now.d < 300 && !flying ? 900 : 1e9;
+    near = now.d < 300 && !intro.active ? 900 : 1e9;
   let big = all ? 1e9 : small ? 5 : 12;
   for (const p of COMUNAS) p.k = p.v.distanceTo(cam);
   for (const p of COMUNAS.sort((a, b) => a.k - b.k)) {
@@ -591,7 +594,7 @@ const close = (boxes, free, bord) => {
     W = innerWidth,
     H = innerHeight,
     small = Math.min(W, H) < 600,
-    near = now.d < 300 && !flying ? 900 : 1e9,
+    near = now.d < 300 && !intro.active ? 900 : 1e9,
     px = v => [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H];
   const hit = (x, y, w, h = 26) =>
     boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < Math.max(h, b[3] || 34));
@@ -691,14 +694,13 @@ const draw = o => {
 let last = 0,
   n = 0,
   tick = performance.now();
-t0 = performance.now();
 (function loop(t) {
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
-  if (flying || trip) s.step(trip?.b, false);
-  if (flying) {
-    const u = clamp((t - t0) / DUR, 0, 1);
+  if (intro.active || trip) s.step(trip?.b, false);
+  if (intro.active) {
+    const u = intro.frame(t);
     s.shot(...path(u, tall()));
     labels();
     if (u >= 1) free();

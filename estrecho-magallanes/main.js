@@ -1,6 +1,8 @@
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
+import { navigation } from '../portada/enlace.js';
+import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path, DUR } from './path.mjs';
@@ -13,6 +15,7 @@ const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
+const { first, select } = navigation(PLACES, lite);
 guard(c);
 let s;
 try {
@@ -44,11 +47,10 @@ const at = p => {
     return { x, z, h, a: a * RAD, d, y, f: f * (tall() ? 1.35 : 1) };
   },
   eye = o => [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d];
-let now = at(PLACES[0]),
+const intro = opening(DUR, first);
+let now = at(first ?? PLACES[0]),
   goal = { ...now },
-  flying = true,
   trip = null,
-  t0 = performance.now(),
   dirty = true;
 // How close the camera may come
 const NEAREST = 3500,
@@ -68,9 +70,9 @@ const card = createCard(),
     if (p.data && !$('labels').hidden) card.show(p.data);
   };
 const free = () => {
-  if (flying) {
-    flying = false;
-    const [p, t, f] = path(clamp((performance.now() - t0) / DUR, 0, 1), tall());
+  if (intro.active) {
+    intro.stop();
+    const [p, t, f] = path(intro.progress, tall());
     now = {
       x: t[0],
       z: t[2],
@@ -94,7 +96,8 @@ const name = explorer(PLACES, p => go(p), CATS),
   mark = id => name(id ?? (voyages.id && 'v-' + voyages.id));
 let asked = 0, // the last place chosen, while a voyage loads
   loading = false;
-const go = async p => {
+const go = async (p, direct = false) => {
+  select(p);
   const me = ++asked;
   loading = false;
   card.close();
@@ -104,14 +107,14 @@ const go = async p => {
     free();
     loading = true;
     try {
-      await voyages.open(p.voyage);
+      await voyages.open(p.voyage, direct, () => me === asked);
     } catch (e) {
       console.warn(e.message);
     }
     if (me !== asked) return;
     loading = false;
     // With motion the voyage takes the camera to its first stop
-    if (MOVE) return mark();
+    if (direct || (MOVE && voyages.id === p.voyage)) return mark(p.id);
   }
   travel(at(p), () => arrive(p));
   mark(p.id);
@@ -307,17 +310,15 @@ createBorder(s, dpr)
     dirty = true;
   })
   .catch(e => console.warn(e.message));
-$('play').onclick = () => {
-  if (flying) return free();
+intro.connect(hands, () => {
+  select();
   asked++;
+  loading = false;
   voyages.close();
   trip = null;
   mark();
   card.close();
-  flying = true;
-  t0 = performance.now();
-  hands.playing(true);
-};
+});
 $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
@@ -331,9 +332,13 @@ $('border').onclick = () => {
   border?.show(m);
   dirty = true;
 };
-hands.playing(true);
 for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
+if (first) {
+  if (first.faro) lights(true);
+  if (first.voyage) go(first, true);
+  else arrive(first);
+}
 window.view = {
   scene: s,
   go: p => go(PLACES.find(q => q.id === p) ?? p),
@@ -341,11 +346,11 @@ window.view = {
     return now;
   },
   get busy() {
-    return !!trip || flying || loading;
+    return !!trip || intro.playing || loading;
   },
   // For the pictures: a fixed camera, and a fixed moment for the waves
   look(o, ms) {
-    flying = false;
+    intro.stop();
     trip = null;
     now = at(o);
     goal = { ...now };
@@ -473,16 +478,15 @@ let was = null, // where the camera was in the last frame, unless that was part 
   last = 0,
   n = 0,
   tick = performance.now();
-t0 = performance.now();
 (function loop(t) {
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
   if (MOVE) s.time((fixed ?? t) / 1000);
   flash(t);
-  if (flying || trip) was = null;
-  if (flying) {
-    const u = clamp((t - t0) / DUR, 0, 1);
+  if (intro.active || trip) was = null;
+  if (intro.active) {
+    const u = intro.frame(t);
     s.shot(...path(u, tall()));
     labels();
     if (u >= 1) {

@@ -39,7 +39,7 @@ export const viewer = () =>
       return r.end();
     }
     if (pages().includes(u.slice(1))) {
-      r.writeHead(302, { location: u + '/' });
+      r.writeHead(302, { location: u + '/' + new URL(q.url, 'http://localhost').search });
       return r.end();
     }
     const f = path.join(root, u.endsWith('/') ? u + 'index.html' : u);

@@ -2,6 +2,16 @@
 const $ = i => document.getElementById(i),
   page = document.querySelector('script[data-page]').dataset.page,
   src = new URL(`data/web/movil-${page}`, import.meta.url).href;
+// The recording is the same for every place. Keep the link for sharing and retrying 3D.
+const url = new URL(location.href);
+url.searchParams.delete('no-contar');
+url.searchParams.delete('contar');
+if (url.href !== location.href) history.replaceState(history.state, '', url);
+const place = page === 'valle-del-elqui' && url.searchParams.has('noche') ? 'noche' : url.searchParams.get('v');
+if (place && /^[a-z0-9-]+$/i.test(place)) {
+  const link = document.querySelector('link[rel=canonical]');
+  link.href = new URL('?v=' + place.toLowerCase(), link.href);
+}
 const st = document.createElement('style');
 st.textContent = `#v{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#10161f}@media(orientation:landscape){#v{object-fit:contain}}#load{background:linear-gradient(#0b142066,#0b142066),url(${src}.webp) center/cover}#sun,#lab,#metro,#legend,#go,#layers,#at,#labels,#viajes,#c{display:none!important}#ui{bottom:calc(18px + env(safe-area-inset-bottom))}#ui,#home,#src{z-index:1}.ic:after{display:none}#tip{position:fixed;z-index:1;left:68px;right:68px;bottom:calc(18px + env(safe-area-inset-bottom));min-height:38px;display:grid;place-items:center;text-align:center;white-space:pre-line;text-wrap:balance;font-size:12.5px;line-height:1.25;border-radius:6px;background:#0b1420c4}`;
 document.head.append(st);
@@ -67,7 +77,8 @@ try {
   $('retry').hidden = false;
   throw e;
 }
-await v.play().catch(() => {});
+if (matchMedia('(prefers-reduced-motion:reduce)').matches) v.poster = src + '.webp';
+else await v.play().catch(() => {});
 $('src').onclick = () => {
   $('cr').open = true;
   $('credits').scrollIntoView({ block: 'start' });

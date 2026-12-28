@@ -1,6 +1,8 @@
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
+import { navigation } from '../portada/enlace.js';
+import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { createCard } from '../portada/ficha.js';
@@ -11,6 +13,7 @@ const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
+const { first, select } = navigation(PLACES, lite);
 guard(c);
 let s;
 try {
@@ -40,11 +43,10 @@ const over = (x, z, step = 12) => {
 };
 const at = p => ({ x: p.x, z: p.z, h: p.h, a: p.a * RAD, d: p.d, y: p.y, f: p.f }),
   eye = o => [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d];
-let now = at(PLACES[0]),
+const intro = opening(DUR, first);
+let now = at(first ?? PLACES[0]),
   goal = { ...now },
-  flying = true,
   trip = null,
-  t0 = performance.now(),
   dirty = true;
 // How close the camera may come: the satellite image is 10 m sharp, and the shape of the walls about the same
 const NEAREST = 1100,
@@ -62,9 +64,9 @@ const NEAREST = 1100,
     return o;
   };
 const free = () => {
-  if (flying) {
-    flying = false;
-    const [p, t, f] = path(clamp((performance.now() - t0) / DUR, 0, 1), tall());
+  if (intro.active) {
+    intro.stop();
+    const [p, t, f] = path(intro.progress, tall());
     now = {
       x: t[0],
       z: t[2],
@@ -95,6 +97,7 @@ const light = (m, at = m ? [100, 14] : [62, 33]) => {
   dirty = true;
 };
 const go = p => {
+  select(p);
   free();
   card.close();
   light(!!p.morning, p.sun);
@@ -212,15 +215,12 @@ const addTag = m => {
   tags.sort((a, b) => a.rank - b.rank);
 };
 MARKS.forEach(addTag);
-$('play').onclick = () => {
-  if (flying) return free();
+intro.connect(hands, () => {
+  select();
   trip = null;
   mark();
   light(am);
-  flying = true;
-  t0 = performance.now();
-  hands.playing(true);
-};
+});
 $('sun').onclick = () => light(!am);
 // The trails and the camps, in the menu «Vista». The lines load the first time
 const card = createCard(),
@@ -281,9 +281,12 @@ $('lab').onclick = () => {
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = $('mini').hidden = !m;
 };
-hands.playing(true);
 for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
+if (first) {
+  light(!!first.morning, first.sun);
+  mark(first.id);
+}
 window.view = {
   scene: s,
   go: p => go(PLACES.find(q => q.id === p) ?? p),
@@ -291,11 +294,11 @@ window.view = {
     return now;
   },
   get busy() {
-    return !!trip || flying;
+    return !!trip || intro.playing;
   },
   // For portada/paine.mjs: a fixed camera, and a fixed moment for the waves
   look(o, ms) {
-    flying = false;
+    intro.stop();
     trip = null;
     now = at(o);
     goal = { ...now };
@@ -376,15 +379,14 @@ let was = null, // where the camera was in the last frame, unless that was part 
   last = 0,
   n = 0,
   tick = performance.now();
-t0 = performance.now();
 (function loop(t) {
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
   if (MOVE) s.time((fixed ?? t) / 1000);
-  if (flying || trip) was = null;
-  if (flying) {
-    const u = clamp((t - t0) / DUR, 0, 1);
+  if (intro.active || trip) was = null;
+  if (intro.active) {
+    const u = intro.frame(t);
     s.shot(...path(u, tall()));
     labels();
     if (u >= 1) free();

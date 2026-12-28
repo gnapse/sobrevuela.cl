@@ -251,12 +251,13 @@ export const createVoyages = (S, { dpr, move, travel, closed, addTag }) => {
     has: name => !!on?.V.stops.some(p => p.name === name),
     pause,
     close,
-    async open(id) {
+    async open(id, direct, current) {
       if (!data) {
         const q = await fetch('data/web/viajes.json');
         if (!q.ok) throw Error('viajes.json: ' + q.status);
         data = await q.json();
       }
+      if (!current()) return;
       if (on) visible(false);
       on = made[id] ??= build(id);
       visible(true);
@@ -269,7 +270,7 @@ export const createVoyages = (S, { dpr, move, travel, closed, addTag }) => {
       run = false;
       jump = null;
       u = 1;
-      if (move) {
+      if (move && !direct) {
         set(0);
         to(0, true);
       } else {
