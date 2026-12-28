@@ -9,7 +9,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { pages } from './pages.mjs';
 
-const TAG = 'data-2026-12-28-b';
+export const TAG = 'data-2026-12-28-b';
 const URL = process.env.DATA_URL || `https://github.com/gnapse/sobrevuela.cl/releases/download/${TAG}/data-web.tar.gz`;
 const root = path.join(import.meta.dirname, '..');
 const folders = () => [...pages(), 'portada'].map(p => `${p}/data/web`).filter(d => fs.existsSync(path.join(root, d)));
@@ -37,7 +37,9 @@ function pack() {
   console.log(out, (fs.statSync(path.join(root, out)).size / 1e6).toFixed(1), 'MB');
 }
 
-const cmd = process.argv[2];
-if (cmd == 'get') await get();
-else if (cmd == 'pack') pack();
-else console.log('Usage: node tools/data.mjs get|pack');
+if (process.argv[1] === path.join(import.meta.dirname, 'data.mjs')) {
+  const cmd = process.argv[2];
+  if (cmd == 'get') await get();
+  else if (cmd == 'pack') pack();
+  else console.log('Usage: node tools/data.mjs get|pack');
+}

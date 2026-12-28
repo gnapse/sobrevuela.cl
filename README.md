@@ -43,6 +43,18 @@ That is all you need to change the pages: cameras, menus, labels, shaders, the h
 - `pnpm run deploy`: build and upload to Cloudflare, with the settings in `wrangler.jsonc`. Needs `pnpm wrangler login` once. It uploads the data on this computer, so all the `data/web/` folders must be complete.
 - `pnpm wrangler deploy -c tools/www.jsonc`: upload the redirect from `www.sobrevuela.cl` to `sobrevuela.cl`. Only needed if `tools/www.js` changes.
 
+## Local checks
+
+Run `pnpm check` after installing the dependencies and data, and before publishing. It builds the same entry points as `pnpm build` in memory. It checks destinations, camera fields, menu pictures, card links and indexed file sizes. It compares SHA-256 hashes of bundles, camera lists and all served data against [tools/checks.json](tools/checks.json). Data hashes include relative paths and file contents per page. They are tied to the release tag in [tools/data.mjs](tools/data.mjs). This runs offline. Three old index sizes warn only for the exact pairs listed in [tools/check.mjs](tools/check.mjs).
+
+For an intentional change, inspect the differences first. Run `pnpm check --save bundles` to update just the JavaScript hashes. Use `cameras` for reviewed view changes and `data` only with verified release files and the matching tag. You can pass several groups together. Review the JSON diff and run `pnpm check` again.
+
+The browser checks start a temporary local server and a clean Chrome profile. Set `CHROMIUM` to use a different executable. Run one command at a time.
+
+1. Before editing, run `pnpm check:visual --save` to save pictures and styles in the ignored `reference/visual/` directory.
+2. After editing, run `pnpm check:visual` on the same machine with the same browser and GPU. It compares the home page and three fixed views per scene at 1120 × 700 and 390 × 844. The scene pictures exclude moving labels and controls. The check compares computed styles on the same elements with the current and saved CSS. A different PNG gets an `.actual.png` copy. Append page names to either command to limit the run, for example `pnpm check:visual valdivia chiloe`.
+3. Run `pnpm check:recovery` to interrupt downloads, lose WebGL and test the fallback. Emulation cannot reproduce an iPhone memory limit. Check Safari on the device too.
+
 ## Data
 
 Each flyover has a `data/` folder that is not in Git. It has two parts:

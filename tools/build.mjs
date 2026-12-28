@@ -1,5 +1,5 @@
 // pnpm build: writes dist/, with the home page and one folder per flyover, that any static web host can serve
-import { build } from 'esbuild';
+import { bundle } from './bundle.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pages } from './pages.mjs';
@@ -20,18 +20,7 @@ process.chdir(path.join(import.meta.dirname, '..'));
 fs.rmSync('dist', { recursive: true, force: true });
 for (const p of pages()) {
   const out = 'dist/' + p;
-  await build({
-    entryPoints: fs
-      .readdirSync(p)
-      .filter(f => f == 'main.js' || f.endsWith('.worker.js'))
-      .map(f => `${p}/${f}`),
-    outdir: out,
-    bundle: true,
-    minify: true,
-    format: 'esm',
-    target: 'es2022',
-    legalComments: 'linked',
-  });
+  await bundle(p);
   fs.writeFileSync(
     out + '/index.html',
     count(

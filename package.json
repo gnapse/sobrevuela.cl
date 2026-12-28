@@ -6,6 +6,8 @@
     "view": "node tools/view.mjs",
     "santiago:video": "sh santiago/video.sh",
     "santiago:promo": "sh santiago/promo.sh",
+    "check": "node tools/check.mjs",
+    "check:visual": "node tools/visual.mjs",
     "check:recovery": "node tools/recovery.mjs",
     "build": "node tools/build.mjs",
     "deploy": "node tools/build.mjs && wrangler deploy",

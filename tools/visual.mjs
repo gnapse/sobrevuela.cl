@@ -1,0 +1,134 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { inBrowser } from './browser.mjs';
+import { pages } from './pages.mjs';
+
+const args = process.argv.slice(2),
+  save = args[0] === '--save';
+if (save) args.shift();
+const names = ['portada', ...pages()];
+for (const name of args) assert(names.includes(name), name);
+const dir = 'reference/visual';
+fs.mkdirSync(dir, { recursive: true });
+let changed = 0;
+function picture(file, png) {
+  const target = dir + '/' + file + '.png';
+  if (save) fs.writeFileSync(target, png);
+  else if (!fs.readFileSync(target).equals(png)) {
+    fs.writeFileSync(dir + '/' + file + '.actual.png', png);
+    console.error('Different picture:', file);
+    changed++;
+  }
+}
+
+// Compare on the same DOM, in the same frame: label positions and visibility depend on the camera.
+async function styles(page, key) {
+  const file = dir + '/' + key + '.json';
+  if (save) {
+    const css = await page.evaluate(() =>
+      Array.from(document.styleSheets, s => Array.from(s.cssRules, r => r.cssText).join('\n')),
+    );
+    fs.writeFileSync(file, JSON.stringify(css));
+    return;
+  }
+  const diff = await page.evaluate(
+    css => {
+      const sheets = [...document.styleSheets];
+      const elements = [
+        document.documentElement,
+        document.body,
+        ...document.querySelectorAll('body *:not(script,style)'),
+      ];
+      const properties = [...getComputedStyle(document.body)];
+      const read = el => {
+        const style = getComputedStyle(el);
+        return properties.map(k => style.getPropertyValue(k));
+      };
+      const current = elements.map(read);
+      for (const s of sheets) s.disabled = true;
+      const baseline = css.map(text => {
+        const el = document.createElement('style');
+        el.textContent = text;
+        document.head.append(el);
+        return el;
+      });
+      const changes = [];
+      elements.forEach((el, i) => {
+        const old = read(el);
+        old.forEach((v, j) => {
+          if (v !== current[i][j] && changes.length < 10)
+            changes.push([el.tagName, el.id, properties[j], v, current[i][j]]);
+        });
+      });
+      for (const el of baseline) el.remove();
+      for (const s of sheets) s.disabled = false;
+      return changes;
+    },
+    JSON.parse(fs.readFileSync(file)),
+  );
+  if (diff.length) {
+    console.error(key, diff);
+    changed++;
+  }
+}
+
+await inBrowser(async (browser, baseURL) => {
+  for (const name of args.length ? args : names)
+    for (const mobile of [false, true]) {
+      const key = name + (mobile ? '-phone' : '-desktop');
+      console.log(key);
+      const page = await browser.newPage({
+        baseURL,
+        isMobile: mobile,
+        hasTouch: mobile,
+        viewport: mobile ? { width: 390, height: 844 } : { width: 1120, height: 700 },
+      });
+      page.setDefaultTimeout(90000);
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      page.on('response', r => {
+        if (r.status() >= 400) errors.push(r.url());
+      });
+      await page.addInitScript(() => {
+        window.KEEP = true;
+      });
+      if (name === 'portada') {
+        await page.goto('/');
+        await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
+        assert.equal(await page.locator('main a').count(), pages().length - 1);
+        picture(key, await page.screenshot({ fullPage: true }));
+      } else {
+        const { PLACES } = await import('../' + name + '/places.mjs');
+        const places = PLACES.filter(p => !p.night);
+        await page.goto('/' + name + '/');
+        await page.waitForFunction(() => window.view);
+        assert.equal(await page.evaluate(() => 'lite' in document.querySelector('[data-page]').dataset), mobile);
+        assert.equal(await page.locator('#places button').count(), PLACES.filter(p => !mobile || !p.night).length);
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        const sample =
+          name === 'chile'
+            ? ['completo', 'rapanui', 'santiago'].map(id => places.find(p => p.id === id))
+            : [places[0], places[1], places.at(-1)];
+        for (const p of sample) {
+          await page.evaluate(
+            ({ p, name }) => {
+              if (name === 'santiago' || name === 'chile') view.go(p.id);
+              else view.look(p, 3000);
+            },
+            { p, name },
+          );
+          await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+          await page.waitForFunction(() => !view.busy && !view.scene?.moving && view.done !== false);
+          await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+          picture(key + '-' + p.id, await page.screenshot({ style: 'body > :not(#c){visibility:hidden!important}' }));
+        }
+        await page.click('#go summary');
+        await page.waitForSelector('#places button:visible');
+        await styles(page, key);
+        assert.equal(await page.locator('#retry:visible').count(), 0);
+      }
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+});
+assert.equal(changed, 0, 'Visual differences');
