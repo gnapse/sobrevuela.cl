@@ -57,6 +57,32 @@ TOWER = [
     (srgb(186, 184, 180), 12),
     (srgb(168, 112, 88), 6),
 ]
+# The shopping streets of the centre: plaster and concrete of three to nine floors, with shops below. Colours seen in photos
+SHOPS = [
+    (srgb(226, 223, 214), 18),
+    (srgb(208, 200, 182), 18),
+    (srgb(178, 174, 167), 16),
+    (srgb(140, 137, 131), 10),
+    (srgb(196, 174, 126), 6),
+    (srgb(168, 124, 102), 5),
+    (srgb(132, 74, 82), 2),
+    (srgb(150, 160, 164), 7),
+    (srgb(162, 170, 154), 5),
+    (srgb(186, 160, 134), 7),
+]
+CENTRE = shapely.Polygon(
+    [(-95, -150), (-60, 70), (120, 60), (250, 110), (450, 60), (470, -190), (330, -330), (60, -330), (-80, -250)]
+)
+# Real ones: floors, colour, way of drawing the front (see the worker)
+NAMED = {
+    'Correos de Chile': (5, srgb(220, 190, 120), 2),
+    'Gobierno Regionl de Los Ríos. Intendencia Regional': (5, srgb(220, 190, 120), 2),
+    'Centro de Estudios Científicos': (2.7, srgb(206, 202, 190), 3),
+    'Edificio Libertad': (9, srgb(224, 220, 208), 0),
+    'Mall Paseo Valdivia': (4, srgb(192, 164, 116), 5),
+    'Ilustre Municipalidad de Valdivia': (5, srgb(214, 208, 194), 0),
+    'Banco de Chile': (5, srgb(206, 200, 186), 1),
+}
 # Roofs where the image does not tell: zinc, red, green, grey
 ROOF = [
     (srgb(140, 62, 48), 20),
@@ -235,7 +261,22 @@ def main():
                 h, kind = 4.2, HIP
             z = Z(pts[:, 0], pts[:, 1])
             z0, z1 = z.min(), max(np.median(np.append(z, zc[n])), z.max() - 2.2)
-            if h >= 15:
+            shop = r[1] in NAMED or (
+                CENTRE.contains(q.centroid) and q.area > 120 and h > 5 and r[4] not in ('house', 'residential')
+            )
+            style = 0
+            if shop:
+                f = max(2, round(h / 2.95)) if r[1] not in NAMED else NAMED[r[1]][0]
+                h = 3.6 + (f - 1) * 3
+                kind, pts = FLAT, ring(q.simplify(0.6))
+                z = Z(pts[:, 0], pts[:, 1])
+                z0, z1 = z.min(), max(np.median(z), z.max() - 1.2)
+                wall, cls = pick(rg, SHOPS), 3
+                # strips, pilasters, frames, old, small windows, panels
+                style = rg.choice(6, p=[0.25, 0.21, 0.25, 0.14, 0.15, 0])
+                if r[1] in NAMED:
+                    _, wall, style = NAMED[r[1]]
+            elif h >= 15:
                 wall, cls = pick(rg, TOWER), 2
             else:
                 wall, cls = pick(rg, STRONG if ar[n] < 260 and rg.random() < 0.24 else QUIET if h < 8 else TOWER), 1
@@ -250,7 +291,17 @@ def main():
                 wall, top = srgb(92, 74, 60), srgb(74, 66, 60)
             if kind == FLAT and h >= 15:
                 top = 0.4 * top + 0.6 * top.mean()
-            e = (pts, max(z0 - 0.8, -1), z1, h, kind, cls, wall, top, int(rg.integers(256)))
+            e = (
+                pts,
+                max(z0 - 0.8, -1),
+                z1,
+                h,
+                kind,
+                cls,
+                wall,
+                top,
+                int(rg.integers(42)) * 6 + int(style) if shop else int(rg.integers(256)),
+            )
             B.setdefault((int(pts[0, 0] // TILE), int(pts[0, 1] // TILE)), []).append(e)
     print(src, 'flat, gable, hip, shed:', kinds, 'colour of the roof measured', sure.mean().round(2))
     T, H, P = [], [], []

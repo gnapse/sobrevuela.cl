@@ -5,7 +5,7 @@ const ROOF = 0, // sheets of metal
   SLAB = 40, // flat roof of a tall building
   PLAIN = 90, // wall without windows
   HOUSE = 150,
-  STONE = 200, // rows of tall windows, for the buildings of heroes.py
+  SHOPS = 200, // fronts of the centre, six ways: + 0 to 5
   TOWER = 220;
 onmessage = ({ data: { id, b, n, x, z, cut } }) => {
   const nb = b.n.length;
@@ -13,8 +13,9 @@ onmessage = ({ data: { id, b, n, x, z, cut } }) => {
     ni = 0;
   // Room for the worst case
   for (let i = 0; i < nb; i++) {
-    nv += b.n[i] * 5 + 26;
-    ni += b.n[i] * 9 + 48;
+    const m = (b.k[i] & 3) === 3 ? 13 : 5;
+    nv += b.n[i] * m + 26;
+    ni += b.n[i] * (m + 8) + 48;
   }
   const P = new Uint16Array(nv * 4),
     N = new Int8Array(nv * 4),
@@ -59,10 +60,13 @@ onmessage = ({ data: { id, b, n, x, z, cut } }) => {
   for (let i = 0; i < nb; i++) {
     const k = b.n[i],
       kind = b.k[i] >> 2,
-      skin = [PLAIN, HOUSE, TOWER, STONE][b.k[i] & 3],
+      shop = (b.k[i] & 3) === 3,
+      skin = shop ? SHOPS + (b.s[i] % 6) : [PLAIN, HOUSE, TOWER][b.k[i] & 3],
       y0 = b.z[i],
       y1 = y0 + b.d[i], // main floor
       y2 = y1 + b.h[i], // eaves
+      // a wall hides the edge of the flat roof
+      rim = shop ? 13 + (b.s[i] % 5) * 3 : 0,
       wall = [b.wr[i], b.wg[i], b.wb[i]],
       top = [b.tr[i], b.tg[i], b.tb[i]],
       q = p;
@@ -94,14 +98,32 @@ onmessage = ({ data: { id, b, n, x, z, cut } }) => {
         a = skin;
       if (u + l > 1300) u = 0;
       const f0 = (y0 - y1) / 20,
-        f1 = (y2 - y1) / 20,
+        f1 = (y2 + rim - y1) / 20,
         e = [x[A], z[A], x[B], z[B]];
       quad(
         put(e[0], y0, e[1], nx, 0, nz, u, f0, ...wall, a),
         put(e[2], y0, e[3], nx, 0, nz, u + l, f0, ...wall, a),
-        put(e[2], y2, e[3], nx, 0, nz, u + l, f1, ...wall, a),
-        put(e[0], y2, e[1], nx, 0, nz, u, f1, ...wall, a),
+        put(e[2], y2 + rim, e[3], nx, 0, nz, u + l, f1, ...wall, a),
+        put(e[0], y2 + rim, e[1], nx, 0, nz, u, f1, ...wall, a),
       );
+      if (rim) {
+        // its back and its top, 25 cm thick
+        const t = 5,
+          [ax, az] = [e[0] - nx * t, e[1] - nz * t],
+          [bx, bz] = [e[2] - nx * t, e[3] - nz * t];
+        quad(
+          put(bx, y2, bz, -nx, 0, -nz, 0, 0, ...wall, PLAIN),
+          put(ax, y2, az, -nx, 0, -nz, l, 0, ...wall, PLAIN),
+          put(ax, y2 + rim, az, -nx, 0, -nz, l, 0.8, ...wall, PLAIN),
+          put(bx, y2 + rim, bz, -nx, 0, -nz, 0, 0.8, ...wall, PLAIN),
+        );
+        quad(
+          put(e[0], y2 + rim, e[1], 0, 1, 0, 0, 0.5, ...wall, PLAIN),
+          put(e[2], y2 + rim, e[3], 0, 1, 0, l, 0.5, ...wall, PLAIN),
+          put(bx, y2 + rim, bz, 0, 1, 0, l, 0.6, ...wall, PLAIN),
+          put(ax, y2 + rim, az, 0, 1, 0, 0, 0.6, ...wall, PLAIN),
+        );
+      }
       // What closes the wall under a sloped roof
       if (kind === 1 && j % 2) {
         const X = (e[0] + e[2]) / 2,

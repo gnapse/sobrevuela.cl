@@ -8,7 +8,7 @@ import { Kit } from '../chiloe/kit.js';
 import { col, random } from '../chiloe/palafitos.js';
 import { car } from '../chiloe/props.js';
 import { boats, submarine } from './barcos.js';
-import { cathedral, hotel, municipal } from './edificios.js';
+import { cathedral, cecs, hotel, municipal } from './edificios.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   CONC = col('#b4aea2'),
   OLD = col('#98928a'),
@@ -446,6 +446,7 @@ export function createCentre({ height, m, lite, head }) {
   municipal(k, f, height(-24, -35) - 0.3);
   cathedral(k, f, height(77.5, 77) - 0.2);
   hotel(k, f, height(83, -196) - 0.4);
+  cecs(k, f, height(-50, 45));
   submarine(k, f);
   boats(k, f, r);
   kiosk(k, 145, -106, height(145, 106));

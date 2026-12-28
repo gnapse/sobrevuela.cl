@@ -325,3 +325,52 @@ export function hotel(k, fine, y) {
   k.box(-13, 13, 5.2, 5.7, out(5), out(5) + 6, W);
   for (const x of [-12, -4, 4, 12]) k.log([x, -1, out(5) + 5.3], [x, 5.2, out(5) + 5.3], 0.22, 0.22, W, 0, 8);
 }
+// The old Hotel Schuster, today Centro de Estudios Científicos: the tower of its corner, with a clock, and the dark roof of the attic along the two streets. The walls below are those of the map
+export function cecs(k, fine, y) {
+  const W = col('#cfcabd'),
+    D = col('#3d3f42'),
+    G = col('#2b3238'),
+    Z = col('#8f928f');
+  k.seed = 0.3;
+  for (const q of [k, fine]) q.place(-60.9, y, 39.6, Math.atan2(-8.7, 39.7));
+  const H = 9.4;
+  // attic along Libertad and along the river street
+  const attic = (x0, x1, z0, z1) => {
+    const t = 1.5,
+      p = (x, h, z) => new T.Vector3(x, h, z);
+    k.quad(p(x0, H, z1), p(x1, H, z1), p(x1 - t, H + 2.7, z1 - t), p(x0 + t, H + 2.7, z1 - t), D, 17);
+    k.quad(p(x1, H, z0), p(x0, H, z0), p(x0 + t, H + 2.7, z0 + t), p(x1 - t, H + 2.7, z0 + t), D, 17);
+    k.quad(p(x1, H, z1), p(x1, H, z0), p(x1 - t, H + 2.7, z0 + t), p(x1 - t, H + 2.7, z1 - t), D, 17);
+    k.quad(p(x0, H, z0), p(x0, H, z1), p(x0 + t, H + 2.7, z1 - t), p(x0 + t, H + 2.7, z0 + t), D, 17);
+    k.quad(p(x0 + t, H + 2.7, z1 - t), p(x1 - t, H + 2.7, z1 - t), p(x1 - t, H + 2.7, z0 + t), p(x0 + t, H + 2.7, z0 + t), Z, 17); // prettier-ignore
+  };
+  attic(1.2, 37, -2.2, 8);
+  attic(-2, 9, 7, 13);
+  // round windows with their frames, towards Libertad
+  for (const x of [8, 16.5, 25, 33]) {
+    k.box(x - 1.5, x + 1.5, H, H + 2.1, -2.7, -1.2, W);
+    k.turn(x, -1.95, [[1.5, H + 2.1, W], [0.05, H + 3, W]], 4, Math.PI / 4); // prettier-ignore
+    fine.box(x - 0.5, x + 0.5, H + 0.6, H + 1.6, -2.76, -2.68, G);
+  }
+  // tower
+  k.square(0, 0, [[2.5, 0, W], [2.5, H + 0.2, W], [2.8, H + 0.3, W], [2.8, H + 0.7, W], [2.3, H + 0.7, W], [2.3, H + 4.4, W], [2.75, H + 4.6, W], [2.75, H + 5, W], [2.45, H + 5, D, 17], [1.9, H + 6.8, D, 17], [1.25, H + 7.8, D, 17], [1.35, H + 7.9, Z], [1.35, H + 8.1, Z], [1, H + 8.1, W], [1, H + 9.5, W], [1.25, H + 9.6, Z], [0.7, H + 10.3, Z], [0.1, H + 10.8, Z], [0.06, H + 14.6, W], [0, H + 14.7, W]]); // prettier-ignore
+  for (let i = 0; i < 4; i++) {
+    const f = fine.face([0, 0, 0], i * 90);
+    for (const e of [-0.85, 0.85]) {
+      f.block(e - 0.5, e + 0.5, H + 1.5, H + 3.7, 2.3, 2.34, G);
+      f.block(e - 0.62, e + 0.62, H + 3.7, H + 3.9, 2.3, 2.42, W);
+    }
+    f.block(-0.8, 0.8, H + 5.1, H + 6.6, 2, 2.5, W);
+    f.fill(
+      Array.from({ length: 16 }, (_, j) => [
+        Math.sin((-j / 8) * Math.PI) * 0.6,
+        H + 5.85 + Math.cos((j / 8) * Math.PI) * 0.6,
+      ]),
+      2.53,
+      col('#f2f0ea'),
+    );
+    f.block(-0.04, 0.04, H + 5.85, H + 6.3, 2.53, 2.56, G);
+    f.block(-0.04, 0.3, H + 5.82, H + 5.9, 2.53, 2.56, G);
+  }
+  k.box(0.06, 2.3, H + 13.2, H + 14.5, -0.03, 0.03, col('#e9ecee'));
+}

@@ -495,11 +495,26 @@ else{
   if(i2>.66){float po=smoothstep(.09,.05,abs(fract(vF.x/2.3)-.5));st2=mix(vec3(.028,.024,.020),vec3(.13,.095,.065),max(po,smoothstep(-.35,-.2,v))*fl+.25*(1.-fl));}
   cc=mix(cc,st2,un);win*=1.-un;cc*=mix(.62,1.,smoothstep(-1.,3.5,v));
  }else if(K<210.){
-  // Stone and plaster: tall windows with a frame, and a cornice on every floor
-  q=vec2(vF.x/2.9,v/3.6);fw=fwidth(q);vec2 fr=fract(q);float r=h1(floor(q)+id*31.),fade=1.-smoothstep(.35,.9,max(fw.x,fw.y));
-  float w=bx(fr,vec2(.29,.20),vec2(.71,.78),fw*.7+.004),o=bx(fr,vec2(.22,.15),vec2(.78,.86),fw*.7+.004),co=smoothstep(.10,.05,abs(fr.y-.97));
-  vec3 c2=cc*mix(1.,1.16,max(co,o));c2=mix(c2,mix(vec3(.035,.040,.048),vec3(.15,.14,.12),step(.75,r)*.7),w);
-  cc=mix(cc*.80,c2,fade);win=w*fade;cc*=mix(.72,1.,smoothstep(-1.,5.,v))*(.92+.16*n1);
+  // The centre. Upper floors of 3 m, drawn in six ways, over shops of 3.6 m
+  float sy=floor(K-199.5),hv=v-3.6,bay=sy<.5?1.45:sy<1.5?3.3:sy<2.5?2.75:sy<3.5?2.6:sy<4.5?3.2:5.2;q=vec2(vF.x/bay,hv/3.);fw=fwidth(q);vec2 fr=fract(q),c=floor(q);
+  float r=h1(c+id*31.),fy=1.-smoothstep(.35,.9,fw.y),fx=1.-smoothstep(.35,.9,fw.x),fade=min(fx,fy);vec2 e=fw*.7+.004;
+  float st=texture2D(uN,vec2(vF.x/9.+id,v/70.)).r;cc*=.84+.28*st;cc=mix(cc,cc*vec3(.60,.58,.54),smoothstep(.56,.78,st)*.5);
+  vec3 gl=mix(vec3(.030,.037,.045),vec3(.20,.185,.16),step(.74,fract(r*7.))*.75*fx),white=vec3(.66,.65,.61),up=cc;float w=0.;
+  if(sy<.5){w=bx(vec2(.5,fr.y),vec2(-9.,.34),vec2(9.,.84),e);float mu=smoothstep(.45,.49,abs(fr.x-.5))*fx;up=mix(cc*(1.+.12*step(.90,fr.y)),mix(gl,white*.8,mu),w);w*=1.-mu;}
+  else if(sy<1.5){float p=smoothstep(.36,.40,abs(fr.x-.5));w=bx(fr,vec2(.18,.22),vec2(.82,.80),e);float mu=smoothstep(.025+fw.x,.0,abs(abs(fr.x-.5)-.11));up=mix(cc*.82,cc*1.12,p*fx);up=mix(up,mix(gl,white*.6,mu*.8),w*fx);w*=1.-mu;}
+  else if(sy<2.5){w=bx(fr,vec2(.16,.30),vec2(.84,.80),e);float o=bx(fr,vec2(.12,.26),vec2(.88,.84),e),mu=smoothstep(.03+fw.x,.0,abs(fr.x-.5));up=mix(mix(cc,white,o),mix(gl,white,mu),w);up=mix(cc*.92,up,fx);w*=1.-mu;}
+  else if(sy<3.5){w=bx(fr,vec2(.30,.14),vec2(.70,.78),e);float o=bx(fr,vec2(.22,.08),vec2(.78,.88),e),co=smoothstep(.05,.03,abs(fr.y-.97));up=mix(cc*(1.+.18*max(co,o)),gl,w);up=mix(cc*.86,up,fx);}
+  else if(sy<4.5){w=bx(fr,vec2(.30,.34),vec2(.70,.78),e);up=mix(cc,gl,w);up=mix(cc*.86,up,fx);}
+  else{w=step(.86,r)*bx(fr,vec2(.06,.20),vec2(.94,.80),e);float g=step(r,.22);up=mix(cc*(1.-.14*smoothstep(.47,.49,abs(fr.x-.5))*fx),g>.5?vec3(.10,.17,.05):gl,max(w,g*fx));}
+  up=mix(cc*.72,up,fy);w*=fade;
+  // the shops
+  float W=mix(4.2,7.5,i2),sx=vF.x/W,si=floor(sx),sf=fract(sx),a=h1(vec2(si,id*57.)),wx=fwidth(sx),fs=1.-smoothstep(.12,.4,wx);
+  vec3 sg=a<.18?vec3(.42,.045,.040):a<.32?vec3(.040,.110,.33):a<.42?vec3(.62,.42,.05):a<.52?vec3(.05,.20,.10):a<.70?vec3(.60,.59,.56):a<.85?vec3(.05,.052,.058):cc*.8;
+  float in2=smoothstep(.485,.47,abs(sf-.5)),sh=step(.80,fract(a*13.)),md=smoothstep(.03+wx*2.,.0,abs(abs(sf-.5)-.17));
+  vec3 lo=mix(vec3(.045,.050,.056)+vec3(.10,.085,.06)*step(.45,fract(a*29.))*smoothstep(2.6,.8,v),vec3(.33,.33,.32)*(.86+.14*step(.5,fract(v*9.))),sh);lo=mix(lo,vec3(.30),md*(1.-sh)*.8);lo=mix(vec3(.16,.15,.14),lo,smoothstep(.25,.33,v));
+  lo=mix(lo,sg,smoothstep(2.50,2.56,v)*smoothstep(3.32,3.26,v));lo=mix(cc*.86,lo,in2*smoothstep(3.36,3.30,v));lo=mix(mix(cc*.5,vec3(.10),.4),lo,fs);lo*=mix(1.,.62,smoothstep(1.4,2.5,v)*smoothstep(2.52,2.48,v));
+  float low=smoothstep(3.62,3.58,v);cc=mix(up,lo,low);win=mix(w,in2*(1.-sh)*fs*smoothstep(2.5,2.4,v)*step(.3,v),low);
+  float un=smoothstep(.03,-.03,v);cc=mix(cc,vec3(.17,.16,.15),un);win*=1.-un;cc*=mix(.74,1.,smoothstep(-1.,5.,v));
  }else{
   // Towers: bands of balconies, a grid of windows, or both by turns
   float bay=mix(2.9,3.8,i2);q=vec2(vF.x/bay,v/2.75);fw=fwidth(q);vec2 fr=fract(q),c=floor(q);float r=h1(c+id*31.),fy=1.-smoothstep(.35,.9,fw.y),fx=1.-smoothstep(.35,.9,fw.x);
