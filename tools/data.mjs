@@ -10,11 +10,6 @@ export const release = {
   tag: 'data-2026-12-28-c',
   sha256: '48e8f8cc89b26d5e44065d555396a042aba35a247cf0df2427861f8214ff8e9a',
 };
-// Until the candidate is published, keep the default download on the last available release.
-const published = {
-  tag: 'data-2026-12-28-b',
-  sha256: '7a63368207578ee4d3ae292d51b79c81874eb6c1b837e85c912ce69be00e4756',
-};
 const root = path.join(import.meta.dirname, '..');
 const folders = () => [...pages(), 'portada'].map(p => p + '/data/web');
 const archive = 'dist-data/data-web.tar.gz';
@@ -89,25 +84,18 @@ export async function install(base, paths, source, expected, signal) {
 if (process.argv[1] === path.join(import.meta.dirname, 'data.mjs')) {
   const [, , cmd, option, localFile] = process.argv;
   if (cmd === 'get' && (!option || option === '--local')) {
-    const expected = option ? release : published;
     const source = option
       ? localFile || path.join(root, archive)
       : new URL(
           process.env.DATA_URL ||
-            `https://github.com/gnapse/sobrevuela.cl/releases/download/${expected.tag}/data-web.tar.gz`,
+            `https://github.com/gnapse/sobrevuela.cl/releases/download/${release.tag}/data-web.tar.gz`,
         );
-    console.log('Installing', expected.tag, 'from', String(source));
+    console.log('Installing', release.tag, 'from', String(source));
     const cancel = new AbortController();
     // Abort downloads cleanly. The synchronous swap finishes before signal handlers run.
     for (const event of ['SIGINT', 'SIGTERM']) process.once(event, () => cancel.abort());
-    await install(root, folders(), source, expected, cancel.signal);
-    console.log('Installed', expected.tag);
-    if (expected.tag !== release.tag)
-      console.warn(
-        'This checkout expects',
-        release.tag,
-        'for pnpm check. Install the candidate with pnpm data:get --local.',
-      );
+    await install(root, folders(), source, release, cancel.signal);
+    console.log('Installed', release.tag);
   } else if (cmd === 'pack') {
     const out = path.join(root, 'dist-data');
     fs.mkdirSync(out, { recursive: true });
