@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | Ground colours | [Sentinel-2 L2A](https://registry.opendata.aws/sentinel-2-l2a-cogs/), 2 and 5 December 2026 | Copernicus Sentinel terms, free use | Contains modified Copernicus Sentinel data 2026 |
 | Terrain | [Copernicus DEM GLO-30 and GLO-90](https://registry.opendata.aws/copernicus-dem/) | Free use with notice | Notice below |
-| Lakes and rivers and their names, streets, trees, bridges, piers and landmarks | [OpenStreetMap](https://www.openstreetmap.org/copyright), December 2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors |
+| Chile–Argentina border, lakes and rivers and their names, streets, trees, bridges, piers and landmarks | [OpenStreetMap](https://www.openstreetmap.org/copyright), December 2026 | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors |
 | Outlines of buildings | [Overture Maps](https://docs.overturemaps.org/attribution/) 2026-12-16.0 | ODbL 1.0; the outlines of Google also [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | © OpenStreetMap contributors, Overture Maps Foundation, Microsoft, Google |
 | Colour of the horizon | [ESA WorldCover 2021](https://esa-worldcover.org/) Sentinel-2 mosaic | CC BY 4.0 | © ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium |
 | Rendering | [three.js](https://threejs.org) | MIT | © three.js authors |

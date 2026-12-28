@@ -17,7 +17,7 @@ El área detallada mide 105 × 75 km. El horizonte cubre 320 × 280 km. La cáma
 - Modelé cada bloque desde el agua hacia arriba, con pilares que se ensanchan y forman bóvedas. Usé las [vistas desde el lago](https://commons.wikimedia.org/wiki/Category:Catedral_de_M%C3%A1rmol) para estimar los perfiles, las fracturas, las vetas y la vegetación. El orden de los pilares y el trazado de las galerías son aproximados. La altura de los islotes no tiene una medición segura. El reflejo usa una segunda cámara que solo ve los islotes.
 - La carretera, la orientación del puente y las plantas de los muelles vienen del mapa. Para el tablero, las dos torres rojas y las péndolas usé una [foto desde el acceso](https://rutadelospuentes.wordpress.com/imagenes/). La altura sobre el agua, el número de cables, los pilares de los muelles y el tratamiento de los accesos son estimaciones.
 - Las 16.778 construcciones parten de plantas de Overture. Se simplifican a casas con techo a dos aguas. La mayoría de las alturas y todos los colores se estiman. El bosque procede del infrarrojo de Sentinel y se completa a mano en la puntilla. Los árboles individuales son ficticios.
-- Los nombres usan puntos fijos. Las cotas de OpenStreetMap se contrastaron con el relieve. Omití cotas dudosas y nombres inciertos, entre ellos el del islote frente a Chile Chico. La [isla Macías](https://www.geonames.org/3881083/isla-macias.html) está al sur de la Capilla. Los ríos se activan en Vista. La dirección a Santiago corresponde a la plaza de Armas desde la Capilla, 1.478 km por la geodésica WGS84, rumbo 9,2° en la cuadrícula.
+- Los nombres usan puntos fijos. Las cotas de OpenStreetMap se contrastaron con el relieve. Omití cotas dudosas y nombres inciertos, entre ellos el del islote frente a Chile Chico. La [isla Macías](https://www.geonames.org/3881083/isla-macias.html) está al sur de la Capilla. Los ríos se muestran junto con los demás nombres. La frontera con Argentina se ve por defecto y se puede ocultar en Vista. Las letras N, E, S y O indican los puntos cardinales sobre el horizonte. La dirección a Santiago corresponde a la plaza de Armas desde la Capilla, 1.478 km por la geodésica WGS84, rumbo 9,2° en la cuadrícula.
 
 ## Fuentes de las historias
 
@@ -32,19 +32,21 @@ Desde la raíz, con el entorno de Python y las dependencias del proyecto instala
 
 1. `fetch`, `stack`, `far`. Descargan OpenStreetMap, los dos relieves y las imágenes de suelo.
 2. `terrain`, `export`. Nivelan los lagos, rehacen la costa de la puntilla y preparan las mallas, las imágenes y el bosque.
-3. `casas` con el argumento `get`, `orillas`, `rivers`, `marmol`. Generan casas, calles, muelles, nombres de ríos y volúmenes de roca. El último reutiliza `antofagasta/nets.py`.
+3. `casas` con el argumento `get`, `orillas`, `rivers`, `border`, `marmol`. Generan casas, calles, muelles, nombres de ríos, la frontera de OpenStreetMap y volúmenes de roca. El último reutiliza `antofagasta/nets.py`.
 4. Con el visor local abierto, las miniaturas se obtienen del lienzo de cada lugar como en `tools/thumbs.mjs`. La orden estándar `heavy node tools/thumbs.mjs aysen` usa un segundo visor temporal. En esta prueba se usó el ya abierto en 5196.
 
-Las licencias figuran en [CREDITS.md](CREDITS.md). Los datos y las capturas se guardan en `data/`, fuera de Git. La escena comparte casas y lector de datos con Llanquihue, nombres sobre el agua con Villarrica, vuelos cortos con Chiloé y largos con Elqui.
+Las licencias figuran en [CREDITS.md](CREDITS.md). Los datos y las capturas se guardan en `data/`, fuera de Git. La escena comparte casas y lector de datos con Llanquihue, nombres sobre el agua con Villarrica, frontera con el Estrecho de Magallanes, vuelos cortos con Chiloé y largos con Elqui.
 
 ## Pruebas locales del 28 de diciembre de 2026
 
 - Chrome con WebGL 2 en escritorio (1280 × 800) y teléfono emulado (390 × 844, densidad 3 limitada a 1,5 en el lienzo). Probé el vuelo inicial, el menú, la selección de lugares, el arrastre y el zoom. Las siete fuentes de las tarjetas respondieron. En el visor local, la escena estuvo lista en 1,46 s y 0,67 s, respectivamente. Durante los primeros 5,6 s del vuelo medí 51 y 56 llamadas por segundo a la función de animación. Después rondaron las 60 en ambos tamaños. Esta cifra corresponde al equipo de prueba.
 - En cada tamaño tomé 3.501 muestras del vuelo de apertura y 1.001 de cada uno de los 42 trayectos posibles. La distancia vertical mínima al terreno, el agua o los islotes fue de 5 m en el vuelo y 4,8 m entre visitas. La cámara libre deja 4 m sobre el agua junto a los islotes, 120 m junto al puente y 400 m en el resto del lago, con transición gradual.
 - Giré y cambié la distancia en 91 vistas por tamaño, con los ríos activados. No se cruzaron las cajas de los nombres en esa muestra. Corregí un cruce sobre Puerto Sánchez y una transición de color hacia Argentina. Ajusté el borde de la malla de la puntilla a los triángulos del relieve de 30 o 60 m para tapar una grieta durante el descenso. Se puede comparar `prueba-union.jpg` con `vuelo-24.jpg`.
-- Los archivos de datos pesan 20,29 MB en escritorio y 9,65 MB en móvil. Las siete miniaturas suman 98 kB. Al recorrer las vistas estimé 694 y 214 MB de memoria gráfica, respectivamente, a partir de los búferes y las texturas WebGL. Es una estimación parcial. Queda comprobar el consumo y la fluidez en un iPhone real.
+- Los archivos de datos pesan 20,38 MB en escritorio y 9,74 MB en móvil, incluida la frontera. Las siete miniaturas suman 99 kB. Al recorrer las vistas estimé 694 y 214 MB de memoria gráfica, respectivamente, a partir de los búferes y las texturas WebGL. Es una estimación parcial. Queda comprobar el consumo y la fluidez en un iPhone real.
 
 ### Capturas para revisar
+
+En `data/capturas/`, las imágenes `rumbo-N.jpg`, `rumbo-E.jpg`, `rumbo-S.jpg` y `rumbo-O.jpg` muestran los cuatro puntos cardinales. Para comparar la frontera encendida y apagada sobre el río Jeinemeni, ver `frontera-rio.jpg` y `rio-jeinemeni.jpg`. Las versiones de teléfono llevan el prefijo `m-`.
 
 En `data/capturas/` están `final.jpg` y `m-final.jpg`. Para comparar nombres a distintas alturas, ver `norte.jpg`, `islas.jpg`, `puntilla.jpg` y `bovedas.jpg`, también con el prefijo `m-`. Para ver otras orillas, abrir `oriente.jpg`, `guadal.jpg`, `sanchez.jpg` y `borde.jpg`. Los archivos que empiezan por `prueba-` son anteriores a las correcciones.
 

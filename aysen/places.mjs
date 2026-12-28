@@ -238,4 +238,10 @@ export const WATERS = [
   ['Lago Bertrand', -31700, 27100, 0.33, -1, 1580, 1580, 14500],
 ];
 // From the Capilla to Plaza de Armas in Santiago. Bearing on the UTM grid.
-export const SIGNS = [{ name: 'Santiago', text: '1.478 km', a: 9.2, city: true }];
+export const SIGNS = [
+  { name: 'N', a: 0 },
+  { name: 'E', a: 90 },
+  { name: 'S', a: 180 },
+  { name: 'O', a: 270 },
+  { name: 'Santiago', text: '1.478 km', a: 9.2, city: true },
+];

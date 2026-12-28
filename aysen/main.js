@@ -8,6 +8,7 @@ import { path, DUR, END } from './path.mjs';
 import { lite, guard, fail } from '../portada/lite.js';
 import { PLACES, MARKS, WATERS, SIGNS } from './places.mjs';
 import { RIVERS } from './rios.mjs';
+import { createBorder } from '../estrecho-magallanes/frontera.js';
 import { createNames } from '../lago-villarrica/nombres.js';
 import { flight, view as seenFrom } from '../valle-del-elqui/viaje.js';
 import { createCard } from '../chile/ficha.js';
@@ -223,14 +224,21 @@ const addTag = m => {
   tags.sort((a, b) => a.rank - b.rank);
 };
 MARKS.forEach(addTag);
-const coast = createNames(WATERS, $('labels'), s);
+const waterNames = createNames([...WATERS, ...RIVERS], $('labels'), s);
 const waterLabels = $('labels').getElementsByTagName('i');
-let rivers;
-$('rios').onclick = () => {
-  const on = $('riverNames').hidden;
-  $('riverNames').hidden = !on;
-  $('rios').setAttribute('aria-pressed', on);
-  if (on) rivers ??= createNames(RIVERS, $('riverNames'), s);
+const borderButton = $('border');
+let border;
+createBorder(s, dpr)
+  .then(b => {
+    border = b;
+    b.show(borderButton.getAttribute('aria-pressed') === 'true');
+    dirty = true;
+  })
+  .catch(e => console.warn(e.message));
+borderButton.onclick = () => {
+  const on = borderButton.getAttribute('aria-pressed') !== 'true';
+  borderButton.setAttribute('aria-pressed', on);
+  border?.show(on);
   dirty = true;
 };
 // The points of the compass on the horizon
@@ -370,8 +378,7 @@ const q = new s.T.Vector3(),
     const freeWater = (x, y, w) =>
       x > 12 && x < innerWidth - 12 && y > top0 && y < innerHeight - 20 && !under(x, y + 10, w);
     const dry = boxes.length;
-    coast(boxes, freeWater);
-    if (!$('riverNames').hidden) rivers(boxes, freeWater);
+    waterNames(boxes, freeWater);
     // A diagonal name can clear the letters but touch a leader. Keep its
     // whole screen rectangle clear of the upright names above the shore.
     for (const el of waterLabels) {
