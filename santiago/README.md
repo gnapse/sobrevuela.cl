@@ -78,3 +78,8 @@ Phones get the same scene with less graphics memory: about 0.75 GB instead of 3 
 - **Invented:** facades, windows, wall colours, which untagged towers are glass, roof boxes, and the shape and exact position of trees.
 
 See [CREDITS.md](CREDITS.md) for sources and licences.
+
+## Sources for the cards and map
+
+- Mall names and the former name of Clínica RedSalud Santiago. [Cenco Malls](https://www.cencomalls.cl), [Superintendencia de Salud](https://www.superdesalud.gob.cl/registro/clinica-bicentenario/).
+- The INE lists a different head office. The old map point was ambiguous. [INE](https://www.ine.gob.cl/institucional/nuestra-institucion).

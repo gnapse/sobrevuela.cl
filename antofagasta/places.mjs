@@ -2,29 +2,24 @@
 const CARDS = {
   portada: {
     name: 'La Portada',
-    type: 'Un fondo marino con forma de arco',
+    type: 'Monumento natural',
     rows: [
-      ['Monumento Natural', 'desde 1990'],
+      ['Protección', 'Monumento natural desde 1990'],
       ['Superficie', '31 hectáreas'],
     ],
     text: 'Abajo hay roca volcánica negra. Arriba, capas de arena y conchas que se juntaron en el fondo del mar. El mismo mar las gastó hasta dejar el arco solo. La bajada a la playa está cerrada, así que se mira desde el borde.',
-    note: 'Hecha a mano, a partir de fotos',
-    link: [
-      'Meteored',
-      'https://www.meteored.cl/noticias/actualidad/la-formacion-rocosa-que-desafia-al-oceano-un-icono-natural-de-antofagasta.html',
-    ],
+    link: ['CONAF', 'https://www.conaf.cl/parques/monumento-natural-la-portada/'],
   },
   acantilado: {
     name: 'Los acantilados',
-    type: 'Casa de aves marinas',
+    type: 'Costa de La Portada',
     rows: [['Sendero', 'unos 45 minutos']],
     text: 'Pelícanos, piqueros y guanayes descansan y anidan en estas paredes. También llegan pingüinos de Humboldt. Algunos veranos cierran el sendero para que el pilpilén críe tranquilo.',
-    note: 'Hechos a mano, a partir de fotos',
     link: ['CONAF', 'https://www.conaf.cl/parques/monumento-natural-la-portada/'],
   },
   antofagasta: {
     name: 'Antofagasta',
-    type: 'Una franja entre el desierto y el mar',
+    type: 'Ciudad portuaria',
     rows: [
       ['Habitantes', '401.096 en 2024'],
       ['Forma', '22 km de largo, 2 de ancho'],
@@ -34,12 +29,12 @@ const CARDS = {
   },
   costanera: {
     name: 'La costanera',
-    type: 'La ciudad que bebe del mar',
+    type: 'Paseo en Antofagasta',
     rows: [
       ['Lluvia', 'unos pocos milímetros al año'],
       ['Agua desalada', 'desde 2003'],
     ],
-    text: 'Hace más de un siglo, el agua bajaba de la cordillera por una cañería de fierro de 340 kilómetros. Desde marzo de 2025 toda el agua potable de la ciudad sale del mar.',
+    text: 'El mar que bordea el paseo abastece de agua potable a toda la ciudad desde marzo de 2025. Hace más de un siglo, el agua llegaba de la cordillera por una cañería de más de 300 kilómetros.',
     link: [
       '24 Horas',
       'https://www.24horas.cl/conciencia-24-7/sostenibilidad/antofagasta-primera-ciudad-latinoamerica-agua-desalada',
@@ -47,69 +42,66 @@ const CARDS = {
   },
   plaza: {
     name: 'Plaza Colón',
-    type: 'Regalos de cumpleaños',
+    type: 'Plaza en Antofagasta',
     rows: [
       ['Torre Reloj', '1911'],
-      ['Monumento Histórico', 'desde 1986'],
+      ['Protección', 'Torre Reloj, 1986'],
     ],
     text: 'Para los cien años de Chile, las colonias extranjeras le hicieron regalos a la ciudad. Los británicos dieron la torre del reloj, los croatas el quiosco de música y los españoles una estatua.',
-    note: 'La torre y la catedral están hechas a mano, a partir de fotos',
     link: ['Wikipedia', 'https://es.wikipedia.org/wiki/Plaza_Col%C3%B3n_(Antofagasta)'],
   },
   muelle: {
     name: 'Muelle Histórico',
-    type: 'Por aquí salía el salitre',
+    type: 'Muelle en Antofagasta',
     rows: [
-      ['Construido', '1872 a 1880'],
-      ['Monumento Histórico', 'desde 1978'],
+      ['Construcción', '1872 a 1880'],
+      ['Protección', '1978 o 1982'],
     ],
-    text: 'Es el muelle de la compañía Melbourne Clark, el único que queda de la época del salitre. Enfrente está la antigua aduana, que viajó más que muchos barcos: se fabricó en Valparaíso, se armó en Mejillones y llegó aquí en 1888. Hoy es el museo.',
-    note: 'Hecho a mano, a partir de fotos',
+    text: 'Fue el primer muelle de Antofagasta donde se embarcó salitre. Lo construyó la compañía Melbourne Clark, frente a la antigua aduana que hoy ocupa el museo.',
     link: [
-      'Ministerio de las Culturas',
-      'https://www.cultura.gob.cl/actualidad/museo-regional-de-antofagasta-inauguro-su-recorrido-virtual/',
+      'Consejo de Monumentos',
+      'https://www.monumentos.gob.cl/monumentos/monumentos-historicos/molo-y-muelle-de-la-ex-compania-de-salitre',
     ],
   },
   puerto: {
     name: 'El puerto',
-    type: 'El final de la línea del tren',
+    type: 'Puerto de Antofagasta',
     rows: [
       ['Primer tramo del tren', '1873'],
       ['Molo', 'comenzado en 1920'],
     ],
-    text: 'Los primeros carros los tiraban animales, y traían salitre. La línea siguió subiendo hasta cruzar los Andes: en 1892 llegó a Oruro, en Bolivia. Hoy solo lleva carga, sobre todo cobre.',
-    note: 'Los barcos y las grúas son ilustrativos',
+    text: 'El ferrocarril a Bolivia empezó aquí, con carros de salitre tirados por animales. La línea fue subiendo por la cordillera hasta llegar a Oruro en 1892.',
+    note: 'Los barcos y las grúas son ilustrativos.',
     link: ['Wikipedia', 'https://es.wikipedia.org/wiki/Ferrocarril_de_Antofagasta_a_Bolivia'],
   },
   huanchaca: {
     name: 'Ruinas de Huanchaca',
-    type: 'Plata que vino de los Andes',
+    type: 'Antigua fundición de plata',
     rows: [
       ['Funcionó', '1892 a 1902'],
-      ['Trabajadores', 'más de 1.200'],
+      ['Trabajadores', 'más de 1.000'],
     ],
     text: 'Aquí se fundía la plata de Pulacayo, en Bolivia, que bajaba en tren. Costó una fortuna y duró diez años: cayó el precio de la plata y se inundó la mina. Quedaron las terrazas y los muros de piedra.',
-    note: 'Hechas a mano, a partir de fotos',
-    link: ['Wikipedia', 'https://es.wikipedia.org/wiki/Ruinas_de_Huanchaca'],
+    link: ['Minería Chilena', 'https://www.mch.cl/negocios-industria/rescatando-el-valor-historico-de-la-mineria-2/'],
   },
   moreno: {
     name: 'Morro Moreno',
-    type: 'Un parque regado por la niebla',
+    type: 'Parque nacional',
     rows: [
       ['Altura', '1.148 m'],
-      ['Parque Nacional', 'desde 2010'],
+      ['Protección', 'Parque nacional desde 2010'],
     ],
-    text: 'Casi nunca llueve, pero la niebla del mar choca con el cerro y lo moja. Con eso viven unas noventa especies de plantas, casi todas cactus. Uno lleva el nombre del morro: Eulychnia morromorenoensis.',
+    text: 'Casi nunca llueve, pero la niebla del mar choca con el cerro y lo moja. Así sobreviven unas noventa especies de plantas, entre ellas muchos cactus.',
     link: ['CONAF', 'https://www.conaf.cl/parques/parque-nacional-morro-moreno/'],
   },
   peninsula: {
     name: 'Península de Mejillones',
-    type: 'Donde se detienen los terremotos',
+    type: 'Península al norte de Antofagasta',
     rows: [
       ['Antofagasta', '1995, magnitud 8,0'],
       ['Tocopilla', '2007, magnitud 7,7'],
     ],
-    text: 'Grandes fallas cruzan la península de norte a sur, y levantaron estos escalones. Los terremotos de 1995 y 2007 rompieron lados opuestos, y los dos terminaron aquí abajo. Por eso los sismólogos la ven como una barrera.',
+    text: 'Las fallas que cruzan la península levantaron el terreno en escalones. Dos terremotos llegaron hasta aquí desde lados opuestos y en ambos casos la ruptura se detuvo bajo la península.',
     link: [
       'Centro Sismológico Nacional',
       'https://www.csn.uchile.cl/wp-content/uploads/2016/11/BSSA-Tocopilla2007.pdf',

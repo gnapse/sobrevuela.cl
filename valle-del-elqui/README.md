@@ -65,3 +65,10 @@ Not tried on a real phone. The recorded flight for phones that cannot open the s
 - Lighthouse: [decree of the monument](https://www.bcn.cl/leychile/navegar?idNorma=1023612). Cross: [Wikipedia](https://es.wikipedia.org/wiki/Cruz_del_Tercer_Milenio).
 
 See [CREDITS.md](CREDITS.md) for sources and licences.
+
+## Sources for the cards and map
+
+- The lighthouse and the beaches on Avenida del Mar. [Chile es Tuyo](https://chileestuyo.cl/wp-content/uploads/2020/02/Destino-La-Serena-1.pdf#page=5).
+- Mistral at the school and her burial in Montegrande. [Heritage route](https://chileestuyo.cl/wp-content/uploads/2025/08/Ruta-Patrimonial-Camino-a-Gabriela-Mistral-Ingles.pdf).
+- The name of Pisco Elqui and the areas allowed to produce pisco. [Law 5798](https://www.bcn.cl/leychile/Navegar?idNorma=269333&idVersion=1936-02-01), [Decree 181](https://www.bcn.cl/leychile/navegar?idNorma=1040923).
+- Opening of Mamalluca, the Blanco mirror and the dark sky sanctuary. [Turismo de Estrellas](https://turismodeestrellas.com/observatorio-mamalluca), [Blanco](https://noirlab.edu/public/blog/anniversary-ctio), [NOIRLab](https://noirlab.edu/public/news/noao1504).

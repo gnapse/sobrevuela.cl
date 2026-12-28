@@ -2,36 +2,36 @@
 const CARDS = {
   faro: {
     name: 'Faro Monumental',
-    type: 'La Serena',
+    type: 'Faro en La Serena',
     rows: [
-      ['Construido', '1950–1951'],
-      ['Monumento', 'desde 2011'],
+      ['Construcción', '1950 a 1951'],
+      ['Protección', 'Monumento desde 2011'],
     ],
-    text: 'Lo construyó la Armada como parte del Plan Serena, con el que el presidente Gabriel González Videla renovó la ciudad.',
-    link: ['Ley Chile', 'https://www.bcn.cl/leychile/navegar?idNorma=1023612'],
+    text: 'Es el símbolo de La Serena y aquí empiezan los siete kilómetros de playas de la Avenida del Mar. Lo levantó la Armada durante el Plan Serena, con el que el presidente Gabriel González Videla renovó la ciudad.',
+    link: ['Chile es Tuyo', 'https://chileestuyo.cl/wp-content/uploads/2020/02/Destino-La-Serena-1.pdf#page=5'],
   },
   cruz: {
     name: 'Cruz del Tercer Milenio',
     type: 'Coquimbo',
     rows: [
       ['Altura', '83 m'],
-      ['Inaugurada', 'mayo de 2000'],
+      ['Inauguración', 'mayo de 2000'],
     ],
     text: 'Está en el cerro El Vigía y recuerda el jubileo del año 2000 de la Iglesia católica. Tiene miradores en los brazos.',
     link: ['Wikipedia', 'https://es.wikipedia.org/wiki/Cruz_del_Tercer_Milenio'],
   },
   puclaro: {
     name: 'Embalse Puclaro',
-    type: 'El pueblo bajo el agua',
+    type: 'Embalse en el valle del Elqui',
     rows: [['Pueblo inundado', '1999']],
     text: 'Bajo el agua están los restos de Gualliguaica. El pueblo se trasladó a la ladera cuando se llenó el embalse. Cuando el nivel baja mucho, el lugar antiguo vuelve a quedar a la vista.',
     link: ['Universidad de Chile', 'https://repositorio.uchile.cl/handle/2250/191598'],
   },
   vicuna: {
     name: 'Vicuña',
-    type: 'Donde nació Gabriela Mistral',
+    type: 'Ciudad del valle del Elqui',
     rows: [
-      ['Nació', '7 de abril de 1889'],
+      ['Nacimiento de Gabriela Mistral', '7 de abril de 1889'],
       ['Premio Nobel', '1945'],
     ],
     text: 'Se llamaba Lucila Godoy Alcayaga. Fue la primera persona de América Latina en recibir el Nobel de Literatura.',
@@ -39,41 +39,37 @@ const CARDS = {
   },
   montegrande: {
     name: 'Montegrande',
-    type: 'Donde creció Gabriela Mistral',
-    rows: [['Vivió aquí', '1892–1900']],
-    text: 'Vivió en la escuela del pueblo, donde enseñaba su hermana Emelina. Está enterrada aquí, como ella pidió.',
+    type: 'Pueblo del valle del Elqui',
+    rows: [['Infancia en Montegrande', '1892 a 1900']],
+    text: 'Gabriela Mistral está enterrada en Montegrande, como ella pidió. De niña vivió en la escuela del pueblo, donde enseñaba su hermana Emelina.',
     link: [
-      'Consejo de Monumentos',
-      'https://www.monumentos.gob.cl/sites/default/files/monte_grande_gabriela_mistral.pdf',
+      'Ruta Patrimonial de Gabriela Mistral',
+      'https://chileestuyo.cl/wp-content/uploads/2025/08/Ruta-Patrimonial-Camino-a-Gabriela-Mistral-Ingles.pdf',
     ],
   },
   pisco: {
     name: 'Pisco Elqui',
-    type: 'Un pueblo con nombre de licor',
+    type: 'Pueblo del valle del Elqui',
     rows: [
       ['Antes', 'La Unión'],
       ['Nombre actual', 'desde 1936'],
     ],
     text: 'Una ley le cambió el nombre. Cinco años antes, Chile había reservado la palabra pisco para el aguardiente de Atacama y Coquimbo. Perú también reclama ese nombre.',
-    link: ['Wikipedia', 'https://en.wikipedia.org/wiki/Pisco_Elqui'],
+    link: ['Ley del cambio de nombre', 'https://www.bcn.cl/leychile/Navegar?idNorma=269333&idVersion=1936-02-01'],
   },
   mamalluca: {
     name: 'Observatorio Mamalluca',
-    type: 'Un observatorio para las visitas',
+    type: 'Observatorio en Vicuña',
     rows: [
-      ['Abierto', 'fines de 1998'],
-      ['Dueño', 'Municipalidad de Vicuña'],
+      ['Inauguración', 'fines de 1998'],
       ['Planetario', 'desde 2022'],
     ],
     text: 'Fue el primer observatorio de Chile hecho para el turismo. Lo impulsaron aficionados de Vicuña, con el apoyo del observatorio Tololo. Aquí cualquiera puede mirar por el telescopio.',
-    link: [
-      'La Tercera',
-      'https://www.latercera.com/finde/noticia/en-el-observatorio-mamalluca-del-valle-del-elqui-abrio-sus-puertas-el-segundo-planetario-de-chile/',
-    ],
+    link: ['Turismo de Estrellas', 'https://turismodeestrellas.com/observatorio-mamalluca'],
   },
   tololo: {
     name: 'Cerro Tololo',
-    type: 'El primer observatorio del valle',
+    type: 'Observatorio',
     rows: [
       ['Elegido', '1962'],
       ['Telescopio Blanco', 'espejo de 4 m'],
@@ -97,7 +93,7 @@ const CARDS = {
   },
   pachon: {
     name: 'Cerro Pachón',
-    type: 'Tres telescopios en una cumbre',
+    type: 'Cerro con observatorios',
     rows: [
       ['Rubin', 'espejo de 8,4 m'],
       ['Gemini Sur', 'espejo de 8,1 m'],
@@ -108,13 +104,11 @@ const CARDS = {
   },
   noche: {
     name: 'Santuario de cielo oscuro',
-    type: 'La noche desde el cerro Tololo',
-    rows: [
-      ['Nombre', 'Gabriela Mistral'],
-      ['Reconocido', 'agosto de 2015'],
-    ],
-    text: 'Los terrenos de los observatorios fueron el primer santuario internacional de cielo oscuro del mundo. Llevan el nombre de la poeta del valle. Aquí se ve como en una foto de larga exposición.',
-    link: ['DarkSky', 'https://darksky.org/places/gabriela-mistral-dark-sky-sanctuary/'],
+    type: 'Santuario internacional',
+    rows: [['Protección', 'agosto de 2015']],
+    text: 'Los terrenos de los observatorios forman el primer santuario internacional de cielo oscuro del mundo. Lleva el nombre de Gabriela Mistral, la poeta del valle.',
+    note: 'El cielo se ve como en una foto de larga exposición.',
+    link: ['NOIRLab', 'https://noirlab.edu/public/news/noao1504'],
   },
 };
 // The groups of the menu, from the sea to the summits
