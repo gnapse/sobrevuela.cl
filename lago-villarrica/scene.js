@@ -3,6 +3,8 @@ import * as T from 'three';
 import { unpack } from './unpack.js';
 import { createWoods } from '../valdivia/bosque.js';
 import { stones } from './piedra.js';
+import { works } from '../lago-llanquihue/obra.js';
+import { createShores } from './orillas.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. IN: which ones cut a hole in each
 const LV = ['crater', 'villa', 'pucon', 'cone', 'mid', 'far'],
@@ -402,7 +404,7 @@ float shd=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,v
       const x = g.x0 + Math.min(g.cols - 1, c0 + c) * s,
         z = g.z0 + Math.min(g.rows - 1, r0 + r) * s;
       P[i * 3] = x;
-      P[i * 3 + 1] = h(c0 + c, r0 + r) - d - (skip && skip(x, z) ? skip.drop : 0);
+      P[i * 3 + 1] = h(c0 + c, r0 + r) - d - (skip ? skip(x, z) : 0);
       P[i * 3 + 2] = z;
       const a = (h(c0 + c - 1, r0 + r) - h(c0 + c + 1, r0 + r)) / (2 * s),
         b = (h(c0 + c, r0 + r - 1) - h(c0 + c, r0 + r + 1)) / (2 * s),
@@ -431,9 +433,15 @@ float shd=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,v
       m = mat(k),
       h = (c, r) => a[Math.min(g.rows - 1, Math.max(0, r)) * g.cols + Math.min(g.cols - 1, Math.max(0, c))],
       up = IN[k],
-      skip = up && ((x, z) => up.some(u => inside(u, x, z, g.step * 0.6)));
-    // The crater is a hundred metres deep: the coarse ground under it has to go lower than that
-    if (skip) skip.drop = k === 'cone' ? 260 : Math.max(12, g.step * 1.5);
+      // The crater is a hundred metres deep: the coarse ground under it has to go lower than that
+      skip =
+        up &&
+        ((x, z) =>
+          k !== 'far' && inside('crater', x, z, g.step * 0.6)
+            ? 300
+            : up.some(u => inside(u, x, z, g.step * 0.6))
+              ? Math.max(12, g.step * 1.5)
+              : 0);
     for (let r = 0; r + 1 < g.rows; r += N)
       for (let c = 0; c + 1 < g.cols; c += N) {
         const x = g.x0 + c * g.step,
@@ -605,7 +613,17 @@ diffuseColor.rgb=cc;`,
   };
   await buildings();
   const tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
-    plant = createWoods(tools, wood, own, ex);
+    plant = createWoods(tools, wood, own, ex),
+    build = works({ patch }),
+    shores = createShores({ height, m: build.m, lite });
+  // Soft shade under the eaves and in the corners of the hotel
+  const [lo, box3] = shores.shade;
+  build.dark(0, [shores.house], height, [0, 0], [lo[0], shores.level - 3, lo[2]], box3, lite ? 2 : 1.2);
+  for (const o of shores.meshes) {
+    for (const k in o.geometry.attributes) o.geometry.attributes[k].onUpload(free);
+    S.add(o);
+  }
+  for (const [x, z, y] of shores.solid) mark(x, z, y);
   // --- Sky with a few thin clouds near the horizon
   const sky = new T.Mesh(
     new T.SphereGeometry(200000, 64, 48),
@@ -651,6 +669,7 @@ diffuseColor.rgb=cc;`,
         );
       o.visible = e < 15000;
     }
+    shores.step(cam.position, px);
     const fresh = plant(cam.position, fov);
     light(t[0], t[1], t[2], d, fresh);
     R.render(S, cam);

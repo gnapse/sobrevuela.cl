@@ -1,6 +1,6 @@
 """Ground colour without houses, because the page draws its own: data/work/g_villa.npy and g_pucon.npy, 2.5 m, and g_mid.npy, 10 m. Reflectance: red, green, blue.
 
-The 5 m image is filled where there are houses and at the shore. Lawns, pitches, car parks and beaches of OpenStreetMap give it sharp edges. The light of that morning is taken off the slopes, so that the page can light them again. The water has the colour of the image, very smooth.
+The 5 m image is filled where there are houses and at the shore. Lawns, pitches, car parks and beaches (black sand of the volcano) of OpenStreetMap give it sharp edges. The light of that morning is taken off the slopes, so that the page can light them again. The water has the colour of the image, very smooth.
 """
 
 import sys, time
@@ -51,7 +51,7 @@ PAINT = dict(
     playground=((0.20, 0.16, 0.11), 0.5),
     parking=((0.115, 0.112, 0.108), 0.75),
     pedestrian=((0.24, 0.23, 0.21), 0.7),
-    sand=((0.24, 0.21, 0.165), 0.65),
+    sand=((0.066, 0.061, 0.055), 0.85),
 )
 
 
@@ -70,13 +70,29 @@ def layers():
 
 
 def water_colour(c, sd, r):
-    """The image inside the water, smooth, without the light of the banks, the boats and the waves."""
+    """The image inside the water, smooth, without the light of the banks, the boats and the waves. A lake has one colour that changes slowly; a river, its own."""
     ok = sd < -max(40, 2 * r)
     q = fill(c, ok, ((12 / r, 1e-3), (60 / r, 1.0), (300 / r, 1e-3), (900 / r, 1e-6)))
     s = np.stack([nd.gaussian_filter(v, 160 / r) for v in q])
-    k = step(-60, -240, sd)
-    s = q * (1 - k) + s * k
+    # Wide water: far from a shore, or near a place that is
+    k = step(0.02, 0.2, nd.gaussian_filter((sd < -90).astype('f4'), 120 / r))
+    # as blue as from the shore: the image looks straight down, where the lake is almost black
+    s = q * (1 - k) + (0.35 * s + 0.65 * np.array([0.010, 0.037, 0.046])[:, None, None]) * k
     return np.minimum(s, np.array([0.045, 0.058, 0.058])[:, None, None])
+
+
+def lake(c, sd, box):
+    """The water of a town: the lake as in the image of 10 m, so that no edge shows between the two."""
+    m = np.load(WORK / 'c_mid.npy', mmap_mode='r')[:3]
+    s = np.load(WORK / 'sd_mid.npy', mmap_mode='r')
+    e = 400
+    i0, j0 = (MID[3] - box[3]) // 10 - e, (box[0] - MID[0]) // 10 - e
+    n = (box[2] - box[0]) // 10
+    a = tuple(slice(max(0, v), v + n + 2 * e) for v in (i0, j0))
+    w = water_colour(np.array(m[(slice(None), *a)], 'f4'), np.array(s[a]), 10)
+    y, x = i0 + e - a[0].start, j0 + e - a[1].start
+    w = w[:, y : y + n, x : x + n]
+    return np.stack([nd.zoom(v, 4, order=1, grid_mode=True, mode='nearest') for v in w])
 
 
 def even(c, nir, z, r):
@@ -121,13 +137,14 @@ def main():
         l, lm = a.mean(0), m.mean(0)
         town = step(0.02, 0.15, nd.gaussian_filter(b, 6))
         a *= 1 + town * (l.clip(lm * 0.6, lm * 1.4) / l.clip(0.004) - 1)
+        a[1] = np.minimum(a[1], (a[0] + a[2]) * 0.95)
         a = big(a)
         for n, (col, q) in PAINT.items():
             if n in P:
                 m = cover(P[n], box, 2.5, 3) * q
                 l = a.mean(0) / np.mean(col)
                 a = a * (1 - m) + np.array(col)[:, None, None] * l.clip(0.75, 1.3) * m
-        w = water_colour(big(c[:3]), sd, 2.5)
+        w = lake(big(c[:3]), sd, box)
         m = step(0.8, -0.8, sd)
         a = a * (1 - m) + w * m
         np.save(WORK / f'g_{k}.npy', a.astype('f2'))

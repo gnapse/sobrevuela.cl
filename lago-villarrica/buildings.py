@@ -13,19 +13,21 @@ TILE = 1000
 FLAT, GABLE, HIP, SHED = 0, 1, 2, 3
 SHAPES = dict(gabled=1, hipped=2, half_hipped=2, skillion=3, flat=0, gambrel=1, mansard=2, round=1, dome=2, pyramidal=2)
 # Made by hand in the page (hotel.js)
-HAND = {'Gran Hotel Pucón': 0}
-FREE = []
+HAND = {}
+# Here stands the hotel: its middle line, from one end to the other
+FREE = [(shapely.LineString([(-2822, 16551), (-2759, 16574)]), 6), (shapely.Point(-2823, 16576), 5)]
 srgb = lambda *c: (np.array(c, 'f4') / 255) ** 2.2
 # Walls, counted by eye in photos: painted wood in light colours, bare wood, and some strong ones
 QUIET = [
-    (srgb(238, 232, 214), 20),
-    (srgb(242, 241, 236), 20),
-    (srgb(226, 212, 176), 14),
-    (srgb(206, 194, 168), 9),
-    (srgb(182, 180, 174), 8),
-    (srgb(150, 120, 92), 7),
-    (srgb(116, 88, 66), 7),
-    (srgb(214, 222, 218), 5),
+    (srgb(238, 232, 214), 14),
+    (srgb(242, 241, 236), 14),
+    (srgb(226, 212, 176), 12),
+    (srgb(206, 194, 168), 10),
+    (srgb(182, 180, 174), 7),
+    (srgb(150, 120, 92), 13),
+    (srgb(116, 88, 66), 14),
+    (srgb(94, 68, 50), 8),
+    (srgb(214, 222, 218), 4),
 ]
 STRONG = [
     (srgb(226, 196, 118), 20),
@@ -62,13 +64,25 @@ CENTRE = shapely.box(-24760, 15600, -23860, 16500)
 NAMED = {}
 # Roofs where the image does not tell: zinc, red, green, grey
 ROOF = [
-    (srgb(140, 62, 48), 20),
-    (srgb(162, 84, 66), 8),
-    (srgb(158, 156, 152), 26),
-    (srgb(186, 184, 180), 12),
-    (srgb(110, 106, 102), 18),
-    (srgb(70, 100, 78), 8),
-    (srgb(84, 104, 124), 5),
+    (srgb(206, 206, 203), 24),
+    (srgb(178, 177, 174), 20),
+    (srgb(134, 132, 128), 14),
+    (srgb(142, 66, 52), 10),
+    (srgb(152, 98, 76), 13),
+    (srgb(98, 80, 68), 8),
+    (srgb(82, 110, 92), 5),
+    (srgb(74, 76, 80), 7),
+]
+# What the map does not say, seen in photos: x, y, height, colour of the walls and of the roof. Around the big hotel of Pucón
+SEEN = [
+    (-2790, 16588, 3.6, srgb(206, 200, 186), srgb(92, 92, 92)),
+    (-2786, 16621, 3.4, srgb(120, 92, 66), srgb(92, 86, 80)),
+    (-2842, 16605, 3.8, srgb(120, 92, 66), srgb(84, 80, 76)),
+    (-2857, 16545, 13, srgb(142, 112, 82), srgb(86, 74, 66)),
+    (-2746, 16628, 13, srgb(158, 130, 96), srgb(74, 72, 74)),
+    (-2720, 16668, 16.5, srgb(158, 130, 96), srgb(74, 72, 74)),
+    (-2723, 16589, 7.5, srgb(214, 208, 194), srgb(110, 108, 106)),
+    (-2705, 16566, 7.5, srgb(214, 208, 194), srgb(110, 108, 106)),
 ]
 
 
@@ -110,8 +124,9 @@ def colours(G):
         a, b = s + c // 4, s + np.maximum((c * 3 + 3) // 4, c // 4 + 1)
         out[u], n[u] = ((cs[:, b] - cs[:, a]) / (b - a)).T, c
     l = out.mean(1, keepdims=True)
-    # the image mixes the roofs with what is around: more of their own colour
-    return (l + (out - l) * 1.5).clip(0.03, 0.6), n >= 9
+    # the image mixes the roofs with what is around: more of their own colour for the red ones, less of the lawns for the others
+    red = (out[:, :1] > 1.3 * out[:, 2:]) & (out[:, :1] > 1.12 * out[:, 1:2])
+    return (l + (out - l) * np.where(red, 1.5, 0.35)).clip(0.03, 0.6), n >= 9
 
 
 class Ground:
@@ -200,6 +215,7 @@ def main():
         if r[1] in HAND or wet[n] or any(g.distance(p) < d for p, d in FREE):
             continue
         rg = np.random.default_rng(zlib.crc32(r[0].encode()))
+        eye = next((e for e in SEEN if np.hypot(cx[n] - e[0], cy[n] - e[1]) < 4), None)
         if r[2]:
             h, s = r[2], 'height'
         elif r[3]:
@@ -216,6 +232,8 @@ def main():
         h = max(h, 2.7)
         if h < 14:
             h = max(1, round(h / 2.75)) * 2.75 + 0.3
+        if eye:
+            h = eye[2]
         for q in getattr(g, 'geoms', [g]):
             if q.geom_type != 'Polygon' or q.area < 14:
                 continue
@@ -236,7 +254,7 @@ def main():
             z = Z(pts[:, 0], pts[:, 1])
             z0, z1 = z.min(), max(np.median(np.append(z, zc[n])), z.max() - 2.2)
             shop = r[1] in NAMED or (
-                CENTRE.contains(q.centroid) and q.area > 120 and h > 5 and r[4] not in ('house', 'residential')
+                CENTRE.contains(q.centroid) and q.area > 200 and h > 5 and r[4] not in ('house', 'residential')
             )
             style = 0
             if shop:
@@ -253,14 +271,17 @@ def main():
             elif h >= 15:
                 wall, cls = pick(rg, TOWER), 2
             else:
-                wall, cls = pick(rg, STRONG if ar[n] < 260 and rg.random() < 0.24 else QUIET if h < 8 else TOWER), 1
+                wall, cls = pick(rg, STRONG if ar[n] < 260 and rg.random() < 0.17 else QUIET if h < 8 else TOWER), 1
             if r[6] and r[6][0] == '#':
                 top = srgb(*bytes.fromhex(r[6][1:])) * 0.6 + 0.03
             elif sure[n]:
-                top = roof[n]
+                # sheets of zinc shine: the image of the morning shows them darker than photos do
+                top = roof[n] * max(1, 0.21 / max(roof[n].mean(), 0.06))
             else:
                 top = pick(rg, ROOF) if h < 15 else np.array([0.30, 0.29, 0.27]) * rg.uniform(0.7, 1.2)
             top = tame(np.asarray(top, float))
+            if eye:
+                wall, top = eye[3:]
             if kind == FLAT and h >= 15:
                 top = 0.4 * top + 0.6 * top.mean()
             e = (
