@@ -51,8 +51,11 @@ const at = p => {
     return { x, z, h, a: a * RAD, d, y, f: f * (tall() ? 1.35 : 1) };
   },
   eye = o => [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d];
-const intro = opening(DUR, first);
-let now = at(first ?? PLACES[0]),
+// The flight ends below the usual clearance for exploring. Open its menu view
+// directly with reduced motion, so the camera does not climb after the first frame.
+const initial = first ?? (MOVE ? null : PLACES.find(p => p.id === END)),
+  intro = opening(DUR, initial);
+let now = at(initial ?? PLACES[0]),
   goal = { ...now },
   trip = null,
   dirty = true;
@@ -255,7 +258,7 @@ $('lab').onclick = () => {
 };
 for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
-if (first) arrive(first);
+if (initial) arrive(initial);
 window.view = {
   scene: s,
   flight: (a, b) => flight(...[a, b].map(i => lim(at(PLACES.find(p => p.id === i)))), s.ground),
