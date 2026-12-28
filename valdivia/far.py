@@ -1,4 +1,4 @@
-"""The horizon, 280 by 240 km: heights from Copernicus 90 m, colour from the yearly Sentinel-2 mosaic of ESA WorldCover. Tiles with only sea do not exist."""
+"""The horizon, 280 by 310 km: heights from Copernicus 90 m, colour from the yearly Sentinel-2 mosaic of ESA WorldCover. Tiles with only sea do not exist."""
 
 import os, numpy as np
 
@@ -12,7 +12,7 @@ from grid import *
 
 S2 = 'https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/S{a:02d}/ESA_WorldCover_10m_2021_v200_S{a:02d}W{o:03d}_S2RGBNIR.tif'
 DM = 'https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_S{a:02d}_00_W{o:03d}_00_DEM/Copernicus_DSM_COG_30_S{a:02d}_00_W{o:03d}_00_DEM.tif'
-T = [(a, o) for a in range(38, 42) for o in range(71, 76)]
+T = [(a, o) for a in range(38, 43) for o in range(71, 76)]
 
 
 def read(j):

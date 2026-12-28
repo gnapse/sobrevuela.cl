@@ -87,11 +87,12 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     R.shadowMap.needsUpdate = true;
   };
   const U = { uSun: { value: sun }, uSat: { value: 1.2 }, uT: { value: 0 } };
+  // haze: the ground ends in haze at the edge of the far grid (FAR in grid.py)
   const HZ = 'mix(vec3(.45,.60,.82),vec3(.96,.90,.80),.05+.38*pow(max(dot(rd,uSun),0.),4.))';
   const SKY = `vec3 skyc(vec3 r){float h=max(r.y,0.);vec3 c=mix(vec3(.53,.69,.90),vec3(.045,.16,.47),1.-exp(-h*5.));c=mix(c,vec3(.93,.90,.86),.10*exp(-h*13.));
  float s=pow(max(dot(normalize(r.xz+1e-5),normalize(uSun.xz)),0.),3.);c=mix(c,vec3(1.2,1.14,1.02),.26*s*exp(-h*5.));float d=max(dot(r,uSun),0.);return c+vec3(1.5,1.35,1.1)*pow(d,60.)*.5;}
  vec3 grade(vec3 c,float s){float l=dot(c,vec3(.25,.62,.13));return max(mix(vec3(l),c,s),0.);}
- vec3 haze(vec3 c,vec3 p,float s){vec3 v=p-cameraPosition;float ds=length(v);vec3 rd=v/ds;float hh=(p.y+cameraPosition.y)*.5;float f=1.-exp(-ds*(3.0e-6+8.5e-6*exp(-max(hh,0.)/900.)));f=max(f,smoothstep(105000.,150000.,ds));return grade(mix(c,${HZ},f),mix(1.,uSat,s));}`;
+ vec3 haze(vec3 c,vec3 p,float s){vec3 v=p-cameraPosition;float ds=length(v);vec3 rd=v/ds;float hh=(p.y+cameraPosition.y)*.5;float f=1.-exp(-ds*(2.2e-6+8.5e-6*exp(-max(hh,0.)/900.)));vec2 eg=min(p.xz-vec2(-110000.,-120000.),vec2(170000.,190000.)-p.xz);f=max(f,1.-smoothstep(3000.,38000.,min(eg.x,eg.y)));return grade(mix(c,${HZ},f),mix(1.,uSat,s));}`;
   let pid = 0;
   // pos: code that moves a point of an instance (wq) and its normal (gn)
   const patch = (
@@ -624,15 +625,17 @@ diffuseColor.rgb=cc;`,
     R.setSize(w, h, false);
     cam.aspect = w / h;
   };
-  const seen = (x, y, z) => {
+  // Nothing between the camera and a point. The steps grow with the distance: a hill close by hides more than one far away. roofs: metres near the point where houses do not count, or null to look at hills only
+  const seen = (x, y, z, roofs = null) => {
     const p = cam.position,
-      d = Math.hypot(x - p.x, z - p.z),
-      n = Math.min(120, Math.ceil(d / 60));
-    for (let i = 1; i < n; i++) {
-      const t = i / n,
+      d = Math.hypot(x - p.x, z - p.z);
+    for (let s = 20; s < d - 30; s += Math.max(roofs == null ? 40 : 14, s * 0.03)) {
+      const t = s / d,
         a = p.x + (x - p.x) * t,
-        b = p.z + (z - p.z) * t;
-      if (p.y + (y - p.y) * t < height(a, b) - 6) return false;
+        b = p.z + (z - p.z) * t,
+        // The curve of the Earth lowers the far end more than what is on the way
+        h = p.y + (y - p.y - d * d * 6.7e-8) * t + s * s * 6.7e-8;
+      if (h < height(a, b) - 6 || (roofs != null && d - s > roofs && h < roof(a, b, 0))) return false;
     }
     return true;
   };

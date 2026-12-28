@@ -12,7 +12,7 @@ C = (650000, 5591500)  # origin: x east and z south of this point
 MID = (-24000, -17600, 14400, 20800)  # from the sea at Corral to the wetlands of the river Cruces
 CITY = (-4736, -5632, 5504, 4608)  # the city, with Isla Teja, Las Ánimas and Collico
 BAY = (-17024, -10112, -11904, -4992)  # Niebla, Corral and Isla Mancera
-FAR = (-110000, -120000, 170000, 120000)  # the horizon, with the volcanoes
+FAR = (-110000, -190000, 170000, 120000)  # the horizon, with the volcanoes: as far as Osorno and Calbuco
 
 
 def utm(lon, lat):

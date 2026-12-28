@@ -13,7 +13,7 @@ It is a trial: `noindex`, with no panel on the home page and no link from the Ch
 | `fetch.py`            | Copernicus heights, Overture Maps, OpenStreetMap                                                          |
 | `cells.py`            | Google Open Buildings 2.5D, June 2023: height and presence of houses every 2 m                            |
 | `stack.py`            | Ground colour from Sentinel-2: one clear day at 10 m, and eight days together at 5 m in the city and bay  |
-| `far.py`              | The horizon, 280 by 240 km                                                                                |
+| `far.py`              | The horizon, 280 by 310 km                                                                                |
 | `terrain.py`          | Heights without houses and trees, all open water at 0, distance to the shore, where there is forest       |
 | `roads.py`            | Distance to the edge of the streets, and the list of the bridges                                           |
 | `ground.py`           | Ground colour without houses, with lawns, car parks and beaches of the map                                |

@@ -5,7 +5,9 @@ import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path, DUR, END } from './path.mjs';
 import { lite, guard, fail } from '../portada/lite.js';
-import { PLACES, MARKS, SIGNS, CATS } from './places.mjs';
+import { PLACES, MARKS, WATERS, SIGNS, CATS } from './places.mjs';
+import { RIVERS } from './rios.mjs';
+import { createNames } from './nombres.js';
 import { flight, view as seenFrom } from '../valle-del-elqui/viaje.js';
 import { createCard } from '../chile/ficha.js';
 const $ = i => document.getElementById(i),
@@ -30,6 +32,7 @@ try {
   throw e;
 }
 const tall = () => innerHeight > innerWidth,
+  small = () => Math.min(innerWidth, innerHeight) < 600,
   clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
   RAD = Math.PI / 180;
 const MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -202,11 +205,20 @@ const addTag = m => {
     };
   }
   $('labels').append(l);
-  m.spots = (m.spots ?? [[m.x, m.z]]).map(([x, z, up = 0]) => new s.T.Vector3(x, s.height(x, z) + up, z));
+  if (m.note) {
+    const e = document.createElement('small');
+    e.textContent = m.note;
+    l.append(e);
+  }
+  m.spots = (m.spots ?? [[m.x, m.z]]).map(
+    ([x, z, up = 0]) =>
+      new s.T.Vector3(x, (m.roof ? Math.max(s.height(x, z) + 6, s.roof(x, z, 0)) + 3 : s.height(x, z)) + up, z),
+  );
   tags.push(m);
   tags.sort((a, b) => a.rank - b.rank);
 };
 MARKS.forEach(addTag);
+const water = createNames([...RIVERS, ...WATERS], $('labels'), s);
 // The points of the compass on the horizon
 const signs = SIGNS.map(g => {
   const l = document.createElement('span'),
@@ -297,17 +309,22 @@ const q = new s.T.Vector3(),
       l[0].el.style.transform = `translate(${l[1]}px,${l[2]}px) translate(-50%,-100%)`;
       boxes.push([l[1], l[2], (l[0].w ||= l[0].el.offsetWidth)]);
     });
+    water(
+      boxes,
+      (x, y, w) => x > 12 && x < innerWidth - 12 && y > top0 && y < innerHeight - 20 && !under(x, y + 10, w),
+    );
     // Mountains and other names: only when no hill hides them, and never on top of another label
+    let left = small() ? 5 : 16;
     for (const m of tags) {
       let on = false;
-      for (const v of m.hide ? [] : m.spots) {
+      for (const v of (m.few && !left) || s.cam.position.y < m.high ? [] : m.spots) {
         const far = v.distanceTo(s.cam.position);
         if (far > m.far || far < (m.near ?? 0)) continue;
         // The ground falls with the curve of the Earth, as in scene.js
         q.copy(v).setY(v.y - far * far * 6.7e-8);
         q.project(s.cam);
         const x = ((q.x + 1) / 2) * innerWidth,
-          y = ((1 - q.y) / 2) * innerHeight - (m.near ? 0 : 8),
+          y = ((1 - q.y) / 2) * innerHeight - (far > 60000 ? 12 : m.near ? 0 : 8),
           w = (m.w ||= m.el.offsetWidth);
         on =
           q.z < 1 &&
@@ -316,10 +333,11 @@ const q = new s.T.Vector3(),
           y > top0 &&
           !under(x, y, w) &&
           y < innerHeight - 60 &&
-          !boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 38) &&
-          s.seen(v.x, v.y + 30, v.z);
+          !boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 38 - (b[3] ? 12 : 0)) &&
+          (m.kind === 'mark' || m.kind === 'lake' ? s.seen(v.x, v.y + 30, v.z) : s.seen(v.x, v.y + 4, v.z, 60));
         if (!on) continue;
         boxes.push([x, y, w]);
+        if (m.few) left--;
         m.at = [x, y];
         m.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
         break;

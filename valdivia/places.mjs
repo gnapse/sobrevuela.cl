@@ -179,7 +179,7 @@ export const PLACES = [
     f: 38,
     tall: { d: 330, y: 90, h: -30 },
     label: [-118, 14, -196],
-    far: 2500,
+    far: 9000,
     near: 300,
   },
   {
@@ -218,14 +218,14 @@ export const PLACES = [
     id: 'valdivia',
     cat: 'agua',
     name: 'Valdivia entre ríos',
-    x: -600,
-    z: 300,
-    h: 0,
-    a: -128,
-    d: 6200,
-    y: 2300,
-    f: 38,
-    tall: { d: 8200, y: 3300 },
+    x: -200,
+    z: 700,
+    h: 520,
+    a: -140,
+    d: 6300,
+    y: 2250,
+    f: 42,
+    tall: { d: 8200, y: 3000, h: 500 },
   },
   {
     id: 'teja',
@@ -256,7 +256,7 @@ export const PLACES = [
     f: 38,
     tall: { d: 600, y: 210, h: -45 },
     label: [-406, 16, -1285],
-    far: 3500,
+    far: 9000,
     near: 700,
   },
   {
@@ -340,65 +340,90 @@ export const PLACES = [
 // Names without a view. Positions from OpenStreetMap. far: metres
 const town = (name, x, z, far = 14000) => ({ kind: 'town', name, x, z, rank: 1, far, near: 500 }),
   peak = (name, x, z, ele, far = 60000, rank = 0.6) => ({ kind: 'mark', name, x, z, ele, rank, far, near: 1500 }),
-  // up: metres over the water; spots: a name that may stand in more than one place
-  water = (name, spots, far, near = 700, rank = 0.8) => ({
-    kind: 'lake',
+  // Places of the city. Their name stands over the roof
+  spot = (name, x, z, kind = 'spot', far = 4200, rank = 1.2, near = 200) => ({
+    kind,
     name,
-    spots,
-    x: spots[0][0],
-    z: spots[0][1],
+    x,
+    z,
     rank,
     far,
     near,
-  });
+    roof: true,
+    few: true,
+  }),
+  bridge = (name, x, z, up, far = 9500) => ({ kind: 'bridge', name, spots: [[x, z, up]], rank: 0.95, far, near: 250 });
 export const MARKS = [
-  water(
-    'Río Valdivia',
-    [
-      [-190, 620],
-      [-1900, 2500],
-      [-7500, 4700],
-      [-11500, 6300],
-    ],
-    9000,
-  ),
-  water(
-    'Río Calle-Calle',
-    [
-      [1550, -750],
-      [4300, -100],
-    ],
-    9000,
-    2200,
-  ),
-  water('Río Cau Cau', [[-760, -1950]], 6000),
-  water(
-    'Río Cruces',
-    [
-      [-1600, -300],
-      [-1300, -4200],
-      [2150, -10100],
-    ],
-    12000,
-  ),
-  water('Río Tornagaleones', [[-7350, 12070]], 14000, 1500),
-  water(
-    'Océano Pacífico',
-    [
-      [-19500, 2500],
-      [-20000, 7000],
-    ],
-    30000,
-    3000,
-  ),
-  town('Las Ánimas', 1500, -2300),
+  town('Las Ánimas', 2134, -18, 12000),
+  town('Collico', 3384, -668, 9000),
+  town('Torobayo', -2500, 2900, 9000),
   town('Los Molinos', -12700, 3700),
   town('Punucapa', -1320, -6200),
   town('Amargos', -15200, 6560),
+  bridge('Puente Calle-Calle', 1588, 585, 14),
+  bridge('Puente Santa Elvira', 3534, -2315, 12),
+  bridge('Puente Río Cruces', -1558, 1319, 16),
+  spot('Hotel y casino Dreams', 83, -196, 'spot', 2600, 1.05),
+  spot('Universidad Austral', -470, -640, 'uni', 9000, 1),
+  spot('Universidad Austral, Campus Miraflores', 46, 2187, 'uni', 5000, 1.15),
+  spot('Universidad San Sebastián', -148, 893, 'uni', 3800),
+  spot('Universidad Santo Tomás', 1223, 451, 'uni', 3600, 1.3),
+  spot('INACAP', 2792, -848, 'uni', 4200, 1.25),
+  spot('Hospital Regional', 589, 2045, 'salud', 9000, 1.1),
+  spot('Terminal de buses', 1032, 235, 'viaje', 4500, 1.1),
+  spot('Aeródromo Las Marías', 510, -1870, 'viaje', 8500, 1.02),
+  { ...spot('Aeropuerto Pichoy', 14300, -17800, 'viaje', 34000, 1.02, 5000), note: 'el principal, a 23 km' },
+  spot('Jardín Botánico', -192, -1019, 'spot', 3800, 1.15),
+  spot('Parque Saval', -822, -1022, 'spot', 3800, 1.15),
+  spot('Arboretum', -1312, -1906, 'spot', 5000, 1.35),
+  spot('Museo de Arte Contemporáneo', -245, -66, 'spot', 1500, 1.15),
+  spot('Museo Van de Maele', -278, 12, 'spot', 1400, 1.2),
+  spot('Teatro Cervantes', 162, -51, 'spot', 1300, 1.3),
+  spot('Torreón Los Canelos', -100, 497, 'spot', 1800, 1.15),
+  spot('Torreón del Barro', 1281, 518, 'spot', 2200, 1.2),
+  spot('Mall Plaza de Los Ríos', 433, 362, 'spot', 2600, 1.35),
+  spot('Astillero ASENAV', 795, -738, 'spot', 3600, 1.2),
+  spot('Cervecería Kunstmann', -2621, 2586, 'spot', 5500, 1.1),
   { kind: 'mark', name: 'Isla del Rey', x: -3964, z: 9734, rank: 0.9, far: 26000, near: 2500 },
   peak('Cerro Oncol', -5393, -13393, null, 26000),
-  peak('Volcán Villarrica', 114283, -40615, 2847, 140000, 0.3),
-  peak('Volcán Mocho-Choshuenco', 103996, 15385, null, 140000, 0.4),
+  // The horizon. Positions: the highest point near each volcano in the heights of the page
+  peak('Volcán Villarrica', 113500, -40500, 2847, 260000, 0.3),
+  peak('Volcán Osorno', 60300, 144900, 2652, 260000, 0.31),
+  peak('Volcán Lanín', 150100, -15100, 3747, 260000, 0.32),
+  peak('Mocho-Choshuenco', 103900, 15900, 2422, 260000, 0.4),
+  peak('Puyehue-Cordón Caulle', 93900, 89100, 2236, 260000, 0.41),
+  peak('Volcán Calbuco', 49300, 169700, 1974, 260000, 0.42),
+  peak('Cerro Tronador', 111100, 152900, 3491, 260000, 0.35),
+  peak('Volcán Puntiagudo', 80100, 131100, 2498, 260000, 0.43),
+  { kind: 'lake', name: 'Lago Ranco', x: 71234, z: 46918, rank: 0.8, far: 110000, near: 5000 },
+  // 150 km away: a line of one pixel until the camera is high
+  {
+    kind: 'lake',
+    name: 'Lago Llanquihue',
+    spots: [
+      [34666, 147021],
+      [21000, 141000],
+    ],
+    rank: 0.8,
+    far: 260000,
+    near: 5000,
+    high: 4000,
+  },
+];
+// The sea and the bay, named on the water like the rivers of rios.mjs: x, z, width
+const line = (a, b, w) =>
+  Array.from({ length: 41 }, (_, i) => [0, 1].map(j => a[j] + ((b[j] - a[j]) * i) / 40).concat(w)).flat();
+export const WATERS = [
+  {
+    name: 'Océano Pacífico',
+    far: 34000,
+    runs: [line([-19500, 13000], [-18500, -6000], 3600), line([-24000, 2500], [-14500, 2500], 2600)],
+  },
+  {
+    name: 'Bahía de Corral',
+    far: 20000,
+    runs: [line([-15300, 8900], [-13900, 5200], 1500), line([-15000, 7300], [-12700, 7000], 1100)],
+  },
 ];
 // On the horizon. a: degrees from north to east
 export const SIGNS = [
@@ -406,4 +431,5 @@ export const SIGNS = [
   { name: 'E', a: 90 },
   { name: 'S', a: 180 },
   { name: 'O', a: 270 },
+  { name: 'Santiago', text: '745 km', a: 20, city: true },
 ];
