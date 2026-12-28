@@ -1,3 +1,4 @@
+import { lite, guard, fail } from '../portada/lite.js';
 import { distanceToPier } from './muelles.js';
 import { createScene } from './scene.js';
 import { PLACES, CATS } from './places.mjs';
@@ -10,18 +11,13 @@ import { navigation } from '../portada/enlace.js';
 import { opening } from '../portada/vuelo.js';
 import { explorer } from '../portada/lugares.js';
 import { createCard } from '../portada/ficha.js';
-const $ = id => document.getElementById(id),
-  lite = matchMedia('(hover:none) and (pointer:coarse)').matches || new URLSearchParams(location.search).has('movil');
+const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const places = [...PLACES, ...points];
 const { first, select } = navigation(places, lite);
-const failed = () => {
-  $('load').hidden = true;
-  $('retry').hidden = false;
-};
-$('c').addEventListener('webglcontextlost', failed);
+guard($('c'));
 const s = await createScene($('c'), lite).catch(e => {
-  failed();
+  fail(e);
   throw e;
 });
 const card = createCard(),
@@ -143,7 +139,6 @@ function arrive(p) {
     },
   });
   dirty = true;
-  $('compare').href = '../estrecho-magallanes/?v=' + p.comparison;
 }
 function go(p) {
   free();
@@ -171,7 +166,6 @@ intro.connect(hands, () => {
   mark();
   chosen = null;
   select();
-  $('compare').href = '../estrecho-magallanes/?v=arenas';
 });
 // Continuous arrival from offshore. Targets travel along the quay before
 // rising above the civic centre. Hermite slopes vanish at both endpoints.
@@ -222,6 +216,7 @@ addEventListener('resize', () => {
   s.resize();
   dirty = true;
 });
+let fixed;
 window.view = {
   scene: s,
   get busy() {
@@ -231,6 +226,14 @@ window.view = {
     return now;
   },
   go: id => go(places.find(p => p.id === id)),
+  look(p, ms) {
+    intro.stop();
+    trip = null;
+    now = at(p);
+    goal = { ...now };
+    fixed = ms;
+    dirty = true;
+  },
 };
 let last = 0;
 function loop(t) {
@@ -262,7 +265,7 @@ function loop(t) {
   } else if (ease(now, goal, 1 - Math.exp(-dt / 140), s.ground) > 0.001) draw = true;
   now.y = Math.max(now.y, floor(now));
   if (draw) {
-    s.shot(eye(now), [now.x, s.ground(now.x, now.z) + now.h, now.z], now.f, reduced ? 0 : t);
+    s.shot(eye(now), [now.x, s.ground(now.x, now.z) + now.h, now.z], now.f, fixed ?? (reduced ? 0 : t));
     if (!$('labels').hidden) names(now, card.open ? chosen : null, intro.active || !!trip);
     dirty = false;
   }

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
-import { landmarks } from '../estrecho-magallanes/plaza.js';
+import { landmarks } from './plaza.js';
 import { vessels } from './navios.js';
 import { sports } from './deportes.js';
 import { centre } from './centro.js';
@@ -46,7 +46,7 @@ export async function createScene(canvas, lite) {
     binary('entorno'),
     tex(base + 'arenas' + suffix + '.avif'),
     tex(base + 'mid-m.avif'),
-    tex(base + 'calles' + suffix + '.webp'),
+    tex(web + 'calles' + suffix + '.webp'),
     tex(web + 'barrio' + suffix + '.webp'),
     tex(web + 'plaza' + suffix + '.webp'),
     tex(web + 'costa' + suffix + '.webp'),
@@ -264,7 +264,7 @@ export async function createScene(canvas, lite) {
     details = districts(ctx, JSON.parse(new TextDecoder().decode(props)));
   const architecture = architectureMaterial(patch);
   S.add(
-    ...landmarks(ground, patch, { historic: false }),
+    ...landmarks(ground, patch),
     ...port(patch),
     ...vessels(ctx),
     ...historic,

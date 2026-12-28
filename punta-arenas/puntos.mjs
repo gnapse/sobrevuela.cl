@@ -244,7 +244,6 @@ export const points = Object.entries(groups).flatMap(([group, rows]) =>
       y: d * 0.72,
       f: 43,
       tall: { d: d * 1.48, y: d * 1.13 },
-      comparison: 'arenas',
       data: { name, type: group, link: ['Ver en OpenStreetMap ↗', 'https://www.openstreetmap.org/' + source] },
     };
   }),

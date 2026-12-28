@@ -1,3 +1,4 @@
+import { flyover } from '../portada/vuelos.js';
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { placeCard, underCard } from '../portada/ficha.js';
@@ -198,7 +199,7 @@ const addTag = m => {
   tags.sort((a, b) => a.rank - b.rank);
 };
 MARKS.forEach(addTag);
-// Where the horizon leads to: north, the ocean, Santiago
+// Directions on the horizon. The city opens a card without leaving the glacier.
 const signs = SIGNS.map(g => {
   const l = document.createElement('span'),
     b = document.createElement('b');
@@ -206,6 +207,32 @@ const signs = SIGNS.map(g => {
   l.className = 'sign' + (g.city ? ' city' : '');
   l.append(b);
   if (g.text) l.append(' ' + g.text);
+  if (g.fly) {
+    const fly = flyover(g.fly);
+    l.append(' ↗');
+    l.classList.add('go');
+    l.role = 'button';
+    l.tabIndex = 0;
+    const offer = focus => {
+      card.show(
+        { name: fly.name, text: fly.text, pic: fly.img, fly },
+        {
+          focus,
+          onclose: inside => {
+            if (inside) l.focus();
+            dirty = true;
+          },
+        },
+      );
+      dirty = true;
+    };
+    l.onclick = () => offer(false);
+    l.onkeydown = e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      offer(true);
+    };
+  }
   $('labels').append(l);
   return { ...g, el: l, at: new s.T.Vector3(Math.sin(g.a * RAD), 0, -Math.cos(g.a * RAD)) };
 });

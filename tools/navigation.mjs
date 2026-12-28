@@ -32,7 +32,7 @@ const links = new Map([
   ['valdivia', '/valdivia/'],
   ['puertovaras', '/lago-llanquihue/?v=varas'],
   ['castro', '/chiloe/?v=castro'],
-  ['puntaarenas', '/estrecho-magallanes/?v=arenas'],
+  ['puntaarenas', '/punta-arenas/'],
   ['puertowilliams', '/canal-beagle/?v=williams'],
   ['hornos', '/canal-beagle/?v=hornos'],
   ['pn-hornos', '/canal-beagle/?v=hornos'],
@@ -71,6 +71,7 @@ const samples = {
   concepcion: 'trenes',
   'estrecho-magallanes': 'f-isidro',
   'glaciar-union': 'estacion',
+  'punta-arenas': 'plaza',
   'lago-llanquihue': 'petrohue',
   'lago-villarrica': 'pucon',
   'rapa-nui': 'tahai',
@@ -395,18 +396,24 @@ async function special(browser, baseURL) {
       page.evaluate(() => performance.getEntriesByType('resource').filter(r => r.name.endsWith('/ciudad.bin')).length);
     assert.equal(await city(), 0);
     await choose(page, 'arenas');
-    await page.locator('#labels .go').filter({ hasText: 'Plaza Muñoz Gamero' }).tap();
-    await ready(page);
-    await address(page, '/estrecho-magallanes/?v=plaza');
+    await address(page, '/estrecho-magallanes/?v=arenas');
     await card(page);
     await layout(page);
+    assert.equal(await city(), 0);
+    assert.equal(await page.evaluate(() => view.now.d), 24000);
+    assert.equal(await page.getAttribute('#card .enter', 'href'), '../punta-arenas/');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.tap('#card .enter');
+    await page.waitForURL('**/punta-arenas/');
+    await ready(page);
+    await address(page, '/punta-arenas/');
     await choose(page, 'catedral');
-    assert(
-      await page.evaluate(
-        () => view.now.d < 120 && view.scene.S.children.some(g => g.isGroup && g.children.some(m => m.isInstancedMesh)),
-      ),
-    );
-    assert.equal(await city(), 1);
+    assert(await page.evaluate(() => view.now.d < 120));
+    await page.tap('#mini');
+    await page.waitForURL('**/chile/?v=puntaarenas');
+    await ready(page);
+    await address(page, '/chile/?v=puntaarenas');
+    assert.equal(await page.getAttribute('#card .enter', 'href'), '../punta-arenas/');
     console.log('Voyage, lighthouse and Punta Arenas');
   });
   await withPage(browser, baseURL, false, async page => {

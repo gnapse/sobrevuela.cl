@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { pages } from './pages.mjs';
 import { aliases, destinations, slug } from '../portada/enlace.js';
 import { PLACES, ENDS, FLYOVERS, flyover } from '../chile/places.mjs';
+import { oldViews, city } from '../estrecho-magallanes/places.mjs';
 import { PARKS } from '../chile/parques.mjs';
 import { TERREMOTOS } from '../chile/terremotos.mjs';
 import { VOLCANES, OBSERVATORIOS } from '../chile/puntos.mjs';
@@ -24,7 +25,10 @@ export async function checkLinks() {
   }
   for (const page of Object.keys(aliases)) assert(index.has(page), page);
   const chile = index.get('chile');
-  for (const { to } of ENDS) if (to) assert(chile.has(to), to);
+  for (const { to, fly } of ENDS) {
+    if (to) assert(chile.has(to), to);
+    if (fly) assert.equal(chile.get(to).fly, fly);
+  }
   for (const [page, f] of Object.entries(FLYOVERS)) {
     assert(index.has(page) && f.href === '../' + page + '/' && fs.existsSync('chile/' + f.img), page);
     const html = fs.readFileSync(page + '/index.html', 'utf8');
@@ -38,6 +42,19 @@ export async function checkLinks() {
       const p = index.get(page).get(id);
       assert(p && slug(page, p.id) === id, f.href);
       assert.equal(f.img, '../' + page + '/' + (p.img ?? 'data/web/places/' + p.id + '.webp'), name);
+    }
+  }
+  for (const p of [city, ...oldViews]) {
+    assert.equal(p.fly, 'punta-arenas');
+    target(p.data.fly, p.id);
+    assert.equal(p.data.pic, p.data.fly.img);
+  }
+  for (const [page, views] of index) {
+    for (const p of views.values()) {
+      const url = p.data?.link?.[1];
+      if (!url?.startsWith('../')) continue;
+      const [, to, id] = url.match(/^\.\.\/([a-z0-9-]+)\/(?:\?v=([a-z0-9-]+))?$/) ?? [];
+      assert(index.has(to) && (!id || index.get(to).has(id)), page + '/' + p.id + ' → ' + url);
     }
   }
   for (const p of PLACES) {

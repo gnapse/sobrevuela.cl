@@ -79,7 +79,7 @@ export const MARKS = [
 ];
 export const SIGNS = [
   { a: 180, name: 'Polo Sur', text: '1.140 km', city: true },
-  { a: 16, name: 'Punta Arenas', text: '3.000 km', city: true },
+  { a: 16, name: 'Punta Arenas', text: '3.000 km', city: true, fly: 'punta-arenas' },
   { a: 0, name: 'N' },
   { a: 90, name: 'E' },
   { a: 270, name: 'O' },

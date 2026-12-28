@@ -59,7 +59,7 @@ await inBrowser(async (browser, origin) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   for (const name of pages()) {
-    await block(name === 'chiloe' ? 'terrain.bin' : 'index.json');
+    await block({ chiloe: 'terrain.bin', 'punta-arenas': 'edificios.bin' }[name] ?? 'index.json');
     await page.goto('/' + name + '/?movil');
     await retry.waitFor();
     await page.goto('/');

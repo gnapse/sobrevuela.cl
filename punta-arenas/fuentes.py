@@ -6,9 +6,8 @@ from urllib.parse import urlencode
 from pyproj import Transformer
 from PIL import Image, ImageDraw
 import duckdb
-import shapely
-from grid import *
-import pack
+import numpy as np
+from grid import RAW, CRS
 
 REL = 's3://overturemaps-us-west-2/release/2026-12-16.0'
 BUILDINGS = RAW / 'arenas.parquet'
@@ -52,70 +51,14 @@ def ways():
         yield e['tags'], p
 
 
-def houses(features):
-    q = duckdb.connect()
-    q.execute('load spatial')
-    data = q.execute(f"select ST_AsWKB(geometry),height,num_floors from '{BUILDINGS}'").fetchall()
-    g = shapely.from_wkb([bytes(r[0]) for r in data])
-    g = shapely.transform(g, lambda p: np.column_stack(utm(*p.T)) * [1, -1])
-    a = shapely.area(g)
-    ok = a > 14
-    corners = shapely.get_coordinates(shapely.oriented_envelope(g[ok])).reshape(-1, 5, 2)[:, :4]
-    mid = corners.mean(1)
-    u, v = corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 1]
-    l, w = np.linalg.norm(u, axis=1), np.linalg.norm(v, axis=1)
-    direction = np.where((l >= w)[:, None], u, v)
-    angle = np.arctan2(direction[:, 1], direction[:, 0]) % np.pi
-    # Scale the bounding rectangle to keep the area of an L-shaped building.
-    k = np.sqrt(a[ok] / (l * w)).clip(0.52, 1)
-    length, width = np.maximum(l, w) * k, np.minimum(l, w) * k
-    x, z = mid.T
-    centre = np.hypot(x - 39592, z + 26250) < 600
-    rng = np.random.default_rng(1848)
-    actual = np.array([h or (floors or 0) * 3 for _, h, floors in data])[ok]
-    floors = np.where(
-        centre & (a[ok] > 180), rng.integers(2, 5, len(x)), np.where(a[ok] > 115, rng.integers(1, 3, len(x)), 1)
-    )
-    height = np.where(actual > 0, actual, floors * 3 + rng.uniform(0, 0.9, len(x)))
-    keep = (width > 2) & (length > 3)
-    plaza = next(
-        shapely.Polygon(p)
-        for t, p in features
-        if t.get('name', '').startswith('Plaza de Armas Benjamín') and 'leisure' in t
-    )
-    keep &= ~shapely.intersects_xy(plaza, x, z)
-    for b in exclusions:
-        keep &= ~shapely.intersects(g[ok], shapely.box(*b))
-    # 1 km tiles. Decimetres within each tile, half turns in 256 steps.
-    tile = np.floor(mid / 1000).astype(int) * 1000
-    order = np.lexsort(tile.T)
-    order = order[keep[order]]
-    tiles, counts = np.unique(tile[order][:, ::-1], axis=0, return_counts=True)
-    header = [[int(n), int(tx), int(tz)] for (tz, tx), n in zip(tiles, counts)]
-    parts = [
-        pack.planes(np.rint(arr[order] * scale).clip(0, 256**size - 1), size)
-        for arr, scale, size in [
-            (x - tile[:, 0], 10, 2),
-            (z - tile[:, 1], 10, 2),
-            (length, 10, 2),
-            (width, 10, 2),
-            (angle, 255 / np.pi, 1),
-            (height, 5, 1),
-        ]
-    ]
-    print(len(order), 'houses')
-    pack.write('ciudad.bin', dict(tiles=header), parts)
-
-
 # Cathedral, palace and the pavilion in the square are built by hand.
 exclusions = [(39473, -26284, 39505, -26265), (39596, -26368, 39620, -26337), (39567, -26222, 39575, -26215)]
 
 
 # Rectangles in the x,z plane. Blue marks the water. Elsewhere alpha gives
 # the coverage of roads and gardens against the satellite image.
-def streets(features, name, origin, size, step):
-    if name == 'centro':
-        step /= 2
+def streets(features, web):
+    origin, size, step = [35500, -33000], [8000, 12000], 2.5
     im = Image.new('RGBA', tuple(int(x / step) for x in size))
     draw = ImageDraw.Draw(im)
 
@@ -169,30 +112,13 @@ def streets(features, name, origin, size, step):
                 continue
             w = widths[kind]
             if w <= 3:
-                if not sidewalk and step < 1:
-                    line(p, 3.4 if np.linalg.norm(p.mean(0) - [39592, -26250]) < 64 else 2, '#bcb6a8')
                 continue
             line(p, w + 4 if sidewalk else w, '#a8a295' if sidewalk else '#666769')
-            if not sidewalk and w >= 9 and step < 1:
-                line(p, 0.22, '#beb8a3')
     disk(39592, -26250, 12, '#bcb6a8')
     disk(39592, -26250, 6, '#918a7d')
     coast = sorted((p for t, p in features if t.get('natural') == 'coastline'), key=lambda p: -p[0, 1])
     shore = np.concatenate(coast)
     line(shore, 10, '#a39c8b')
     draw.polygon(pixels(np.vstack([shore, [50000, -53000], [50000, 26000]])), '#163451')
-    if name == 'centro':
-        im = im.resize(tuple(n // 2 for n in im.size), Image.Resampling.BOX)
-    im.save(WEB / (name + '.webp'), lossless=True, method=4)
-    im.resize(
-        tuple(n // 2 for n in im.size), Image.Resampling.BOX if name == 'centro' else Image.Resampling.NEAREST
-    ).save(WEB / (name + '-m.webp'), lossless=True)
-
-
-if __name__ == '__main__':
-    fetch()
-    features = list(ways())
-    streets(features, 'calles', [35500, -33000], [8000, 12000], 2.5)
-    streets(features, 'centro', [38900, -26700], [1500, 1500], 0.5)
-    houses(features)
-    pack.manifest()
+    im.save(web / 'calles.webp', lossless=True, method=4)
+    im.resize(tuple(n // 2 for n in im.size), Image.Resampling.NEAREST).save(web / 'calles-m.webp', lossless=True)

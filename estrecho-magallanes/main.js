@@ -6,7 +6,7 @@ import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path, DUR } from './path.mjs';
-import { PLACES, MARKS, SIGNS, CATS } from './places.mjs';
+import { PLACES, MARKS, SIGNS, CATS, city, oldViews } from './places.mjs';
 import { FAROS } from './faros.mjs';
 import { createBorder } from '../portada/frontera.js';
 import { createVoyages } from './viaje.js';
@@ -15,7 +15,7 @@ const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
-const { first, select } = navigation(PLACES, lite);
+const { first, select } = navigation([...PLACES, ...oldViews], lite);
 guard(c);
 let s;
 try {
@@ -52,31 +52,23 @@ let now = at(first ?? PLACES[0]),
   goal = { ...now },
   trip = null,
   dirty = true;
-// Ease back out as the target leaves the modelled area. Distances on the ground.
-const closest = (x, z) => {
-    const centre = Math.hypot(x - 39592, z + 26250),
-      port = Math.hypot(x - 39656, z + 25509);
-    return Math.min(
-      3500,
-      Math.max(600, (centre - 4200) * 0.95),
-      Math.max(65, (centre - 120) * 2.6),
-      Math.max(95, (port - 210) * 2),
-    );
-  },
-  clearance = d => clamp(d * 0.24, 27, 250),
+// How close the camera may come
+const NEAREST = 3500,
   lim = o => {
     o.x = clamp(o.x, -246000, 215000);
     o.z = clamp(o.z, -130000, 145000);
-    o.d = clamp(o.d, closest(o.x, o.z), 280000);
+    o.d = clamp(o.d, NEAREST, 280000);
     const [ex, , ez] = eye(o),
       g = s.ground(o.x, o.z);
-    o.y = clamp(o.y, over(ex, ez, Math.min(40, o.d * 0.04)) + clearance(o.d), g + o.d * 2.2);
+    o.y = clamp(o.y, over(ex, ez) + 250, g + o.d * 2.2);
     return o;
   };
 // The card of a place opens on arrival. The opening flight arrives at the Pacific
+let offered = false;
 const card = createCard(),
   arrive = p => {
-    mark(p.id);
+    offered = p.fly === city.fly;
+    mark(offered ? city.id : p.id);
     if (p.data) card.show(p.data);
   };
 const free = () => {
@@ -106,23 +98,8 @@ const name = explorer(PLACES, p => go(p), CATS),
   mark = id => name(id ?? (voyages.id && 'v-' + voyages.id));
 let asked = 0, // the last place chosen, while a voyage loads
   loading = false;
-// A failed download leaves the satellite view usable. Selecting the city again retries.
-let cityState = 'idle';
-const approach = async (retry = false) => {
-  if (cityState !== 'idle' && !(retry && cityState === 'failed')) return;
-  cityState = 'loading';
-  try {
-    await s.loadCity();
-    cityState = 'ready';
-    dirty = true;
-  } catch (e) {
-    cityState = 'failed';
-    console.warn(e.message);
-  }
-};
 const go = async (p, direct = false) => {
   select(p);
-  if (p.cat === 'ciudad' || p.also === 'ciudad') approach(true);
   const me = ++asked;
   loading = false;
   card.close();
@@ -226,7 +203,7 @@ addEventListener('resize', () => {
 for (const p of PLACES) {
   if (p.label) {
     const l = document.createElement('span');
-    l.textContent = p.name;
+    l.textContent = p.name + (p.fly ? ' ↗' : '');
     l.className = 'go';
     if (p.note) {
       const e = document.createElement('small');
@@ -363,7 +340,6 @@ $('border').onclick = () => {
 for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
 if (first) {
-  if (first.cat === 'ciudad' || first.also === 'ciudad') approach();
   if (first.faro) lights(true);
   if (first.voyage) go(first, true);
   else arrive(first);
@@ -375,7 +351,7 @@ window.view = {
     return now;
   },
   get busy() {
-    return !!trip || intro.playing || loading || cityState === 'loading';
+    return !!trip || intro.playing || loading;
   },
   // For the pictures: a fixed camera, and a fixed moment for the waves
   look(o, ms) {
@@ -449,9 +425,8 @@ const q = new s.T.Vector3(),
         const y = ((1 - q.y) / 2) * innerHeight - 16,
           on =
             q.z < 1 &&
-            Math.abs(q.x) < (p.cat === 'ciudad' ? 1 - ((p.w ||= p.el.offsetWidth) + 8) / innerWidth : 1.1) &&
+            Math.abs(q.x) < 1.1 &&
             q.y > -1.1 &&
-            far > (p.near ?? 0) &&
             far < (p.far ?? Math.max(20000, now.d * 4)) &&
             y > top0 &&
             !under(((q.x + 1) / 2) * innerWidth, y, p.w || 120) &&
@@ -500,8 +475,18 @@ const q = new s.T.Vector3(),
   };
 const draw = o => {
   const g = s.ground(o.x, o.z) + o.h;
-  if (cityState === 'idle' && Math.hypot(o.x - 39592, o.z + 26250) < 13000 && o.d < 16500) approach();
   s.shot(eye(o), [o.x, g, o.z], o.f);
+  // Free exploration also reaches the city. Offer once per approach and
+  // leave the camera, the open story and any historical voyage alone.
+  const distance = Math.hypot(o.x - city.v.x, o.z - city.v.z);
+  if (distance > 10000 || o.d > 32000) offered = false;
+  if (!offered && !card.open && !voyages.id && distance < 4800 && o.d < 12000) {
+    q.copy(city.v).project(s.cam);
+    if (Math.abs(q.x) < 0.85 && Math.abs(q.y) < 0.85 && q.z > 0 && q.z < 1 && s.seen(city.v.x, city.v.y, city.v.z)) {
+      offered = true;
+      card.show(city.data);
+    }
+  }
   labels();
 };
 let was = null, // where the camera was in the last frame, unless that was part of the flight or of a trip
@@ -533,7 +518,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
     trip.step?.(e);
     now.y += Math.sin(Math.PI * e) * trip.up;
     const [ex, , ez] = eye(now);
-    if (u < 1) now.y = Math.max(now.y, over(ex, ez, Math.min(40, now.d * 0.04)) + Math.min(150, clearance(now.d)));
+    if (u < 1) now.y = Math.max(now.y, over(ex, ez) + 150);
     const g1 = s.ground(b.x, b.z) + b.h,
       g0 = s.ground(a.x, a.z) + a.h;
     s.shot(eye(now), [now.x, g0 + (g1 - g0) * e, now.z], now.f);
@@ -559,10 +544,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
     // The faster it goes, the more room it leaves around: a hilltop right in front for one frame is a flash too
     const [ex, , ez] = eye(now),
       way = was ? Math.hypot(ex - was[0], ez - was[1]) : 0;
-    now.y = Math.max(
-      now.y,
-      over(ex, ez, clamp(way * 0.15, Math.min(40, now.d * 0.04), 600)) + Math.min(240, clearance(now.d)),
-    );
+    now.y = Math.max(now.y, over(ex, ez, clamp(way * 0.15, 40, 600)) + 240);
     was = [ex, ez];
     if (hands.fresh() || m > 0.02 || dirty || MOVE) {
       draw(now);

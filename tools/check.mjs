@@ -26,7 +26,10 @@ let views = 0,
   files = 0;
 function link({ name, link }) {
   assert(
-    Array.isArray(link) && link.length === 2 && nonempty(link[0]) && /^https?:$/.test(new URL(link[1]).protocol),
+    Array.isArray(link) &&
+      link.length === 2 &&
+      nonempty(link[0]) &&
+      (link[1].startsWith('../') || /^https?:$/.test(new URL(link[1]).protocol)),
     'Invalid link: ' + name,
   );
 }

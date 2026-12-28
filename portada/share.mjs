@@ -1,4 +1,4 @@
-// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-16] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [estrecho] [elqui] [llanquihue] [chiloe] [union] [valdivia] [antofagasta] [lago-villarrica] [aysen] [concepcion] [icon]. The pictures in PAGES come from their own pages. Without names it makes the listed pages and icon again. The page must be running (pnpm run view)
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-16] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [estrecho] [punta-arenas] [elqui] [llanquihue] [chiloe] [union] [valdivia] [antofagasta] [lago-villarrica] [aysen] [concepcion] [icon]. The pictures in PAGES come from their own pages. Without names it makes the listed pages and icon again. The page must be running (pnpm run view)
 import { chromium } from 'playwright-core';
 const only = process.argv.slice(2),
   want = n => !only.length || only.includes(n);
@@ -24,6 +24,7 @@ const PAGES = {
   valdivia: ['valdivia/', { x: -30, z: -60, h: 6, a: -70, d: 330, y: 62, f: 38 }, 5000],
   antofagasta: ['antofagasta/', { x: -3198, z: -15428, h: 8, a: 187, d: 215, y: 32, f: 34 }, 5000],
   chile: ['chile/', { lat: -37.6, lon: -72, d: 6700, a: 90, p: 88, f: 20 }],
+  'punta-arenas': ['punta-arenas/?v=plaza'],
   union: ['glaciar-union/', { x: -2300, z: 8300, h: 0, a: 150, d: 9500, y: 3000, f: 34 }, 0],
 };
 for (const [n, t, s, y] of [
@@ -35,6 +36,7 @@ for (const [n, t, s, y] of [
   ['valparaiso', 'Valparaíso y Viña del Mar', 'La bahía y sus cerros', 18],
   ['beagle', 'Canal Beagle', 'Puerto Williams, la ciudad más austral del mundo', 60],
   ['estrecho', 'Estrecho de Magallanes', 'Del Atlántico al Pacífico', 18],
+  ['punta-arenas', 'Punta Arenas', 'La ciudad frente al estrecho de Magallanes', 50],
   ['elqui', 'Valle del Elqui', 'Del mar a los observatorios', 40],
   ['llanquihue', 'Lago Llanquihue', 'El volcán Osorno y los saltos del Petrohué', 30],
   ['chiloe', 'Chiloé', 'Iglesias de madera, palafitos y canales', 45],
@@ -53,7 +55,7 @@ for (const [n, t, s, y] of [
     await p.waitForFunction('window.view', null, { timeout: 60000 });
     await p.addStyleTag({ content: 'body>:not(canvas){display:none!important}' });
     for (const ms of [3000, 1000]) {
-      await p.evaluate(a => view.look(...a), look);
+      if (look.length) await p.evaluate(a => view.look(...a), look);
       await p.waitForTimeout(ms);
     }
     img = 'data:image/png;base64,' + (await p.screenshot()).toString('base64');

@@ -1,23 +1,27 @@
 # Punta Arenas
 
-This local study compares a city flight with the public Strait of Magellan flight.
-The LOCAL_ONLY file keeps the study out of the public build, sitemap, regression
-hashes and shared data release. The local viewer and thumbnail tool include it.
+This city flight shares a home panel with the Strait of Magellan. The panel
+opens the Strait. Choose Punta Arenas there or in Chile and use «Ver de cerca»
+to enter this page. The horizon sign on Glaciar Unión offers the same flight.
 
-Start with the Punta Arenas data for the Strait described in the root README.
+Build the terrain and satellite textures for the Strait first. The city reads
+the regional imagery from the Strait at runtime. The builder caches the original
+map data in `estrecho-magallanes/data/raw` and writes city assets to `data/web`.
 Use the same Python environment as the Strait builder. The first run needs
 network access if the raw OpenStreetMap and Overture files are missing.
 
 ```sh
 .venv/bin/python punta-arenas/ciudad.py
-CHROMIUM="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node tools/thumbs.mjs punta-arenas
+export CHROMIUM="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+node tools/thumbs.mjs punta-arenas
 PORT=5180 pnpm run view
 ```
 
+With the viewer running, use `node portada/share.mjs punta-arenas` for the
+sharing image and `sh portada/movil.sh punta-arenas` for mobile video fallback.
+
 Open http://localhost:5180/punta-arenas/ for the flight or use
-`?v=plaza` for a fixed view. The comparison link opens the same stop in
-the Strait when available. The new stops around Plaza Muñoz Gamero
-link to the plaza in the Strait. Other city-only stops link to the overview.
+`?v=plaza` for a fixed view. «Ir al estrecho» returns to its regional view.
 The Goleta Ancud card also links to the 1843 voyage.
 
 The places menu searches the featured views and the additional points in
@@ -27,8 +31,7 @@ Strait. Heights are label offsets above the ground. The five scales set camera
 distance and label range. Labels share a screen space budget and avoid the
 controls and open card. Search works even when labels are off.
 
-The study reuses the Strait terrain, satellite imagery, street map and landmark
-models. The build retains the outlines of buildings within 1,560 m of the plaza,
+The flight reuses the Strait terrain and satellite imagery. The build retains the outlines of buildings within 1,560 m of the plaza,
 large buildings and buildings with courtyards. The remaining buildings use fitted
 rectangles. OpenStreetMap floor counts and Overture heights take priority over
 estimates. Roof colours use Sentinel imagery as a guide. Facades, roof details,
@@ -59,5 +62,10 @@ shipyard and wrecks use simplified geometry. The hulls and masts at the
 follow the mapped positions of the four replicas. Labels also mark places
 that still use generic buildings.
 
+- `plaza.js` uses map positions and approximate proportions. The statue, trees, benches, lamps, fences and cars are simplified. No photos are served. The camera can come within 600 m in town, 65 m in the square and 95 m at the pier. The Cerro de la Cruz view is from above the lookout.
+- [Plaza Muñoz Gamero](https://www.bibliotecanacionaldigital.gob.cl/bnd/635/w3-article-613589.html) and [protected area plan](https://www.monumentos.gob.cl/sites/default/files/planos/00526_ZT_12101_POd_D330_2015.pdf). [Cerro de la Cruz](https://chile.travel/blog/cruceros-a-la-antartica-desde-chile-la-puerta-al-continente-blanco/).
+- [Cathedral dimensions and dates](https://iglesiademagallanes.cl/hace-118-anos-se-inauguro-la-iglesia-catedral-de-punta-arenas/), [facade](https://www.tangol.com/Fotos/Tours/city-tour-panoramico-punta-arenas_540_202310172056361.JPG) and [bell tower](https://laprensaaustral.cl/2022/05/27/las-campanas-de-la-catedral-dejaron-de-sonar/). [Palacio Sara Braun](https://www.hotelnogueira.com/arquitectura/) and [corner view](https://www.kimkim.com/e/explore-punta-arenas).
+- [Empresa Portuaria Austral](https://www.epaustral.cl/empresa-portuaria/terminales/terminal-arturo-prat/) gives 18 m for the width of Muelle Prat. The outline follows OpenStreetMap, including the narrow extension. The two old piers, Stubenrauch and Loreto, are shown as rows of piles. Their spacing and state of repair are estimates.
+
 Run `node punta-arenas/check.mjs` to check the menu, search, label spacing,
-images and comparison links in desktop Chrome and a simulated touch viewport.
+images and links between flights in desktop Chrome and a simulated touch viewport.

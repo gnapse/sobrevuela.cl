@@ -30,6 +30,10 @@ for (const p of flyovers) {
       fs
         .readFileSync(p + '/index.html', 'utf8')
         .replace(/<script type=importmap>.*?<\/script>\n/s, '')
+        .replace(
+          /<link rel=stylesheet href="(\w+\.css)">\n/g,
+          (_, file) => '<style>' + fs.readFileSync(p + '/' + file, 'utf8') + '</style>\n',
+        )
         .replace(/<link rel=stylesheet href="\.\.\/portada\/(\w+\.css)">\n/g, css),
     ),
   );

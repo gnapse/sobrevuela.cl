@@ -1,3 +1,4 @@
+import { flyover } from '../portada/vuelos.js';
 // The historical voyages: a line on the map, a name that moves along it, and a panel with the story of each stop. Texts and views in viajes.mjs, lines from viajes.py
 // The camera is main.js's. travel(view, done, step) takes it to a view: step(e) goes from 0 to 1 on the way. closed(): the panel was closed
 import { drawLines } from '../portada/linea.js';
@@ -77,6 +78,12 @@ export const createVoyages = (S, { dpr, move, travel, closed, addTag }) => {
     head.textContent = p ? p.name : 'El viaje completo';
     if (p) add('span', head).textContent = p.when;
     text.textContent = p ? p.text : 'Los botones llevan a cada lugar.';
+    if (p?.fly) {
+      text.append(' ');
+      const a = add('a', text, 'enter');
+      a.href = flyover(p.fly).href;
+      a.textContent = 'Ver de cerca ↗';
+    }
     prev.disabled = i < 1;
     next.disabled = i === last();
     play.hidden = !move;

@@ -379,48 +379,35 @@ function square(k, ground) {
   }
 }
 
-function piers(k, historic) {
+function prat(k) {
   const concrete = col('#918d86'),
-    yellow = col('#d7a231');
-  // From the shoreline outwards. The historic piers have lost their decks.
-  for (const [x, z, a, length, w] of [
-    [39573, -25681, 0.445, 420, 18],
-    [39888, -25954, 0.201, 243, 4],
-    [40057, -25999, 0.45, 162, 6],
-  ]) {
-    if (!historic && w < 10) continue;
-    k.place(x, 0, z, a);
-    const old = w < 10,
-      b = w / 2;
-    for (let i = 0; i < length; i += old ? 5 : 9) {
-      const h = old ? 2.5 + Math.sin(i * 7) * 0.35 : 4;
-      for (const j of !old && i > 350 ? [-8.4, -2.6] : [-b + 0.6, b - 0.6])
-        k.log([j, -2, i], [j, h, i], 0.38, 0.31, old ? wood : concrete);
-      if (!old || i % 15 !== 0)
-        k.box(-b, !old && i > 350 ? -2 : b, h - 0.27, h, i - 0.28, i + 0.28, old ? wood : concrete);
+    yellow = col('#d7a231'),
+    b = 9;
+  k.place(39573, 0, -25681, 0.445);
+  for (let i = 0; i < 420; i += 9) {
+    for (const j of i > 350 ? [-8.4, -2.6] : [-8.4, 8.4]) k.log([j, -2, i], [j, 4, i], 0.38, 0.31, concrete);
+    k.box(-b, i > 350 ? -2 : b, 3.73, 4, i - 0.28, i + 0.28, concrete);
+  }
+  k.box(-b, b, 3.8, 4.7, -28, 350, concrete, 0, col('#767574'));
+  k.box(-b, -2, 3.8, 4.7, 350, 420, concrete);
+  for (const i of [381, 414]) {
+    k.box(-2, b, 3.8, 4.7, i - 3, i + 3, concrete);
+    k.box(7, 8, 1, 4.6, i - 2, i + 2, iron);
+  }
+  for (let i = 0; i < 350; i += 12) {
+    for (const j of [-9, 9]) {
+      k.box(j - 0.26, j + 0.26, 4.7, 4.94, i, i + 7, yellow);
+      k.box(j - 0.43, j + 0.43, 1.3, 4.5, i + 2, i + 4, iron);
     }
-    if (old) continue;
-    k.box(-b, b, 3.8, 4.7, -28, 350, concrete, 0, col('#767574'));
-    k.box(-b, -2, 3.8, 4.7, 350, length, concrete);
-    for (const i of [381, 414]) {
-      k.box(-2, b, 3.8, 4.7, i - 3, i + 3, concrete);
-      k.box(7, 8, 1, 4.6, i - 2, i + 2, iron);
-    }
-    for (let i = 0; i < 350; i += 12) {
-      for (const j of [-9, 9]) {
-        k.box(j - 0.26, j + 0.26, 4.7, 4.94, i, i + 7, yellow);
-        k.box(j - 0.43, j + 0.43, 1.3, 4.5, i + 2, i + 4, iron);
-      }
-      k.box(-0.1, 0.1, 4.7, 4.76, i, i + 6, cream);
-      if (i % 48 === 0) {
-        k.bar([7.9, 4.7, i], [7.9, 13, i], 0.24, iron);
-        k.box(6.5, 8, 12.8, 13.2, i - 0.28, i + 0.28, cream);
-      }
+    k.box(-0.1, 0.1, 4.7, 4.76, i, i + 6, cream);
+    if (i % 48 === 0) {
+      k.bar([7.9, 4.7, i], [7.9, 13, i], 0.24, iron);
+      k.box(6.5, 8, 12.8, 13.2, i - 0.28, i + 0.28, cream);
     }
   }
 }
 
-export function landmarks(ground, patch, { historic = true } = {}) {
+export function landmarks(ground, patch) {
   const mat = patch(new T.MeshLambertMaterial({ vertexColors: true }), {
     em: 'outgoingLight+=diffuseColor.rgb*.16;',
     col: 'diffuseColor.rgb*=.88+.24*texture2D(uN,vW.xz/3.+vW.y*.13).r;',
@@ -430,6 +417,6 @@ export function landmarks(ground, patch, { historic = true } = {}) {
   cathedral(centre.place(39486, ground(39486, -26275), -26275, angle + Math.PI / 2));
   palace(centre.place(39609, ground(39609, -26347), -26347, angle));
   square(centre, ground);
-  piers(port, historic);
+  prat(port);
   return [centre.mesh(mat), port.mesh(mat)];
 }

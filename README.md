@@ -1,10 +1,10 @@
 # Sobrevuela
 
-Chile from the air: one website with a folder for each flyover. Each page loads only its own files. Address: `https://sobrevuela.cl`, with a path per flyover.
+Chile from the air: one website with a folder for each flyover. Address: `https://sobrevuela.cl`, with a path per flyover.
 
 | Folder | Address | What it shows |
 |---|---|---|
-| [index.html](index.html), `portada/` | `/` | Home page: one panel per flyover |
+| [index.html](index.html), `portada/` | `/` | Home page with 16 panels |
 | [santiago](santiago/README.md) | `/santiago/` | The city of Santiago in front of the Andes |
 | [valparaiso](valparaiso/README.md) | `/valparaiso/` | The bay of Valparaíso and Viña del Mar, from Laguna Verde to Concón, seen from a little above the hills |
 | [chile](chile/README.md) | `/chile/` | The whole country from north to south, seen from about 80 km up. Prototype |
@@ -21,6 +21,7 @@ Chile from the air: one website with a folder for each flyover. Each page loads 
 | [torres-del-paine](torres-del-paine/README.md) | `/torres-del-paine/` | The Paine massif, its lakes and the Grey glacier, with the W and O trails |
 | [canal-beagle](canal-beagle/README.md) | `/canal-beagle/` | The Beagle Channel from the glaciers of the Cordillera Darwin to Cabo de Hornos, with Puerto Williams, the southernmost city in the world |
 | [estrecho-magallanes](estrecho-magallanes/README.md) | `/estrecho-magallanes/` | The Strait of Magellan from the Atlantic to the Pacific, with Punta Arenas, Cabo Froward and the snowy islands of the west |
+| [punta-arenas](punta-arenas/README.md) | `/punta-arenas/` | The city and its waterfront. Enter from the Strait or Chile through «Ver de cerca». |
 | [rapa-nui](rapa-nui/README.md) | `/rapa-nui/` | The whole of Rapa Nui, with closer views of the moai |
 
 ## Get started
@@ -75,7 +76,7 @@ The raw sources are public: Copernicus DEM, Sentinel-2, ESA WorldCover, Overture
 
 `pnpm data:get` needs `tar` and about 1.4 GB of free space. It downloads the archive to a temporary directory, checks its SHA-256 against the pinned release and extracts it there. A mirror set with `DATA_URL` must serve the same bytes. The installer replaces each entire `data/web` directory, removing obsolete files. It preserves raw data and rolls back failed replacements. It writes the tag and digest to `data/version.json` last. Run `node --test tools/data.test.mjs` to test interrupted downloads and rollback offline.
 
-**While preparing the Punta Arenas release**, the default download still gets `data-2026-12-28-c`. This branch checks the candidate `data-2026-12-28-d`. Install it with `pnpm data:get --local dist-data/punta-arenas/data-web.tar.gz` before running the checks. Without a path, `--local` reads `dist-data/data-web.tar.gz`.
+**While preparing the Punta Arenas release**, the default download still gets `data-2026-12-28-c`. That archive predates the city page. This branch checks the candidate `data-2026-12-28-e`. Install it with `pnpm data:get --local dist-data/punta-arenas/flight/data-web.tar.gz` before running the checks. Without a path, `--local` reads `dist-data/data-web.tar.gz`.
 
 After a rebuild, run `pnpm data:pack` (Python 3.11 or later). It writes `dist-data/data-web.tar.gz` with fixed metadata and sorted paths, plus `dist-data/manifest.json` with the archive digest and the size and digest of each file. Use the same Python and zlib versions for byte-for-byte reproduction. Review the changes, set the new tag and SHA-256 in `release` in `tools/data.mjs`, install with `pnpm data:get --local` and verify before publishing. Switch the default download only after the release is available.
 

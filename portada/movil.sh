@@ -1,10 +1,10 @@
 #!/bin/sh
-# Flights for phones, into portada/data/web/movil-*: sh portada/movil.sh [santiago] [chile] [rapa-nui] [torres-del-paine] [san-pedro-de-atacama] [glaciar-union] [valparaiso] [canal-beagle] [estrecho-magallanes] [valle-del-elqui] [lago-llanquihue] [chiloe] [valdivia] [antofagasta] [lago-villarrica] [aysen] [concepcion]. Without names it makes the listed pages again.
+# Flights for phones, into portada/data/web/movil-*: sh portada/movil.sh [santiago] [chile] [rapa-nui] [torres-del-paine] [san-pedro-de-atacama] [glaciar-union] [valparaiso] [canal-beagle] [estrecho-magallanes] [punta-arenas] [valle-del-elqui] [lago-llanquihue] [chiloe] [valdivia] [antofagasta] [lago-villarrica] [aysen] [concepcion]. Without names it makes the listed pages again.
 # Needs the flyovers with their data, and pnpm run view running.
 set -e
 cd "$(dirname "$0")/.."
 : "${CHROMIUM:?Set CHROMIUM to a Chrome or Chromium executable}"
-[ $# -gt 0 ] || set -- santiago chile rapa-nui torres-del-paine san-pedro-de-atacama glaciar-union valparaiso canal-beagle estrecho-magallanes valle-del-elqui lago-llanquihue chiloe valdivia antofagasta lago-villarrica aysen concepcion
+[ $# -gt 0 ] || set -- santiago chile rapa-nui torres-del-paine san-pedro-de-atacama glaciar-union valparaiso canal-beagle estrecho-magallanes punta-arenas valle-del-elqui lago-llanquihue chiloe valdivia antofagasta lago-villarrica aysen concepcion
 R=portada/data/raw-movil W=portada/data/web; mkdir -p "$R" "$W"
 for n in "$@"; do
  # Parts recorded at the same time, quality and size. Chile is three times as long, so it is smaller. Lake Llanquihue and Chiloé have woods in most of their pictures, which take more room
@@ -21,6 +21,7 @@ for n in "$@"; do
   aysen) set 0 570 1140 1711; q=28 z=810:1578;;
   concepcion) set 0 550 1100 1651; q=28 z=810:1578;;
   valdivia | antofagasta) set 0 750 1501; q=28 z=810:1578;;
+  punta-arenas) set 0 411 821 1231;;
   estrecho-magallanes) set 0 641 1281 1921;;
   *) set 0 391 781;;
  esac

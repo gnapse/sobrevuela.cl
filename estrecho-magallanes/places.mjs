@@ -1,5 +1,7 @@
+import { flyover } from '../portada/vuelos.js';
 import { FAROS } from './faros.mjs';
 // Cards that open on arrival, or from a name on the map. Only what a source says: see README.md
+const puntaArenas = flyover('punta-arenas');
 const CARDS = {
   estrecho: {
     name: 'Estrecho de Magallanes',
@@ -26,10 +28,10 @@ const CARDS = {
     link: ['Faros del Estrecho de Magallanes', 'https://www.puntaarenas.cl/archivos/500/FAROS.pdf#page=43'],
   },
   arenas: {
-    name: 'Punta Arenas',
-    type: 'Ciudad',
-    rows: [['Fundación', '18 de diciembre de 1848']],
-    text: 'Punta Arenas es la capital de Magallanes y un puerto del Estrecho. De aquí parten vuelos a la Antártica. La ciudad creció con la lana de las estancias ovejeras que ocuparon tierras indígenas.',
+    name: puntaArenas.name,
+    text: puntaArenas.text,
+    pic: puntaArenas.img,
+    fly: puntaArenas,
     link: ['Chile Travel', 'https://chile.travel/destinos/punta-arenas-y-estrecho-de-magallanes/'],
   },
   bulnes: {
@@ -88,7 +90,7 @@ const CARDS = {
   },
 };
 // Groups of the menu
-export const CATS = { lugares: 'Lugares', viajes: 'Viajes históricos', faros: 'Faros', ciudad: 'Punta Arenas' };
+export const CATS = { lugares: 'Lugares', viajes: 'Viajes históricos', faros: 'Faros' };
 // tall: what changes on a tall screen. Metres: x east and z south of 53.4° S 71.5° W. a: from where the camera looks, degrees from south to east. d: distance along the ground, y: altitude of the camera. label: x, metres above the ground, z
 export const PLACES = [
   {
@@ -138,148 +140,19 @@ export const PLACES = [
   },
   {
     id: 'arenas',
+    fly: 'punta-arenas',
     cat: 'lugares',
     name: 'Punta Arenas',
-    also: 'ciudad',
-    x: 39590,
-    z: -26250,
+    x: 37200,
+    z: -25800,
     h: 0,
-    a: 42,
-    d: 2900,
-    y: 1020,
-    f: 38,
-    tall: { d: 3200, y: 1310 },
+    a: 105,
+    d: 24000,
+    y: 7600,
+    f: 36,
     label: [39461, 20, -26213],
-    near: 6500,
     far: 330000,
     data: CARDS.arenas,
-  },
-  {
-    id: 'muelle-prat',
-    cat: 'ciudad',
-    name: 'Muelle Prat',
-    x: 39656,
-    z: -25509,
-    h: 4,
-    a: 37,
-    d: 480,
-    y: 143,
-    f: 37,
-    tall: { a: 32, d: 665, y: 210, z: -25446 },
-    label: [39656, 5, -25509],
-    far: 6500,
-    near: 700,
-    data: {
-      name: 'Muelle Arturo Prat',
-      type: 'Puerto de Punta Arenas',
-      rows: [['Ancho', '18 m']],
-      text: 'El muelle se apoya en pilotes y se adentra en el estrecho frente al centro de la ciudad. Al norte quedan los restos de los antiguos muelles.',
-      link: [
-        'Empresa Portuaria Austral',
-        'https://www.epaustral.cl/empresa-portuaria/terminales/terminal-arturo-prat/',
-      ],
-    },
-  },
-  {
-    id: 'plaza',
-    cat: 'ciudad',
-    name: 'Plaza Muñoz Gamero',
-    x: 39595,
-    z: -26258,
-    h: 4,
-    a: -6,
-    d: 199,
-    y: 161,
-    f: 42,
-    tall: { x: 39560, z: -26220, d: 268, y: 227, a: -3 },
-    label: [39592, 14, -26250],
-    far: 6500,
-    near: 400,
-    data: {
-      name: 'Plaza Muñoz Gamero',
-      type: 'Plaza de Armas de Punta Arenas',
-      rows: [['Zona Típica', '1991']],
-      text: 'Los senderos de la plaza se encuentran al pie del monumento de bronce a Hernando de Magallanes. Entre los árboles asoma la torre de la catedral.',
-      link: [
-        'Biblioteca Nacional Digital',
-        'https://www.bibliotecanacionaldigital.gob.cl/bnd/635/w3-article-613589.html',
-      ],
-    },
-  },
-  {
-    id: 'catedral',
-    cat: 'ciudad',
-    name: 'Catedral',
-    x: 39499,
-    z: -26267,
-    h: 13,
-    a: 31,
-    d: 79,
-    y: 55,
-    f: 36,
-    tall: { a: 40, d: 101, y: 64, h: 6 },
-    label: [39501, 31, -26265],
-    far: 640,
-    near: 136,
-    data: {
-      name: 'Catedral de Punta Arenas',
-      type: 'Parroquia del Sagrado Corazón de Jesús',
-      rows: [['Inauguración', '1 de junio de 1901']],
-      text: 'Un incendio destruyó la primera iglesia de madera. El campanario del nuevo templo se levantó en 1898 y alcanza los 30 metros hasta la cruz.',
-      link: [
-        'Iglesia de Magallanes',
-        'https://iglesiademagallanes.cl/hace-118-anos-se-inauguro-la-iglesia-catedral-de-punta-arenas/',
-      ],
-    },
-  },
-  {
-    id: 'sara-braun',
-    cat: 'ciudad',
-    name: 'Palacio Sara Braun',
-    x: 39608,
-    z: -26345,
-    h: 7,
-    a: -53,
-    d: 68,
-    y: 46,
-    f: 35,
-    tall: { a: -47, d: 91, y: 58, h: 1 },
-    label: [39609, 17, -26347],
-    far: 640,
-    near: 122,
-    data: {
-      name: 'Palacio Sara Braun',
-      type: 'Palacio en Punta Arenas',
-      rows: [['Construcción', 'Fines del siglo XIX']],
-      text: 'Tras la fachada de dos pisos se conservan la sala de música y el salón dorado. El jardín de invierno, de metal y vidrio, se abre hacia el parque.',
-      link: ['Hotel José Nogueira', 'https://www.hotelnogueira.com/arquitectura/'],
-    },
-  },
-  {
-    id: 'cerro-cruz',
-    cat: 'ciudad',
-    name: 'Cerro de la Cruz',
-    x: 39592,
-    z: -26250,
-    h: 0,
-    a: -119,
-    d: 600,
-    y: 209,
-    f: 41,
-    tall: { y: 255, f: 38 },
-    label: [39075, 6, -26538],
-    far: 6500,
-    near: 405,
-    data: {
-      name: 'Cerro de la Cruz',
-      type: 'Mirador en Punta Arenas',
-      rows: [],
-      text: 'Desde el cerro se ve cómo las calles del centro bajan hacia el estrecho de Magallanes. La plaza Muñoz Gamero queda a medio camino entre el mirador y la costanera.',
-      link: [
-        'Chile Travel',
-        'https://chile.travel/blog/cruceros-a-la-antartica-desde-chile-la-puerta-al-continente-blanco/',
-      ],
-    },
   },
   {
     id: 'bulnes',
@@ -469,3 +342,11 @@ export const SIGNS = [
   { name: 'S', a: 180 },
   { name: 'O', a: 270 },
 ];
+
+// Shared links to the former close-ups still open the Strait, with an
+// invitation to the corresponding stop in the detailed city.
+export const city = PLACES.find(p => p.id === 'arenas');
+export const oldViews = ['muelle-prat', 'plaza', 'catedral', 'sara-braun', 'cerro-cruz'].map(id => {
+  const fly = flyover(city.fly, id);
+  return { ...city, id, data: { ...city.data, fly, pic: fly.img } };
+});

@@ -102,7 +102,12 @@ await inBrowser(async (browser, baseURL) => {
           if (r.url().endsWith('.mp4')) videos.push(r.url());
         });
         await page.goto('/');
-        const count = pages().length - 1;
+        const panels = pages().filter(n => !['glaciar-union', 'punta-arenas'].includes(n));
+        const count = panels.length;
+        assert.deepEqual(
+          new Set(await page.locator('main a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')))),
+          new Set(panels.map(n => n + '/')),
+        );
         assert.equal(await page.locator('main a').count(), count);
         if (mobile) {
           // The full-page screenshot needs the photos below the fold too.

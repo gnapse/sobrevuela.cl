@@ -263,6 +263,7 @@ export const VOYAGES = {
       },
       {
         id: 'arenas',
+        fly: 'punta-arenas',
         when: '10 de octubre, 17:00',
         name: 'Punta Arenas',
         text: 'Desembarcan y encuentran trozos de carbón en la playa. La ciudad se fundará aquí cinco años después.',

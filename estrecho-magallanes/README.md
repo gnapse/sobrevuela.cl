@@ -1,6 +1,6 @@
 # The Strait of Magellan
 
-A 64 s flight from the Atlantic to the Pacific, 570 km, at a height of 5 to 17 km. The map of Chile opens it from the names «Estrecho de Magallanes» and «Punta Arenas».
+A 64 s flight from the Atlantic to the Pacific, 570 km, at a height of 5 to 17 km. The map of Chile opens it from «Estrecho de Magallanes».
 
 `PORT=5191 pnpm run view`, then open http://localhost:5191/estrecho-magallanes/. `?movil` shows the lighter scene of the phones.
 
@@ -19,7 +19,7 @@ Menu pictures: `node tools/thumbs.mjs estrecho-magallanes`, again after a change
 
 ## Decisions
 
-- The first flight passes Punta Arenas offshore. Choosing the city or zooming in loads the streets and buildings.
+- The first flight passes Punta Arenas offshore.
 - The border shows from the start, and Argentina has its name. Ushuaia is not named.
 - The strait does not fit across a tall screen: there «Estrecho completo» turns, with the Atlantic below and the Pacific above, and the flight looks a little more to the right near Punta Arenas and Froward.
 - The camera looks along angles, not at points (`path.mjs`): it turns at most 10° in a second.
@@ -27,16 +27,10 @@ Menu pictures: `node tools/thumbs.mjs estrecho-magallanes`, again after a change
 
 ## Punta Arenas
 
-The map of Chile still opens `?v=arenas`. From there, choose the square, pier or hill. The square has links to the cathedral and palace. All six views are also in the Punta Arenas group in «Explorar».
-
-Run `.venv/bin/python estrecho-magallanes/ciudad.py` from the root. It caches Overture buildings and OpenStreetMap ways in `data/raw/` and writes `ciudad.bin`, two street maps and their smaller phone versions to `data/web/`. With CHROMIUM set, run `node tools/thumbs.mjs estrecho-magallanes arenas plaza catedral sara-braun muelle-prat cerro-cruz` for the menu.
-
-- The city adds 845 kB on a computer and 645 kB on a phone, plus menu pictures. The street maps have 2.5 m per pixel and 0.5 m in the centre, twice that on phones. Street widths, colours and lane markings are approximate. Terrain heights still come from the regional grid.
-- `ciudad.js` instances 57,297 simplified buildings in kilometre squares. Positions, orientation and ground area come from the outlines. The roofs, windows, colours and nearly all heights are estimates. Small outbuildings and the sites modelled by hand are excluded.
-- `plaza.js` uses map positions and approximate proportions. The statue, trees, benches, lamps, fences and cars are simplified. No photos are served. The camera can come within 600 m in town, 65 m in the square and 95 m at the pier. The Cerro de la Cruz view is from above the lookout.
-- [Plaza Muñoz Gamero](https://www.bibliotecanacionaldigital.gob.cl/bnd/635/w3-article-613589.html) and [protected area plan](https://www.monumentos.gob.cl/sites/default/files/planos/00526_ZT_12101_POd_D330_2015.pdf). [Cerro de la Cruz](https://chile.travel/blog/cruceros-a-la-antartica-desde-chile-la-puerta-al-continente-blanco/).
-- [Cathedral dimensions and dates](https://iglesiademagallanes.cl/hace-118-anos-se-inauguro-la-iglesia-catedral-de-punta-arenas/), [facade](https://www.tangol.com/Fotos/Tours/city-tour-panoramico-punta-arenas_540_202310172056361.JPG) and [bell tower](https://laprensaaustral.cl/2022/05/27/las-campanas-de-la-catedral-dejaron-de-sonar/). [Palacio Sara Braun](https://www.hotelnogueira.com/arquitectura/) and [corner view](https://www.kimkim.com/e/explore-punta-arenas).
-- [Empresa Portuaria Austral](https://www.epaustral.cl/empresa-portuaria/terminales/terminal-arturo-prat/) gives 18 m for the width of Muelle Prat. The outline follows OpenStreetMap, including the narrow extension. The two old piers, Stubenrauch and Loreto, are shown as rows of piles. Their spacing and state of repair are estimates.
+The Strait shows the satellite view. From the menu, map label or a manual approach,
+«Ver de cerca» opens [the city](../punta-arenas/README.md). The Ancud voyage
+offers the same link at its Punta Arenas stop. Older links such as `?v=plaza`
+open the regional view with a button for that stop in the city.
 
 ## The lighthouses
 
@@ -85,7 +79,7 @@ Sources:
 ## Known faults
 
 - White summits look flat: there is little shadow in the images at that brightness.
-- Close to the ground the image is soft, above all outside the three boxes. Outside Punta Arenas the camera stops at 3.5 km.
+- Close to the ground the image is soft, above all outside the three boxes. The camera stops at 3.5 km.
 - It is spring: there is more snow than in summer.
 
 ## Sources for the cards and map

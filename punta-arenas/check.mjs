@@ -1,13 +1,11 @@
-// Check the local study independently of the production regression hashes.
+// Check the city, its entry points and the proximity labels.
 import assert from 'node:assert/strict';
 import { pages } from '../tools/pages.mjs';
 import { inBrowser } from '../tools/browser.mjs';
 import { points } from './puntos.mjs';
 import { PLACES } from './places.mjs';
-import { PLACES as strait } from '../estrecho-magallanes/places.mjs';
 
-assert(!pages().includes('punta-arenas'));
-assert(pages({ local: true }).includes('punta-arenas'));
+assert(pages().includes('punta-arenas'));
 assert.equal(new Set([...PLACES, ...points].map(p => p.id)).size, PLACES.length + points.length);
 for (const p of points) {
   assert.match(p.id, /^[a-z0-9-]+$/);
@@ -28,7 +26,23 @@ await inBrowser(async (browser, base) => {
     page.on('response', r => {
       if (r.status() >= 400) errors.push(r.url());
     });
-    await page.goto(base + '/punta-arenas/');
+    await page.goto(base + '/');
+    assert.equal(await page.locator('a[href="punta-arenas/"]').count(), 0);
+    const panel = page.locator('a[href="estrecho-magallanes/"]');
+    assert.equal(await panel.locator('small').textContent(), 'y Punta Arenas');
+    await panel.click();
+    await page.waitForFunction('window.view && !view.busy');
+    assert.equal(new URL(page.url()).pathname, '/estrecho-magallanes/');
+    await page.click('#go summary');
+    const regional = page.locator('#places [data-id="arenas"]');
+    assert.match(await regional.locator('em').textContent(), /De cerca/);
+    await regional.click();
+    await page.waitForFunction('!view.busy');
+    assert.equal(new URL(page.url()).searchParams.get('v'), 'arenas');
+    assert.equal(await page.evaluate(() => view.now.d), 24000);
+    assert.equal(await page.getAttribute('#card .enter', 'href'), '../punta-arenas/');
+    await page.click('#card .enter');
+    await page.waitForURL('**/punta-arenas/');
     await page.waitForFunction('window.view && !view.busy');
     assert.equal(await page.textContent('#where'), 'Plaza Muñoz Gamero');
     for (const p of PLACES) {
@@ -43,8 +57,7 @@ await inBrowser(async (browser, base) => {
       if (p.id === 'ancud') {
         assert.equal(await page.getAttribute('#card .end a', 'href'), '../estrecho-magallanes/?v=viaje-ancud');
       }
-      const expected = strait.some(q => q.id === p.id) ? p.id : p.cat === 'centro' ? 'plaza' : 'arenas';
-      assert.equal(await page.getAttribute('#compare', 'href'), '../estrecho-magallanes/?v=' + expected);
+      assert.equal(await page.getAttribute('#compare', 'href'), '../estrecho-magallanes/?v=arenas');
       assert(await page.evaluate(() => view.scene.R.info.render.triangles > 0));
     }
     const search = page.locator('#menu input');
@@ -106,6 +119,41 @@ await inBrowser(async (browser, base) => {
           await page.locator('#labels .go').filter({ hasText: 'Aeropuerto' }).waitFor({ timeout: 4000 });
         }
       }
+    }
+    await page.goto(base + '/chile/?v=magallanes');
+    await page.waitForFunction('window.view && !view.busy');
+    assert.equal(await page.getAttribute('#card .enter', 'href'), '../estrecho-magallanes/');
+    await page.click('#go summary');
+    await page.locator('#cats button').filter({ hasText: 'Ciudades' }).click();
+    const button = page.locator('#places [data-id="puntaarenas"]');
+    assert.match(await button.locator('em').textContent(), /De cerca/);
+    await button.click();
+    await page.waitForFunction('!view.busy');
+    assert.equal(new URL(page.url()).pathname, '/chile/');
+    assert.equal(new URL(page.url()).searchParams.get('v'), 'puntaarenas');
+    assert.equal(await page.getAttribute('#card .enter', 'href'), '../punta-arenas/');
+    await page.goto(base + '/estrecho-magallanes/?v=plaza');
+    await page.waitForFunction('window.view && !view.busy');
+    assert.equal(await page.getAttribute('#card .enter', 'href'), '../punta-arenas/?v=plaza');
+    // Leave the city and approach again without selecting a menu item.
+    const approach = async d => {
+      await page.evaluate(d => view.look({ x: 39592, z: -26250, h: 0, a: 105, d, y: d * 0.35, f: 36 }, 0), d);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+    };
+    await page.click('#card button');
+    await approach(38000);
+    await approach(8500);
+    await page.waitForSelector('#card .enter');
+    assert.equal(await page.getAttribute('#card .enter', 'href'), '../punta-arenas/');
+    await page.click('#card button');
+    await approach(7800);
+    assert(await page.isHidden('#card'));
+    if (!phone) {
+      await page.goto(base + '/glaciar-union/?v=todo');
+      await page.waitForFunction('window.view');
+      await page.evaluate(() => view.look({ x: -1500, z: 600, h: 0, a: -16, d: 14500, y: 2500, f: 45 }, 0));
+      await page.click('#labels .sign.go');
+      assert.equal(await page.getAttribute('#card .enter', 'href'), '../punta-arenas/');
     }
     assert.deepEqual(errors, []);
     console.log(phone ? 'Mobile' : 'Desktop', PLACES.length, 'views', points.length, 'points');

@@ -7,8 +7,8 @@ import { pipeline } from 'node:stream/promises';
 import { pages } from './pages.mjs';
 
 export const release = {
-  tag: 'data-2026-12-28-d',
-  sha256: 'cdf8d95325f5ba23692d2cbe21c1ff7cac0b7551eead861fe34b447bd8886aaa',
+  tag: 'data-2026-12-28-e',
+  sha256: '0dacaf41fbc56d71ad8f1003e34fbb54c9f7797b09fa9f16e56f7204bd12d3b4',
 };
 // Until the candidate is published, keep the default download on the last available release.
 const published = {
@@ -100,7 +100,10 @@ if (process.argv[1] === path.join(import.meta.dirname, 'data.mjs')) {
     const cancel = new AbortController();
     // Abort downloads cleanly. The synchronous swap finishes before signal handlers run.
     for (const event of ['SIGINT', 'SIGTERM']) process.once(event, () => cancel.abort());
-    await install(root, folders(), source, expected, cancel.signal);
+    // Only the candidate contains a separate Punta Arenas folder.
+    const paths =
+      expected.tag === 'data-2026-12-28-c' ? folders().filter(p => p !== 'punta-arenas/data/web') : folders();
+    await install(root, paths, source, expected, cancel.signal);
     console.log('Installed', expected.tag);
     if (expected.tag !== release.tag)
       console.warn(

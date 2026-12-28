@@ -1,35 +1,7 @@
-import { slug } from '../portada/enlace.js';
+import { FLYOVERS } from '../portada/vuelos.js';
+export { FLYOVERS, flyover } from '../portada/vuelos.js';
 // zone: heading in the menu. Norte: Arica to Coquimbo, Centro: Valparaíso to Maule, Sur: Ñuble to Los Lagos, Austral: Aysén and Magallanes
 const zone = lat => (lat > -32 ? 'Norte' : lat > -36.2 ? 'Centro' : lat > -43.5 ? 'Sur' : 'Austral');
-// The other flyovers: name, what it shows (as on the home page), and a picture from its menu. Choosing a place never leaves this page: the camera goes there, and a card offers its flyover
-export const FLYOVERS = Object.fromEntries(
-  [
-    ['santiago', 'Santiago', 'La ciudad frente a los Andes', 'andes'],
-    ['valparaiso', 'Valparaíso y Viña del Mar', 'La bahía y sus cerros', 'todo'],
-    ['san-pedro-de-atacama', 'San Pedro de Atacama', 'Desierto, salares y volcanes', 'anfiteatro'],
-    ['antofagasta', 'Antofagasta', 'La Portada y sus acantilados', 'portada'],
-    ['valle-del-elqui', 'Valle del Elqui', 'Del mar a los observatorios', 'tololo'],
-    ['concepcion', 'Concepción', 'El Biobío y Talcahuano', 'biobio'],
-    ['lago-villarrica', 'Lago Villarrica', 'Pucón y el volcán', 'pucon'],
-    ['valdivia', 'Valdivia', 'La ciudad de los ríos', 'costanera'],
-    ['lago-llanquihue', 'Lago Llanquihue', 'El volcán Osorno y los saltos del Petrohué', 'saltos'],
-    ['chiloe', 'Chiloé', 'Iglesias de madera, palafitos y canales', 'palafitos'],
-    ['aysen', 'Aysén', 'El lago General Carrera y las Capillas de Mármol', 'capilla'],
-    ['torres-del-paine', 'Torres del Paine', 'Montañas, lagos y glaciares', 'macizo'],
-    ['estrecho-magallanes', 'Estrecho de Magallanes', 'Del Atlántico al Pacífico', 'carlos'],
-    ['canal-beagle', 'Canal Beagle', 'Puerto Williams, la ciudad más austral del mundo', 'pia'],
-    ['rapa-nui', 'Rapa Nui', 'Los moai y sus volcanes', 'isla'],
-    ['glaciar-union', 'Glaciar Unión', 'Hielo azul y montañas en la Antártica', 'todo'],
-  ].map(([id, name, text, pic]) => [
-    id,
-    { name, text, href: `../${id}/`, img: `../${id}/data/web/places/${pic}.webp` },
-  ]),
-);
-// at is the id in the destination menu. Only the URL uses the public name.
-export function flyover(page, at) {
-  const f = FLYOVERS[page];
-  return at ? { ...f, href: f.href + '?v=' + slug(page, at), img: f.href + 'data/web/places/' + at + '.webp' } : f;
-}
 // Cities, from north to south: id, name, latitude, longitude, big, the view in the menu (d, a, p as below), and its flyover if it has one. big: shown before anything else and from further away. Neighbours share one label
 export const CITIES = [
   ['arica', 'Arica', -18.478, -70.321, 1, 34, 50, 32],
@@ -58,7 +30,7 @@ export const CITIES = [
   ['castro', 'Castro', -42.48, -73.762, 0, 34, 60, 36, 'chiloe', 'lejos'],
   ['coyhaique', 'Coyhaique', -45.571, -72.068, 1, 32, 20, 36],
   ['puertonatales', 'Puerto Natales', -51.729, -72.506, 1, 34, 100, 30],
-  ['puntaarenas', 'Punta Arenas', -53.163, -70.917, 1, 36, 200, 36, 'estrecho-magallanes', 'arenas'],
+  ['puntaarenas', 'Punta Arenas', -53.163, -70.917, 1, 36, 200, 36, 'punta-arenas'],
   ['puertowilliams', 'Puerto Williams', -54.935, -67.604, 1, 36, 280, 28, 'canal-beagle', 'williams'],
 ].map(([id, name, lat, lon, big, d, a, p, fly, at]) => ({
   id,
@@ -487,7 +459,7 @@ export const ENDS = [
     fly: 'glaciar-union',
   },
   { name: 'Santiago', lat: SCL[0], lon: SCL[1], side: 'right', to: 'santiago' },
-  { name: 'Punta Arenas', lat: -53.163, lon: -70.917, side: 'left', to: 'puntaarenas' },
+  { name: 'Punta Arenas', lat: -53.163, lon: -70.917, side: 'left', to: 'puntaarenas', fly: 'punta-arenas' },
   { name: 'Arica', lat: -18.478, lon: -70.321, to: 'arica' },
   { name: 'Cabo de Hornos', lat: -55.98, lon: -67.27, side: 'right', to: 'hornos' },
 ];

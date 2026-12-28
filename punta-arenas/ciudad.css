@@ -67,3 +67,7 @@
 #labels .current:after {
   background: #ffda8c;
 }
+
+#v ~ #ui #compare {
+  display: none;
+}

@@ -1,4 +1,4 @@
-"""Build the local Punta Arenas study from the same geographic sources as the Strait."""
+"""Build Punta Arenas from the same geographic sources as the Strait."""
 
 import gzip, json, sys, struct
 from pathlib import Path
@@ -9,13 +9,14 @@ from PIL import Image, ImageDraw
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'estrecho-magallanes'))
 from grid import WEB as BASE, utm
-from ciudad import BUILDINGS, ways, fetch, exclusions
+from fuentes import BUILDINGS, ways, fetch, exclusions, streets
 
 WEB = HERE / 'data/web'
 WEB.mkdir(parents=True, exist_ok=True)
 rng = np.random.default_rng(1848)
 fetch()
 F = list(ways())
+streets(F, WEB)
 
 
 def dump(name, data):
@@ -326,3 +327,13 @@ def props():
 
 
 props()
+
+(WEB / 'index.json').write_text(
+    json.dumps(
+        {
+            f.name: f.stat().st_size
+            for f in sorted(WEB.iterdir())
+            if f.is_file() and f.name != 'index.json' and not f.name.startswith('.')
+        }
+    )
+)
