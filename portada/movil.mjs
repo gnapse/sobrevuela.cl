@@ -28,7 +28,7 @@ const [page, out, from, to, step = 1] = process.argv.slice(2),
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({
   executablePath: process.env.CHROMIUM,
-  args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'],
+  args: ['--use-mock-keychain', '--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'],
 });
 const p = await b.newPage({ viewport: { width: 400, height: 780 }, deviceScaleFactor: 2.7 });
 p.on('pageerror', e => {
@@ -61,7 +61,8 @@ await p.route('**/main.js', async r => {
 await p.goto(`http://localhost:${process.env.PORT || 5180}/${page}/`);
 await p.waitForFunction('window.view', null, { timeout: 60000 });
 await p.addStyleTag({
-  content: 'body>:not(canvas):not(#labels){display:none!important}#labels{pointer-events:none!important}',
+  content:
+    'body>:not(canvas):not(#labels){display:none!important}#labels{pointer-events:none!important}#labels *{animation:none!important;transition:none!important}',
 });
 // Names that would be cut by the edge are hidden
 const frame = () =>
@@ -78,13 +79,17 @@ const frame = () =>
   T0 = 1e6;
 await p.evaluate(t => tick(t), T0);
 await frame();
-// Start the flight again at T0. Chile keeps its own position in the flight
-if (page != 'chile')
+// The first tick can just queue the flight callback. Finish the opening before
+// clicking Play, since clicking twice mid-flight now resumes at the paused time.
+if (page != 'chile') {
+  await p.evaluate(t => tick(t), T0);
+  await frame();
   await p.evaluate(() => {
     const b = document.getElementById('play');
-    if (b.classList.contains('on')) b.click();
+    if (b.getAttribute('aria-label') !== 'Ver el vuelo') throw Error('Flight did not finish before recording');
     b.click();
   });
+}
 const at = async (i, ms = T0 + (i * 1000) / FPS) => {
   if (page == 'chile')
     await p.evaluate(
