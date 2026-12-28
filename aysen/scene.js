@@ -55,6 +55,9 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const SH = lite ? 2048 : 4096,
     L = new T.DirectionalLight(new T.Color(1, 0.93, 0.82), 4.3);
   const sc = L.shadow.camera;
+  // The reflection camera only sees layer 1. Its shadow pass must also
+  // include the terrain on layer 0, since both cameras share the map.
+  sc.layers.enable(1);
   sc.near = 100;
   sc.far = 60000;
   sunShadow(R, L, SH);
@@ -586,6 +589,8 @@ outgoingLight=mix(outgoingLight,wc,wa);}`;
     const fresh = [plant(cam.position, fov), towns(cam.position, px)].some(Boolean);
     islands.visible = range < 6500;
     ex.uReflect.value = Math.max(0, Math.min(1, (240 - range) / 85));
+    // A direct link to the marble caves can need the shadow texture on the first reflection.
+    light(t[0], t[1], t[2], d, fresh);
     if (ex.uReflect.value) {
       reflection.copy(cam);
       reflection.layers.set(1);
@@ -598,7 +603,6 @@ outgoingLight=mix(outgoingLight,wc,wa);}`;
       R.setRenderTarget(null);
       R.setClearAlpha(1);
     }
-    light(t[0], t[1], t[2], d, fresh);
     R.render(S, cam);
   };
   const resize = (w, h) => {

@@ -198,6 +198,7 @@ async function still(page, name) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/' + name + '/?v=unknown');
   await ready(page);
+  assert.equal(await page.evaluate(() => document.getElementById('c').getContext('webgl2').getError()), 0, name);
   await address(page, '/' + name + '/');
   const play = page.locator('#play');
   assert.equal(await play.getAttribute('aria-label'), 'Ver el vuelo');
@@ -239,6 +240,18 @@ async function choose(page, id) {
 }
 
 async function special(browser, baseURL) {
+  // The first frame already needs the reflection and the sun's shadow map.
+  for (const mobile of [false, true]) {
+    await withPage(browser, baseURL, mobile, async page => {
+      for (const id of ['capilla', 'catedral']) {
+        await page.goto('/aysen/?v=' + id);
+        await ready(page);
+        await card(page);
+        await address(page, '/aysen/?v=' + id);
+        assert.equal(await page.evaluate(() => view.scene.R.getContext().getError()), 0, id);
+      }
+    });
+  }
   await withPage(browser, baseURL, false, async page => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.route('**/parques.json', r => r.abort(), { times: 1 });
