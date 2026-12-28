@@ -1,5 +1,5 @@
 #!/bin/sh
-# Flights for phones, into portada/data/web/movil-*: sh portada/movil.sh [santiago] [chile] [rapa-nui] [torres-del-paine] [san-pedro-de-atacama] [glaciar-union] [valparaiso] [canal-beagle] [estrecho-magallanes] [valle-del-elqui] [lago-llanquihue] [chiloe] [valdivia]. Without names it makes the listed pages again, in about 10 minutes.
+# Flights for phones, into portada/data/web/movil-*: sh portada/movil.sh [santiago] [chile] [rapa-nui] [torres-del-paine] [san-pedro-de-atacama] [glaciar-union] [valparaiso] [canal-beagle] [estrecho-magallanes] [valle-del-elqui] [lago-llanquihue] [chiloe] [valdivia] [antofagasta]. Without names it makes the listed pages again, in about 10 minutes.
 # Needs the flyovers with their data, and pnpm run view running.
 set -e
 cd "$(dirname "$0")/.."
@@ -17,7 +17,7 @@ for n in "$@"; do
   valle-del-elqui) set 0 481 961 1441;;
   lago-llanquihue) set 0 521 1041 1561; q=28 z=810:1578;;
   chiloe) set 0 601 1201 1801; q=29 z=810:1578;;
-  valdivia) set 0 1501; q=28 z=810:1578;;
+  valdivia | antofagasta) set 0 1501; q=28 z=810:1578;;
   estrecho-magallanes) set 0 641 1281 1921;;
   *) set 0 391 781;;
  esac

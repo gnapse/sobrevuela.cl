@@ -1,7 +1,7 @@
-// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-12] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [estrecho] [elqui] [llanquihue] [chiloe] [union] [valdivia] [icon]. The pictures of Chile, Glaciar Unión and Valdivia come from their own pages. Without names it makes the listed pages and icon again. The page must be running (pnpm run view)
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-12] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [estrecho] [elqui] [llanquihue] [chiloe] [union] [valdivia] [antofagasta] [icon]. The pictures of Chile, Glaciar Unión, Valdivia and Antofagasta come from their own pages. Without names it makes the listed pages and icon again. The page must be running (pnpm run view)
 import { chromium } from 'playwright-core';
 const only = process.argv.slice(2),
-  want = n => (only.length ? only.includes(n) : n !== 'valdivia'); // Valdivia is still unlisted
+  want = n => (only.length ? only.includes(n) : !['valdivia', 'antofagasta'].includes(n)); // these two are still unlisted
 const base = `http://localhost:${process.env.PORT || 5180}/`,
   out = 'portada/data/web/';
 const b = await chromium.launch({
@@ -19,6 +19,7 @@ if (want('home-12')) await shot('home-12');
 // Pictures from the page itself: its address and the camera. Chile lies on its side, because its panel is too tall for this shape
 const PAGES = {
   valdivia: ['valdivia/', { x: -30, z: -60, h: 6, a: -70, d: 330, y: 62, f: 38 }, 5000],
+  antofagasta: ['antofagasta/', { x: -3198, z: -15428, h: 8, a: 187, d: 215, y: 32, f: 34 }, 5000],
   chile: ['chile/', { lat: -37.6, lon: -72, d: 6700, a: 90, p: 88, f: 20 }],
   union: ['glaciar-union/', { x: -2300, z: 8300, h: 0, a: 150, d: 9500, y: 3000, f: 34 }, 0],
 };
@@ -35,6 +36,7 @@ for (const [n, t, s, y] of [
   ['llanquihue', 'Lago Llanquihue', 'El volcán Osorno y los saltos del Petrohué', 30],
   ['chiloe', 'Chiloé', 'Iglesias de madera, palafitos y canales', 45],
   ['valdivia', 'Valdivia', 'La ciudad de los ríos', 50],
+  ['antofagasta', 'Antofagasta', 'La Portada y la ciudad entre el desierto y el mar', 50],
   ['union', 'Glaciar Unión', 'Hielo azul y montañas en la Antártica', 50],
 ]) {
   if (!want(n)) continue;
