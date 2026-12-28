@@ -469,7 +469,7 @@ const num = (v, k) => v.toLocaleString('es-CL', { maximumFractionDigits: k, mini
   read = alt => {
     const [la] = latlon(s.camera(now));
     $('at').textContent =
-      `${num(Math.abs(la), 1)}° S  ·  ${num(alt < 200 ? Math.round(alt) : Math.round(alt / 10) * 10, 0)} km de altura`;
+      `${num(Math.abs(la), 1)}° S  ·  ${num(alt < 200 ? Math.round(alt) : Math.round(alt / 10) * 10, 0)}\u00a0km de altura`;
   };
 let last = 0,
   n = 0,

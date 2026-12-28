@@ -17,6 +17,7 @@ const ICON = {
 export const createVoyages = (S, { dpr, move, travel, closed, addTag }) => {
   let data, // the lines, once loaded
     on = null, // the voyage on screen
+    opener,
     run = false,
     i = 0, // the stop it goes to, or is at. -1: the whole voyage from above
     s = 0, // metres along the line
@@ -47,7 +48,7 @@ export const createVoyages = (S, { dpr, move, travel, closed, addTag }) => {
   x.setAttribute('aria-label', 'Cerrar el viaje');
   const dismiss = () => {
     close();
-    document.getElementById('viajes').focus();
+    opener.focus();
   };
   x.onclick = dismiss;
   document.addEventListener('keydown', e => {
@@ -259,7 +260,7 @@ export const createVoyages = (S, { dpr, move, travel, closed, addTag }) => {
     has: name => !!on?.V.stops.some(p => p.name === name),
     pause,
     close,
-    async open(id, direct, current) {
+    async open(id, direct, current, button) {
       if (!data) {
         const q = await fetch('data/web/viajes.json');
         if (!q.ok) throw Error('viajes.json: ' + q.status);
@@ -268,7 +269,9 @@ export const createVoyages = (S, { dpr, move, travel, closed, addTag }) => {
       if (!current()) return;
       if (on) visible(false);
       on = made[id] ??= build(id);
+      opener = button;
       visible(true);
+      if (!direct && document.activeElement === document.querySelector('#go summary')) x.focus();
       from.textContent = on.V.note + ' ';
       const a = add('a', from);
       a.textContent = on.V.link[0];

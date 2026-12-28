@@ -339,6 +339,10 @@
   #where {
     max-width: calc(100vw - 249px);
   }
+  #cr summary:after {
+    left: auto;
+    right: 0;
+  }
   #panel {
     position: fixed;
     top: 62px;

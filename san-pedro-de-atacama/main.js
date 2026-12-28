@@ -263,10 +263,15 @@ window.view = {
 let fixed;
 const q = new s.T.Vector3(),
   labels = () => {
+    if ($('labels').hidden) return;
     const boxes = [],
       top0 = 40,
       bar = $('top').getBoundingClientRect(),
-      under = (x, y, w) => (x - w / 2 < bar.right + 6 && y < bar.bottom + 44) || !hands.room(x, y, w);
+      map = $('mini').getBoundingClientRect(),
+      under = (x, y, w) =>
+        (x + w / 2 > map.left - 6 && y < map.bottom + 44) ||
+        (x - w / 2 < bar.right + 6 && y < bar.bottom + 44) ||
+        !hands.room(x, y, w);
     // Mountains and other names: only when no hill hides them, and never on top of another label
     for (const m of tags) {
       let on = false;
