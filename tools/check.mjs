@@ -6,7 +6,7 @@ import path from 'node:path';
 import { pages } from './pages.mjs';
 import { TAG } from './data.mjs';
 import { bundle } from './bundle.mjs';
-import { FLYOVERS } from '../chile/places.mjs';
+import { checkLinks } from './links.mjs';
 import { PARKS } from '../chile/parques.mjs';
 import { TERREMOTOS } from '../chile/terremotos.mjs';
 import { VOLCANES, OBSERVATORIOS } from '../chile/puntos.mjs';
@@ -28,10 +28,11 @@ function link({ name, link }) {
     'Invalid link: ' + name,
   );
 }
+const checkTarget = await checkLinks();
 function card(c) {
   assert(nonempty(c.name) && nonempty(c.text), 'Incomplete card: ' + c.name);
   link(c);
-  if (c.fly) assert(Object.values(FLYOVERS).includes(c.fly), c.name);
+  if (c.fly) checkTarget(c.fly, c.name);
 }
 for (const c of [...PARKS, ...TERREMOTOS, ...VOLCANES.points, ...OBSERVATORIOS.points, ...Object.values(CARDS)])
   card(c);
@@ -43,9 +44,6 @@ for (const v of Object.values(VOYAGES)) {
   for (const p of v.stops) {
     assert([p.id, p.name, p.when, p.text].every(nonempty) && [p.a, p.d, p.y].every(Number.isFinite), v.name);
   }
-}
-for (const [name, f] of Object.entries(FLYOVERS)) {
-  assert(pages().includes(name) && f.href === '../' + name + '/' && fs.existsSync(path.join('chile', f.img)), name);
 }
 
 async function destinations(page) {
@@ -59,7 +57,6 @@ async function destinations(page) {
     assert(nonempty(p.id) && /^[a-z0-9-]+$/.test(p.id) && !ids.has(p.id) && nonempty(p.name), key);
     ids.add(p.id);
     if (CATS) assert(Object.hasOwn(CATS, p.cat), key);
-    if (p.fly) assert(Object.hasOwn(FLYOVERS, p.fly), key);
     if (p.data) card(p.data);
     const fields =
       page === 'chile'

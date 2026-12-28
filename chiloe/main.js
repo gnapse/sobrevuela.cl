@@ -1,5 +1,7 @@
 // The middle of Chiloé: an opening flight, and then a scene to move around, with a menu of places. ?v=<name> opens one, ?movil the light scene for phones
 import { createScene } from './scene.js';
+import { navigation } from '../portada/enlace.js';
+import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { flight, view as seenFrom } from '../portada/viaje.js';
@@ -25,6 +27,7 @@ const say = v => {
   $('load').textContent = `Cargando Chiloé… ${Math.floor(v * 100)}%`;
   return new Promise(r => setTimeout(r, 30));
 };
+const { first, select } = navigation(PLACES, lite);
 guard(c);
 let s;
 try {
@@ -61,13 +64,10 @@ const lim = o => {
   o.y = clamp(o.y, Math.max(over(ex, ez) + 2.2 + 43 * k, g + 1.6 + o.d * tilt * k), g + o.d * 2.2 + 30);
   return o;
 };
-// The first view: the opening flight, unless the address names a place
-const first = PLACES.find(v => v.id === new URLSearchParams(location.search).get('v'));
+const intro = opening(DUR, first);
 let now = at(first ?? PLACES[0]),
   goal = { ...now },
-  flying = !first,
   trip = null,
-  t0 = 0,
   dirty = true;
 // The card of a place opens on arrival
 const card = createCard(),
@@ -76,9 +76,9 @@ const card = createCard(),
     if (CARDS[p.id]) card.show(CARDS[p.id]);
   };
 const free = () => {
-  if (flying) {
-    flying = false;
-    const [p, t, f] = path(clamp((performance.now() - t0) / DUR, 0, 1), tall()),
+  if (intro.active) {
+    intro.stop();
+    const [p, t, f] = path(intro.progress, tall()),
       h = Math.hypot(p[0] - t[0], p[2] - t[2]);
     // It looks at the first ground in front, so that a hand can take it
     now = seenFrom({ p, a: Math.atan2(p[0] - t[0], p[2] - t[2]), dip: Math.atan2(p[1] - t[1], h), f }, s.ground, 40000);
@@ -98,6 +98,7 @@ const free = () => {
   mark();
 };
 const go = p => {
+  select(p);
   free();
   card.close();
   const b = lim(at(p)),
@@ -205,16 +206,12 @@ $('lab').onclick = () => {
   $('lab').setAttribute('aria-pressed', on);
   $('labels').hidden = $('mini').hidden = !on;
 };
-$('play').onclick = () => {
-  if (flying) return free();
+intro.connect(hands, () => {
+  select();
   trip = null;
   mark();
   card.close();
-  flying = true;
-  t0 = performance.now();
-  hands.playing(true);
-};
-hands.playing(flying);
+});
 for (const i of ['go', 'cr', 'ui', 'layers', 'mini']) $(i).hidden = false;
 addEventListener('resize', () => {
   s.resize(...size());
@@ -229,7 +226,7 @@ window.view = {
     return now;
   },
   get busy() {
-    return !!trip || flying || s.busy;
+    return !!trip || intro.playing || s.busy;
   },
   // For the pictures of the menu: at once
   go(id) {
@@ -238,7 +235,7 @@ window.view = {
   },
   // For the pictures: a fixed camera, or a free one given by its place, its target and its lens
   look(p, ms = 3000) {
-    if (flying) free();
+    if (intro.active) free();
     trip = null;
     now = at(typeof p === 'string' ? PLACES.find(v => v.id === p) : p);
     goal = { ...now };
@@ -246,7 +243,7 @@ window.view = {
     raw = null;
   },
   shot(p, t, f, ms = 3000) {
-    if (flying) free();
+    if (intro.active) free();
     fixed = ms;
     raw = [p, t, f];
   },
@@ -255,15 +252,14 @@ let raw = null,
   last = 0,
   n = 0,
   tick = performance.now();
-t0 = performance.now();
 (function loop(t) {
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
   if (MOVE) s.time((fixed ?? t) / 1000);
   if (raw) s.shot(...raw);
-  else if (flying) {
-    const u = clamp((t - t0) / DUR, 0, 1);
+  else if (intro.active) {
+    const u = intro.frame(t);
     s.shot(...path(u, tall()));
     if (u >= 1) {
       free();

@@ -1,16 +1,18 @@
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
+import { navigation } from '../portada/enlace.js';
 import { explorer } from '../portada/lugares.js';
 import { controls } from '../portada/controles.js';
 import { sphere } from './agarre.js';
 import { at, when, DUR } from './path.mjs';
-import { PLACES, FLYOVERS, CATS, MARKS, CITIES, TOWNS } from './places.mjs';
+import { PLACES, flyover, CATS, MARKS, CITIES, TOWNS } from './places.mjs';
 import { point, latlon, R } from './geo.mjs';
 import { createCard } from '../portada/ficha.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
+const { first, select } = navigation(PLACES, lite);
 guard(c);
 let s;
 try {
@@ -38,9 +40,10 @@ const view = q => {
   },
   turnTo = (a, b) => a + ((((b - a) % 360) + 540) % 360) - 180;
 // now: what is on screen, goal: where free movement is heading. sec: position in the flight, trip: a move from one view to another, which may end in the flight
-let now = view(at(0)),
+let now = view(first ?? at(calm ? DUR : 0)),
   goal = { ...now },
-  flying = true,
+  flying = !first && !calm,
+  paused = false,
   sec = 0,
   trip = null,
   dirty = true,
@@ -62,7 +65,8 @@ const lim = o => {
 const mark = explorer(PLACES, p => go(p), CATS);
 const free = () => {
   visit = null;
-  if (flying || trip) {
+  if (flying || paused || trip) {
+    paused = false;
     flying = false;
     trip = null;
     goal = lim({ ...now });
@@ -86,7 +90,7 @@ const travel = (b, then, done) => {
 };
 // The card that offers the flyover of a place. The camera stays on this page until its button is used
 const offer = (p, el) => {
-  const f = FLYOVERS[p.fly];
+  const f = flyover(p.fly, p.at);
   createCard().show(
     { type: f.name.startsWith(p.name.split(' – ')[0]) ? '' : p.name, name: f.name, text: f.text, pic: f.img, fly: f },
     { onclose: inside => inside && el?.focus() },
@@ -94,26 +98,41 @@ const offer = (p, el) => {
 };
 // A place that belongs to a layer: the layer, and what opens its card
 const LAYER = p => (p.park ? 'parques' : p.quake ? 'terremotos' : null);
-const go = p => {
+const go = (p, direct = false) => {
   free();
+  select(p);
   createCard().close();
   quakes?.choose(null);
-  travel(lim(view(p)), null, LAYER(p) ? () => arrive(p) : p.fly && (() => offer(p)));
   mark(p.id);
   showArcs(!!p.arcs);
-  if (LAYER(p)) {
-    visit = p;
-    showLines(LAYER(p), true).then(() => {
-      if (visit === p && p.quake) quakes?.choose(p.quake);
-    });
-  }
   if (p.lat < -58) s.goSouth();
+  const layer = LAYER(p);
+  if (layer) {
+    visit = p;
+    showLines(layer, true);
+  }
+  const done = () => {
+    if (layer) arrive();
+    else if (p.fly) offer(p);
+  };
+  if (!direct) return travel(lim(view(p)), null, done);
+  now = lim(view(p));
+  goal = { ...now };
+  done();
 };
-// The layer may still be on its way, and the visitor already somewhere else
-const arrive = async p => {
-  const i = LAYER(p);
-  await got[i];
-  if (visit === p && pressed(i)) p.park ? parks?.visit(p.park) : quakes?.visit(p.quake);
+// Arrival and layer loading can finish in either order. A retry can finish much later.
+const arrive = () => {
+  if (!visit || trip || !pressed(LAYER(visit))) return;
+  const { park, quake } = visit;
+  visit = null;
+  if (park) parks.visit(park);
+  else quakes.visit(quake);
+};
+const selected = id => {
+  if (flying || trip || paused) free();
+  visit = null;
+  mark(id);
+  select(PLACES.find(p => p.id === id));
 };
 const zoom = k => {
     free();
@@ -282,7 +301,23 @@ const labels = () => {
   }
 };
 $('play').onclick = () => {
-  if (flying || trip?.then) return free();
+  // The return to the flight path can itself take several seconds.
+  if (trip?.then) {
+    paused = !paused;
+    if (paused) goal = { ...now };
+    else trip.t = performance.now() - (trip.elapsed ?? 0);
+    hands.playing(!paused, paused);
+    return;
+  }
+  if (flying || paused) {
+    paused = flying;
+    flying = !paused;
+    goal = { ...now };
+    hands.playing(flying, paused);
+    return;
+  }
+  select();
+  visit = null;
   const end = now.lat < -55.2;
   mark();
   const back = () => {
@@ -306,17 +341,23 @@ $('lab').onclick = () => {
   $('labels').hidden = !m;
 };
 // Lines and points on the map, with their names: one file for the border and Ruta 5, one for the rivers, one for regions and provinces, one for the points, one for the parks, one for the earthquakes. Downloaded the first time
+const repaint = () => (dirty = true),
+  parkSelected = id => selected('pn-' + id),
+  quakeSelected = id => selected('te-' + id);
 const loads = {
     lineas: async () => (await import('./lineas.js')).createLines(s, dpr),
     rios: async () => (await import('./lineas.js')).createRivers(s, dpr),
     divisiones: async () => (await import('./lineas.js')).createDivisions(s, dpr),
     arcos: async () => (await import('./lineas.js')).createArcs(s, dpr),
     puntos: async () => (pts = (await import('./puntos.js')).createPoints(s)),
-    parques: async () => (parks = await (await import('./parques.js')).createParks(s, dpr, () => (dirty = true))),
+    parques: async () => {
+      const { createParks } = await import('./parques.js');
+      return (parks = await createParks(s, dpr, repaint, parkSelected));
+    },
     terremotos: async () => {
       const m = await import('./terremotos.js'),
         p = await (got.puntos ??= loadLines('puntos'));
-      return (quakes = await m.createQuakes(s, dpr, p, () => (dirty = true)));
+      return (quakes = await m.createQuakes(s, dpr, p, repaint, quakeSelected));
     },
   },
   got = {};
@@ -385,6 +426,10 @@ const showLines = async (i, on) => {
       for (const m of tags)
         if (!m.point && !m.arc)
           m.twin = tags.some(p => !p.hide && ((p.point && p.name === m.name) || p.over?.includes(m.name)));
+    if (on && visit && LAYER(visit) === i) {
+      if (visit.quake) quakes.choose(visit.quake);
+      arrive();
+    }
     t.textContent = names[i];
     dirty = true;
   } catch (e) {
@@ -406,17 +451,18 @@ for (const i in LINES)
   };
 // The border shows from the start, but not in the pictures and recordings that the scripts make
 if (!navigator.webdriver) showLines('frontera', true);
-// Hold the first frame, over Arica, until the sharp ground under it has arrived
+if (first) go(first, true);
+// Only the opening flight needs to wait for the tiles around Arica.
 for (
   const t = performance.now();
-  performance.now() - t < 6000 && (s.stats.tiles < 8 || performance.now() - t < 300);
+  flying && performance.now() - t < 6000 && (s.stats.tiles < 8 || performance.now() - t < 300);
 
 ) {
   const h = at(4);
   s.draw(now, [h.lat, h.lon], true);
   await new Promise(requestAnimationFrame);
 }
-hands.playing(true);
+hands.playing(flying);
 for (const i of ['ui', 'cr', 'go', 'layers', 'at']) $(i).hidden = false;
 $('load').className = 'off';
 const num = (v, k) => v.toLocaleString('es-CL', { maximumFractionDigits: k, minimumFractionDigits: k }),
@@ -450,7 +496,7 @@ window.view = {
     sec = v;
   },
   get busy() {
-    return !!trip || flying;
+    return (!!trip && !paused) || flying;
   },
   get stats() {
     return s.stats;
@@ -476,8 +522,9 @@ window.view = {
     paint();
     if (sec >= DUR) free();
     dirty = true;
-  } else if (trip) {
-    const u = clamp((performance.now() - trip.t) / trip.ms, 0, 1),
+  } else if (trip && !paused) {
+    trip.elapsed = performance.now() - trip.t;
+    const u = clamp(trip.elapsed / trip.ms, 0, 1),
       e = u * u * u * (u * (6 * u - 15) + 10),
       { a, b } = trip;
     for (const k in now) now[k] = k === 'd' ? a.d * (b.d / a.d) ** e : a[k] + (b[k] - a[k]) * e;

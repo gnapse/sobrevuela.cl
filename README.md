@@ -54,6 +54,13 @@ The browser checks start a temporary local server and a clean Chrome profile. Se
 1. Before editing, run `pnpm check:visual --save` to save pictures and styles in the ignored `reference/visual/` directory.
 2. After editing, run `pnpm check:visual` on the same machine with the same browser and GPU. It compares the home page and three fixed views per scene at 1120 × 700 and 390 × 844. The scene pictures exclude moving labels and controls. The check compares computed styles on the same elements with the current and saved CSS. It then forces WebGL loss and checks the desktop prompt or mobile video. A different PNG gets an `.actual.png` copy. Append page names to either command to limit the run, for example `pnpm check:visual valdivia chiloe`.
 3. Run `pnpm check:recovery` to interrupt downloads, lose WebGL and test the fallback. Emulation cannot reproduce an iPhone memory limit. Check Safari on the device too.
+4. Run `pnpm check:navigation` for the links from Chile, return maps, both screen sizes, history, keyboard, reduced motion, video and special destinations. Append `desktop`, `phone`, `still` or `special` to run a subset. Use `pnpm check:navigation links` for just the route matrix without Chrome.
+
+## Links to places
+
+Add `?v=` and the menu id to any flyover, for example `/valle-del-elqui/?v=puclaro`. [Public names](portada/enlace.js) also work. The original ids keep working and still name the photos. A link opens the place, its light and its card or layer when available. In Elqui, `?noche` and `?v=noche` open the night sky on a computer and Cerro Tololo by day in the light scene. The backup video keeps the address for a retry in 3D.
+
+Choosing a place replaces the current address, title and canonical link. The canonical link only includes the place. Small camera moves keep it. Starting the opening flight clears it. From Chile, only «Ver de cerca» opens the other page. The small map goes back to its region in Chile.
 
 ## Data
 
@@ -97,6 +104,8 @@ The same in every flyover, close to Google Maps and Google Earth. The code is in
 - The point under the cursor stays there. Near the horizon it does not, on purpose: the held point is never further than 3 times the distance to the middle of the view (`FAR` in `agarre.js`), or a short drag would cross the whole map.
 - The arrows, on screen and on the keyboard, move the camera round what it looks at. They do not move the map, because dragging already does.
 - On a phone only the compass shows. The other buttons are there for keyboards and screen readers.
+
+With reduced motion the camera starts at the end of the flight. Press play to fly. Pause keeps the exact frame until you resume or move the camera.
 
 **First visit:** a line during the first flight says that this is not a video. When the flight stops, a card shows the gestures. Both are gone for good, in every flyover, once somebody uses the controls or closes the card (`controles` in `localStorage`). Add `?ayuda` to the address to see them again, or open the card from the help panel. Scripts never see them (`navigator.webdriver`), unless they add `?ayuda`.
 

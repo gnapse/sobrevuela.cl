@@ -42,6 +42,8 @@ Read the [editorial guide](EDITORIAL.md) before writing names, cards and descrip
 - Keep the page's script selector, `#load` and `#retry`. Set the same page slug in the storage key and the script's `data-page`. Call `guard(canvas)` before loading. Pass startup errors to `fail(error)` from `portada/lite.js`. Handle optional layer errors on their own controls. Include the vertical video and poster in `portada/data/web/`.
 - Export `PLACES` from `places.mjs`. Each entry needs a stable `id` (lowercase letters, digits or hyphens, unique on this page), a `name` and a camera. The default picture is `data/web/places/<id>.webp`. Set `img` to reuse a file. When the menu has groups, set `cat` to a key in `CATS`.
 - Most cameras use `x, z, h, a, d, y, f` in the scene's coordinates. Santiago also accepts `up` above the ground instead of `y`. Chile uses `lat, lon, d, a, p` with optional `f`. The optional `tall` object overrides fields in portrait mode. On Santiago and Rapa Nui, `near` is a pair of radius and minimum distance. Elsewhere a number controls label visibility.
+- Use `navigation(PLACES, lite)` from `portada/enlace.js` before loading the scene. Apply `first` to the camera, light and card. Call `select(place)` only for a choice and `select()` when restarting. Use `opening` from `portada/vuelo.js` for the flight clock. Keep public aliases separate from the menu ids.
+- In Chile use `fly` for the page and optional `at` for its internal menu id. Set the small map's link to the matching view of Chile. Add the expected routes and a sample to `tools/navigation.mjs`.
 - A card normally lives in `data` on a place. Chiloé uses `fichas.mjs`, and Chile keeps cards with each layer. Supply `name`, `type`, `rows` (label and value pairs), `text`, an optional `note` and `link` (source name and absolute web address).
 - Expose `window.view.go(id)` and `busy` for thumbnails. For moving water support `view.look(place, milliseconds)` so the visual check can hold the camera and waves still. Follow the [local checks](README.md#local-checks) before updating references. Verify a new page on both screens.
 
@@ -70,7 +72,7 @@ Mouse, touch, keyboard, the buttons and the help of the first visit are shared: 
      });
    ```
 
-3. Call `hands.playing(true)` when the flight starts.
+3. Use `intro.connect(hands, restart)` as in Rapa Nui. It updates the play button. When taking over the camera, read `intro.progress`, call `intro.stop()` and update the button with `hands.playing(false)`.
 4. In the loop, when the camera is free: `const m = ease(now, goal, k, s.ground)`, and draw also when `hands.fresh()` is true.
 5. In the labels, leave out those where `hands.room(x, y, width)` is false: the buttons are there.
 

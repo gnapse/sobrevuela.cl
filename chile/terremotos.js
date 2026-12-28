@@ -59,7 +59,7 @@ const picture = ({ ring, core, most, edge }) => {
   return { data, W, H, box: [west, south, w, h] };
 };
 // paint: asks for a new picture, because the camera may be at rest. pts: the points of puntos.js, which also draws the epicentres
-export async function createQuakes(s, dpr, pts, paint) {
+export async function createQuakes(s, dpr, pts, paint, select) {
   const data = await load('terremotos.json'),
     { shape, line } = tools(s, dpr),
     shapes = Object.fromEntries(data.map(q => [q.id, q])),
@@ -100,7 +100,10 @@ export async function createQuakes(s, dpr, pts, paint) {
     kind: 'quake',
     title: q => `${q.year} · M ${q.size}`,
     // Closing the card leaves the zone painted, so that it can be seen without the card
-    onshow: q => choose(TERREMOTOS.find(t => t.id === q.id)),
+    onshow: q => {
+      select(q.id);
+      choose(TERREMOTOS.find(t => t.id === q.id));
+    },
   });
   for (const m of layer.names) m.quake = m.point.data.id;
   // The points of each bar on the sphere, for its name and for a touch

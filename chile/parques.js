@@ -4,7 +4,7 @@ import { point } from './geo.mjs';
 import { createCard } from '../portada/ficha.js';
 import { PARKS, ROUTE } from './parques.mjs';
 // paint: asks for a new picture, because the camera may be at rest
-export async function createParks(s, dpr, paint) {
+export async function createParks(s, dpr, paint, select) {
   const data = await load('parques.json'),
     { shape, line } = tools(s, dpr),
     card = createCard(),
@@ -18,6 +18,7 @@ export async function createParks(s, dpr, paint) {
   let on = false,
     open = null;
   const show = (p, { at, focus, el } = {}) => {
+    if (p !== ROUTE) select(p.id);
     card.show(p, {
       at,
       focus,

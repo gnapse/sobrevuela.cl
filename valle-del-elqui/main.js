@@ -1,6 +1,8 @@
 // ?v=<id> opens a view, ?noche the night, which is another scene, ?movil the light scene for phones
 import { createScene } from './scene.js';
 import { explorer } from '../portada/lugares.js';
+import { navigation } from '../portada/enlace.js';
+import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path, DUR } from './path.mjs';
@@ -12,8 +14,8 @@ const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)],
-  Q = new URLSearchParams(location.search),
-  night = Q.has('noche') && !lite,
+  { first, select } = navigation(PLACES, lite),
+  night = !!first?.night,
   // Phones do not load the night
   VIEWS = PLACES.filter(p => !p.night || !lite);
 guard(c);
@@ -48,13 +50,10 @@ const at = p => {
     return { x, z, h, a: a * RAD, d, y, f: f * (tall() ? 1.35 : 1) };
   },
   eye = o => [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d];
-// The first view: the opening flight, unless the address names a place
-const first = VIEWS.find(p => !!p.night === night && (night || p.id === Q.get('v')));
+const intro = opening(DUR, first);
 let now = at(first ?? PLACES[0]),
   goal = { ...now },
-  flying = !first,
   trip = null,
-  t0 = performance.now(),
   dirty = true;
 // La Serena and Coquimbo are only good from high up: over them the camera stays 450 m from the ground, except around the lighthouse and the Cross
 const COAST = [-50000, -33000, -22000, -5000],
@@ -81,9 +80,9 @@ const card = createCard(),
     if (p.data && !$('labels').hidden) card.show(p.data);
   };
 const free = () => {
-  if (flying) {
-    flying = false;
-    const [p, t, f] = path(clamp((performance.now() - t0) / DUR, 0, 1), tall());
+  if (intro.active) {
+    intro.stop();
+    const [p, t, f] = path(intro.progress, tall());
     now = {
       x: t[0],
       z: t[2],
@@ -104,11 +103,9 @@ const free = () => {
 };
 const mark = explorer(VIEWS, p => go(p), CATS);
 const go = p => {
+  select(p);
   // The night is another scene, with a page of its own
-  if (night !== !!p.night) {
-    location.search = p.night ? 'noche' : 'v=' + p.id;
-    return;
-  }
+  if (night !== !!p.night) return;
   free();
   card.close();
   const b = lim(at(p)),
@@ -228,22 +225,18 @@ const signs = SIGNS.map(g => {
   $('labels').append(l);
   return { ...g, el: l, at: new s.T.Vector3(Math.sin(g.a * RAD), 0, -Math.cos(g.a * RAD)) };
 });
-$('play').onclick = () => {
-  if (flying) return free();
+intro.connect(hands, () => {
+  select();
   trip = null;
   mark();
   card.close();
-  flying = true;
-  t0 = performance.now();
-  hands.playing(true);
-};
+});
 $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = $('mini').hidden = !m;
   dirty = true;
 };
-hands.playing(flying);
 for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
 // The night has no flight
 if (night) $('play').hidden = true;
@@ -258,11 +251,11 @@ window.view = {
     return now;
   },
   get busy() {
-    return !!trip || flying;
+    return !!trip || intro.playing;
   },
   // For the pictures: a fixed camera, and a fixed moment for the waves
   look(o, ms) {
-    flying = false;
+    intro.stop();
     trip = null;
     now = at(o);
     goal = { ...now };
@@ -375,15 +368,14 @@ let was = null, // where the camera was in the last frame, unless that was part 
   last = 0,
   n = 0,
   tick = performance.now();
-t0 = performance.now();
 (function loop(t) {
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
   if (MOVE) s.time((fixed ?? t) / 1000);
-  if (flying || trip) was = null;
-  if (flying) {
-    const u = clamp((t - t0) / DUR, 0, 1);
+  if (intro.active || trip) was = null;
+  if (intro.active) {
+    const u = intro.frame(t);
     s.shot(...path(u, tall()));
     labels();
     if (u >= 1) {

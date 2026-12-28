@@ -1,3 +1,4 @@
+import { slug } from '../portada/enlace.js';
 // zone: heading in the menu. Norte: Arica to Coquimbo, Centro: Valparaíso to Maule, Sur: Ñuble to Los Lagos, Austral: Aysén and Magallanes
 const zone = lat => (lat > -32 ? 'Norte' : lat > -36.2 ? 'Centro' : lat > -43.5 ? 'Sur' : 'Austral');
 // The other flyovers: name, what it shows (as on the home page), and a picture from its menu. Choosing a place never leaves this page: the camera goes there, and a card offers its flyover
@@ -24,15 +25,20 @@ export const FLYOVERS = Object.fromEntries(
     { name, text, href: `../${id}/`, img: `../${id}/data/web/places/${pic}.webp` },
   ]),
 );
+// at is the id in the destination menu. Only the URL uses the public name.
+export function flyover(page, at) {
+  const f = FLYOVERS[page];
+  return at ? { ...f, href: f.href + '?v=' + slug(page, at), img: f.href + 'data/web/places/' + at + '.webp' } : f;
+}
 // Cities, from north to south: id, name, latitude, longitude, big, the view in the menu (d, a, p as below), and its flyover if it has one. big: shown before anything else and from further away. Neighbours share one label
 export const CITIES = [
   ['arica', 'Arica', -18.478, -70.321, 1, 34, 50, 32],
   ['iquique', 'Iquique', -20.214, -70.152, 1, 34, 20, 32],
   ['calama', 'Calama', -22.456, -68.929, 1, 38, 60, 36],
-  ['antofagasta', 'Antofagasta', -23.65, -70.4, 1, 38, 20, 34, 'antofagasta'],
+  ['antofagasta', 'Antofagasta', -23.65, -70.4, 1, 38, 20, 34, 'antofagasta', 'antofagasta'],
   ['copiapo', 'Copiapó', -27.366, -70.332, 1, 32, 110, 42],
   ['vallenar', 'Vallenar', -28.576, -70.759, 0, 32, 110, 40],
-  ['laserena', 'La Serena – Coquimbo', -29.93, -71.3, 1, 38, 150, 34, 'valle-del-elqui'],
+  ['laserena', 'La Serena – Coquimbo', -29.93, -71.3, 1, 38, 150, 34, 'valle-del-elqui', 'bahia'],
   ['ovalle', 'Ovalle', -30.601, -71.2, 0, 32, 90, 40],
   ['valparaiso', 'Valparaíso – Viña del Mar', -33.035, -71.585, 1, 36, 30, 34, 'valparaiso'],
   ['santiago', 'Santiago', -33.448, -70.669, 1, 60, 80, 34, 'santiago'],
@@ -45,16 +51,16 @@ export const CITIES = [
   ['concepcion', 'Concepción', -36.827, -73.05, 1, 44, 150, 38, 'concepcion'],
   ['losangeles', 'Los Ángeles', -37.47, -72.354, 0, 34, 110, 32],
   ['temuco', 'Temuco', -38.739, -72.59, 1, 36, 90, 34],
-  ['ciudadvillarrica', 'Villarrica – Pucón', -39.284, -72.09, 1, 46, 115, 27, 'lago-villarrica'],
+  ['ciudadvillarrica', 'Villarrica – Pucón', -39.284, -72.09, 1, 46, 115, 27, 'lago-villarrica', 'lago'],
   ['valdivia', 'Valdivia', -39.814, -73.246, 1, 36, 150, 36, 'valdivia'],
   ['ciudadosorno', 'Osorno', -40.574, -73.135, 1, 36, 95, 30],
-  ['puertovaras', 'Puerto Varas – Puerto Montt', -41.394, -72.964, 1, 52, 60, 28, 'lago-llanquihue'],
-  ['castro', 'Castro', -42.48, -73.762, 0, 34, 60, 36, 'chiloe'],
+  ['puertovaras', 'Puerto Varas – Puerto Montt', -41.394, -72.964, 1, 52, 60, 28, 'lago-llanquihue', 'varas'],
+  ['castro', 'Castro', -42.48, -73.762, 0, 34, 60, 36, 'chiloe', 'lejos'],
   ['coyhaique', 'Coyhaique', -45.571, -72.068, 1, 32, 20, 36],
   ['puertonatales', 'Puerto Natales', -51.729, -72.506, 1, 34, 100, 30],
-  ['puntaarenas', 'Punta Arenas', -53.163, -70.917, 1, 36, 200, 36, 'estrecho-magallanes'],
-  ['puertowilliams', 'Puerto Williams', -54.935, -67.604, 1, 36, 280, 28, 'canal-beagle'],
-].map(([id, name, lat, lon, big, d, a, p, fly]) => ({
+  ['puntaarenas', 'Punta Arenas', -53.163, -70.917, 1, 36, 200, 36, 'estrecho-magallanes', 'arenas'],
+  ['puertowilliams', 'Puerto Williams', -54.935, -67.604, 1, 36, 280, 28, 'canal-beagle', 'williams'],
+].map(([id, name, lat, lon, big, d, a, p, fly, at]) => ({
   id,
   cat: 'ciudades',
   zone: zone(lat),
@@ -67,6 +73,7 @@ export const CITIES = [
   a,
   p,
   fly,
+  at,
 }));
 // On a tall screen the card covers the lower part. So the camera is further away and looks at a point nearer to it, which moves the park up
 const higher = (lat, lon, d, a) => {
@@ -79,7 +86,7 @@ const PARKS = [
   ['lauca', 'Lauca', -18.24, -69.32, 95, 150, 34],
   ['isluga', 'Volcán Isluga', -19.33, -69.0, 100, 150, 36],
   ['huasco', 'Salar del Huasco', -20.27, -68.84, 108, 150, 38],
-  ['morromoreno', 'Morro Moreno', -23.49, -70.57, 34, 60, 34],
+  ['morromoreno', 'Morro Moreno', -23.49, -70.57, 34, 60, 34, 'antofagasta', 'moreno'],
   ['llullaillaco', 'Llullaillaco', -24.85, -68.85, 124, 135, 34],
   ['pandeazucar', 'Pan de Azúcar', -26.09, -70.6, 58, 60, 38],
   ['trescruces', 'Nevado de Tres Cruces', -27.2, -69.08, 90, 165, 36],
@@ -97,10 +104,10 @@ const PARKS = [
   ['tolhuaca', 'Tolhuaca', -38.21, -71.81, 36, 90, 34],
   ['conguillio', 'Conguillío', -38.67, -71.69, 54, 120, 34],
   ['huerquehue', 'Huerquehue', -39.14, -71.66, 34, 90, 36],
-  ['villarrica', 'Villarrica', -39.5, -71.74, 66, 120, 34, 'lago-villarrica'],
+  ['villarrica', 'Villarrica', -39.5, -71.74, 66, 120, 34, 'lago-villarrica', 'volcan'],
   ['alercecostero', 'Alerce Costero', -40.07, -73.41, 50, 90, 38],
   ['puyehue', 'Puyehue', -40.67, -72.08, 82, 120, 36],
-  ['perezrosales', 'Vicente Pérez Rosales', -41.08, -72.2, 98, 110, 34],
+  ['perezrosales', 'Vicente Pérez Rosales', -41.08, -72.2, 98, 110, 34, 'lago-llanquihue', 'petrohue'],
   ['alerceandino', 'Alerce Andino', -41.58, -72.5, 48, 80, 36],
   ['hornopiren', 'Hornopirén', -41.89, -72.23, 60, 110, 36],
   ['chiloe', 'Chiloé', -42.4, -74.02, 74, 90, 38],
@@ -115,14 +122,15 @@ const PARKS = [
   ['patagonia', 'Patagonia', -46.94, -72.2, 105, 150, 38],
   ['ohiggins', 'Bernardo O’Higgins', -49.6, -74.1, 440, 160, 48],
   ['paine', 'Torres del Paine', -51.02, -73.06, 92, 330, 32, 'torres-del-paine'],
-  ['kawesqar', 'Kawésqar', -52.3, -73.5, 440, 160, 50],
+  ['kawesqar', 'Kawésqar', -52.3, -73.5, 440, 160, 50, 'estrecho-magallanes', 'nevado'],
   ['paliaike', 'Pali Aike', -52.09, -69.72, 32, 160, 36],
-  ['agostini', 'Alberto de Agostini', -54.75, -70.6, 270, 130, 42],
-  ['yendegaia', 'Yendegaia', -54.72, -68.95, 78, 150, 36],
-  ['hornos', 'Cabo de Hornos', -55.73, -67.44, 92, 160, 40],
-].map(([id, name, lat, lon, d, a, p, fly]) => ({
+  ['agostini', 'Alberto de Agostini', -54.75, -70.6, 270, 130, 42, 'canal-beagle', 'pia'],
+  ['yendegaia', 'Yendegaia', -54.72, -68.95, 78, 150, 36, 'canal-beagle', 'yendegaia'],
+  ['hornos', 'Cabo de Hornos', -55.73, -67.44, 92, 160, 40, 'canal-beagle', 'hornos'],
+].map(([id, name, lat, lon, d, a, p, fly, at]) => ({
   park: id,
   fly,
+  at,
   name,
   zone: zone(lat),
   lat,
@@ -197,7 +205,7 @@ const QUAKES = [
 }));
 // Views in the menu. lat, lon: point looked at; d: distance in km; a: direction of view (180 = south); p: angle above the horizon; label: [lat, lon] of the name on the map
 // tall: what changes on a tall screen; min: the name shows from this distance on (km); isle: an island with its own sharper ground, see islas.py
-// fly: the flyover that shows the place up close, see FLYOVERS. img: the picture in the menu, if it is not its own. arcs: with the arcs of distances
+// fly: the flyover that shows the place up close, see FLYOVERS. at: id of a view there. img: the picture in the menu, if it is not its own. arcs: with the arcs of distances
 // cat: group in the menu
 // park: a national park. Its view turns on the layer and opens the card
 export const CATS = {
@@ -262,9 +270,21 @@ export const PLACES = [
     a: 60,
     p: 30,
     fly: 'san-pedro-de-atacama',
+    at: 'pueblo',
     label: [-22.911, -68.2],
   },
-  { id: 'atacama', name: 'Salar de Atacama', lat: -23.45, lon: -68.25, d: 130, a: 140, p: 28, label: [-23.5, -68.3] },
+  {
+    id: 'atacama',
+    fly: 'san-pedro-de-atacama',
+    at: 'chaxa',
+    name: 'Salar de Atacama',
+    lat: -23.45,
+    lon: -68.25,
+    d: 130,
+    a: 140,
+    p: 28,
+    label: [-23.5, -68.3],
+  },
   {
     id: 'ojos',
     name: 'Ojos del Salado',
@@ -298,6 +318,7 @@ export const PLACES = [
     label: [-39.42, -71.94],
     ele: 2847,
     fly: 'lago-villarrica',
+    at: 'volcan',
   },
   {
     id: 'osorno',
@@ -310,6 +331,7 @@ export const PLACES = [
     label: [-41.1, -72.493],
     ele: 2652,
     fly: 'lago-llanquihue',
+    at: 'crater',
   },
   {
     id: 'chiloe',
@@ -333,6 +355,7 @@ export const PLACES = [
     p: 40,
     label: [-46.5, -72.1],
     fly: 'aysen',
+    at: 'lago',
     img: FLYOVERS.aysen.img,
   },
   {
@@ -415,7 +438,18 @@ export const PLACES = [
   },
   { id: 'ohiggins', cat: 'antartica', name: 'Base O’Higgins', lat: -63.38, lon: -57.9, d: 60, a: 165, p: 28 },
   { id: 'union', cat: 'antartica', name: 'Glaciar Unión', ...FAR.union },
-  { id: 'hornos', name: 'Cabo de Hornos', lat: -55.8, lon: -67.4, d: 150, a: 172, p: 32, label: [-55.98, -67.27] },
+  {
+    id: 'hornos',
+    fly: 'canal-beagle',
+    at: 'hornos',
+    name: 'Cabo de Hornos',
+    lat: -55.8,
+    lon: -67.4,
+    d: 150,
+    a: 172,
+    p: 32,
+    label: [-55.98, -67.27],
+  },
 ]
   .map(p => ({ cat: 'paisajes', ...p }))
   .concat(
@@ -452,10 +486,10 @@ export const ENDS = [
     to: 'union',
     fly: 'glaciar-union',
   },
-  { name: 'Santiago', lat: SCL[0], lon: SCL[1], side: 'right' },
-  { name: 'Punta Arenas', lat: -53.163, lon: -70.917, side: 'left' },
-  { name: 'Arica', lat: -18.478, lon: -70.321 },
-  { name: 'Cabo de Hornos', lat: -55.98, lon: -67.27, side: 'right' },
+  { name: 'Santiago', lat: SCL[0], lon: SCL[1], side: 'right', to: 'santiago' },
+  { name: 'Punta Arenas', lat: -53.163, lon: -70.917, side: 'left', to: 'puntaarenas' },
+  { name: 'Arica', lat: -18.478, lon: -70.321, to: 'arica' },
+  { name: 'Cabo de Hornos', lat: -55.98, lon: -67.27, side: 'right', to: 'hornos' },
 ];
 // Names that are not in the menu. ele: metres; far: hidden beyond this distance in km; rank: 1 shows first
 export const MARKS = [
