@@ -3,7 +3,7 @@ import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { Kit } from '../portada/kit.js';
 import { look } from '../portada/look.js';
-import { shade } from '../portada/shade.js';
+import { shadeBoxes } from '../portada/shade.js';
 import { church } from './church.js';
 import { KNOWN, plain, boat } from './palafitos.js';
 import { random, col } from '../portada/color.js';
@@ -450,6 +450,11 @@ diffuseColor.rgb=gc;`,
     add(q);
     add(K3);
   }
+  const worker = new URL('./shade.worker.js', import.meta.url);
+  const castro = shadeBoxes(worker, [
+    [[K1.p, K3.p], height, [10, 39.5, -62], [102, 35, 108], 0.6, 0.26],
+    [[K2.p], height, [-662, -4, 0], [76, 16, 320], 0.7, 0.06],
+  ]);
   await progress(0.75);
   // The town, in squares, so that what is not seen is not drawn
   {
@@ -545,17 +550,13 @@ diffuseColor.rgb=gc;`,
     built(x, -y, l, w, a, h, ...TC);
   await progress(0.9);
   // --- Shade. Only two boxes fit in the shader, so they follow the camera: the church of Castro and the palafitos, the church of Achao, the church and the market of Dalcahue, or the church and the square of Chonchi
-  const dim = [];
-  for (const [k, at, size, cell, least] of [
-    [[K1.p, K3.p], [10, 39.5, -62], [102, 35, 108], 0.6, 0.26],
-    [[K2.p], [-662, -4, 0], [76, 16, 320], 0.7, 0.06],
-    [[A1.church.p, A1.k.p], [22708, 4, -774], [62, 27, 78], 0.6, 0.5],
-    [[D1.church.p, D1.k.p], [9778, 7, -11252], [46, 28, 58], 0.6, 0.4],
-    [[D1.k.p], [9698, -1, -11042], [60, 14, 68], 0.6, 0.3],
-    [[C1.church.p, C1.k.p], [-1006, 36, 15774], [82, 28, 72], 0.6, 0.45],
-    [[C1.k.p], [-924, 33, 15762], [96, 18, 74], 0.6, 0.45],
-  ])
-    dim.push(shade(k, height, at, size, cell, least));
+  const islands = shadeBoxes(worker, [
+    [[A1.church.p, A1.k.p], height, [22708, 4, -774], [62, 27, 78], 0.6, 0.5],
+    [[D1.church.p, D1.k.p], height, [9778, 7, -11252], [46, 28, 58], 0.6, 0.4],
+    [[D1.k.p], height, [9698, -1, -11042], [60, 14, 68], 0.6, 0.3],
+    [[C1.church.p, C1.k.p], height, [-1006, 36, 15774], [82, 28, 72], 0.6, 0.45],
+    [[C1.k.p], height, [-924, 33, 15762], [96, 18, 74], 0.6, 0.45],
+  ]);
   const use = (i, s) => {
     L.U['uA' + i].value = s.t;
     L.U['uL' + i].value = s.lo;
@@ -717,6 +718,7 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
   R.setRenderTarget(RT);
   await R.compileAsync(S, cam);
   R.setRenderTarget(null);
+  const dim = [...(await castro), ...(await islands)];
   await progress(1);
   return {
     T,

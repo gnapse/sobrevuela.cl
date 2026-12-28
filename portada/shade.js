@@ -1,19 +1,12 @@
 // How much sky each point of a box sees, in cells of half a metre: soft shade under the floors, in the porch, between the houses. least: the light in the darkest cells, that comes back from the ground. Made once, when the page opens.
 import * as T from 'three';
-// One row of cells takes the light of the floor above, mixed from four cells. A function of its own, called many times: Safari then compiles it well
-function row(up, now, full, sum, o, c, f, n, W, a, b, d, e, q) {
-  for (let i = 0; i < n; i++) {
-    const v = up[f + i] * a + up[f + i + 1] * b + up[f + i + W] * d + up[f + i + W + 1] * e;
-    sum[o + i] += v * q;
-    now[c + i] = full[o + i] ? 0 : v;
-  }
-}
-export function shade(meshes, ground, [x0, y0, z0], [w, h, d], cell = 0.5, least = 0.06) {
+import { light } from './sky.js';
+
+function cells(meshes, ground, [x0, y0, z0], [w, h, d], cell = 0.5, least = 0.06) {
   const X = Math.round(w / cell),
     Y = Math.round(h / cell),
     Z = Math.round(d / cell),
     N = X * Y * Z,
-    W = X + 2,
     full = new Uint8Array(N),
     at = (i, j, k) => (j * Z + k) * X + i;
   for (let k = 0; k < Z; k++)
@@ -48,68 +41,43 @@ export function shade(meshes, ground, [x0, y0, z0], [w, h, d], cell = 0.5, least
           if (I >= 0 && J >= 0 && K >= 0 && I < X && J < Y && K < Z) full[at(I, J, K)] = 1;
         }
     }
-  // Light goes down through the box from 25 directions, one floor of cells at a time
-  const sum = new Float32Array(N),
-    dirs = [[0, 0, 1]];
-  for (const [r, n, q] of [
-    [0.55, 8, 0.75],
-    [1.3, 8, 0.5],
-    [2.6, 8, 0.3],
-  ])
-    for (let i = 0; i < n; i++) {
-      const t = ((i + r) / n) * 2 * Math.PI;
-      dirs.push([Math.cos(t) * r, Math.sin(t) * r, q]);
-    }
-  let tot = 0;
-  for (const [sx, sz, q] of dirs) {
-    tot += q;
-    const steps = Math.max(1, Math.ceil(Math.hypot(sx, sz))),
-      dx = sx / steps,
-      dz = sz / steps,
-      ix = Math.floor(dx),
-      iz = Math.floor(dz),
-      fx = dx - ix,
-      fz = dz - iz,
-      k00 = (1 - fx) * (1 - fz),
-      k10 = fx * (1 - fz),
-      k01 = (1 - fx) * fz,
-      k11 = fx * fz;
-    // Each floor has a border of open sky, so no cell asks for one outside
-    let up = new Float32Array(W * (Z + 2)).fill(1),
-      now = new Float32Array(W * (Z + 2)).fill(1);
-    for (let j = Y - 1; j >= 0; j--)
-      for (let s = 0; s < steps; s++) {
-        const end = s === steps - 1;
-        for (let k = 0; k < Z; k++) {
-          row(
-            up,
-            now,
-            full,
-            sum,
-            (j * Z + k) * X,
-            (k + 1) * W + 1,
-            (k + 1 + iz) * W + 1 + ix,
-            X,
-            W,
-            k00,
-            k10,
-            k01,
-            k11,
-            end ? q : 0,
-          );
-        }
-        const t = up;
-        up = now;
-        now = t;
-      }
-  }
-  const out = new Uint8Array(N);
-  for (let o = 0; o < N; o++) out[o] = 255 * Math.min(1, least + (1 - least) * Math.pow(sum[o] / tot, 0.85));
+  return { full, X, Y, Z, least };
+}
+
+function texture({ X, Y, Z }, out, lo, size) {
   // texture axes: x, z, y
   const t = new T.Data3DTexture(out, X, Z, Y);
   t.format = T.RedFormat;
   t.unpackAlignment = 1;
   t.minFilter = t.magFilter = T.LinearFilter;
   t.needsUpdate = true;
-  return { t, lo: new T.Vector3(x0, y0, z0), size: new T.Vector3(w, h, d) };
+  return { t, lo: new T.Vector3(...lo), size: new T.Vector3(...size) };
+}
+
+export function shade(...box) {
+  const grid = cells(...box);
+  return texture(grid, light(grid), box[2], box[3]);
+}
+
+// Transfer only the occupied cells. The meshes stay available for drawing.
+// If the worker cannot load, rebuild the transferred grids from the same meshes.
+export async function shadeBoxes(url, boxes) {
+  let worker;
+  try {
+    worker = new Worker(url, { type: 'module' });
+    const grids = boxes.map(box => cells(...box));
+    const results = await new Promise((resolve, reject) => {
+      worker.onmessage = e => resolve(e.data);
+      worker.onerror = worker.onmessageerror = reject;
+      worker.postMessage(
+        grids,
+        grids.map(g => g.full.buffer),
+      );
+    });
+    return boxes.map((box, i) => texture(grids[i], results[i], box[2], box[3]));
+  } catch {
+    return boxes.map(box => shade(...box));
+  } finally {
+    worker?.terminate();
+  }
 }

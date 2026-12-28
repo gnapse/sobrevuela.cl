@@ -2,7 +2,7 @@
 // 14 and 15 bushes with violet or white flowers, 16 strips of painted wood (Teatro del Lago), 17 metal roof with standing seams, 18 wall of black stone, 19 deck of boards
 import * as T from 'three';
 import { SURFACE, AO } from './look.js';
-import { shade } from './shade.js';
+import { shade, shadeBoxes } from './shade.js';
 const MORE = `
 if(kd==10){float a=texture2D(uN,vec2(vU.x/1.3+vK.y,vU.y/9.)).r,b=texture2D(uN,vec2(vU.x/.37,vU.y/2.9)).r;bc=mix(bc,vec3(.215,.165,.15)*(.8+.4*b),smoothstep(.34,.84,a*.55+b*.45)*.5);}
 else if(kd==13)bc=mix(bc,vec3(dot(bc,vec3(.33)))*vec3(1.06,1.,.92),.62);
@@ -41,18 +41,22 @@ export function works({ patch }) {
     U,
     m,
     // The i-th box: light of the sky among the meshes, over the ground. lo is in metres from the middle of the place, at
-    dark(i, meshes, height, [x, z], lo, size, cell) {
-      const s = shade(
+    dark(i, meshes, height, [x, z], lo, size, cell, worker) {
+      const box = [
         meshes.map(q => q.geometry.attributes.position.array),
         (a, b) => height(x + a, z + b),
         lo,
         size,
         cell,
         0.12,
-      );
-      U['uA' + i].value = s.t;
-      U['uL' + i].value.copy(s.lo).add(new T.Vector3(x, 0, z));
-      U['uS' + i].value.copy(s.size);
+      ];
+      const apply = s => {
+        U['uA' + i].value = s.t;
+        U['uL' + i].value.copy(s.lo).add(new T.Vector3(x, 0, z));
+        U['uS' + i].value.copy(s.size);
+      };
+      if (worker) return shadeBoxes(worker, [box]).then(([s]) => apply(s));
+      apply(shade(...box));
     },
   };
 }

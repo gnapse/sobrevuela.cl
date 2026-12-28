@@ -431,6 +431,17 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
         { ...ex, ...(town && build.U), ...(near[k] && { uNear: { value: im[k] }, uNb: { value: box(k) } }) },
       );
     };
+  // Light the two landmarks while we make the terrain and trees.
+  const worker = new URL('./shade.worker.js', import.meta.url),
+    buildings = [],
+    shadows = [];
+  for (const [i, n] of TOWNS.entries()) {
+    const { head } = near[n],
+      o = [createChurch, createTheatre][i]({ data: head, height, m: build.m, lite });
+    buildings.push(o);
+    shadows.push(build.dark(i, o.near.concat(o.far), height, head.at, ...o.shade, lite ? 0.8 : 0.5, worker));
+    await new Promise(resolve => setTimeout(resolve, 0));
+  }
   // One tile: (n+1)² points plus a skirt that hides the cracks between levels of detail
   const N = 64,
     index = s => {
@@ -564,8 +575,7 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
     grove.position.set(X, 0, Z_);
     S.add(grove);
     const leaves = trees(grove, { patch: (m, o) => patch(m, { ...o, ao: 'float ao=1.;' }) }, Q);
-    const o = [createChurch, createTheatre][i]({ data: head, height, m: build.m, lite });
-    build.dark(i, o.near.concat(o.far), height, [X, Z_], ...o.shade, lite ? 0.8 : 0.5);
+    const o = buildings[i];
     for (const q of [...o.near, ...o.far]) S.add(q);
     for (const q of o.far) for (const k in q.geometry.attributes) q.geometry.attributes[k].onUpload(free);
     for (const q of o.near) for (const k in q.geometry.attributes) q.geometry.attributes[k].onUpload(free);
@@ -648,6 +658,7 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
     }
     return true;
   };
+  await Promise.all(shadows);
   return {
     R,
     S,
