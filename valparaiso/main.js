@@ -1,5 +1,6 @@
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
+import { placeCard, underCard } from '../portada/ficha.js';
 import { explorer } from '../portada/lugares.js';
 import { navigation } from '../portada/enlace.js';
 import { flightNames } from '../portada/firme.js';
@@ -81,10 +82,12 @@ const free = () => {
   }
   mark();
 };
+const card = placeCard(() => (dirty = true));
 const mark = explorer(PLACES, p => go(p), CATS);
 const go = p => {
   select(p);
   free();
+  card.close();
   gap = GAP;
   close = p.near ? p : null;
   const b = lim(at(p)),
@@ -97,6 +100,7 @@ const go = p => {
     [bx, , bz] = eye(b),
     l = Math.hypot(ax - bx, az - bz);
   trip = {
+    p,
     a,
     b,
     t: performance.now(),
@@ -146,6 +150,7 @@ const turn = (a, p) => {
 // Mouse, touch, keyboard and buttons, see portada/controles.js
 const state = () => ({ now, goal }),
   hands = controls({
+    tap: card.close,
     state,
     free,
     hold: plane({
@@ -217,6 +222,7 @@ const addTag = m => {
 MARKS.forEach(addTag);
 intro.connect(hands, () => {
   select();
+  card.close();
   trip = null;
   mark();
 });
@@ -230,6 +236,7 @@ for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
 if (first) {
   mark(first.id);
+  card.arrive(first);
 }
 window.view = {
   scene: s,
@@ -262,10 +269,12 @@ const visibility = flightNames(() => intro.playing || !!trip),
       boxes = [],
       top0 = 40,
       bar = $('top').getBoundingClientRect(),
+      box = card.bounds(),
       map = $('mini').getBoundingClientRect(),
       under = (x, y, w) =>
         (x - w / 2 < bar.right + 6 && y < bar.bottom + 44) ||
         (x + w / 2 > map.left - 6 && y < map.bottom + 30) ||
+        underCard(box, x, y, w) ||
         !hands.room(x, y, w);
     // A place hides when a hill is in front of the point its label stands on
     for (const p of PLACES)
@@ -357,6 +366,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
     if (u >= 1) {
       goal = { ...b };
       now = { ...b };
+      card.arrive(trip.p);
       trip = null;
       dirty = true;
     }

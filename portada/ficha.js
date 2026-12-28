@@ -80,3 +80,29 @@ const build = () => {
     },
   };
 };
+
+// A trip and a direct link end at the same place. Keep the card independent of label visibility.
+export function placeCard(redraw) {
+  const card = createCard();
+  return {
+    close: card.close,
+    show: card.show,
+    arrive(p) {
+      if (!p.data) return;
+      card.show(p.data, {
+        onclose(inside) {
+          if (inside) document.querySelector('#go summary').focus({ focusVisible: false });
+          redraw();
+        },
+      });
+    },
+    // Measure once per label pass, including after a resize.
+    bounds() {
+      return card.open && document.getElementById('card').getBoundingClientRect();
+    },
+  };
+}
+
+export function underCard(box, x, y, w) {
+  return box && x + w / 2 > box.left - 6 && x - w / 2 < box.right + 6 && y > box.top - 6 && y < box.bottom + 44;
+}

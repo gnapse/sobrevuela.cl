@@ -1,5 +1,6 @@
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
+import { placeCard, underCard } from '../portada/ficha.js';
 import { explorer } from '../portada/lugares.js';
 import { navigation } from '../portada/enlace.js';
 import { flightNames } from '../portada/firme.js';
@@ -7,7 +8,6 @@ import { horizon } from '../portada/horizonte.js';
 import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
-import { createCard } from '../portada/ficha.js';
 import { path } from './path.mjs';
 import { PLACES, CATS, MARKS } from './places.mjs';
 import { CAMPS, TRAILS } from './senderos.mjs';
@@ -87,6 +87,7 @@ const free = () => {
   }
   mark();
 };
+const card = placeCard(() => (dirty = true));
 const mark = explorer(PLACES, p => go(p), CATS);
 let am = false,
   sunAt = '62,33';
@@ -113,6 +114,7 @@ const go = p => {
     [bx, , bz] = eye(b),
     l = Math.hypot(ax - bx, az - bz);
   trip = {
+    p,
     a,
     b,
     t: performance.now(),
@@ -212,14 +214,14 @@ const addTag = m => {
 MARKS.forEach(addTag);
 intro.connect(hands, () => {
   select();
+  card.close();
   trip = null;
   mark();
   light(am);
 });
 $('sun').onclick = () => light(!am);
 // The trails and the camps, in the menu «Vista». The lines load the first time
-const card = createCard(),
-  pressed = i => $(i).getAttribute('aria-pressed') === 'true',
+const pressed = i => $(i).getAttribute('aria-pressed') === 'true',
   open = (m, data) => focus => {
     card.show(data, { at: m.at, focus, onclose: inside => inside && m.el.focus() });
   };
@@ -290,6 +292,7 @@ $('load').className = 'off';
 if (first) {
   light(!!first.morning, first.sun);
   mark(first.id);
+  card.arrive(first);
 }
 window.view = {
   scene: s,
@@ -320,10 +323,12 @@ const visibility = flightNames(() => intro.playing || !!trip),
     const boxes = [],
       top0 = 40,
       bar = $('top').getBoundingClientRect(),
+      box = card.bounds(),
       map = $('mini').getBoundingClientRect(),
       under = (x, y, w) =>
         (x - w / 2 < bar.right + 6 && y < bar.bottom + 30) ||
         (x + w / 2 > map.left - 6 && y < map.bottom + 30) ||
+        underCard(box, x, y, w) ||
         !hands.room(x, y, w);
     // Mountains and other names: only when no hill hides them, and never on top of another label
     for (const m of tags) {
@@ -392,6 +397,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
     if (u >= 1) {
       goal = { ...b };
       now = { ...b };
+      card.arrive(trip.p);
       trip = null;
       dirty = true;
     }
