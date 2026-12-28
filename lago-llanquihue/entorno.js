@@ -1,7 +1,7 @@
 // What stands around the church of Puerto Varas and the Teatro del Lago: houses on their mapped outlines with an invented look, cars, lamps, bushes, cordylines and walls. Metres from the middle of each place: x east, z south
 import * as T from 'three';
 import { Kit } from '../portada/kit.js';
-import { col, random } from '../portada/palafitos.js';
+import { col, random } from '../portada/color.js';
 import { home } from '../portada/town.js';
 import { car } from '../portada/props.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),

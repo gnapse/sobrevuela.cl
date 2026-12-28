@@ -3,7 +3,7 @@
 // Known from photos: the front, the porch, the east side, the tower, the back. The west side is hidden behind the parish house: its windows repeat those of the east.
 import * as T from 'three';
 import { Kit, rect, ring } from '../portada/kit.js';
-import { col, random } from '../portada/palafitos.js';
+import { col, random } from '../portada/color.js';
 const SHINGLE = col('#8b847d'),
   SIDE = col('#7a736b'),
   BOARD = col('#5a524b'),

@@ -1,6 +1,6 @@
 // Small things of the street: poles with wires, lamps of the square, parked cars.
 import * as T from 'three';
-import { col } from './palafitos.js';
+import { col } from './color.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   WOOD = col('#756a5e'),
   IRON = col('#23282b'),

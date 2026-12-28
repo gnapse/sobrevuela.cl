@@ -1,6 +1,6 @@
 // The Spanish forts at the mouth of the river: walls of stone along the lines of the map (OpenStreetMap), with cannons, The map says where a wall stands, not how high: 2 m over the ground behind it, as in photos of Niebla. See centro.js.
 import * as T from 'three';
-import { col } from '../portada/palafitos.js';
+import { col } from '../portada/color.js';
 import { along, gun, wall as line } from './castillo.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   STONE = col('#7f776b'),

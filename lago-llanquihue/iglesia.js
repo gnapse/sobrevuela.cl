@@ -1,7 +1,7 @@
 // The church of the Sacred Heart of Puerto Varas, by hand. The sizes come from solving the cameras of five photos together: they agree within some ten centimetres. Metres from the front of the tower, on its axis: x to the west, z to the north, y over the floor; s is how far behind the front
 import * as T from 'three';
 import { Kit, rect, round, ring } from '../portada/kit.js';
-import { col, random } from '../portada/palafitos.js';
+import { col, random } from '../portada/color.js';
 import { around, bush, cordyline, lamp, rail, wall } from './entorno.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   PAINT = 0,

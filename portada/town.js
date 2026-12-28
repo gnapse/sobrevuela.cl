@@ -1,7 +1,8 @@
 // The houses of the town and the trees.
 import * as T from 'three';
 import { Kit, rect } from './kit.js';
-import { house, pane, flue, col, random, pick, WALLS, ROOFS, door } from './palafitos.js';
+import { house, pane, flue, pick, WALLS, ROOFS, door } from './vivienda.js';
+import { col, random } from './color.js';
 const mute = (c, k) => {
     const g = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
     return c.map(v => v + (g - v) * k);

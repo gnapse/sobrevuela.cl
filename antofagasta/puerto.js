@@ -1,6 +1,6 @@
 // The ground of the port: one paved deck with straight walls, over the outline read in the image (muelles.mjs). The slabs, the stains and the lines are drawn by the shader, so they are sharp at any distance. On top, by hand from photos: the wall and the blocks of the breakwater, bollards, fenders and lamps
 import * as T from 'three';
-import { col } from '../portada/palafitos.js';
+import { col } from '../portada/color.js';
 import PORT from './muelles.mjs';
 export const TOP = 3.2;
 const n1 = v => v.toFixed(1);

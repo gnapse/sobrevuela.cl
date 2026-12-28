@@ -1,7 +1,7 @@
 // The castle of Niebla, by hand from photos: the wall of black stone with its buttresses, the battery that looks at the sea, the powder room sunk in the rock, the ruins, the museum house, the lighthouse and the metal walkways. The rock itself, cut into walls and moats, comes from niebla.py. Plans from OpenStreetMap; heights by eye.
 import * as T from 'three';
 import { Kit } from '../portada/kit.js';
-import { col } from '../portada/palafitos.js';
+import { col } from '../portada/color.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   ASHLAR = col('#5b554d'),
   RUIN = col('#5d554b'),

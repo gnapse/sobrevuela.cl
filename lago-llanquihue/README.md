@@ -19,7 +19,7 @@ The lake from Puerto Varas and Frutillar, the Osorno and Calbuco volcanoes, lake
 
 Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`, `pueblos`. Everything runs on the processor.
 
-`scene.js` draws the ground, `bosque.js` the trees, `saltos.js` the water of the falls, `../portada/casas.js` the houses. `iglesia.js` and `teatro.js` are the two buildings, `entorno.js` the houses, cars and lamps around them, and `../portada/obra.js` their material. These four use parts of `portada/` (`kit`, `look`, `shade`, `town`, `props`, `palafitos`): a change there shows here too. `places.mjs` has the views, the names and the cards. `path.mjs` has the opening flight. The flights between places are those of `portada/viaje.js`: they keep one altitude.
+`scene.js` draws the ground, `bosque.js` the trees, `saltos.js` the water of the falls, `../portada/casas.js` the houses. `iglesia.js` and `teatro.js` are the two buildings, `entorno.js` the houses, cars and lamps around them, and `../portada/obra.js` their material. These four use parts of `portada/` (`kit`, `look`, `shade`, `town`, `props`, `color`): a change there shows here too. `places.mjs` has the views, the names and the cards. `path.mjs` has the opening flight. The flights between places are those of `portada/viaje.js`: they keep one altitude.
 
 ## Opening flight
 

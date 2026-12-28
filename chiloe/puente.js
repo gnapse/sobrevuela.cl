@@ -1,6 +1,6 @@
 // The bridge of Gamboa, where Ruta 5 crosses the river: two spans of green steel beams, one row of columns in the middle, a road of three lanes between two pavements. Its outline is on the map (OpenStreetMap); the rest comes from photos of 2019. North of it are its streets, south of it the feet of the old bridge.
 import * as T from 'three';
-import { col, random } from '../portada/palafitos.js';
+import { col, random } from '../portada/color.js';
 import { car } from '../portada/props.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   // The same numbers as DECK and ARC in prep.py

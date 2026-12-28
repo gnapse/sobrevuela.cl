@@ -3,7 +3,7 @@
 // Known from photos: the front, the porch, the tower, the roof, the north side. The south side is seen in part, and the back only from far away.
 import * as T from 'three';
 import { Kit, rect, ring } from '../portada/kit.js';
-import { col } from '../portada/palafitos.js';
+import { col } from '../portada/color.js';
 import { arch, window_ } from './loreto.js';
 import { write } from './letters.js';
 const WHITE = col('#dcdcd4'),

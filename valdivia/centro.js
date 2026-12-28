@@ -5,7 +5,7 @@ import { cauCau } from './caucau.js';
 import { corral, forts } from './fuertes.js';
 import * as T from 'three';
 import { Kit } from '../portada/kit.js';
-import { col, random } from '../portada/palafitos.js';
+import { col, random } from '../portada/color.js';
 import { car } from '../portada/props.js';
 import { boats, submarine } from './barcos.js';
 import { cathedral, cecs, hotel, municipal } from './edificios.js';

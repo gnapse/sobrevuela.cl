@@ -3,7 +3,7 @@
 // Known from photos: the front, the west side, the tower. The back and the east side come from the plan alone.
 import * as T from 'three';
 import { Kit, rect, lancet } from '../portada/kit.js';
-import { col } from '../portada/palafitos.js';
+import { col } from '../portada/color.js';
 import { arch, window_ } from './loreto.js';
 const WHITE = col('#dfe1de'),
   WORN = col('#c9cbc6'),

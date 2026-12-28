@@ -1,6 +1,6 @@
 // Boats of the river front, by hand from photos: the submarine O'Brien, two boats for trips on the rivers, and small ones with a roof. See centro.js.
 import * as T from 'three';
-import { col } from '../portada/palafitos.js';
+import { col } from '../portada/color.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   WHITE = col('#eceae4'),
   DARK = col('#1f252a'),

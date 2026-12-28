@@ -27,7 +27,7 @@ The city between its rivers, the wetlands of the river Cruces, and the bay of Co
 
 Run the scripts in order. After changing the scene, generate menu pictures again from the project root with `heavy node tools/thumbs.mjs valdivia` and CHROMIUM set to the browser executable. `export.py` and `centro.py` take an argument to do only a part. `shapes.py` and `grid.py` are shared pieces. The Python scripts run on the CPU.
 
-`scene.js` draws the ground and the water, `build.worker.js` the buildings, `../portada/bosque.js` the forest and the trees. `centro.js` has the bridges, the quay and the market, `edificios.js` the municipal market, the cathedral, the hotel and the tower of the former Hotel Schuster. `barcos.js` draws the submarine and boats, `caucau.js` the raised bridge, `castillo.js` Niebla and `fuertes.js` Corral and Mancera. They use parts of `portada/` (`kit`, `look`, `shade`, `props`, `palafitos`): a change there shows here too. The flights between places are those of `portada/viaje.js`.
+`scene.js` draws the ground and the water, `build.worker.js` the buildings, `../portada/bosque.js` the forest and the trees. `centro.js` has the bridges, the quay and the market, `edificios.js` the municipal market, the cathedral, the hotel and the tower of the former Hotel Schuster. `barcos.js` draws the submarine and boats, `caucau.js` the raised bridge, `castillo.js` Niebla and `fuertes.js` Corral and Mancera. They use parts of `portada/` (`kit`, `look`, `shade`, `props`, `color`): a change there shows here too. The flights between places are those of `portada/viaje.js`.
 
 ## Names
 

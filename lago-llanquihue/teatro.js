@@ -1,7 +1,7 @@
 // The Teatro del Lago of Frutillar, by hand. The sizes come from solving the cameras of several photos over the outline in the map. Metres from the middle of that outline: x along the axis of the hall, to the lake (east, turned 3.3 degrees to the north), z to the south, y over the terrace
 import * as T from 'three';
 import { Kit, rect } from '../portada/kit.js';
-import { col, random } from '../portada/palafitos.js';
+import { col, random } from '../portada/color.js';
 import { around, lamp, rail, wall } from './entorno.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   PAINT = 0,

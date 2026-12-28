@@ -2,7 +2,8 @@
 // Metres of the scene; n is the way to the north (n = -z).
 import * as T from 'three';
 import { rect } from '../portada/kit.js';
-import { col, pane, random } from '../portada/palafitos.js';
+import { col, random } from '../portada/color.js';
+import { pane } from '../portada/vivienda.js';
 import { write } from './letters.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   WHITE = col('#dcdad3'),

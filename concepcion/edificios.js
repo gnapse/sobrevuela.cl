@@ -1,6 +1,6 @@
 // Three big buildings by hand, from photos and from the image seen from above: Mallplaza Trébol, the arena La Tortuga and the Mercado Central. Outlines are those of OpenStreetMap; heights are by eye and with the help of Open Buildings 2.5D. See hitos.js for the older ones
 import * as T from 'three';
-import { col } from '../portada/palafitos.js';
+import { col } from '../portada/color.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   RAD = Math.PI / 180,
   WHITE = col('#d9d6ce'),

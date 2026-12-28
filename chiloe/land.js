@@ -1,7 +1,7 @@
 // The landscape around Castro: 50 by 46 km of the island and its channels, and the horizon. Made by land.py.
 // Ground in tiles with levels of detail, trees only near the camera, and every house as a copy of one shape.
 import * as T from 'three';
-import { col, random } from '../portada/palafitos.js';
+import { col, random } from '../portada/color.js';
 import { Kit } from '../portada/kit.js';
 const N = 64; // cells on a side of a tile
 // patches: pieces with their edges on the grid, made even by hand for the squares, each with its own painted ground: { x0, z0, w, h, level, map, edge }. edge: metres to blend with the land around
