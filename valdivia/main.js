@@ -222,9 +222,15 @@ const addTag = m => {
   tags.sort((a, b) => a.rank - b.rank);
 };
 MARKS.forEach(addTag);
-const water = createNames([...RIVERS, ...WATERS], $('labels'), s),
-  bridges = tags.filter(m => m.kind === 'bridge'),
-  landmarks = tags.filter(m => m.kind !== 'bridge');
+const coast = createNames(WATERS, $('labels'), s);
+let rivers;
+$('rios').onclick = () => {
+  const on = $('riverNames').hidden;
+  $('riverNames').hidden = !on;
+  $('rios').setAttribute('aria-pressed', on);
+  if (on) rivers ??= createNames(RIVERS, $('riverNames'), s);
+  dirty = true;
+};
 // The points of the compass on the horizon
 const signs = SIGNS.map(g => {
   const l = document.createElement('span'),
@@ -252,7 +258,7 @@ $('lab').onclick = () => {
   dirty = true;
 };
 hands.playing(flying);
-for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
+for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
 if (first) arrive(first);
 window.view = {
@@ -279,6 +285,7 @@ window.view = {
 let fixed;
 const q = new s.T.Vector3(),
   labels = () => {
+    if ($('labels').hidden) return;
     const put = [],
       boxes = [],
       top0 = 40,
@@ -352,16 +359,11 @@ const q = new s.T.Vector3(),
       }
       m.el.style.visibility = on ? '' : 'hidden';
     };
-    // Up close, let the river name move along the water to clear a bridge.
-    // In the overview there may only be room for the river.
-    const wide = s.cam.position.y > 2000;
-    if (!wide) bridges.forEach(placeTag);
-    water(
-      boxes,
-      (x, y, w) => x > 12 && x < innerWidth - 12 && y > top0 && y < innerHeight - 20 && !under(x, y + 10, w),
-    );
-    if (wide) bridges.forEach(placeTag);
-    landmarks.forEach(placeTag);
+    tags.forEach(placeTag);
+    const freeWater = (x, y, w) =>
+      x > 12 && x < innerWidth - 12 && y > top0 && y < innerHeight - 20 && !under(x, y + 10, w);
+    coast(boxes, freeWater);
+    if (!$('riverNames').hidden) rivers(boxes, freeWater);
     // Signs on the horizon, over the other names. When the camera looks down a little, north, south, east and west stay at the top edge
     for (const g of signs) {
       q.copy(g.at).multiplyScalar(60000).add(s.cam.position);

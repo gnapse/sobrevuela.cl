@@ -412,20 +412,10 @@ export const MARKS = [
     high: 7000,
   },
 ];
-// The sea and the bay, named on the water like the rivers of rios.mjs: x, z, width
-const line = (a, b, w) =>
-  Array.from({ length: 41 }, (_, i) => [0, 1].map(j => a[j] + ((b[j] - a[j]) * i) / 40).concat(w)).flat();
+// The sea and bay stay with the general labels. Same units as rios.mjs.
 export const WATERS = [
-  {
-    name: 'Océano Pacífico',
-    far: 34000,
-    runs: [line([-19500, 13000], [-18500, -6000], 3600), line([-24000, 2500], [-14500, 2500], 2600)],
-  },
-  {
-    name: 'Bahía de Corral',
-    far: 20000,
-    runs: [line([-15300, 8900], [-13900, 5200], 1500), line([-15000, 7300], [-12700, 7000], 1100)],
-  },
+  ['Océano Pacífico', -18800, 3500, 0, 1, 4800, 3600, 34000],
+  ['Bahía de Corral', -14300, 6920, -0.38, 1, 1050, 1200, 20000],
 ];
 // On the horizon. a: degrees from north to east
 export const SIGNS = [

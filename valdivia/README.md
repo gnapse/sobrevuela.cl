@@ -21,7 +21,7 @@ It is a trial: `noindex`, with no panel on the home page and no link from the Ch
 | `export.py`,`pack.py` | Write `data/web/`. `unpack.js` reads it                                                                   |
 | `centro.py`           | The centre painted from the map at 0.5 m, its heights, the quay, cars, lamps, benches, walls of the forts |
 | `niebla.py`, `corral.py` | Model the cliffs, shore, lawns and ditches at the forts. Heights every 0.8 m, colour every 0.25 m |
-| `rivers.py` | Write `rios.mjs` with the centre and width of the rivers at 90 m intervals |
+| `rivers.py` | Measure the water around each fixed label and write the usable lengths and widths to `rios.mjs` |
 
 Run the scripts in order. After changing the scene, generate menu pictures again from the project root with `heavy node tools/thumbs.mjs valdivia` and CHROMIUM set to the browser executable. `export.py` and `centro.py` take an argument to do only a part. `shapes.py` and `grid.py` are shared pieces. The Python scripts run on the CPU.
 
@@ -29,7 +29,11 @@ Run the scripts in order. After changing the scene, generate menu pictures again
 
 ## Names
 
-`places.mjs` holds the views, cards and fixed labels. `main.js` checks the line of sight and reserves space for the controls, the card and nearby labels. `nombres.js` places each letter along the projected river. It skips narrow stretches and tight bends. Turn north-northeast to see the sign for Santiago. The distance is 745 km in a straight line from the centre. The bearing on the UTM grid is 20°.
+`places.mjs` holds the views, cards and fixed labels. `main.js` checks the line of sight and reserves space for the controls, the card and nearby labels.
+
+**Vista → Nombres de los ríos** starts off. The main label button hides all names and preserves the river setting. The bay and ocean belong to the main labels. `nombres.js` anchors each name to a fixed point on the water and rotates it with the reach. Text stays at 14 CSS pixels. If it cannot fit, it disappears. To move a river name, edit `SITES` in `rivers.py` and rerun the script after `terrain.py`.
+
+Turn north-northeast to see the sign for Santiago. The distance is 745 km in a straight line from the centre. The bearing on the UTM grid is 20°.
 
 Look southeast from Valdivia to see Osorno. The peaks use the local high points of the terrain grid. The heights printed on the labels are summit elevations. At 5,400 m, Lake Llanquihue is barely a line. Its name appears from 7,000 m when the view is clear. At 10,500 m the lake is easier to see. The camera stays in the Valdivia area.
 

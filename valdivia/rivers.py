@@ -1,85 +1,50 @@
-"""The names of the rivers lie on the water, along the river, like the names of the streets of Santiago. This writes rios.mjs: points every 90 m along the middle of the water, and how wide it is there.
+"""Write the fixed river labels in rios.mjs. Each site lies on a straight reach
+chosen from the OpenStreetMap centre lines. Check both ends against the same
+shore distances as the scene so that a long name stays on the water."""
 
-The lines are from the map (OpenStreetMap); they run near one bank in places, so each point moves to the middle."""
+from shapes import HERE, WORK, CITY, MID, sample
+import numpy as np
 
-from shapes import *
-
-# name on the map, name on the page, how far away it shows (m)
-R = (
-    ('Río Valdivia', 'Río Valdivia', 30000),
-    ('Río Calle Calle', 'Río Calle-Calle', 26000),
-    ('Río Cau Cau', 'Río Cau Cau', 12000),
-    ('Río Cruces', 'Río Cruces', 30000),
-    ('Río Tornagaleones', 'Río Tornagaleones', 24000),
-    ('Río Angachilla', 'Río Angachilla', 14000),
-    ('Río Futa', 'Río Futa', 14000),
-    ('Río Cayumapu', 'Río Cayumapu', 16000),
-    ('Río Pichoy', 'Río Pichoy', 16000),
+# Name, x and z of the centre, vector along the river, maximum viewing distance (m).
+# The short reach at the market is for close views only.
+SITES = (
+    ('Río Valdivia', -151, -19, -27, 86, 2600),
+    ('Río Valdivia', -1994, 3295, -128, 237, 24000),
+    ('Río Valdivia', -8467, 5599, -266, 61, 22000),
+    ('Río Calle-Calle', 828, -346, 198, 173, 14000),
+    ('Río Calle-Calle', 3096, -841, 21, 268, 4200),
+    ('Río Calle-Calle', 6592, -1626, 138, 232, 12000),
+    ('Río Cau Cau', -441, -1399, 168, 87, 4000),
+    ('Río Cruces', -2564, -890, 20, 269, 18000),
+    ('Río Cruces', 4890, -10800, -106, 165, 20000),
+    ('Río Tornagaleones', -7484, 11536, 101, 249, 18000),
+    ('Río Tornagaleones', -2371, 13250, -18, 267, 9500),
+    ('Río Angachilla', 4808, 8439, 260, -63, 11000),
+    ('Río Futa', 4647, 15269, 255, 65, 6000),
+    ('Río Cayumapu', 7453, -8650, 247, 98, 9000),
+    ('Río Pichoy', 7698, -12447, 230, -80, 11000),
 )
-STEP = 90
-LEVELS = (('city', CITY, 2.5), ('bay', BAY, 2.5), ('mid', MID, 10))
 
 
 def main():
-    from terrain import BOX, STEP as RES
-
-    Z = {k: (np.load(WORK / f'sd_{k}.npy'), b, r) for k, b, r in LEVELS}
-    r, g = read(f"select name,ST_AsWKB(geom) from {tab('water')} where name is not null and ST_Dimension(geom)=1")
-
-    def shore(x, y):
-        """Metres from the bank, positive on the water."""
-        for a, b, s in Z.values():
-            if b[0] + 40 < x < b[2] - 40 and b[1] + 40 < y < b[3] - 40:
-                return -float(sample(a, b, s, np.array([y * 0 + x]), np.array([y]))[0])
-        return -1.0
-
-    out = []
-    for key, name, far in R:
-        L = shapely.line_merge(shapely.union_all([q for (n,), q in zip(r, g) if n == key]))
-        for l in getattr(L, 'geoms', [L]):
-            if l.length < 1200:
-                continue
-            n = int(l.length // STEP)
-            P = np.array([l.interpolate(i * STEP).coords[0] for i in range(n + 1)])
-            t = np.gradient(P, axis=0)
-            t = nd.gaussian_filter1d(t, 2, axis=0)
-            t /= np.hypot(*t.T)[:, None] + 1e-9
-            N = np.column_stack([-t[:, 1], t[:, 0]])
-            o, w = np.zeros(len(P)), np.zeros(len(P))
-            for i, (p, m) in enumerate(zip(P, N)):
-                # across the river, both ways, as far as the banks
-                ends = []
-                for s in (1, -1):
-                    d = 0
-                    while d < 900 and shore(*(p + m * s * d)) > 0:
-                        d += 6
-                    ends.append(d)
-                w[i] = sum(ends)
-                o[i] = (ends[0] - ends[1]) / 2
-            ok = (w > 24) & (w < 1700)
-            o = nd.gaussian_filter1d(nd.median_filter(np.where(ok, o, 0), 9), 3)
-            w = nd.minimum_filter1d(nd.median_filter(w, 5), 5)
-            Q = P + N * o[:, None]
-            Q = nd.gaussian_filter1d(Q, 2.5, axis=0)
-            run = []
-            for q, a, b in zip(Q, w, ok):
-                if b:
-                    run.append((round(q[0]), round(-q[1]), round(a)))
-                elif len(run) > 8:
-                    out.append((name, far, run))
-                    run = []
-                else:
-                    run = []
-            if len(run) > 8:
-                out.append((name, far, run))
-    for n, f, p in out:
-        print(n, len(p), p[0], p[-1], 'width', int(np.median([q[2] for q in p])))
-    s = '// Written by rivers.py: the middle of the rivers, for their names. runs: x, z and width of the water, every 90 m\n'
-    s += 'export const RIVERS = [\n'
-    for key in dict.fromkeys((n, f) for n, f, _ in out):
-        runs = [[int(v) for q in p for v in q] for n, f, p in out if (n, f) == key]
-        s += f"  {{ name: '{key[0]}', far: {key[1]}, runs: {json.dumps(runs, separators=(',', ':'))} }},\n"
-    (HERE / 'rios.mjs').write_text(s + '];\n')
+    city, mid = (np.load(WORK / f'sd_{k}.npy', mmap_mode='r') for k in ('city', 'mid'))
+    rows = []
+    for name, x, z, dx, dz, far in SITES:
+        length = np.hypot(dx, dz)
+        # Use the shorter side of the reach. Stop before the line nears either bank.
+        d = np.arange(-1500, 1501, 5)
+        X, Y = x + dx * d / length, -z - dz * d / length
+        local = (X > CITY[0]) & (X < CITY[2]) & (Y > CITY[1]) & (Y < CITY[3])
+        clear = -np.where(local, sample(city, CITY, 2.5, X, Y), sample(mid, MID, 10, X, Y))
+        radius = clear[len(d) // 2]
+        assert radius > 15, (name, x, z, radius)
+        half = np.min(np.abs(d[clear < radius * 0.45]), initial=1505) - 5
+        assert half >= 90, (name, x, z, half)
+        rows.append(f"  ['{name}', {x}, {z}, {dx}, {dz}, {half}, {round(radius * 2)}, {far}],")
+    (HERE / 'rios.mjs').write_text(
+        '// Written by rivers.py: name, x, z, direction, half-length of the reach, width, range (m).\n'
+        'export const RIVERS = [\n' + '\n'.join(rows) + '\n];\n'
+    )
 
 
 if __name__ == '__main__':
