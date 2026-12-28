@@ -627,15 +627,17 @@ diffuseColor.rgb=cc;`,
     R.setSize(w, h, false);
     cam.aspect = w / h;
   };
-  const seen = (x, y, z) => {
+  // Nothing between the camera and a point. The steps grow with the distance: a hill close by hides more than one far away. roofs: metres near the point where houses do not count, or null to look at hills only
+  const seen = (x, y, z, roofs = null) => {
     const p = cam.position,
-      d = Math.hypot(x - p.x, z - p.z),
-      n = Math.min(120, Math.ceil(d / 60));
-    for (let i = 1; i < n; i++) {
-      const t = i / n,
+      d = Math.hypot(x - p.x, z - p.z);
+    for (let s = 20; s < d - 30; s += Math.max(roofs == null ? 40 : 14, s * 0.03)) {
+      const t = s / d,
         a = p.x + (x - p.x) * t,
-        b = p.z + (z - p.z) * t;
-      if (p.y + (y - p.y) * t < height(a, b) - 6) return false;
+        b = p.z + (z - p.z) * t,
+        // The curve of the Earth lowers the far end more than what is on the way
+        h = p.y + (y - p.y - d * d * 6.7e-8) * t + s * s * 6.7e-8;
+      if (h < height(a, b) - 6 || (roofs != null && d - s > roofs && h < roof(a, b, 0))) return false;
     }
     return true;
   };

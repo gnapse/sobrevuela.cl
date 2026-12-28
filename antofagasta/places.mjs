@@ -275,43 +275,129 @@ export const PLACES = [
 ].map(p => ({ ...p, data: CARDS[p.id] }));
 // Names without a view. Positions and heights from OpenStreetMap. far: metres
 const town = (name, x, z, far = 14000, near = 700) => ({ kind: 'town', name, x, z, rank: 1, far, near }),
-  peak = (name, x, z, ele, far = 40000, rank = 0.6) => ({ kind: 'mark', name, x, z, ele, rank, far, near: 1500 }),
-  // spots: a name that may stand in more than one place
-  water = (name, spots, far, near = 700, rank = 0.8) => ({
-    kind: 'lake',
+  peak = (name, x, z, ele, far = 40000, rank = 0.6, near = 1500) => ({
+    kind: 'mark',
     name,
-    spots,
-    x: spots[0][0],
-    z: spots[0][1],
+    x,
+    z,
+    ele,
     rank,
     far,
     near,
+  }),
+  land = (name, x, z, far, near = 800, rank = 0.9) => ({ kind: 'mark', name, x, z, rank, far, near }),
+  // A part of the city: plain letters over the roofs, only from some height
+  barrio = (name, x, z, far = 9000) => ({ kind: 'barrio', name, x, z, rank: 1.18, far, near: 1500, roof: true, few: true }), // prettier-ignore
+  // A building. What is bigger is seen from further away, and goes first
+  spot = (name, x, z, kind = 'spot', far = 3000, rank = 1.2, note) => ({
+    kind,
+    name,
+    x,
+    z,
+    rank,
+    far,
+    near: 150,
+    note,
+    roof: true,
+    few: true,
   });
+// Names of the map (OpenStreetMap), each with its place there. What else confirms them is in README.md
 export const MARKS = [
-  water(
-    'Océano Pacífico',
-    [
-      [-7000, 3000],
-      [-27000, -30000],
-      [-26000, -50000],
-      [-22000, -8000],
-    ],
-    50000,
-    2500,
-  ),
-  water('Bahía de Mejillones', [[-4500, -65500]], 40000, 3000),
-  water('Bahía Moreno', [[-7500, -9500]], 30000, 3000),
   town('Mejillones', -5826, -60399, 40000, 1500),
   town('Juan López', -14110, -14713, 20000),
   town('Coloso', -6376, 12764, 12000),
-  town('La Chimba', -974, -10008, 9000),
-  { kind: 'mark', name: 'Trópico de Capricornio', x: -3400, z: -22454, rank: 0.7, far: 26000, near: 600 },
-  { kind: 'mark', name: 'Isla Santa María', x: -21875, z: -21763, rank: 0.9, far: 22000, near: 1500 },
+  town('La Negra', 8542, 14064, 16000),
+  town('Caleta Constitución', -20352, -25747, 14000),
+  // The city
+  barrio('Centro', 250, 230, 12000),
+  barrio('La Chimba', 1000, -9500, 14000),
+  barrio('Bonilla', 1760, -4300, 12000),
+  barrio('Población Balmaceda', 2353, -5626, 7000),
+  barrio('Villa El Salto', 2257, -1625, 7000),
+  barrio('Población Matta', 1016, -431, 6000),
+  barrio('Gran Vía', -875, 3223),
+  barrio('Coviefi', -1241, 5211, 10000),
+  barrio('Jardines del Sur', -2668, 6902, 10000),
+  barrio('Llacolén', -3799, 8503, 8000),
+  barrio('El Huáscar', -4153, 9830, 10000),
+  // Health, universities, transport
+  spot('Hospital Regional', 1045, -3310, 'salud', 9000, 1.02),
+  spot('Clínica Bupa', -447, 874, 'salud', 3200, 1.24),
+  spot('Universidad Católica del Norte', -1268, 3850, 'uni', 9000, 1.03),
+  spot('Universidad de Antofagasta', -2330, 6200, 'uni', 9000, 1.04, 'Campus Coloso'),
+  spot('Universidad Santo Tomás', 285, -1239, 'uni', 3600, 1.3),
+  spot('INACAP', -384, -9526, 'uni', 4000, 1.28),
+  { ...spot('Aeropuerto Andrés Sabella', -4488, -21081, 'viaje', 26000, 0.95), near: 900 },
+  spot('Terminal de buses', 853, -3148, 'viaje', 4500, 1.22),
+  spot('Ferrocarril Antofagasta–Bolivia', 799, -449, 'viaje', 4500, 1.15, 'Estación y patios'),
+  // Government and army: only what is public, as in the map
+  spot('Municipalidad', 72, -760, 'gob', 4000, 1.14),
+  spot('Gobierno Regional', -129, 109, 'gob', 2200, 1.24),
+  spot('Corte de Apelaciones', 148, -51, 'gob', 1700, 1.32),
+  spot('Gobernación Marítima', -534, 712, 'gob', 2600, 1.25, 'Armada de Chile'),
+  { ...spot('3ª Brigada Acorazada', -1557, -17515, 'gob', 12000, 0.98, 'Ejército de Chile'), near: 900 },
+  { ...spot('Base Aérea Cerro Moreno', -4211, -23038, 'gob', 16000, 0.97, 'Fuerza Aérea de Chile'), near: 900 },
+  // Shops
+  spot('Mall Plaza Antofagasta', -600, 60, 'mall', 6000, 1.08),
+  spot('Espacio Urbano', 63, -987, 'mall', 3800, 1.21),
+  spot('Mall Paseo La Portada', 685, -8910, 'mall', 5500, 1.12),
+  spot('Parque Angamos', -1851, 5467, 'mall', 3800, 1.21),
+  spot('Mercado Municipal', -15, 633, 'mall', 2200, 1.27),
+  // Sport, museums and parks
+  spot('Estadio Calvo y Bascuñán', -742, 2661, 'spot', 9000, 1.01),
+  spot('Museo del Desierto de Atacama', -1529, 4425, 'spot', 2600, 1.2),
+  spot('Museo Regional', -72, -195, 'spot', 1700, 1.2),
+  spot('Biblioteca Regional', -150, -29, 'spot', 1300, 1.26),
+  spot('Teatro Municipal', 62, 37, 'spot', 1300, 1.29),
+  spot('Casino Enjoy', -1734, 4329, 'spot', 3000, 1.23),
+  spot('Balneario Municipal', -1130, 2720, 'spot', 3200, 1.24),
+  spot('Playa El Trocadero', 226, -6800, 'spot', 5500, 1.16),
+  spot('Parque Brasil', -433, 1341, 'spot', 2800, 1.25),
+  spot('Parque Croacia', -1590, 3380, 'spot', 2600, 1.28),
+  spot('Cementerio General', 1081, 60, 'spot', 4000, 1.23),
+  spot('Terminal pesquero', 0, -495, 'spot', 2600, 1.24),
+  spot('Desaladora Norte', -314, -11469, 'spot', 6000, 1.13),
+  spot('Desaladora de Coloso', -7226, 13061, 'spot', 7000, 1.13),
+  spot('Exponor', -1444, -15839, 'spot', 6000, 1.13, 'Recinto ferial'),
+  // Buildings that stand out. wide: the name goes over the highest roof within 20 m
+  { ...spot('Torre Pérez Zujovic', -655, 3258, 'spot', 3000, 1.22), wide: 1 },
+  { ...spot('El Obelisco', -524, 931, 'spot', 2600, 1.26), wide: 1 },
+  { ...spot('Edificio Icono', -400, 267, 'spot', 2600, 1.26), wide: 1 },
+  { ...spot('Edificio Rapallo', -2062, 5527, 'spot', 2400, 1.3), wide: 1 },
+  { ...spot('Hotel Antofagasta', -346, -106, 'spot', 2400, 1.22), wide: 1 },
+  // The land
+  land('Trópico de Capricornio', -3400, -22454, 12000, 400, 1.05),
+  land('Isla Santa María', -21875, -21763, 26000, 1500),
+  land('Isla Guamán', -1120, -10099, 6000),
+  land('Punta Tetas', -23065, -13982, 14000),
+  land('Punta Coloso', -7821, 13294, 12000),
+  land('Punta Angamos', -12362, -68218, 22000),
+  land('La Rinconada', -10692, -20044, 12000),
   peak('Cerro Coloso', -8935, 17579, 932, 26000),
+  peak('Cerro Gordo', -471, -38479, 668, 26000),
+  peak('Cerro Bandurria', -15684, -31443, 465, 22000),
+  peak('Cerro Fortuna', 8970, -42292, 957, 30000),
   peak('Morro Mejillones', -12516, -60291, 751, 34000),
+  // On the horizon: only the hills that the heights of the page leave in sight, see README.md
+  peak('Cerro Cristales', 713, 55230, 2132, 260000, 0.33, 15000),
+  peak('Cerro Vicuña Mackenna', 36288, 88697, 3109, 260000, 0.32, 15000),
+  { ...peak('Cerro Paranal', 332, 108740, 2635, 260000, 0.3, 15000), note: 'Observatorio' },
+  { ...peak('Cerro Armazones', 21840, 104196, 3046, 260000, 0.31, 15000), note: 'Telescopio ELT, en obras' },
+  peak('Cerro Palestina', 79650, 16734, 2419, 260000, 0.34, 15000),
+  peak('Cerro Bayo', 129011, 75907, 3539, 260000, 0.35, 15000),
+  peak('Cerro Vireira', 32701, -100271, 2101, 260000, 0.35, 15000),
+  peak('Cerro Limón Verde', 143898, -100498, 3611, 260000, 0.34, 15000),
 ];
-// On the horizon. a: degrees from north to east
+// Names on the water: name, x, z, direction, half its length, width, how far. See valdivia/nombres.js
+export const WATERS = [
+  ['Océano Pacífico', -13500, 5000, 1, 0, 6000, 6000, 60000],
+  ['Océano Pacífico', -34000, -36000, 1, 0, 9000, 9000, 70000],
+  ['Bahía Moreno', -7500, -9500, 1, 0, 3500, 3500, 30000],
+  ['Bahía de Mejillones', -4000, -65500, 1, 0, 4000, 3000, 40000],
+];
+// On the horizon. a: degrees from north to east. Santiago: from plaza Colón to its plaza de Armas in a straight line
 export const SIGNS = [
+  { name: 'Santiago', text: '1.085 km', a: 180.6, city: true },
   { name: 'N', a: 0 },
   { name: 'E', a: 90 },
   { name: 'S', a: 180 },
