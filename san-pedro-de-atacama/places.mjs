@@ -101,7 +101,18 @@ export const MARKS = [
   { to: 'quitor', ...spot('Pukará de Quitor', 4515, -3314, 1.2) },
   spot('Aldea de Tulor', 1593, 5144, 1.4),
   spot('Termas de Puritama', 22225, -22155, 1.6, 16000),
-  { to: 'tatio', ...spot('Géiseres del Tatio', 25770, -64017, 0.5, 40000) },
+  {
+    to: 'tatio',
+    name: 'Géiseres del Tatio',
+    kind: 'spot',
+    rank: 0.5,
+    far: 40000,
+    // In portrait the first point falls outside the frame. Try the centre of the field.
+    spots: [
+      [25770, -64017],
+      [25720, -63850],
+    ],
+  },
   { to: 'alma', ...spot('ALMA: las antenas', 51620, 12230, 0.7, 25000) },
   spot('ALMA: el campamento', 28407, 16919, 2, 14000),
   spot('Socaire', 37231, 74297, 2, 20000),
