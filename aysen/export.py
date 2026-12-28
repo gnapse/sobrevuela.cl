@@ -97,7 +97,14 @@ def horizon():
     f = f * (k * (1 - white) + white)
     sea = nd.gaussian_filter((z < 0.5).astype('f4'), 0.7)
     f = f * (1 - sea) + DEEP[:, None, None] * sea
-    return pic(f, sea)
+    # The lake continues into Argentina beyond the 10 m image. Keep the
+    # same water shader and deep blue through the join between the two grids.
+    from terrain import outlines, part
+
+    lake = max((g for _, g in outlines()), key=lambda g: g.area)
+    mask = part([lake], FAR, 100, k=2)
+    f = f * (1 - mask) + np.array([0.003, 0.0126, 0.0305])[:, None, None] * mask
+    return pic(f, np.maximum(sea, mask))
 
 
 H10, L10 = (MID[3] - MID[1]) // 10, (MID[2] - MID[0]) // 10

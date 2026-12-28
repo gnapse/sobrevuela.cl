@@ -25,6 +25,11 @@ export function shore({ S, patch }) {
   beam(0, -0.45, -90, 0, -0.45, 102, 5.1, 0.85, 0x8b847a);
   for (const k of [-1, 1]) {
     const z = k * 59;
+    beam(0, -4, k * 81, 0, -4, k * 92, 5.4, 7.25, 0x66594c);
+    for (const x of [-2.38, 2.38]) {
+      beam(x, 0.84, z, x, 0.84, k * 88, 0.16, 0.18, 0xbcbab2);
+      for (let a = 62; a < 90; a += 4) beam(x, 0, k * a, x, 0.87, k * a, 0.13, 0.13, iron);
+    }
     beam(-3.4, 11, z, 3.4, 11, z, 0.58, 0.52);
     beam(-3.4, 7, z, 3.4, 7, z, 0.42, 0.42);
     beam(-3.4, 7, z, 3.4, 11, z, 0.19, 0.19);

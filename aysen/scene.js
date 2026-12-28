@@ -278,6 +278,29 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     const g = G[k];
     return !!g && x > g.x0 + m && x < g.x0 + g.w - m && z > g.z0 + m && z < g.z0 + g.h - m;
   };
+  // Ease the rim of the detailed point into the actual triangles of the
+  // surrounding DEM. End just underneath them to avoid a flickering seam.
+  {
+    const g = G.point,
+      m = G.mid,
+      a = Z.mid;
+    for (let r = 0; r < g.rows; r++)
+      for (let c = 0; c < g.cols; c++) {
+        const edge = Math.min(c, r, g.cols - 1 - c, g.rows - 1 - r) * g.step;
+        if (edge >= 2 * m.step) continue;
+        const x = (g.x0 + c * g.step - m.x0) / m.step,
+          z = (g.z0 + r * g.step - m.z0) / m.step,
+          u = x - Math.floor(x),
+          v = z - Math.floor(z),
+          i = Math.floor(z) * m.cols + Math.floor(x),
+          y =
+            u + v <= 1
+              ? a[i] * (1 - u - v) + a[i + 1] * u + a[i + m.cols] * v
+              : a[i + m.cols + 1] * (u + v - 1) + a[i + 1] * (1 - v) + a[i + m.cols] * (1 - u),
+          j = r * g.cols + c;
+        Z.point[j] += (y - 1 - Z.point[j]) * (1 - T.MathUtils.smoothstep(edge, 0, 2 * m.step));
+      }
+  }
   const height = (x, z) => {
     for (const k of LV)
       if (inside(k, x, z)) {
@@ -287,7 +310,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return 0;
   };
   const im = Object.fromEntries((await maps).map((t, i) => [Object.keys(IMG)[i], t]));
-  // --- Ground. Detail below the 10 m of the images is made in the shader: gullies and stones on the lava, crowns in the forest, furrows of wind in the snow
+  // --- Ground. Detail below the 10 m of the images is made in the shader: stones along the shore, crowns in the forest, furrows of wind in the snow
   const box = k => new T.Vector4(G[k].x0, G[k].z0, G[k].w, G[k].h);
   const mirror = new T.WebGLRenderTarget(lite ? 384 : 768, lite ? 256 : 512),
     reflection = cam.clone();
@@ -307,13 +330,14 @@ vec2 fu=(vW.xz-uFb.xy)/uFb.zw,mu=(vW.xz-uMb.xy)/uMb.zw;vec4 gt=texture2D(uFar,fu
 gt=mix(gt,texture2D(uMid,mu),edge(mu,uMb,60.,2500.));
 #endif
 #ifdef POINT
-{vec2 nu=(vW.xz-uNb.xy)/uNb.zw;own=edge(nu,uNb,4.,115.)*(1.-smoothstep(360.,1650.,dc));vec4 q=texture2D(uNear,nu);stk=smoothstep(.85,.97,q.a)*own;gt=mix(gt,q,own);
+{vec2 nu=(vW.xz-uNb.xy)/uNb.zw;own=edge(nu,uNb,4.,75.)*(1.-smoothstep(90.,255.,length(vW.xz-vec2(-13520.,-23.))))*(1.-smoothstep(340.,1260.,dc));vec4 q=texture2D(uNear,nu);stk=smoothstep(.85,.97,q.a)*own;gt=mix(gt,q,own);
 float nearRock=min(length(vW.xz-vec2(-13557.,-14.)),length((vW.xz-vec2(-13487.,-34.))*vec2(.55,.72)));
-gt.rgb*=mix(1.,.21+.79*smoothstep(5.,21.,nearRock),own*(1.-smoothstep(206.,206.8,vW.y)));}
+nearRock=min(nearRock,length(vW.xz-vec2(-13532.,-26.)));
+gt.rgb*=mix(vec3(1.),vec3(.92,.75,.88)*(.29+.71*smoothstep(5.,22.,nearRock)),own*(1.-smoothstep(206.,206.8,vW.y)));}
 #endif
 vec3 gc=gt.rgb;wa=smoothstep(.40,.60,(1.-gt.a)*2.);
 #ifdef POINT
-wa*=1.-smoothstep(206.1,206.9,vW.y);
+wa*=1.-smoothstep(206.1,206.9,vW.y)*edge((vW.xz-uNb.xy)/uNb.zw,uNb,5.,105.);
 #endif
 #ifdef MID
 if(dc<8500.){
@@ -463,6 +487,9 @@ outgoingLight=mix(outgoingLight,wc,wa);}`;
     const put = (i, c, r, d) => {
       const x = g.x0 + Math.min(g.cols - 1, c0 + c) * s,
         z = g.z0 + Math.min(g.rows - 1, r0 + r) * s;
+      // At the edge of the 1 m mesh the adjoining tile can step down by
+      // a full 30 or 60 m cell. Extend only its outside skirt that far.
+      if (d && g === G.point && !inside('point', x, z)) d = G.mid.step * 3;
       P[i * 3] = x;
       P[i * 3 + 1] = h(c0 + c, r0 + r) - d - (skip && skip(x, z) ? s * 4 : 0);
       P[i * 3 + 2] = z;
@@ -493,7 +520,7 @@ outgoingLight=mix(outgoingLight,wc,wa);}`;
       m = mat(k),
       h = (c, r) => a[Math.min(g.rows - 1, Math.max(0, r)) * g.cols + Math.min(g.cols - 1, Math.max(0, c))],
       up = IN[k],
-      skip = up && ((x, z) => up.some(u => inside(u, x, z, g.step * 0.6)));
+      skip = up && ((x, z) => up.some(u => inside(u, x, z, g.step * (u === 'point' ? 1.25 : 0.6))));
     for (let r = 0; r + 1 < g.rows; r += N)
       for (let c = 0; c + 1 < g.cols; c += N) {
         const x = g.x0 + c * g.step,
@@ -553,12 +580,13 @@ outgoingLight=mix(outgoingLight,wc,wa);}`;
     sky.position.copy(cam.position);
     // Points about two pixels apart on the screen are enough
     const px = (2 * Math.tan((fov * Math.PI) / 360)) / R.domElement.height;
+    const range = Math.hypot(p[0] + 13520, p[2] + 23, p[1] - 206);
     for (const o of tiles) {
       const e = (o.s * (lite ? 0.6 : 1)) / (Math.max(1, o.c.distanceTo(cam.position) - o.r) * px);
-      o.m.geometry = o.G4[e > 2.2 ? 0 : e > 1.1 ? 1 : e > 0.55 ? 2 : 3];
+      o.m.geometry =
+        o.G4[range < 225 && o.s >= 30 && o.s < 400 && e > 2.2 ? 1 : e > 2.2 ? 0 : e > 1.1 ? 1 : e > 0.55 ? 2 : 3];
     }
     const fresh = [plant(cam.position, fov), towns(cam.position, px)].some(Boolean);
-    const range = Math.hypot(p[0] + 13520, p[2] + 23, p[1] - 206);
     islands.visible = range < 6500;
     ex.uReflect.value = Math.max(0, Math.min(1, (240 - range) / 85));
     if (ex.uReflect.value) {
@@ -594,7 +622,8 @@ outgoingLight=mix(outgoingLight,wc,wa);}`;
       }
     for (let i = 1; i <= 160; i++) {
       const t = e * (i / 160) ** 1.4;
-      if (height(p.x + (x - p.x) * t, p.z + (z - p.z) * t) > p.y + (y - p.y) * t) return false;
+      if (height(p.x + (x - p.x) * t, p.z + (z - p.z) * t) > p.y + (y - p.y) * t - d * d * 6.7e-8 * t * (1 - t))
+        return false;
     }
     return true;
   };

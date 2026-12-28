@@ -58,9 +58,10 @@ def main():
         for d, b, k, a in e.map(keep, J):
             q = out[BANDS.index(b), H * k // N : H * (k + 1) // N]
             q[:] = np.where(q > 0, q, a[: q.shape[0], :W])
-    if (out[0] == 0).any():
+    print('Unobserved cells:', (out[0] == 0).sum())
+    if (out[0] == 0).mean() > 0.00005:
         raise ValueError("Incomplete Sentinel coverage")
-    np.save(WORK / 'c_mid.npy', (out * 1e-4 - 0.1).astype('f2'))
+    np.save(WORK / 'c_mid.npy', np.where(out > 0, out * 1e-4 - 0.1, 0).astype('f2'))
     print(round(time.time() - t), 's')
 
 

@@ -81,6 +81,7 @@ def water():
 
 
 def near():
+    ask('north.json', 'node(-46.33,-72.9,-46,-71.6)[place~"town|hamlet|village|city"][name]')
     A = '(-47.04,-73.04,-46.30,-71.52)'
     ask(
         'towns.json',
