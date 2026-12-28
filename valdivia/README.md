@@ -1,6 +1,6 @@
 # Valdivia from the sky
 
-The city between its rivers, the wetlands of the river Cruces, and the bay of Corral with its Spanish forts. The river front of the centre is made by hand and seen from close by: the river market, the bridge Pedro de Valdivia, the municipal market, the cathedral, the hotel and the submarine O'Brien. It has an opening flight, a menu of fourteen places, names and cards.
+The city between its rivers, the wetlands of the river Cruces, and the bay of Corral with its Spanish forts. The river front of the centre is made by hand and seen from close by: the river market, the bridge Pedro de Valdivia, the municipal market, the cathedral, the hotel and the submarine O'Brien. It has an opening flight, a menu of thirteen places, names and cards.
 
 It is a trial: `noindex`, with no panel on the home page and no link from the Chile map. There is no recorded flight for phones and no picture for shared links yet.
 
@@ -47,7 +47,7 @@ Order: as in the table. `export.py` and `centro.py` take an argument to do only 
 | Square and cathedral     | 100 m high                     | The other fronts are all alike                              |
 | Isla Teja, Cau Cau       | 120 m over the ground          | The lawns blur. The lifting part of the bridge is not drawn |
 | Niebla, Corral, Mancera  | 150 m high                     | Soft ground, blurred shore, plain walls                     |
-| Punucapa, river Cruces   | 300 m high, better from 1,000 m | Image of 10 m                                               |
+| River Cruces             | 300 m high, better from 1,000 m | Image of 10 m                                               |
 
 `room` in `main.js` keeps the camera 20 m over the roofs in the centre, about 110 m in the rest of the city and in the bay, and 280 m elsewhere.
 
@@ -68,7 +68,6 @@ Order: as in the table. `export.py` and `centro.py` take an argument to do only 
 - **Universidad Austral:** 7 September 1954: [its newspaper](https://diario.uach.cl/uach-conmemoro-70-aniversario-con-masiva-y-emotiva-ceremonia/).
 - **Bridge Cau Cau:** in use since 2018, final repair in January 2024: [Cooperativa](https://www.cooperativa.cl/noticias/site/artic/20240121/pags-amp/20240121105116.html). First bascule bridge of Chile: [Diario Financiero](https://www.df.cl/empresas/actualidad/firma-espanola-azvi-construira-el-primer-puente-levadizo-de-chile-por).
 - **River Cruces:** fields that sank in 1960, 4,877 ha, Ramsar since 27 July 1981: [Ramsar](https://rsis.ramsar.org/ris/222), [form of the site](https://rsisd10.unepgrid.ch/RISapp/files/RISrep/CL222RIS.pdf). How far they sank is left out: not confirmed for this place.
-- **Punucapa:** [Wikipedia](https://es.wikipedia.org/wiki/Punucapa).
 - **Bay:** up to seventeen forts and more than a hundred guns: [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-94646.html). 3 and 4 February 1820: [Wikipedia](https://es.wikipedia.org/wiki/Toma_de_Valdivia).
 - **Niebla:** 1645 to 1672: [Welcome Chile](https://www.welcomechile.com/valdivia/forts-castles.html). Cancagua and what it is good for: [Wikipedia](https://es.wikipedia.org/wiki/Castillo_de_Niebla_(Chile)).
 - **Corral and Mancera:** [Wikipedia](https://es.wikipedia.org/wiki/Castillo_de_San_Sebasti%C3%A1n_de_la_Cruz), [castle](https://es.wikipedia.org/wiki/Castillo_de_San_Pedro_de_Alc%C3%A1ntara_de_Mancera) and [island](https://es.wikipedia.org/wiki/Isla_Mancera).
