@@ -6,8 +6,8 @@ import { plane, ease } from '../portada/agarre.js';
 import { path, DUR } from './path.mjs';
 import { lite, guard, fail } from '../portada/lite.js';
 import { PLACES, MARKS, SIGNS, CATS } from './places.mjs';
-import { flight, view as seenFrom } from './viaje.js';
-import { createCard } from '../chile/ficha.js';
+import { flight, view as seenFrom } from '../portada/viaje.js';
+import { createCard } from '../portada/ficha.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),

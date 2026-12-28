@@ -1,6 +1,6 @@
 // The bridge Cau Cau with its two arms raised, by hand from photos. Real sizes: 165 m for the lifting bridge with 70 m between its piers, and ramps of 88 and 110 m (Valenzuela and Márquez, 2024). The angle of the arms, the piers and the control tower are measured by eye. Every day it is closed: the arms are drawn up so that one sees what it is.
 import * as T from 'three';
-import { col } from '../chiloe/palafitos.js';
+import { col } from '../portada/palafitos.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   // On the map, x and north. The ramps and the bridge are one straight line
   A = [-457, 1179],

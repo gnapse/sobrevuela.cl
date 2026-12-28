@@ -1,7 +1,7 @@
 // The national parks and the Ruta de los Parques: shapes from data/web/parques.json and parques*.webp (made by parques.py), cards from parques.mjs. Loaded when asked for
 import { load, tools } from './lineas.js';
 import { point } from './geo.mjs';
-import { createCard } from './ficha.js';
+import { createCard } from '../portada/ficha.js';
 import { PARKS, ROUTE } from './parques.mjs';
 // paint: asks for a new picture, because the camera may be at rest
 export async function createParks(s, dpr, paint) {

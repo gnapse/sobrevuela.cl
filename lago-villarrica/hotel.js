@@ -1,6 +1,6 @@
 // Gran Hotel Pucón, by hand from photos, on the outline of OpenStreetMap: a middle block and two pavilions in front of a long house, white walls with dark timber, and high dark roofs with two rows of windows. The wall of black stones between its garden and the beach too.
 import * as T from 'three';
-import { col } from '../chiloe/palafitos.js';
+import { col } from '../portada/palafitos.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   WHITE = col('#dedcd3'),
   TIMBER = col('#3b4247'),

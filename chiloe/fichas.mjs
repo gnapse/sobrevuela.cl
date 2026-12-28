@@ -1,4 +1,4 @@
-// The cards. For a place of the menu, by its id, and for a church of the layer, by its name in nombres.mjs. See ../chile/ficha.js for the fields
+// The cards. For a place of the menu, by its id, and for a church of the layer, by its name in nombres.mjs. See ../portada/ficha.js for the fields
 // The churches: the official route (rutaiglesiaschiloe.cl), checked with the file Chile sent to UNESCO in 2000. Where the two do not agree on the year, the card gives a range or a round date. Legends and what «people say» are left out, or said to be so
 const church = (id, title, built, feast, text) => [
   id,

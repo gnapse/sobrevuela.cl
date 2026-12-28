@@ -1,8 +1,8 @@
-// The material of the buildings seen from close by. The surfaces of chiloe/look.js with the light of this scene, and some more:
+// The material of the buildings seen from close by. The surfaces of portada/look.js with the light of this scene, and some more:
 // 14 and 15 bushes with violet or white flowers, 16 strips of painted wood (Teatro del Lago), 17 metal roof with standing seams, 18 wall of black stone, 19 deck of boards
 import * as T from 'three';
-import { SURFACE, AO } from '../chiloe/look.js';
-import { shade } from '../chiloe/shade.js';
+import { SURFACE, AO } from './look.js';
+import { shade } from './shade.js';
 const MORE = `
 if(kd==10){float a=texture2D(uN,vec2(vU.x/1.3+vK.y,vU.y/9.)).r,b=texture2D(uN,vec2(vU.x/.37,vU.y/2.9)).r;bc=mix(bc,vec3(.215,.165,.15)*(.8+.4*b),smoothstep(.34,.84,a*.55+b*.45)*.5);}
 else if(kd==13)bc=mix(bc,vec3(dot(bc,vec3(.33)))*vec3(1.06,1.,.92),.62);

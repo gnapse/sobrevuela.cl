@@ -1,9 +1,9 @@
 // Scene of Concepción and Talcahuano. Metres from the plaza de la Independencia: x east, y altitude above the sea, z south.
 import * as T from 'three';
-import { works } from '../lago-llanquihue/obra.js';
-import { unpack } from './unpack.js';
-import { createWoods } from '../valdivia/bosque.js';
-import { Kit } from '../chiloe/kit.js';
+import { works } from '../portada/obra.js';
+import { unpack } from '../portada/unpack.js';
+import { createWoods } from '../portada/bosque.js';
+import { Kit } from '../portada/kit.js';
 import { bridges, ports } from './puentes.js';
 import { huascar, HUASCAR } from './huascar.js';
 import { ships } from './barcos.js';

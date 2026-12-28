@@ -1,6 +1,6 @@
 // Boats: hulls with a cabin, as in valdivia/barcos.js, and small sailing boats. They float at the height of the lake
 import * as T from 'three';
-import { col } from '../chiloe/palafitos.js';
+import { col } from '../portada/palafitos.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   WHITE = col('#eceae4'),
   DARK = col('#1f252a'),

@@ -2,7 +2,7 @@
 // Measured on photos with the scale of the mapped outline (25 m with its wings). That gives 30 m to the tip of the crosses. Wikipedia says 42 m, which does not fit any photo.
 // Colours: as in photos up to December 2026, yellow with purple. A repaint with the tones of 2012 is planned for 2027.
 import * as T from 'three';
-import { Kit, rect, round, lancet, ring, grow } from './kit.js';
+import { Kit, rect, round, lancet, ring, grow } from '../portada/kit.js';
 const col = s => new T.Color(s).toArray(),
   Y = col('#dabe59'), // walls
   P = col('#ded3a4'), // pillars, paler

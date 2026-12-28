@@ -13,7 +13,7 @@ It has no panel on the home page. The way in is the map of Chile: the name at th
 | `fetch.py` | REMA heights, Sentinel-2 images of the days in `days.json`, OpenStreetMap |
 | `stack.py` | Ground colour: takes the light of the sun out of each day and joins the days |
 | `far.py` | The horizon |
-| `export.py`, `pack.py` | Write `data/web/`. `unpack.js` reads it |
+| `export.py`, `pack.py` | Write `data/web/`. `../portada/unpack.js` reads it |
 
 Order: `fetch`, `stack`, `far`, `export`. Everything runs on the processor. The raw data takes 2 GB, the files for the page 14 MB with the versions for phones.
 

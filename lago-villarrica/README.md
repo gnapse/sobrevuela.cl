@@ -24,16 +24,16 @@ What it has that `lago-llanquihue` does not: an open crater to look into, the gr
 | `reg.py`, `crater.py` | Fit the plan of the crater to the map, and model it at 1 m from the lines in `crater.json` |
 | `buildings.py` | 143,901 buildings: outline, height, roof, colour |
 | `orillas.py` | Bridges, piers, ski lifts and parasols, written to `orillas.mjs` |
-| `export.py`, `pack.py` | Write `data/web/`. `unpack.js` reads it |
+| `export.py`, `pack.py` | Write `data/web/`. `../portada/unpack.js` reads it |
 | `rivers.py` | Put each river name in the middle of the water and write `rios.mjs` |
 
 Run them in that order. `export.py` takes the parts to do. After changing the scene, make the menu pictures again from the project root with `heavy node tools/thumbs.mjs lago-villarrica` and CHROMIUM set.
 
-`scene.js` draws the ground, the snow and the water. `piedra.js` is the texture of the lava, `hotel.js` the Gran Hotel, `orillas.js` the shore, `barcos.js` the boats, `build.worker.js` the houses. The forest is `valdivia/bosque.js`, and the trips between places are `valle-del-elqui/viaje.js`: a change there shows here too.
+`scene.js` draws the ground, the snow and the water. `piedra.js` is the texture of the lava, `hotel.js` the Gran Hotel, `orillas.js` the shore, `barcos.js` the boats, `build.worker.js` the houses. The forest is `portada/bosque.js`, and the trips between places are `portada/viaje.js`: a change there shows here too.
 
 ## Names
 
-`places.mjs` has the views, cards and fixed labels. The lakes that are far away have a label. Near ones have their name on the water. **Vista → Nombres de los ríos** starts off. `nombres.js` is the one of Valdivia with the height of each lake or river.
+`places.mjs` has the views, cards and fixed labels. The lakes that are far away have a label. Near ones have their name on the water. **Vista → Nombres de los ríos** starts off. `../portada/nombresagua.js` is the one of Valdivia with the height of each lake or river.
 
 The horizon names Lanín, Llaima, Lonquimay, Sollipulli, Mocho-Choshuenco and Puyehue-Cordón Caulle when no hill hides them. Santiago is 672 km away in a straight line, at 12° on the grid. Cerro Cañi and Cerro Chaquilcura have no height: the map gives none.
 

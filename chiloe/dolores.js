@@ -2,8 +2,8 @@
 // Measures: the drawings of its restoration (2013-2015, madera21.cl) and photos of 2017 to 2024 that agree with them. 38.4 by 17.1 m, and 27 m from the floor to the top of the cross.
 // Known from photos: the front, the west side, the tower. The back and the east side come from the plan alone.
 import * as T from 'three';
-import { Kit, rect, lancet } from './kit.js';
-import { col } from './palafitos.js';
+import { Kit, rect, lancet } from '../portada/kit.js';
+import { col } from '../portada/palafitos.js';
 import { arch, window_ } from './loreto.js';
 const WHITE = col('#dfe1de'),
   WORN = col('#c9cbc6'),

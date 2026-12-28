@@ -1,6 +1,6 @@
 // Strait of Magellan scene, copied from canal-beagle/. Metres from 53.4° S 71.5° W: x east, y altitude above sea level, z south.
 import * as T from 'three';
-import { unpack } from './unpack.js';
+import { unpack } from '../portada/unpack.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. NEAR: with an image of their own. IN: which ones cut a hole in each
 const NEAR = ['arenas', 'sur', 'oeste'],

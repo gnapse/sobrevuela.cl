@@ -4,9 +4,9 @@ import { castle } from './castillo.js';
 import { cauCau } from './caucau.js';
 import { corral, forts } from './fuertes.js';
 import * as T from 'three';
-import { Kit } from '../chiloe/kit.js';
-import { col, random } from '../chiloe/palafitos.js';
-import { car } from '../chiloe/props.js';
+import { Kit } from '../portada/kit.js';
+import { col, random } from '../portada/palafitos.js';
+import { car } from '../portada/props.js';
 import { boats, submarine } from './barcos.js';
 import { cathedral, cecs, hotel, municipal } from './edificios.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),

@@ -24,13 +24,13 @@ La Portada and its cliffs, the city between the hills and the sea, and the penin
 | `roads.py`            | Distance to the edge of the streets                                                        |
 | `arco.py`             | La Portada: a volume from photos, turned into a surface (`nets.py`)                        |
 | `muro.py`             | The wall of the cliff, beds of sandstone along the edge                                 |
-| `export.py`,`pack.py` | Write `data/web/`. `unpack.js` reads it                                                    |
+| `export.py`,`pack.py` | Write `data/web/`. `../portada/unpack.js` reads it                                                    |
 
 Order: as in the table. `terrain.py`, `ground.py` and `export.py` take an argument to do only a part. `shapes.py` and `grid.py` are shared pieces. Everything runs on the processor.
 
 `scene.js` draws the ground and the sea, `build.worker.js` the buildings, `roca.js` the arch and the cliff, `ruinas.js` Huanchaca, `centro.js` the pier, the square, the cathedral and the stadium, `puerto.js` the port, `palmas.js` the palms, `aves.js` the birds. `muelles.mjs` has the outline of the quays, their edges and berths: the page and `shapes.py` read the same file. After changing it, run `terrain.py`, `buildings.py` and `export.py terrain` again.
 
-Trees come from `valdivia/bosque.js`, the names of the water from `valdivia/nombres.js`, the tools for pieces by hand from `chiloe/`, the flights between places from `valle-del-elqui/viaje.js`: a change there shows here too.
+Trees come from `portada/bosque.js`, the names of the water from `portada/nombresmar.js`, the tools for pieces by hand from `portada/`, the flights between places from `portada/viaje.js`: a change there shows here too.
 
 ## What is real and what is not
 

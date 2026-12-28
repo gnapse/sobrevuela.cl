@@ -6,7 +6,7 @@ import { sphere } from './agarre.js';
 import { at, when, DUR } from './path.mjs';
 import { PLACES, FLYOVERS, CATS, MARKS, CITIES, TOWNS } from './places.mjs';
 import { point, latlon, R } from './geo.mjs';
-import { createCard } from './ficha.js';
+import { createCard } from '../portada/ficha.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),

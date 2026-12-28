@@ -1,12 +1,12 @@
 // Castro, a sample for the flyover of Chiloé: the church of San Francisco, the palafitos of Gamboa and what is around. Metres from a point beside the church: x east, y altitude above the high tide, z south.
 import * as T from 'three';
-import { Kit } from './kit.js';
-import { look } from './look.js';
-import { shade } from './shade.js';
+import { Kit } from '../portada/kit.js';
+import { look } from '../portada/look.js';
+import { shade } from '../portada/shade.js';
 import { church } from './church.js';
-import { KNOWN, plain, boat, random, col } from './palafitos.js';
-import { home, trees } from './town.js';
-import { pole, wires, globes, car } from './props.js';
+import { KNOWN, plain, boat, random, col } from '../portada/palafitos.js';
+import { home, trees } from '../portada/town.js';
+import { pole, wires, globes, car } from '../portada/props.js';
 import { bridge, spot } from './puente.js';
 import { around, done, sign, lamp as post, light as signal, stop, pot } from './around.js';
 import { land as island, woods, cottages, farms, roads } from './land.js';

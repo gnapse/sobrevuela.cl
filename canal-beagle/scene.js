@@ -1,6 +1,6 @@
 // Canal Beagle scene. Metres from a point south of Navarino: x east, y altitude above sea level, z south.
 import * as T from 'three';
-import { unpack } from './unpack.js';
+import { unpack } from '../portada/unpack.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. NEAR: with an image of their own. IN: which ones cut a hole in each
 const NEAR = ['town', 'darwin', 'navarino', 'hornos'],

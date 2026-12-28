@@ -2,8 +2,8 @@
 // Measures: no drawings were found. The sizes come from photos of 2010 to 2024 whose cameras were solved with the map: about 10 cm in the front, half a metre in the rest. 47 by 17.5 m, and 26 m from the floor to the top of the cross.
 // Known from photos: the front, the porch, the tower, the roof, the north side. The south side is seen in part, and the back only from far away.
 import * as T from 'three';
-import { Kit, rect, ring } from './kit.js';
-import { col } from './palafitos.js';
+import { Kit, rect, ring } from '../portada/kit.js';
+import { col } from '../portada/palafitos.js';
 import { arch, window_ } from './loreto.js';
 import { write } from './letters.js';
 const WHITE = col('#dcdcd4'),

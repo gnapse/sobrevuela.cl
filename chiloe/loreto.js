@@ -2,8 +2,8 @@
 // Measures: 46.3 by 14.3 m and 22 m to the top, from the record of the Consejo de Monumentos (surdoc.cl); the parts, from photos scaled with those. No paint: the wood is grey from the weather.
 // Known from photos: the front, the porch, the east side, the tower, the back. The west side is hidden behind the parish house: its windows repeat those of the east.
 import * as T from 'three';
-import { Kit, rect, ring } from './kit.js';
-import { col, random } from './palafitos.js';
+import { Kit, rect, ring } from '../portada/kit.js';
+import { col, random } from '../portada/palafitos.js';
 const SHINGLE = col('#8b847d'),
   SIDE = col('#7a736b'),
   BOARD = col('#5a524b'),

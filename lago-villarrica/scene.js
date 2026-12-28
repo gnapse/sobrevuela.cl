@@ -1,9 +1,9 @@
 // Scene of lake Villarrica. Metres from the crater of the volcano: x east, y altitude above sea level, z south.
 import * as T from 'three';
-import { unpack } from './unpack.js';
-import { createWoods } from '../valdivia/bosque.js';
+import { unpack } from '../portada/unpack.js';
+import { createWoods } from '../portada/bosque.js';
 import { stones } from './piedra.js';
-import { works } from '../lago-llanquihue/obra.js';
+import { works } from '../portada/obra.js';
 import { createShores } from './orillas.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. IN: which ones cut a hole in each

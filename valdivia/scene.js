@@ -1,9 +1,9 @@
 // Scene of Valdivia. Metres from the middle of the city, by the square: x east, y altitude above the water of the rivers, z south.
 import * as T from 'three';
-import { AO } from '../chiloe/look.js';
-import { works } from '../lago-llanquihue/obra.js';
-import { unpack } from './unpack.js';
-import { createWoods } from './bosque.js';
+import { AO } from '../portada/look.js';
+import { works } from '../portada/obra.js';
+import { unpack } from '../portada/unpack.js';
+import { createWoods } from '../portada/bosque.js';
 import { createCentre } from './centro.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. IN: which ones cut a hole in each

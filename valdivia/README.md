@@ -20,20 +20,20 @@ The city between its rivers, the wetlands of the river Cruces, and the bay of Co
 | `roads.py`            | Distance to the edge of the streets, and the list of the bridges                                           |
 | `ground.py`           | Ground colour without houses, with lawns, car parks and beaches of the map                                |
 | `buildings.py`        | 79,476 buildings: outline, height, roof, colour                                                           |
-| `export.py`,`pack.py` | Write `data/web/`. `unpack.js` reads it                                                                   |
+| `export.py`,`pack.py` | Write `data/web/`. `../portada/unpack.js` reads it                                                                   |
 | `centro.py`           | The centre painted from the map at 0.5 m, its heights, the quay, cars, lamps, benches, walls of the forts |
 | `niebla.py`, `corral.py` | Model the cliffs, shore, lawns and ditches at the forts. Heights every 0.8 m, colour every 0.25 m |
 | `rivers.py` | Measure the water around each fixed label and write the usable lengths and widths to `rios.mjs` |
 
 Run the scripts in order. After changing the scene, generate menu pictures again from the project root with `heavy node tools/thumbs.mjs valdivia` and CHROMIUM set to the browser executable. `export.py` and `centro.py` take an argument to do only a part. `shapes.py` and `grid.py` are shared pieces. The Python scripts run on the CPU.
 
-`scene.js` draws the ground and the water, `build.worker.js` the buildings, `bosque.js` the forest and the trees. `centro.js` has the bridges, the quay and the market, `edificios.js` the municipal market, the cathedral, the hotel and the tower of the former Hotel Schuster. `barcos.js` draws the submarine and boats, `caucau.js` the raised bridge, `castillo.js` Niebla and `fuertes.js` Corral and Mancera. They use parts of `chiloe/` (`kit`, `look`, `shade`, `props`, `palafitos`): a change there shows here too. The flights between places are those of `valle-del-elqui/viaje.js`.
+`scene.js` draws the ground and the water, `build.worker.js` the buildings, `../portada/bosque.js` the forest and the trees. `centro.js` has the bridges, the quay and the market, `edificios.js` the municipal market, the cathedral, the hotel and the tower of the former Hotel Schuster. `barcos.js` draws the submarine and boats, `caucau.js` the raised bridge, `castillo.js` Niebla and `fuertes.js` Corral and Mancera. They use parts of `portada/` (`kit`, `look`, `shade`, `props`, `palafitos`): a change there shows here too. The flights between places are those of `portada/viaje.js`.
 
 ## Names
 
 `places.mjs` holds the views, cards and fixed labels. `main.js` checks the line of sight and reserves space for the controls, the card and nearby labels.
 
-**Vista → Nombres de los ríos** starts off. The main label button hides all names and preserves the river setting. The bay and ocean belong to the main labels. `nombres.js` anchors each name to a fixed point on the water and rotates it with the reach. Text stays at 14 CSS pixels. If it cannot fit, it disappears. To move a river name, edit `SITES` in `rivers.py` and rerun the script after `terrain.py`.
+**Vista → Nombres de los ríos** starts off. The main label button hides all names and preserves the river setting. The bay and ocean belong to the main labels. `../portada/nombresmar.js` anchors each name to a fixed point on the water and rotates it with the reach. Text stays at 14 CSS pixels. If it cannot fit, it disappears. To move a river name, edit `SITES` in `rivers.py` and rerun the script after `terrain.py`.
 
 Turn north-northeast to see the sign for Santiago. The distance is 745 km in a straight line from the centre. The bearing on the UTM grid is 20°.
 

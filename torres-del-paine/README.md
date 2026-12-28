@@ -1,6 +1,6 @@
 # Torres del Paine from the sky
 
-The massif, its lakes and the Grey glacier, with a horizon of 120 km. Names with heights, twelve views in the menu, and the W and O circuits with their camps in the «Vista» menu. The camera, buttons, menu and cards are shared with the other flyovers (`portada/`, `chile/ficha.js`).
+The massif, its lakes and the Grey glacier, with a horizon of 120 km. Names with heights, twelve views in the menu, and the W and O circuits with their camps in the «Vista» menu. The camera, buttons, menu and cards are shared with the other flyovers (`portada/`).
 
 - `pnpm run view`: open http://localhost:5180/torres-del-paine/. Add `?movil` for the phone scene.
 
@@ -19,7 +19,7 @@ No open model finer than 30 m covers the park. The open ones (Copernicus, ALOS, 
 | `stack.py`, `paint.py` | Ground colour from 12 summer dates of Sentinel-2, without shadows. Granite and dark rock on the modelled walls |
 | `far.py` | The horizon |
 | `trails.py` | The W and the O from OpenStreetMap, to `data/web/senderos.json`. `senderos.js` draws them, `senderos.mjs` has the texts |
-| `export.py`, `pack.py` | Write `data/web/`. `unpack.js` reads it |
+| `export.py`, `pack.py` | Write `data/web/`. `../portada/unpack.js` reads it |
 
 Order: `fetch` (raw data), `shadows_get`, `shadows`, `far`, `stack`, then `paint` (masks), `relief`, `paint`, `export`, `trails`. `shadows_get`, `stack` and `far` download the satellite images themselves. The whole raw folder takes about 6 GB. Between `shadows` and `relief`, `photos/` needs its own steps, see the table. The menu pictures come from `tools/thumbs.mjs`.
 

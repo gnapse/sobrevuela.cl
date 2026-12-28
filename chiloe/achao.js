@@ -1,9 +1,9 @@
 // The square of Achao and what is around it: the church, the parish house, the furniture and the near houses. The painted ground comes from achao.py.
 // From photos: the steps to the street, the pale paving, the red benches, the lamps, the two conifers, the busts, the fences. Their exact places are a guess: no photo from above was found.
 import * as T from 'three';
-import { Kit, rect } from './kit.js';
-import { col, random, hut, pane, flue } from './palafitos.js';
-import { pole, wires, car } from './props.js';
+import { Kit, rect } from '../portada/kit.js';
+import { col, random, hut, pane, flue } from '../portada/palafitos.js';
+import { pole, wires, car } from '../portada/props.js';
 import { loreto } from './loreto.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   ss = (a, b, x) => {

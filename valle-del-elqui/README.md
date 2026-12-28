@@ -16,7 +16,7 @@ From the bay of Coquimbo and La Serena up the valley to Vicuña, Montegrande and
 | `close.py`                      | 600 to 1,000 m around each model at 0.5 m: roads, levelled ground, crags, loose rocks                       |
 | `buildings.py`, `trees.py`      | 178,972 buildings of the towns and 75,000 trees of the valley                                               |
 | `stars.py`                      | The night: stars, Milky Way, and how the sky is turned at that moment                                       |
-| `export.py`, `pack.py`          | Write `data/web/`. `unpack.js` reads it                                                                     |
+| `export.py`, `pack.py`          | Write `data/web/`. `../portada/unpack.js` reads it                                                                     |
 
 Order: `fetch`, `cbers`, `ob`, `stack`, `lake`, `far`, `ground`, `terrain`, `close`, `buildings`, `trees`, `export`, `stars`. Everything runs on the processor. `stars.py` also needs the package `openexr`, and two files by hand in `data/raw/sky/`: `hyg.csv.gz` (HYG 4.1, plain CSV in spite of its name) and `mw4k.exr` (`milkyway_2020_4k.exr` of NASA SVS 4851). `close.py` reads `data/raw/osm_close.json`: every way with its geometry inside the boxes of `close.py` and the dam, from Overpass.
 
@@ -24,7 +24,7 @@ Order: `fetch`, `cbers`, `ob`, `stack`, `lake`, `far`, `ground`, `terrain`, `clo
 
 ## The camera
 
-- `viaje.js`: the flight between two places of the menu. It climbs once, keeps one altitude and comes down once. The altitude is chosen before it leaves, from the highest ground on the way and the length of the flight: about 700 m of room for 8 km, 4,000 m for 80 km. The ground never moves the camera on the way. Checked in the 132 flights between two views by day.
+- `../portada/viaje.js`: the flight between two places of the menu. It climbs once, keeps one altitude and comes down once. The altitude is chosen before it leaves, from the highest ground on the way and the length of the flight: about 700 m of room for 8 km, 4,000 m for 80 km. The ground never moves the camera on the way. Checked in the 132 flights between two views by day.
 - `path.mjs`: the opening flight, 48 s from the sea to Cerro Pachón. On a tall screen it stops further away, so that the three telescopes fit.
 - Over La Serena and Coquimbo the camera stays 450 m from the ground, except around the lighthouse and the Cross: `room` in `main.js`. The coast is only the start of the flight and does not get the detail of Valparaíso.
 - `CHROMIUM=... node tools/thumbs.mjs valle-del-elqui` makes the pictures of the menu, except `noche.webp`, which is taken by hand from `?noche`.

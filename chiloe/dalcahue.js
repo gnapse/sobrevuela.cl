@@ -1,9 +1,9 @@
 // Dalcahue: the church and its square, and 150 m further down, on the water, the craft market and the kitchens. The painted ground comes from dalcahue.py.
 // Measures: the map, the drawings of the restoration of the church, and photos of 2013 to 2024. The place of each thing in the square comes from crossing several photos: it can be 1 or 2 m off.
 import * as T from 'three';
-import { Kit, rect } from './kit.js';
-import { col, random } from './palafitos.js';
-import { pole, wires, car } from './props.js';
+import { Kit, rect } from '../portada/kit.js';
+import { col, random } from '../portada/palafitos.js';
+import { pole, wires, car } from '../portada/props.js';
 import { dolores } from './dolores.js';
 import { write } from './letters.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),

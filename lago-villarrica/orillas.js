@@ -1,7 +1,7 @@
 // What stands at the shores and on the slopes, by hand: the hotel (hotel.js), piers, boats, bridges, the parasols of the long beach and the ski lifts. The places of piers, bridges and lifts are those of OpenStreetMap; the boats and the parasols are made up.
 import * as T from 'three';
-import { Kit } from '../chiloe/kit.js';
-import { col, random } from '../chiloe/palafitos.js';
+import { Kit } from '../portada/kit.js';
+import { col, random } from '../portada/palafitos.js';
 import { DECKS, WALKS, BRIDGES, LIFTS, SHADES } from './orillas.mjs';
 import { launch, ship, yacht } from './barcos.js';
 import { HOTEL, hotel, seaWall } from './hotel.js';

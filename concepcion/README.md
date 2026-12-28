@@ -23,11 +23,11 @@ The [live page](https://sobrevuela.cl/concepcion/) opens from the home page and 
 | `puentes.py` | Bridges, piers, breakwaters and tanks, to `puentes.mjs` |
 | `buildings.py` | 207,986 buildings: outline, height, roof, colour. Very deep ones in commercial use get blank walls, not windows |
 | `rivers.py` | Room on the water for each river name, to `rios.mjs` |
-| `export.py`, `pack.py` | Write `data/web/`. `unpack.js` reads it |
+| `export.py`, `pack.py` | Write `data/web/`. `../portada/unpack.js` reads it |
 
 Run them in this order, through `heavy`. `terrain.py` and `export.py` take arguments to do only a part. After a change to the scene, make the menu pictures again from the project root: `heavy node tools/thumbs.mjs concepcion`, with CHROMIUM set.
 
-`scene.js` draws the ground and the water, `build.worker.js` the buildings. By hand: `puentes.js` (bridges, piers, tanks), `hitos.js` (bell tower, arch, cathedral, theatre, memorial, stadium), `edificios.js` (Mallplaza Trébol, La Tortuga, Mercado Central), `huascar.js` and `barcos.js`. They use parts of `valdivia/`, `chiloe/`, `lago-llanquihue/` and `valle-del-elqui/`: a change there shows here too.
+`scene.js` draws the ground and the water, `build.worker.js` the buildings. By hand: `puentes.js` (bridges, piers, tanks), `hitos.js` (bell tower, arch, cathedral, theatre, memorial, stadium), `edificios.js` (Mallplaza Trébol, La Tortuga, Mercado Central), `huascar.js` and `barcos.js`. They use shared models and materials from `portada/`: a change there shows here too.
 
 ## Names
 

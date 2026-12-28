@@ -1,5 +1,5 @@
 // The layer of Ruta 5, the Pan-American highway: its line on the ground, from data/web/ruta5.json. Loaded the first time it is asked for
-import { drawLines } from '../estrecho-magallanes/linea.js';
+import { drawLines } from '../portada/linea.js';
 const STEP = 60; // metres between two points, so that the line follows the ground
 export async function createRoute(s, dpr) {
   const r = await fetch('data/web/ruta5.json');

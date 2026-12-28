@@ -20,7 +20,7 @@ Central Chiloé: the church of San Francisco and the palafitos of Gamboa of Cast
 | Houses around the square of Chonchi | The parish house, the big old house, the town hall, the red house of the corner, four more: outlines from the map (the corner house, from Overture), shape and colours from photos | The sides that no photo shows. The three houses of the south side are seen only from far away: their windows are invented. A wall with a painted sea, at the east end, is missing: its place is not clear |
 | Letters of the square (`sign` in `around.js`) | Colours, order, base of shingles and place, from a photo of about a year ago given by the owner of the site and others of 2025. The place is good to about 1 or 2 m | Exact size: about 1.2 m the letters, 7 m the base |
 | Blocks beside the church (`around.js`) | Place, height, roofs and colours, measured with the church as the ruler on an aerial photo published in December 2026. It is older than the letters, which it does not show | The sides that the photo does not show, shop windows, posters |
-| 12 palafitos (`KNOWN` in `palafitos.js`) | Order, place, shape and colours, from photos of 2016 and 2019 | Small details, and any change after the photos |
+| 12 palafitos (`KNOWN` in `../portada/palafitos.js`) | Order, place, shape and colours, from photos of 2016 and 2019 | Small details, and any change after the photos |
 | The other houses over the water | Outline | Height, colours, windows |
 | The other houses of the town | Outline. Colour of the biggest roofs, from Sentinel-2 | Height (Open Buildings, scaled down by eye), walls, windows, most roofs |
 | Trees | Where the satellite image is dark green | Each tree. The willows of Gamboa follow the photos |
@@ -58,7 +58,7 @@ The menu «Vista» has two layers, both off at first: Ruta 5, which ends at Quel
 
 ## Flights between places
 
-`main.js` asks `cerca.js` first. If the two places are less than 700 m apart, and the two cameras less than 2.6 km, the camera goes straight, and rises only over the roofs on its way: 10 m from the church to its letters. For the others it uses the flight of the Elqui valley (`../valle-del-elqui/viaje.js`), which climbs. That one is not changed.
+`main.js` asks `../portada/cerca.js` first. If the two places are less than 700 m apart, and the two cameras less than 2.6 km, the camera goes straight, and rises only over the roofs on its way: 10 m from the church to its letters. For the others it uses the flight of the Elqui valley (`../portada/viaje.js`), which climbs. That one is not changed.
 
 ## Rebuild the data
 
@@ -78,21 +78,21 @@ The menu «Vista» has two layers, both off at first: Ruta 5, which ends at Quel
 | `wide.py`, `land.py`, `farms.py` | The same for the landscape. `land.py` takes the names of its steps. `-m` in a file name: the light one, for phones |
 | `pack.py`, `unpack.js` | Compact files |
 | `land.js` | Draws the landscape: ground, woods, houses, roads, farms |
-| `kit.js` | Builds walls with holes, frames, posts and turned shapes |
+| `../portada/kit.js` | Builds walls with holes, frames, posts and turned shapes |
 | `achao.py`, `achao.js` | The painted ground of the square of Achao, and what stands on it |
 | `dalcahue.py`, `dalcahue.js` | The same for Dalcahue, with the market and the kitchens |
 | `chonchi.py`, `chonchi.js` | The same for Chonchi, with the houses around the square. `villa` builds a house from the two corners of its front |
-| `church.js`, `loreto.js`, `dolores.js`, `borromeo.js`, `palafitos.js` | The models made by hand |
+| `church.js`, `loreto.js`, `dolores.js`, `borromeo.js`, `../portada/palafitos.js` | The models made by hand |
 | `puente.js` | The bridge of Gamboa and what is left of the old one |
 | `around.js`, `letters.js` | The letters of the square, the blocks beside the church, the street |
-| `town.js`, `props.js` | Houses, trees, cars, poles, lamps |
-| `look.js`, `shade.js` | Light, materials drawn by the shader, soft shade |
+| `../portada/town.js`, `../portada/props.js` | Houses, trees, cars, poles, lamps |
+| `../portada/look.js`, `../portada/shade.js` | Light, materials drawn by the shader, soft shade |
 | `scene.js`, `main.js` | The scene, the mirror of the water, the camera |
 | `path.mjs` | The opening flight |
 | `fichas.mjs` | The text of the cards |
-| `cerca.js` | The flight between two places that are close |
+| `../portada/cerca.js` | The flight between two places that are close |
 | `nombres.mjs`, `nombres.js` | The names, and how they are drawn |
-| `ruta.py`, `ruta.js` | The line of Ruta 5, from the raw data of the Chile map, and its layer. It is drawn with `../estrecho-magallanes/linea.js` |
+| `ruta.py`, `ruta.js` | The line of Ruta 5, from the raw data of the Chile map, and its layer. It is drawn with `../portada/linea.js` |
 
 The bridge over the Dalcahue channel is not there because it does not exist: in 2024 it was still being studied, and nothing newer was found.
 

@@ -1,8 +1,8 @@
 // What stands around the church, by hand: the letters of the square, and the blocks beside it. Places and heights measured with the church as the ruler on an aerial photo published in December 2026 (taken before the letters were there), over the mapped outlines. The sides that the photo does not show are a guess.
 // Metres of the scene; n is the way to the north (n = -z).
 import * as T from 'three';
-import { rect } from './kit.js';
-import { col, pane, random } from './palafitos.js';
+import { rect } from '../portada/kit.js';
+import { col, pane, random } from '../portada/palafitos.js';
 import { write } from './letters.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   WHITE = col('#dcdad3'),

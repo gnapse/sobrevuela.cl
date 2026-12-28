@@ -6,9 +6,9 @@ import { plane, ease } from '../portada/agarre.js';
 import { path, DUR } from './path.mjs';
 import { PLACES, MARKS, SIGNS, CATS } from './places.mjs';
 import { FAROS } from './faros.mjs';
-import { createBorder } from './frontera.js';
+import { createBorder } from '../portada/frontera.js';
 import { createVoyages } from './viaje.js';
-import { createCard } from '../chile/ficha.js';
+import { createCard } from '../portada/ficha.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),

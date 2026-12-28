@@ -380,7 +380,7 @@ export const MARKS = [
   peak('Cerro Vireira', 32701, -100271, 2101, 260000, 0.35, 15000),
   peak('Cerro Limón Verde', 143898, -100498, 3611, 260000, 0.34, 15000),
 ];
-// Names on the water: name, x, z, direction, half its length, width, how far. See valdivia/nombres.js
+// Names on the water: name, x, z, direction, half its length, width, how far. See portada/nombresmar.js
 export const WATERS = [
   ['Océano Pacífico', -13500, 5000, 1, 0, 6000, 6000, 60000],
   ['Océano Pacífico', -34000, -36000, 1, 0, 9000, 9000, 70000],

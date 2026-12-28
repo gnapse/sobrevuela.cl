@@ -7,7 +7,7 @@ import { path, DUR } from './path.mjs';
 import { PLACES, MARKS, SIGNS } from './places.mjs';
 import { createBorder } from './frontera.js';
 import { createTown } from './town.js';
-import { createCard } from '../chile/ficha.js';
+import { createCard } from '../portada/ficha.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),

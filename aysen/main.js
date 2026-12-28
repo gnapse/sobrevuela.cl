@@ -1,4 +1,4 @@
-import { hop } from '../chiloe/cerca.js';
+import { hop } from '../portada/cerca.js';
 // Lake General Carrera: an opening flight, and then a scene to move around, with a menu of places. ?v=<id> opens one, ?movil the light scene for phones
 import { createScene } from './scene.js';
 import { explorer } from '../portada/lugares.js';
@@ -8,10 +8,10 @@ import { path, DUR, END } from './path.mjs';
 import { lite, guard, fail } from '../portada/lite.js';
 import { PLACES, MARKS, WATERS, SIGNS } from './places.mjs';
 import { RIVERS } from './rios.mjs';
-import { createBorder } from '../estrecho-magallanes/frontera.js';
-import { createNames } from '../lago-villarrica/nombres.js';
-import { flight, view as seenFrom } from '../valle-del-elqui/viaje.js';
-import { createCard } from '../chile/ficha.js';
+import { createBorder } from '../portada/frontera.js';
+import { createNames } from '../portada/nombresagua.js';
+import { flight, view as seenFrom } from '../portada/viaje.js';
+import { createCard } from '../portada/ficha.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),

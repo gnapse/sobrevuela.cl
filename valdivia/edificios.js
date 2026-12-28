@@ -1,7 +1,7 @@
 // Three buildings of the centre, by hand from photos: the municipal market, the cathedral and the hotel. See centro.js.
 import * as T from 'three';
-import { rect, round, grow } from '../chiloe/kit.js';
-import { col } from '../chiloe/palafitos.js';
+import { rect, round, grow } from '../portada/kit.js';
+import { col } from '../portada/palafitos.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   RAD = Math.PI / 180,
   WHITE = col('#e9e7e1'),

@@ -1,7 +1,7 @@
 // Points on the map that open a card: volcanoes and observatories, from puntos.mjs, and the epicentres that terremotos.js adds. Loaded when asked for
 import * as T from 'three';
 import { point } from './geo.mjs';
-import { createCard } from './ficha.js';
+import { createCard } from '../portada/ficha.js';
 import { VOLCANES, OBSERVATORIOS } from './puntos.mjs';
 const ICONS = {
   volcano: '<path d="M2.5 20.5 9 5.5l3 2.2 3-2.2 6.5 15z"/>',

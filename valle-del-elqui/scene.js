@@ -1,6 +1,6 @@
 // Scene of the Elqui valley. Metres from a point near the Puclaro dam: x east, y altitude above sea level, z south.
 import * as T from 'three';
-import { unpack } from './unpack.js';
+import { unpack } from '../portada/unpack.js';
 import { createModels } from './models.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. NEAR: with an image of their own. IN: which ones cut a hole in each

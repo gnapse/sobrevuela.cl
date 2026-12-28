@@ -1,6 +1,6 @@
 // Rapa Nui scene. Metres from the middle of the island: x east, y altitude above sea level, z south.
 import * as T from 'three';
-import { unpack } from './unpack.js';
+import { unpack } from '../portada/unpack.js';
 import { moai, rock, palm, walls, roof, ahu } from './moai.js';
 import { town, townMaterial } from './town.js';
 const D = 'data/web/';

@@ -2,8 +2,8 @@
 import { createScene } from './scene.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
-import { flight, view as seenFrom } from '../valle-del-elqui/viaje.js';
-import { hop } from './cerca.js';
+import { flight, view as seenFrom } from '../portada/viaje.js';
+import { hop } from '../portada/cerca.js';
 import { explorer } from '../portada/lugares.js';
 import { PLACES, CATS, NEAR } from './places.mjs';
 import { createNames } from './nombres.js';
@@ -11,7 +11,7 @@ import { MARKS, CHURCHES, ROUTE, SIGNS } from './nombres.mjs';
 import { CARDS, churchCard } from './fichas.mjs';
 import { path, DUR } from './path.mjs';
 import { lite, guard, fail } from '../portada/lite.js';
-import { createCard } from '../chile/ficha.js';
+import { createCard } from '../portada/ficha.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),

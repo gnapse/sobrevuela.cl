@@ -1,7 +1,7 @@
 // Landmarks of Concepción by hand, from photos: the bell tower and the arch of the university, the cathedral, the Teatro Biobío, the stadium and the tanks on Cerro Chepe. Outlines and places are those of OpenStreetMap; heights without a number there are measured by eye.
 import * as T from 'three';
-import { col } from '../chiloe/palafitos.js';
-import { round, ring } from '../chiloe/kit.js';
+import { col } from '../portada/palafitos.js';
+import { round, ring } from '../portada/kit.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   RAD = Math.PI / 180,
   WHITE = col('#ecebe6'),

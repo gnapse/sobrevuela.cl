@@ -20,7 +20,7 @@ One flight over the whole bay: from Laguna Verde to the river Aconcagua, and inl
 | `fire.py`                  | The ground burnt in February 2024, and the houses that are gone                          |
 | `heroes.py`                | Known buildings with their own height, walls or shape, and terraced buildings            |
 | `trees.py`, `rocks.py`     | Trees and bushes, and the rocks of the shore                                             |
-| `export.py`, `pack.py`     | Write `data/web/`. `unpack.js` reads it                                                  |
+| `export.py`, `pack.py`     | Write `data/web/`. `../portada/unpackraw.js` reads it                                                  |
 
 Order: `cells`, `fetch`, `cbers 2025 1 2 3 4 0`, `oam`, `far`, `terrain`, `tracks`, `reg 2025`, `ground sharp`, `ground bare`, `roads`, `fire`, `buildings`, `trees`, `export`, `rocks`. The file `index.json` with the sizes comes from `pack.manifest()`, so run `export.py extras` last. INPE is slow: the image of 2 m takes about a quarter of an hour. The rest takes seconds to a few minutes, on the processor. The heights in `data/raw/dem` are the same files as in `santiago/data/dem`.
 

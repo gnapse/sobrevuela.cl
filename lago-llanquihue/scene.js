@@ -1,12 +1,12 @@
 // Scene of lake Llanquihue and the Osorno. Metres from the summit of the volcano: x east, y altitude above sea level, z south.
 import * as T from 'three';
-import { AO } from '../chiloe/look.js';
-import { trees } from '../chiloe/town.js';
-import { unpack } from './unpack.js';
+import { AO } from '../portada/look.js';
+import { trees } from '../portada/town.js';
+import { unpack } from '../portada/unpack.js';
 import { createWoods } from './bosque.js';
 import { createFalls } from './saltos.js';
-import { createTowns } from './casas.js';
-import { works } from './obra.js';
+import { createTowns } from '../portada/casas.js';
+import { works } from '../portada/obra.js';
 import { createChurch } from './iglesia.js';
 import { createTheatre } from './teatro.js';
 const D = 'data/web/';

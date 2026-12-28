@@ -1,8 +1,8 @@
 import { shore } from './puente.js';
 import * as T from 'three';
-import { unpack } from '../lago-llanquihue/unpack.js';
+import { unpack } from '../portada/unpack.js';
 import { createWoods } from './bosque.js';
-import { createTowns } from '../lago-llanquihue/casas.js';
+import { createTowns } from '../portada/casas.js';
 import { marble } from './marmol.js';
 const D = 'data/web/',
   LV = ['point', 'mid', 'far'],

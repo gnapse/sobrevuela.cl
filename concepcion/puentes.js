@@ -1,7 +1,7 @@
 // The bridges over the Biobío and the smaller ones, piers, breakwaters and tanks. The lines come from OpenStreetMap (puentes.py). The heights are measured by eye in photos: the water passes about 9 m under the decks.
 import * as T from 'three';
-import { Kit } from '../chiloe/kit.js';
-import { col } from '../chiloe/palafitos.js';
+import { Kit } from '../portada/kit.js';
+import { col } from '../portada/palafitos.js';
 import { BRIDGES, TANKS, DECKS, WALLS, LINES } from './puentes.mjs';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   CONC = col('#b9b4a8'),

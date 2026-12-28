@@ -13,7 +13,7 @@ The channel from the glaciers of the Cordillera Darwin to Cabo de Hornos, with P
 | `far.py`               | The horizon                                                           |
 | `border.py`            | The border with Argentina, and the outline of Chile for the small map |
 | `town.py`              | The buildings of Puerto Williams and Puerto Toro                      |
-| `export.py`, `pack.py` | Write `data/web/`. `unpack.js` reads it                               |
+| `export.py`, `pack.py` | Write `data/web/`. `../portada/unpack.js` reads it                               |
 
 Order: `fetch`, `stack`, `far`, `border`, `town`, `export`. Everything runs on the processor, in about 5 minutes. `border` needs `countries.geojson` in `chile/data/raw/`. After a change to the colour or to `water` in `export.py`, delete `data/work/w_*.npy`.
 

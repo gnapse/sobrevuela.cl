@@ -1,7 +1,7 @@
 // The paint on the streets. Squares of 1 km are downloaded when the camera comes near, and drawn from above into two pictures
 // that follow it: one sharp and small, one four times wider. The ground takes the paint from them, so nothing has to be laid over the slopes.
 import * as T from 'three';
-import { unpackRaw } from './unpack.js';
+import { unpackRaw } from '../portada/unpackraw.js';
 const D = 'data/web/',
   KEEP = 40; // squares in memory
 export const createLanes = async (R, { lite }) => {

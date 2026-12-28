@@ -19,7 +19,7 @@ The Valle de la Luna and the salt range in detail, and around them the town, the
 | `places.py` | Finer images of eight places, which load when somebody goes there |
 | `border.py` | The borders with Bolivia and Argentina |
 | `alma.py` | Where the antennas of ALMA stand |
-| `export.py`, `pack.py` | Write `data/web/`. `unpack.js` reads it |
+| `export.py`, `pack.py` | Write `data/web/`. `../portada/unpack.js` reads it |
 
 Order: `fetch`, `pan` (with the dates in `SUNS` of `relief.py` and `PAIRS` of `stereo.py`), `far`, `stack`, `stereo`, `relief`, `near`, `valley`, `places`, `border`, `alma`, `export`. Everything runs on the processor. `relief` takes 5 minutes, the rest seconds to 2 minutes. `stereo`, `relief`, `carve` and `valley` need OpenCV (`opencv-python-headless`), which is not in `requirements.txt`.
 

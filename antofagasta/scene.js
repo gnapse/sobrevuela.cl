@@ -1,7 +1,7 @@
 // Scene of Antofagasta. Metres from the plaza Colón: x east, y altitude above the sea, z south.
 import * as T from 'three';
-import { unpack } from './unpack.js';
-import { createWoods } from '../valdivia/bosque.js';
+import { unpack } from '../portada/unpack.js';
+import { createWoods } from '../portada/bosque.js';
 import { createRock } from './roca.js';
 import { createRuins } from './ruinas.js';
 import { createCentre } from './centro.js';

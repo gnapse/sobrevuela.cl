@@ -48,7 +48,7 @@ Then make the pictures of the menu, from the repository root: `CHROMIUM=/path/to
 | `houses.py` | Houses as rectangles with a roof each. Houses with wings become several |
 | `town.py` | The ground of Hanga Roa, and the outlines of the places drawn one by one |
 | `objects.py` | Houses, trees and statues |
-| `export.py`, `pack.py` | Write `data/web/`. `unpack.js` reads it |
+| `export.py`, `pack.py` | Write `data/web/`. `../portada/unpack.js` reads it |
 | `moai.js` | Shapes made in code: statues, platforms, palms, rocks, parts of houses |
 | `town.js` | Places drawn one by one: church, airport, hospital, hotels, markets, Orongo, harbours, cemeteries |
 

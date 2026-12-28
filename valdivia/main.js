@@ -8,9 +8,9 @@ import { lite, guard, fail } from '../portada/lite.js';
 import { firm } from '../portada/firme.js';
 import { PLACES, MARKS, WATERS, SIGNS, CATS } from './places.mjs';
 import { RIVERS } from './rios.mjs';
-import { createNames } from './nombres.js';
-import { flight, view as seenFrom } from '../valle-del-elqui/viaje.js';
-import { createCard } from '../chile/ficha.js';
+import { createNames } from '../portada/nombresmar.js';
+import { flight, view as seenFrom } from '../portada/viaje.js';
+import { createCard } from '../portada/ficha.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),

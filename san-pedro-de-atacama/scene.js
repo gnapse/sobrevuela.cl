@@ -1,6 +1,6 @@
 // San Pedro de Atacama scene. Metres from a point between the Valle de la Luna and the town: x east, y altitude above sea level, z south.
 import * as T from 'three';
-import { unpack } from './unpack.js';
+import { unpack } from '../portada/unpack.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon: the Anfiteatro and the Duna Mayor (spot), the salt range and the town (near), from there to the Láscar (mid), and two places far away. IN: which ones cut a hole in each
 const LV = ['spot', 'near', 'mid', 'tatio', 'miscanti', 'far'],

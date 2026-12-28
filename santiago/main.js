@@ -5,7 +5,7 @@ import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path } from './path.mjs';
 import { PLACES, CLOSE, CATS, MARKS, SPOTS } from './places.mjs';
-import { unpack } from './unpack.js';
+import { unpack } from '../portada/unpackraw.js';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),

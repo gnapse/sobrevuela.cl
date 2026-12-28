@@ -3,7 +3,7 @@ import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
-import { createCard } from '../chile/ficha.js';
+import { createCard } from '../portada/ficha.js';
 import { path } from './path.mjs';
 import { PLACES, MARKS } from './places.mjs';
 import { CAMPS, TRAILS } from './senderos.mjs';

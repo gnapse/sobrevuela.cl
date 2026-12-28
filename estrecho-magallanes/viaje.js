@@ -1,6 +1,6 @@
 // The historical voyages: a line on the map, a name that moves along it, and a panel with the story of each stop. Texts and views in viajes.mjs, lines from viajes.py
 // The camera is main.js's. travel(view, done, step) takes it to a view: step(e) goes from 0 to 1 on the way. closed(): the panel was closed
-import { drawLines } from './linea.js';
+import { drawLines } from '../portada/linea.js';
 import { VOYAGES } from './viajes.mjs';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
   mix = (a, b, e) => a + (b - a) * e,

@@ -1,7 +1,7 @@
 // By hand, from photos: the old pier of Melbourne and Clarke with its cranes, the clock tower and the square, the cathedral, the old customs house, and the port with its breakwater, cranes, ships and containers. The outlines are those of the map (OpenStreetMap) and of the image of 2 m. The heights are measured in the photos, against doors and railings.
 import * as T from 'three';
-import { Kit, rect, round, ring, lancet } from '../chiloe/kit.js';
-import { col, random } from '../chiloe/palafitos.js';
+import { Kit, rect, round, ring, lancet } from '../portada/kit.js';
+import { col, random } from '../portada/palafitos.js';
 import { createDeck, edges } from './puerto.js';
 const RAD = Math.PI / 180,
   GLASS = 7,

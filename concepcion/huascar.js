@@ -1,6 +1,6 @@
 // The Huáscar at its mooring, by hand from photos. The outline of OpenStreetMap gives the length, 59.4 m, and the place. The bow looks to the north-north-east: in photos from the shore it is on the left. Heights are measured by eye against the length.
 import * as T from 'three';
-import { col } from '../chiloe/palafitos.js';
+import { col } from '../portada/palafitos.js';
 const v = (x, y, z) => new T.Vector3(x, y, z),
   BLACK = col('#1b1d20'),
   WHITE = col('#e8e8e3'),

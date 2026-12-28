@@ -15,11 +15,11 @@ The lake from Puerto Varas and Frutillar, the Osorno and Calbuco volcanoes, lake
 | `saltos.py`           | The falls of Petrohué by hand, 520 by 720 m at 0.5 m: rock, water, foam, walks, trees                           |
 | `pueblos.py`          | The ground of the church and of the theatre, two squares of 512 m: streets, levels, gardens, beach, trees, houses |
 | `casas.py`            | 74,733 houses of Overture Maps                                                                                  |
-| `export.py`,`pack.py` | Write `data/web/`. `unpack.js` reads it                                                                         |
+| `export.py`,`pack.py` | Write `data/web/`. `../portada/unpack.js` reads it                                                                         |
 
 Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`, `pueblos`. Everything runs on the processor.
 
-`scene.js` draws the ground, `bosque.js` the trees, `saltos.js` the water of the falls, `casas.js` the houses. `iglesia.js` and `teatro.js` are the two buildings, `entorno.js` the houses, cars and lamps around them, and `obra.js` their material. These four use parts of `chiloe/` (`kit`, `look`, `shade`, `town`, `props`, `palafitos`): a change there shows here too. `places.mjs` has the views, the names and the cards. `path.mjs` has the opening flight. The flights between places are those of `valle-del-elqui/viaje.js`: they keep one altitude.
+`scene.js` draws the ground, `bosque.js` the trees, `saltos.js` the water of the falls, `../portada/casas.js` the houses. `iglesia.js` and `teatro.js` are the two buildings, `entorno.js` the houses, cars and lamps around them, and `../portada/obra.js` their material. These four use parts of `portada/` (`kit`, `look`, `shade`, `town`, `props`, `palafitos`): a change there shows here too. `places.mjs` has the views, the names and the cards. `path.mjs` has the opening flight. The flights between places are those of `portada/viaje.js`: they keep one altitude.
 
 ## Opening flight
 

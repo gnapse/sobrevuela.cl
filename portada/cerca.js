@@ -1,4 +1,4 @@
-// The flight between two views that are close to each other: straight, without climbing to the sky. It turns around what it looks at, and rises only as much as the roofs on its way ask for. For places further apart there is ../valle-del-elqui/viaje.js.
+// The flight between two views that are close to each other: straight, without climbing to the sky. It turns around what it looks at, and rises only as much as the roofs on its way ask for. For places further apart there is viaje.js.
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
   soft = v => v * v * v * (v * (6 * v - 15) + 10),
   mix = (a, b, t) => a + (b - a) * t,

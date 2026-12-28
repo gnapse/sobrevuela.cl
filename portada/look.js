@@ -2,7 +2,7 @@
 import * as T from 'three';
 // Kinds of surface, drawn by the shader at their real size (aK.x):
 // 0 paint, 1 pressed iron plates, 2 scales, 3 wooden shingles (tejuelas), 4 corrugated iron, 5 boards, 6 raw wood, 7 glass, 8 iron roof, 9 louvers, 10 painted church roof, 11 dark, 12 car, 13 old wooden shingles with moss. Over 20: a wall of the kind k - 20 with windows drawn on it, and in the decimals half its width / 64
-// Pieces of shader for everything built, also used by lago-llanquihue/obra.js
+// Pieces of shader for everything built, also used by portada/obra.js
 const F = `varying vec2 vU;varying vec2 vK;
 float hs(vec2 p){p=fract(p*vec2(.1031,.1030)+vK.y*.37);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*43.7);}
 // Height of the surface, in metres. x: along the wall, y: up

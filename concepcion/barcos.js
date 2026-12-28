@@ -1,6 +1,6 @@
 // Cargo ships at the quays of San Vicente and Lirquén. They are made up: the ports always have some. The hull is the one of antofagasta/centro.js.
 import * as T from 'three';
-import { col, random } from '../chiloe/palafitos.js';
+import { col, random } from '../portada/palafitos.js';
 const WHITE = col('#ece8de'),
   DARK = col('#20262b'),
   GLASS = 7,
