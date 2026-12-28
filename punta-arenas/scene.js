@@ -1,6 +1,8 @@
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { landmarks } from '../estrecho-magallanes/plaza.js';
+import { vessels } from './navios.js';
+import { sports } from './deportes.js';
 import { centre } from './centro.js';
 import { architectureMaterial, waterfront as buildWaterfront } from './costanera.js';
 import { blocks } from './edificios.js';
@@ -61,6 +63,18 @@ export async function createScene(canvas, lite) {
       heights[i] = 0;
   }
   function ground(x, z) {
+    if (z < -33500) {
+      const u = (x + 20000) / 400,
+        v = (z + 86000) / 400;
+      const i = Math.floor(u),
+        j = Math.floor(v),
+        k = i + 301 * j;
+      return (
+        ((horizon[k] * (1 - u + i) + horizon[k + 1] * (u - i)) * (1 - v + j) +
+          (horizon[k + 301] * (1 - u + i) + horizon[k + 302] * (u - i)) * (v - j)) *
+        0.1
+      );
+    }
     const u = Math.max(0, Math.min(649.999, (x - 33500) / 20)),
       v = Math.max(0, Math.min(649.999, (z + 33500) / 20)),
       i = Math.floor(u),
@@ -252,9 +266,11 @@ export async function createScene(canvas, lite) {
   S.add(
     ...landmarks(ground, patch, { historic: false }),
     ...port(patch),
+    ...vessels(ctx),
     ...historic,
     ...buildWaterfront(ctx, architecture),
     ...centre(ctx, architecture),
+    ...sports(ctx),
   );
   let previous;
   function shot(p, t, fov, ms) {

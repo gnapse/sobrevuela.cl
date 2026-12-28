@@ -20,6 +20,13 @@ the Strait when available. The new stops around Plaza Muñoz Gamero
 link to the plaza in the Strait. Other city-only stops link to the overview.
 The Goleta Ancud card also links to the 1843 voyage.
 
+The places menu searches the featured views and the additional points in
+`puntos.mjs`. Each point links to its source on [OpenStreetMap](https://www.openstreetmap.org/copyright)
+(© OpenStreetMap contributors, ODbL). Coordinates use the same grid as the
+Strait. Heights are label offsets above the ground. The five scales set camera
+distance and label range. Labels share a screen space budget and avoid the
+controls and open card. Search works even when labels are off.
+
 The study reuses the Strait terrain, satellite imagery, street map and landmark
 models. The build retains the outlines of buildings within 1,560 m of the plaza,
 large buildings and buildings with courtyards. The remaining buildings use fitted
@@ -44,5 +51,13 @@ Building outlines and road alignments come from the map. Sculpture poses, dimens
 materials and street furniture are estimates from photographs. The Colón view
 approximates the view from the hotel side of the avenue.
 
-Run `node punta-arenas/check.mjs` to check the menu, images and comparison
-links in desktop Chrome and a simulated touch viewport.
+The northern views include the Salesian church and museum, Estadio Fiscal,
+Tres Puentes and the airport. The airport uses the existing satellite image
+at overview scale. The hospital wings, racecourse, football pitches, ferry,
+shipyard and wrecks use simplified geometry. The hulls and masts at the
+[Nao Victoria museum](https://www.registromuseoschile.cl/663/w3-article-50786.html)
+follow the mapped positions of the four replicas. Labels also mark places
+that still use generic buildings.
+
+Run `node punta-arenas/check.mjs` to check the menu, search, label spacing,
+images and comparison links in desktop Chrome and a simulated touch viewport.

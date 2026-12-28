@@ -93,10 +93,54 @@ function dock(k) {
     k.box(-12 - i * 10, -7 - i * 10, 4.8, 4.86, 144, 144.3, white);
   }
 }
+// The service pier, slipway and ferry ramp occupy different parts of the bay.
+function tresPuentes(k) {
+  k.place(42687.5, 0, -30554.7, 0.353);
+  k.box(-177, 177, 3.45, 4.35, -6, 6, steel);
+  for (let i = -173; i < 177; i += 10)
+    for (const z of [-5, 5]) {
+      k.log([i, -1, z], [i, 4.1, z], 0.41, 0.41, black);
+      k.box(i - 0.51, i + 0.51, 4.34, 4.96, z - 0.29, z + 0.29, yellow);
+      k.box(i - 0.86, i + 0.86, 1.5, 4.01, z * 1.2 - 0.35, z * 1.2 + 0.35, black);
+    }
+  k.place(42576.6, 0, -30642.5, 0.708);
+  for (const z of [-11, -4, 4, 11]) {
+    k.bar([-62, 4, z], [62, -0.4, z], 1.07, steel);
+    for (let i = -60; i < 60; i += 9) k.log([i, -1.5, z], [i, 1.8 - i * 0.035, z], 0.45, 0.45, black);
+  }
+  for (let i = -60; i < 60; i += 3) k.box(i, i + 1.1, 1.8 - 0.035 * i, 2.02 - 0.035 * i, -12, 12, black);
+  k.place(42384, 0, -30832, -0.909);
+  k.box(-22, 22, -0.3, 2.43, -17, 17, steel);
+  for (const z of [-12, 12]) for (let i = -22; i < 22; i += 4) k.box(i, i + 2, 2.43, 2.5, z, z + 0.25, white);
+  // Drive-through ferry, with a high bridge and open vehicle deck.
+  k.place(42421, 0, -30785, 0.66);
+  for (let i = -36; i < 36; i++) {
+    const w = 8.9 - Math.max(0, Math.abs(i) - 29) * 0.44;
+    k.box(-w, w, -1, 1.36, i, i + 1, red);
+    k.box(-w, w, 1.35, 3.12, i, i + 1, blue, 0, steel);
+  }
+  for (const s of [-1, 1]) {
+    const x = s * 7.58;
+    k.box(x - 1.24, x + 1.24, 3.09, 5.6, -28, 29, blue);
+    k.box(x - 1.24, x + 1.24, 5.6, 10.12, -16, 18, white);
+    k.box(x - 0.78, x + 0.78, 10, 13, -15, -11, red);
+    k.box(x - 0.8, x + 0.8, 13, 13.64, -15, -11, black);
+    for (let j = -13; j <= 15; j += 2.6) k.box(x - 1.29, x + 1.29, 7.35, 8.54, j, j + 1.5, glass);
+    for (let j = 0; j < 5; j++)
+      k.box(s * 2.65 - 1.17, s * 2.65 + 1.17, 3.12, 5.7, j * 10 - 23, j * 10 - 16, [white, red, steel][j % 3]);
+  }
+  k.box(-9, 9, 9.61, 10.43, -10, 14, white);
+  k.box(-7, 7, 10.4, 12.76, 6, 13, white);
+  for (let i = -6; i < 7; i += 1.6) k.box(i - 0.6, i + 0.6, 11.22, 12.41, 5.93, 13.07, glass);
+  k.box(-7.5, 7.5, 12.73, 13.15, 5.6, 13.4, white);
+  k.bar([0, 13, 9], [0, 19, 9], 0.27, white);
+  k.bar([-2, 17, 9], [2, 17, 9], 0.16, white);
+}
 export function port(patch) {
   const k = new Kit();
   ship(k.place(39638, 0, -25504, 0.445), false);
   dock(k.place(42886, 0, -30412, 0.663));
+  tresPuentes(k);
   ship(k.place(42951, 0, -30367, 0.663), true);
   return [k.mesh(patch(new T.MeshLambertMaterial({ vertexColors: true })))];
 }

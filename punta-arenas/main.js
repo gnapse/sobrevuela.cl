@@ -1,6 +1,9 @@
 import { distanceToPier } from './muelles.js';
 import { createScene } from './scene.js';
 import { PLACES, CATS } from './places.mjs';
+import { points } from './puntos.mjs';
+import { labels } from './rotulos.js';
+import { search } from './busqueda.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { navigation } from '../portada/enlace.js';
@@ -10,7 +13,8 @@ import { createCard } from '../portada/ficha.js';
 const $ = id => document.getElementById(id),
   lite = matchMedia('(hover:none) and (pointer:coarse)').matches || new URLSearchParams(location.search).has('movil');
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const { first, select } = navigation(PLACES, lite);
+const places = [...PLACES, ...points];
+const { first, select } = navigation(places, lite);
 const failed = () => {
   $('load').hidden = true;
   $('retry').hidden = false;
@@ -26,7 +30,7 @@ const card = createCard(),
 const at = p => {
   const tall = innerHeight > innerWidth,
     { x, z, h, a, d, y, f } = { ...p, ...(tall ? p.tall : {}) };
-  return { x, z, h, a: a * rad, d, y, f: f * (tall ? 1.37 : 1) };
+  return { x, z, h, a: a * rad, d, y: p.group ? s.ground(x, z) + y : y, f: f * (tall ? 1.37 : 1) };
 };
 const eye = o => [o.x + Math.sin(o.a) * o.d, o.y, o.z + Math.cos(o.a) * o.d];
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -34,7 +38,9 @@ const ancudDistance = (x, z) => Math.hypot(x - 40363, z + 26126);
 const floor = o => {
   const [x, , z] = eye(o);
   const tower =
-    Math.hypot(x - 39501, z + 26265) < 10 || Math.hypot(x - 39615, z + 26130) < 31
+    Math.hypot(x - 39951, z + 27015) < 34 ||
+    Math.hypot(x - 39501, z + 26265) < 10 ||
+    Math.hypot(x - 39615, z + 26130) < 31
       ? 35
       : Math.hypot(x - 39677, z + 26223) < 35
         ? 31
@@ -49,14 +55,20 @@ const floor = o => {
   return s.ground(x, z) + Math.max(tower, hotel, 15 - d * 0.71, Math.min(190, Math.max(low, o.d * 0.067)));
 };
 const lim = o => {
-  o.x = clamp(o.x, 36000, 43200);
-  o.z = clamp(o.z, -32220, -22200);
-  const closest = Math.min(
-    260,
-    ...PLACES.slice(1).map(p => Math.max(38, (Math.hypot(o.x - p.x, o.z - p.z) - 55) * 1.2)),
-  );
+  o.x = clamp(o.x, 36000, 45000);
+  o.z = clamp(o.z, -44700, -22200);
+  let closest = 260;
+  for (const p of places) {
+    const dx = o.x - p.x,
+      dz = o.z - p.z;
+    if (Math.abs(dx) > 280 || Math.abs(dz) > 280) continue;
+    closest = Math.min(closest, Math.max(38, (Math.hypot(dx, dz) - 55) * 1.2));
+  }
   const pier = distanceToPier(o.x, o.z);
-  o.d = clamp(o.d, Math.min(closest, 14 + ancudDistance(o.x, o.z) * 0.67, 6 + Math.max(0, pier - 6) * 1.5), 6400);
+  // Beyond the detailed city tiles the airport and coastline are seen at map scale.
+  const cityLimit = Math.max(0, -o.z - 32220) * 0.31;
+  const near = Math.min(closest, 14 + ancudDistance(o.x, o.z) * 0.67, 6 + Math.max(0, pier - 6) * 1.5);
+  o.d = clamp(o.d, Math.max(near, cityLimit), 6400);
   o.y = clamp(o.y, floor(o), s.ground(o.x, o.z) + o.d * 2.8);
   return o;
 };
@@ -115,10 +127,15 @@ const hands = controls({
   },
   heading: () => now.a / rad,
 });
-const mark = explorer(PLACES, go, CATS);
+const markPhoto = explorer(PLACES, go, CATS);
+function mark(p) {
+  markPhoto(p?.id);
+  if (p?.group) $('where').textContent = p.name;
+}
+search(places, CATS, go);
 function arrive(p) {
   goal.y = now.y = Math.max(floor(now), now.y);
-  mark(p.id);
+  mark(p);
   chosen = p;
   card.show(p.data, {
     onclose: () => {
@@ -132,7 +149,7 @@ function go(p) {
   free();
   card.close();
   select(p);
-  mark(p.id);
+  mark(p);
   const end = at(p),
     diff = end.a - now.a;
   end.a = now.a + Math.atan2(Math.sin(diff), Math.cos(diff));
@@ -191,70 +208,7 @@ const flight = u => {
   }
   return o;
 };
-const labelHeight = {
-  catedral: 31,
-  'sara-braun': 17,
-  dreams: 44,
-  'diego-de-almagro': 29,
-  gobierno: 17,
-  'jose-menendez': 18,
-  'cabo-de-hornos': 29,
-  inach: 17,
-  montes: 22,
-  'braun-menendez': 15,
-  teatro: 16,
-  mercado: 17,
-};
-const labels = PLACES.filter(p => p.far).map(p => {
-  const b = document.createElement('span');
-  b.className = 'go';
-  b.role = 'button';
-  b.tabIndex = 0;
-  b.textContent = p.name;
-  b.onclick = () => go(p);
-  b.onkeydown = e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      go(p);
-    }
-  };
-  $('labels').append(b);
-  const [x, z] = p.id === 'cerro-cruz' ? [39075, -26538] : p.id === 'muelles' ? [39914, -25827] : [p.x, p.z];
-  const pos = new s.T.Vector3(x, s.ground(x, z) + (labelHeight[p.id] ?? 11), z);
-  return { p, b, pos };
-});
-function names() {
-  if ($('labels').hidden) return;
-  const screen = [];
-  const rect = card.open ? $('card').getBoundingClientRect() : null;
-  for (const { p, b, pos } of labels) {
-    const v = pos.clone().project(s.cam),
-      x = ((1 + v.x) * innerWidth) / 2,
-      y = ((1 - v.y) * innerHeight) / 2 - 11,
-      w = b.offsetWidth;
-    const show =
-      p !== chosen &&
-      !(chosen?.cat === 'centro' && chosen.d < 120 && p.cat !== 'centro') &&
-      !(chosen?.id === 'dreams' && p.id === 'muelles') &&
-      !(chosen?.id === 'colon' && p.id === 'ancud') &&
-      v.z < 1 &&
-      v.z > 0 &&
-      pos.distanceTo(s.cam.position) < p.far &&
-      x > w / 2 + 5 &&
-      x < innerWidth - w / 2 - 5 &&
-      y > 94 &&
-      y < innerHeight - 79 &&
-      hands.room(x, y, w) &&
-      (!rect || x + w / 2 < rect.left || y < rect.top || y - 34 > rect.bottom) &&
-      !(x + w / 2 > innerWidth - 100 && y < 224) &&
-      !screen.some(([u, v, t]) => Math.abs(u - x) < (t + w) / 2 + 8 && Math.abs(y - v) < 37);
-    b.style.visibility = show ? '' : 'hidden';
-    if (show) {
-      b.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-100%)';
-      screen.push([x, y, w]);
-    }
-  }
-}
+const names = labels(s, places, go, hands);
 $('lab').onclick = () => {
   const hidden = !$('labels').hidden;
   $('lab').setAttribute('aria-pressed', !hidden);
@@ -276,7 +230,7 @@ window.view = {
   get now() {
     return now;
   },
-  go: id => go(PLACES.find(p => p.id === id)),
+  go: id => go(places.find(p => p.id === id)),
 };
 let last = 0;
 function loop(t) {
@@ -309,7 +263,7 @@ function loop(t) {
   now.y = Math.max(now.y, floor(now));
   if (draw) {
     s.shot(eye(now), [now.x, s.ground(now.x, now.z) + now.h, now.z], now.f, reduced ? 0 : t);
-    names();
+    if (!$('labels').hidden) names(now, card.open ? chosen : null, intro.active || !!trip);
     dirty = false;
   }
 }

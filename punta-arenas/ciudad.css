@@ -1,0 +1,69 @@
+#menu input {
+  flex: none;
+  margin: 10px 10px 0;
+  padding: 8px 12px;
+  color: white;
+  background: #ffffff12;
+  border: 1px solid #ffffff3d;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 16px;
+  color-scheme: dark;
+  user-select: text;
+}
+#menu input::placeholder {
+  color: #bdc7d1;
+}
+#menu input:focus {
+  outline: 1px solid #ffd27a;
+}
+#results {
+  margin: 8px 10px 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#results button {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  text-align: left;
+  background: transparent;
+  padding: 10px;
+  outline-offset: -2px;
+}
+#results button:hover,
+#results button:focus-visible {
+  background: #ffffff1f;
+}
+#results small {
+  color: #bdc7d1;
+}
+#labels .point {
+  will-change: auto;
+  font-size: 12px;
+  background: #102134d9;
+  padding: 3px 8px;
+}
+#labels .point:before {
+  content: '';
+  display: inline-block;
+  margin: 0 6px 2px 0;
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+#labels .go.point.current {
+  background: #ffda8c;
+  color: #14202e;
+  font-weight: 600;
+}
+#labels .current:before {
+  background: currentColor;
+}
+#labels .current:after {
+  background: #ffda8c;
+}

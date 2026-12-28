@@ -3,6 +3,8 @@
 import * as T from 'three';
 import { Kit, rect, ring, round } from '../portada/kit.js';
 import { col } from '../portada/color.js';
+import { hospital, wings } from './hospital.js';
+import { salesians } from './salesianos.js';
 import { market } from './mercado.js';
 import { sign } from './hoteles.js';
 
@@ -14,13 +16,20 @@ const sites = [
   [montes, 39546, -26194, 2, [39540, -26186]],
   [museum, 39722, -26312, -1, [39732, -26298]],
   [theatre, 39792.2, -26437.5, -1, [39814, -26424]],
+  [salesians, 39975.5, -26999, 1, [39951, -27015], [39984, -27031]],
   [market, 39398.3, -25744.3, 1, [39377, -25755]],
 ];
-const footprints = sites.flatMap(site => site.slice(4));
+const footprints = [
+  ...wings,
+  ...sites.flatMap(site => site.slice(4)),
+  [41060, -28569],
+  [41144, -28605], // West stand of the Estadio Fiscal
+  [41546, -32401], // HMS Beagle
+];
 export const replacesBlock = (x, z) => footprints.some(([a, b]) => Math.abs(x - a) < 1 && Math.abs(z - b) < 1);
 
 export function centre({ ground, patch }, material) {
-  const meshes = [];
+  const meshes = [hospital(ground, material)];
   for (const [build, x, z, side] of sites) {
     const k = new Kit().place(x, ground(x, z), z, -0.57 + (side * Math.PI) / 2);
     const extras = build(k, patch) ?? [];
