@@ -14,6 +14,54 @@ export const CATS = {
 const AM = [110, 30],
   SW = [248, 20],
   PM = [325, 42];
+const CARDS = {
+  costanera: {
+    type: 'Rascacielos de Providencia',
+    rows: [['Altura', '300 m']],
+    text: 'En los pisos 61 y 62 de la Gran Torre Costanera está el mirador Sky Costanera. La vista abarca todo el valle de Santiago y la cordillera de los Andes.',
+    link: ['Sky Costanera', 'https://www.skycostanera.cl/es'],
+  },
+  moneda: {
+    type: 'Palacio de gobierno',
+    rows: [['Inauguración', '1805']],
+    text: 'La sede del Gobierno de Chile se construyó para acuñar monedas. Bajo la vecina Plaza de la Ciudadanía está el Centro Cultural La Moneda.',
+    link: ['Santiago Turismo', 'https://www.santiagoturismo.cl/es/palacio-de-la-moneda/'],
+  },
+  armas: {
+    type: 'Plaza de Santiago',
+    rows: [['Nombre original', 'Plaza Mayor']],
+    text: 'La Catedral, el Correo Central y el Museo Histórico Nacional rodean la plaza principal de Santiago. Hasta el siglo XIX fue una explanada con una fuente que abastecía de agua al barrio.',
+    link: ['Santiago Turismo', 'https://www.santiagoturismo.cl/es/plaza-de-armas/'],
+  },
+  lucia: {
+    type: 'Parque de Santiago',
+    rows: [['Obras del parque', '1872 a 1874']],
+    text: 'Los jardines del Santa Lucía cubren lo que era un cerro rocoso en medio de Santiago. Para plantar las laderas se subieron unas 18.000 carretadas de tierra.',
+    link: ['Santiago Turismo', 'https://www.santiagoturismo.cl/es/cerro-santa-lucia/'],
+  },
+  mapocho: {
+    type: 'Centro cultural de Santiago',
+    rows: [
+      ['Cierre ferroviario', '1987'],
+      ['Centro cultural', 'desde 1994'],
+    ],
+    text: 'En la antigua estación de trenes se presentan obras de teatro y exposiciones. Desde aquí se podía viajar hasta Buenos Aires por el Ferrocarril Trasandino.',
+    link: ['Santiago Turismo', 'https://www.santiagoturismo.cl/es/centro-cultural-estacion-mapocho-2/'],
+  },
+  bellasartes: {
+    type: 'Museo de Santiago',
+    rows: [['Inauguración del palacio', '1910']],
+    text: 'Una cúpula de 2.400 piezas de vidrio ilumina el salón central del museo. La fabricaron en Bélgica para el palacio que se inauguró en el Centenario de Chile.',
+    link: ['Museo Nacional de Bellas Artes', 'https://www.mnba.gob.cl/historia-del-museo'],
+  },
+  sanfrancisco: {
+    type: 'Iglesia de la Alameda',
+    rows: [['Torre actual', '1857']],
+    text: 'El reloj de la torre tiene una esfera en cada una de sus cuatro caras. Detrás de la iglesia, en terrenos que los franciscanos vendieron, se formó el barrio París-Londres.',
+    link: ['Santiago Turismo', 'https://www.santiagoturismo.cl/es/iglesia-de-san-francisco/'],
+  },
+};
+
 export const PLACES = [
   {
     id: 'costanera',
@@ -437,7 +485,7 @@ export const PLACES = [
     f: 36,
   },
   { id: 'dominicos', cat: 'cultura', name: 'Los Dominicos', x: 6060, z: -1089, h: 5, a: -70, d: 520, up: 230, f: 36 },
-];
+].map(p => (CARDS[p.id] ? { ...p, data: { name: p.name, ...CARDS[p.id] } } : p));
 // Where the camera may also come close, without a view in the menu: [x, z, how far around, closest zoom]
 export const CLOSE = [
   [-4063, 3110, 90, 100], // Casa Central of the Universidad de Chile

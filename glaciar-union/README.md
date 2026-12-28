@@ -47,3 +47,8 @@ The station works only in summer, and its label says so. Chile claims this part 
 - The shape and the colour of the buildings. The positions of the larger ones come from the dark marks in the image of 22 December 2026. The row of small tents comes from photos, not from the image.
 
 See [CREDITS.md](CREDITS.md) for sources and licences.
+
+## Sources for the place cards
+
+- The [Chilean Navy](https://www.armada.cl/estacion-polar-cientifica-conjunta-glaciar-union) dates the station to 2014. [INACH](https://www.inach.cl/concluye-expedicion-cientifica-antartica-de-invierno-y-comienza-la-campana-estival-en-el-continente-blanco/) describes the summer campaign and the ice cores.
+- [NASA](https://science.nasa.gov/earth/earth-observatory/seeing-blue-during-schirmachers-summer-melt-season/) estimates the fraction of Antarctica covered by blue ice. The runway operator describes the local conditions and flights.

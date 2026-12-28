@@ -1,5 +1,48 @@
 // Views for the menu. x east and z south of a point on the glacier between the runway and the station, in metres.
 // h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance, y: camera altitude above sea level
+const CARDS = {
+  estacion: {
+    type: 'Base científica chilena',
+    rows: [['Inauguración', '2014']],
+    text: 'Cada verano llegan científicos a estudiar el interior de la Antártica. Para reconstruir el clima del pasado, perforan el glaciar y extraen cilindros de hielo.',
+    link: [
+      'Universidad Andrés Bello',
+      'https://noticiasrepositorio.unab.cl/geologos-unab-participaron-en-historica-expedicion-cientifica-a-glaciar-union/',
+    ],
+  },
+  pista: {
+    type: 'Aeródromo antártico',
+    rows: [['Código de aeródromo', 'SCGC']],
+    text: 'El hielo del glaciar es tan firme que aquí aterrizan aviones de carga con ruedas. En 2010 llegó el primer vuelo de pasajeros desde Punta Arenas.',
+    link: ['Antarctic Logistics & Expeditions', 'https://antarctic-logistics.com/blue-ice-airfields/'],
+  },
+  hielo: {
+    type: 'Glaciar Unión',
+    rows: [['Superficie antártica', 'cerca del 1 %']],
+    text: 'El viento barre la nieve y deja al descubierto capas de hielo que estuvieron enterradas. Se ven azules porque el hielo absorbe más luz roja y amarilla que azul.',
+    link: ['Antarctic Logistics & Expeditions', 'https://antarctic-logistics.com/blue-ice-airfields/'],
+  },
+  dolence: {
+    type: 'Montaña de la Antártica',
+    rows: [['Altura del estudio', '718 m']],
+    text: 'En una ladera del Dolence hay suelo congelado pero seco, como en los polos de Marte. A medio metro de profundidad empieza una capa donde el hielo une los granos de tierra.',
+    link: [
+      'Antarctic Logistics & Expeditions',
+      'https://antarctic-logistics.com/ale-partner-nick-lewis-co-authors-paper-with-nasa-scientists-on-permafrost-at-elephant-head/',
+    ],
+  },
+  vinson: {
+    type: 'Cumbre de la Antártica',
+    rows: [
+      ['Altura', '4.892 m'],
+      ['Primera ascensión', '1966'],
+    ],
+    text: 'El Vinson es la montaña más alta de la Antártica. Desde el glaciar Unión parten expediciones al campamento base para subir por el glaciar Branscomb.',
+    link: ['Antarctic Logistics & Expeditions', 'https://antarctic-logistics.com/trip/climb-mount-vinson/'],
+    name: 'Monte Vinson',
+  },
+};
+
 export const PLACES = [
   { id: 'todo', name: 'Glaciar Unión', x: -1500, z: 600, h: 0, a: 118, d: 14500, y: 3600, f: 36 },
   { id: 'estacion', name: 'Estación Glaciar Unión', x: 4000, z: -270, h: 0, a: 150, d: 330, y: 765, f: 40 },
@@ -8,7 +51,7 @@ export const PLACES = [
   { id: 'rossman', name: 'Monte Rossman', x: 6300, z: 1700, h: 100, a: 160, d: 5200, y: 2100, f: 38 },
   { id: 'dolence', name: 'Monte Dolence', x: -2300, z: 8300, h: 0, a: 160, d: 5200, y: 2700, f: 38 },
   { id: 'vinson', name: 'Hacia el Vinson', x: -14000, z: -32000, h: 0, a: 23, d: 30000, y: 4200, f: 34 },
-];
+].map(p => (CARDS[p.id] ? { ...p, data: { name: p.name, ...CARDS[p.id] } } : p));
 const mark = (name, x, z, ele, rank = 2, far = 60000) => ({ name, x, z, ele, rank, far, kind: 'mark' });
 const spot = (name, x, z, rank = 3, far = 9000) => ({ name, x, z, rank, far, kind: 'spot' });
 const ice = (name, x, z, rank = 2, far = 30000) => ({ name, x, z, rank, far, kind: 'ice' });

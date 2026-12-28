@@ -54,3 +54,7 @@ The lines are the route relations of OpenStreetMap: the W has 48.9 km without th
 Known defects: small teeth on the steep east shore of lago Grey, because of the 30 m models, and vertical streaks of snow on the cliffs of Cerro Blanco Sur.
 
 See [CREDITS.md](CREDITS.md) for sources and licences.
+
+## Sources for the place cards
+
+The account from [Las Torres](https://blog.lastorres.com/es/montanas-de-torres-del-paine-conoce-los-senderos-picos-e-historias-de-este-iconico-escenario-de-la-patagonia-chilena) identifies the granite of the Torres and the two rocks of the Cuernos. [Chile Travel](https://chile.travel/blog/5-imperdibles-de-torres-del-paine-mas-alla-del-sendero-base/) describes the colour change at the tips of the Cuernos. The cards leave out summit heights where sources differ.

@@ -51,3 +51,7 @@ The heights are from June 2023, and the outlines of Google and Microsoft have no
 About 1.2 GB on a computer, most of it the shadow map, and 0.25 GB on a phone, measured with `?movil` on a computer. The phone scene has images of half size, half the points of the ground, one tree in three, no buildings under 45 m² and a smaller shadow map. Downloads: 17 MB and 12 MB.
 
 The recorded flight for phones without 3D comes from `sh portada/movil.sh valparaiso`, and the panel of the home page from `portada/valparaiso.mjs`.
+
+## Sources for the place cards
+
+[Chile Travel](https://chile.travel/atractivos/quinta-vergara/) describes the festival and the museum in the Quinta Vergara. The [municipal walking tour](https://visitavina.munivina.cl/tour-parque-quinta-vergara/) also covers the Vergara family and the park.
