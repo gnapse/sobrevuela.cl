@@ -88,3 +88,7 @@ The horizon names Lanín, Llaima, Lonquimay, Sollipulli, Mocho-Choshuenco and Pu
 - The accounts of the lahar differ on the date and hour. [Michigan Tech](https://www.geo.mtu.edu/volcanoes/boris/mirror/mirrored_html/Villa_1963.html), [T13](https://www.t13.cl/noticia/actualidad/nacional/las-principales-erupciones-que-ha-tenido-el-volcan-villarrica).
 - Villarrica serves nearby towns. Its waterfront runs for 1.8 km to the road to Pucón. [Municipality](https://www.munivillarrica.cl/historia/), [Local development plan](https://www.munivillarrica.cl/wp-content/uploads/2023/07/pladeco_2023.pdf#page=50), [Municipal tourism association](https://www.municipalidadesturisticaschile.cl/ilustre-municipalidad-de-villarica/).
 - The beach and hot springs at Coñaripe. [Chile Travel](https://chile.travel/atractivos/conaripe/).
+
+## Border with Argentina
+
+From the repository root, run `python tools/borders.py lago-villarrica` after exporting the terrain. It uses the shared OpenStreetMap ways in `chile/data/raw/frontera.json` from `chile/lineas.py`. The line follows the terrain and has its own switch in Vista.

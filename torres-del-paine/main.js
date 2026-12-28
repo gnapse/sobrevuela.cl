@@ -1,3 +1,4 @@
+import { borderControl } from '../portada/frontera.js';
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
@@ -285,6 +286,7 @@ $('lab').onclick = () => {
   $('labels').hidden = $('mini').hidden = !m;
   dirty = true;
 };
+borderControl(s, dpr, $('border'), () => (dirty = true));
 for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
 if (first) {

@@ -1,4 +1,5 @@
 // Lake Villarrica: an opening flight, and then a scene to move around, with a menu of places. ?v=<id> opens one, ?movil the light scene for phones
+import { borderControl } from '../portada/frontera.js';
 import { createScene } from './scene.js';
 import { explorer } from '../portada/lugares.js';
 import { navigation } from '../portada/enlace.js';
@@ -256,6 +257,7 @@ $('lab').onclick = () => {
   $('labels').hidden = $('mini').hidden = !m;
   dirty = true;
 };
+borderControl(s, dpr, $('border'), () => (dirty = true));
 for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
 if (initial) arrive(initial);

@@ -54,3 +54,9 @@ The lines are the route relations of OpenStreetMap: the W has 48.9 km without th
 Known defects: small teeth on the steep east shore of lago Grey, because of the 30 m models, and vertical streaks of snow on the cliffs of Cerro Blanco Sur.
 
 See [CREDITS.md](CREDITS.md) for sources and licences.
+
+## Border with Argentina
+
+From the repository root, run `python tools/borders.py torres-del-paine` after exporting the terrain. It uses the shared OpenStreetMap ways in `chile/data/raw/frontera.json` from `chile/lineas.py`. The line follows the terrain and has its own switch in Vista.
+
+Only the eastern stretch (50.8–51.85° S, 72.6–71.95° W) is shown. The script checks it against the [Argentine IGN](https://www.ign.gob.ar/NuestrasActividades/InformacionGeoespacial/ServiciosOGC) international boundary, Tramo 07, in both directions. It stops if the separation reaches half the 400 m terrain step. Delete `data/raw/ign-east.geojson` to refresh the reference. Do not extend the line into the Southern Ice Field. See [the 1998 agreement, section B](https://www.argentina.gob.ar/normativa/nacional/ley-25110-58471/texto).
