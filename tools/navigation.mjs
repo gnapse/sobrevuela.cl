@@ -148,6 +148,12 @@ async function sample(page, name, mobile) {
   await address(page, path + slug(name, id));
   assert((await page.title()).startsWith(p.name + ' · '));
   assert.equal(await page.locator('#places [aria-pressed=true]').getAttribute('data-id'), id);
+  assert.equal(await page.locator('#load').getAttribute('role'), 'status');
+  assert.equal(await page.locator('#ui #lab').count(), 1);
+  if (await page.locator('#layers').count()) {
+    assert.equal(await page.locator('#panel .layers-help').count(), 2);
+    assert.match(await page.locator('#panel .layers-help').first().textContent(), /Vista/);
+  }
   const target = mobile ? { ...p, ...p.tall } : p;
   const now = await page.evaluate(() => view.now);
   for (const field of name === 'chile' ? ['lat', 'lon'] : ['x', 'z'])
@@ -158,6 +164,8 @@ async function sample(page, name, mobile) {
   if (await page.locator('#sun').count())
     assert.equal(await page.locator('#sun').getAttribute('aria-pressed'), String(!!p.morning));
   if (name !== 'chile') await layout(page);
+  if (['canal-beagle', 'valle-del-elqui', 'aysen'].includes(name))
+    await page.locator('#labels .go').filter({ hasText: p.name }).waitFor();
   await page.keyboard.press('ArrowLeft');
   await address(page, path + slug(name, id));
   await page.click('#play');
@@ -207,6 +215,22 @@ async function still(page, name) {
   assert.equal(await play.getAttribute('aria-label'), 'Reanudar el vuelo');
   await play.tap();
   assert.equal(await play.getAttribute('aria-label'), 'Pausar el vuelo');
+  // A tap on an existing landmark should behave like choosing its menu view.
+  const landmarks = {
+    'san-pedro-de-atacama': ['luna', 'Duna Mayor', 'duna'],
+    'glaciar-union': ['todo', 'Pista de hielo azul', 'pista'],
+    'torres-del-paine': ['macizo', 'Cuerno Principal', 'cuernos'],
+  };
+  if (landmarks[name]) {
+    const [from, label, to] = landmarks[name];
+    await choose(page, from);
+    const count = await page.evaluate(() => history.length);
+    await page.locator('#labels .go').filter({ hasText: label }).tap();
+    await ready(page);
+    await address(page, '/' + name + '/?v=' + to);
+    assert.equal(await page.locator('#places [aria-pressed=true]').getAttribute('data-id'), to);
+    assert.equal(await page.evaluate(() => history.length), count);
+  }
 }
 async function choose(page, id) {
   await page.click('#go summary');
@@ -313,8 +337,14 @@ async function special(browser, baseURL) {
     await address(page, '/valle-del-elqui/?v=tololo');
     await card(page);
     await layout(page);
+    await page.tap('#lab');
     await page.tap('#go summary');
     await page.tap('[data-id=puclaro]');
+    await ready(page);
+    await card(page);
+    assert(await page.locator('#labels').isHidden());
+    await page.tap('#lab');
+    await page.locator('#labels .go').filter({ hasText: 'Embalse Puclaro' }).waitFor();
     await address(page, '/valle-del-elqui/?v=puclaro');
     assert(new URL(page.url()).searchParams.has('movil'));
     assert(!new URL(page.url()).searchParams.has('contar'));
@@ -326,6 +356,8 @@ async function special(browser, baseURL) {
     );
     await page.waitForFunction(() => document.querySelector('video')?.currentTime > 0);
     await address(page, '/valle-del-elqui/?v=puclaro');
+    assert.equal(await page.locator('#panel .layers-help').count(), 0);
+    assert.match(await page.locator('#panel p').first().textContent(), /grabado/);
     await page.getByRole('button', { name: 'Probar de nuevo' }).tap();
     await ready(page);
     await card(page);
@@ -336,6 +368,9 @@ async function special(browser, baseURL) {
     await page.waitForSelector('#viaje');
     await address(page, '/estrecho-magallanes/?v=viaje-darwin');
     await layout(page);
+    await page.locator('#viaje .x').press('Escape');
+    assert(await page.locator('#viaje').isHidden());
+    assert(await page.locator('#viajes').evaluate(b => b === document.activeElement));
     await page.reload();
     await ready(page);
     await page.waitForSelector('#viaje');
