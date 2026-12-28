@@ -1,0 +1,85 @@
+# Antofagasta from the sky
+
+La Portada and its cliffs, the city between the hills and the sea, and the peninsula of Mejillones. La Portada is made by hand and is the main piece. The cliffs, the ruins of Huanchaca, the old pier, the clock tower, the cathedral, the old customs house and the stadium are made by hand too. It has an opening flight, a menu of ten places, names and cards.
+
+It is a trial: `noindex`, with no panel on the home page and no link from the Chile map. There is no recorded flight for phones and no picture for shared links yet.
+
+`PORT=5196 pnpm run view`, then http://localhost:5196/antofagasta/. `?v=huanchaca` opens a place (`places.mjs`), `?movil` the scene for phones. Pictures of the menu: `node tools/thumbs.mjs antofagasta`.
+
+## Scripts
+
+| File                  | What it does                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `fetch.py`            | Copernicus heights, Overture Maps, OpenStreetMap                                           |
+| `cbers.py`            | CBERS-4A image of 11 March 2026: grey at 2 m, for the city and La Portada                  |
+| `s2.py`               | Sentinel-2 of the same morning: colour at 10 m                                             |
+| `cells.py`            | Google Open Buildings 2.5D, June 2023: height and presence of houses                       |
+| `far.py`              | The horizon                                                                                |
+| `cliff.py`            | The edge and the foot of the cliff, read in the shadow of the 2 m image                    |
+| `terrain.py`          | Heights without houses, the cut of the cliff, the terraces of Huanchaca, the flat port     |
+| `ground.py`           | Ground colour: `sharp` puts the 2 m grey over the 10 m colour, `bare` takes the houses out |
+| `buildings.py`        | 85,952 buildings: outline, height, roof, colour                                            |
+| `roads.py`            | Distance to the edge of the streets                                                        |
+| `arco.py`             | La Portada: a volume from photos, turned into a surface (`nets.py`)                        |
+| `muro.py`             | The wall of the cliff, beds of sandstone along the edge                                 |
+| `export.py`,`pack.py` | Write `data/web/`. `unpack.js` reads it                                                    |
+
+Order: as in the table. `terrain.py`, `ground.py` and `export.py` take an argument to do only a part. `shapes.py` and `grid.py` are shared pieces. Everything runs on the processor.
+
+`scene.js` draws the ground and the sea, `build.worker.js` the buildings, `roca.js` the arch and the cliff, `ruinas.js` Huanchaca, `centro.js` the pier, the square, the port and the stadium, `palmas.js` the palms, `aves.js` the birds. Trees come from `valdivia/bosque.js`, the tools for pieces by hand from `chiloe/`, the flights between places from `valle-del-elqui/viaje.js`: a change there shows here too.
+
+## What is real and what is not
+
+- **La Portada:** its place, direction and length are from the 2 m image: 68 to 71 m, as the 70 m that are published. The shape is from photos, by eye. It is 36.6 m high. **Many pages say 43 m**, but the proportions in the photos give 34 to 38 m over the water. We could not settle it, so no height is on the card. The back is seen in fewer photos than the front.
+- **Cliffs:** the edge is from the 2 m image. The height is from the 30 m terrain, 35 to 49 m in most of it. The beds of rock are like those of the photos, not each in its place.
+- **Huanchaca:** the plan is from one photo from straight above, heights by eye. Broken tops of walls are ours.
+- **Pier, clock, cathedral, customs house, stadium:** outlines from the map, heights from photos. The cranes of the pier stand about where the photos show them. The colours of the panels and the seats of the stadium are not in their real order.
+- **Port:** quays and breakwater are from the 2 m image. The map did not have the outer breakwater. Ships, containers and cranes are made up. The works to make it longer, begun in June 2026, are not drawn.
+- **Outlines** of the other buildings and the streets are real.
+- **Heights of buildings:** 488 from the map, 68,010 from Google, 17,452 by a rule. Where it can be checked Google is 4 m off, and 9.5 m for those over 20 m. On slopes, towers of Google without a shadow in the image are cut down.
+- **Fronts** are made up. Hangars and large shops have no windows.
+- **Trees and palms:** 21,914. The map says which trees are palms only for some. Half of the others in squares and by the sea are made palms, in the way of the photos.
+- **Sea:** the white water is where the image has it, that morning. It moves in the shader.
+- **Birds** are made up: 46, with the size of gulls and pelicans.
+
+## How near each place holds
+
+| Place                   | Convinces from       | Closer                                    |
+| ----------------------- | -------------------- | ----------------------------------------- |
+| La Portada              | 14 m over the sea    | The rock is soft from less than 60 m away |
+| Cliffs                  | 30 m high            | Flat beaches, beds too even               |
+| Huanchaca               | 34 m over the ground | Stones all alike                          |
+| Pier                    | 26 m high            | Fine. The bank behind is a blur           |
+| Square                  | 46 m high            | The other fronts are all alike            |
+| Stadium, seafront       | 90 m over the roofs  | Fronts repeat                             |
+| Port                    | 90 m high            | Bare quays                                |
+| City                    | 200 m high           | Fronts repeat                             |
+| Morro Moreno, peninsula | 1,000 m high         | Image of 10 m, terrain of 30 m            |
+
+`room` in `main.js` keeps the camera 14 m over the sea at La Portada, 26 m over the roofs at the pier and the square, 34 m at Huanchaca, 90 m in the rest of the city and 300 m outside.
+
+## Left out
+
+- **Mano del Desierto:** 57 km to the south. The page would have to grow by more than half, with little on the way, for one sculpture. It is also a work of an artist, Mario Irarrázabal.
+- **Tropic of Capricorn monument:** a name on the map only. It is a recent work with authors.
+- **The town of Mejillones:** only a name and its houses, seen from high up. The ground there has 10 m and no streets.
+- The War of the Pacific is not told: a card is too short to be fair to it.
+
+## Weight and memory
+
+- Computer: 11.5 MB to download. 1.3 GB of graphics memory, 0.54 of it the shadows.
+- Phone (`?movil`): 5.5 MB. 0.27 GB.
+- Memory is the sum of what the page asks from WebGL, counted on a computer. The browser and the screen take a little more. Not yet tried on a real phone.
+
+## Sources of the cards
+
+- **La Portada:** andesite below, marine sandstone and shells above, 31.27 ha, monument since 5 October 1990: [Meteored](https://www.meteored.cl/noticias/actualidad/la-formacion-rocosa-que-desafia-al-oceano-un-icono-natural-de-antofagasta.html), [Wikipedia](https://es.wikipedia.org/wiki/La_Portada). No way down to the beach: [CONAF](https://www.conaf.cl/parques/monumento-natural-la-portada/).
+- **Cliffs:** birds, path of 45 to 60 minutes, closed some summers for the oystercatcher: [CONAF](https://www.conaf.cl/parques/monumento-natural-la-portada/).
+- **Antofagasta:** 401,096 people in the commune, census of 2024: [Library of Congress of Chile](https://www.bcn.cl/siit/reportescomunales/comunas_v.html?anno=2026&idcom=2101). Port of the saltpetre and the silver of Caracoles, then copper: [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-3296.html). Length and width are ours, measured on the buildings, from La Chimba to Coloso.
+- **Seafront, water:** a few millimetres of rain, and the pipe of 340 km, as told in a book of about 1900: [Wikipedia](https://es.wikipedia.org/wiki/Antofagasta). All of it from the sea since March 2025: [24 Horas](https://www.24horas.cl/conciencia-24-7/sostenibilidad/antofagasta-primera-ciudad-latinoamerica-agua-desalada), [Radio Agricultura](https://www.radioagricultura.cl/noticias/nacional/antofagasta-se-convierte-en-la-primera-gran-ciudad_20250326/). First plant in 2003: [Portal Minero](https://www.portalminero.com/ampliacion-de-la-planta-desaladora-permitira-a-aguas-antofagasta-cubrir-el-100-de-la-demanda-de-la-capital-regional).
+- **Square:** [Wikipedia](<https://es.wikipedia.org/wiki/Plaza_Col%C3%B3n_(Antofagasta)>). The English page says 1912 for the clock.
+- **Pier:** 1872 to 1880, the only one left of the saltpetre time, monument in 1978: [Wikipedia](https://es.wikipedia.org/wiki/Muelle_Salitrero_Compa%C3%B1%C3%ADa_Melbourne_Clark). [Mundo Marítimo](https://mundomaritimo.cl/noticias/editor/8513) gives only 1872. Its length is left out: 198 m in one page, 148 m on the map. Customs house, made in Valparaíso in 1867, then Mejillones, here since 1888: [Ministry of Cultures](https://www.cultura.gob.cl/actualidad/museo-regional-de-antofagasta-inauguro-su-recorrido-virtual/).
+- **Port and railway:** 1873, pulled by animals, Oruro in 1892, only freight today: [Wikipedia](https://es.wikipedia.org/wiki/Ferrocarril_de_Antofagasta_a_Bolivia). Breakwater begun in August 1920: [Portal Minero](https://www.portalminero.com/wp/puerto-de-antofagasta-rememora-inicios-de-construccion-a-mas-de-100-anos-de-su-historia). The contract is of 1918.
+- **Huanchaca:** 1892 to 1902, more than 1,200 workers, why it closed: [Wikipedia](https://es.wikipedia.org/wiki/Ruinas_de_Huanchaca), [Universidad de Chile](https://revistas.uchile.cl/index.php/AICH/article/download/31198/32953/). The furnaces began to work in February 1893.
+- **Morro Moreno:** about ninety species, plants of the fog: [CONAF](https://www.conaf.cl/parques/parque-nacional-morro-moreno/). The cactus: [Ministry of the Environment](https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2019/10/Eulichnia_morromorenoensis.pdf). Height from OpenStreetMap; our terrain gives 1,152 m.
+- **Peninsula:** both earthquakes end below it, and it acts as a barrier: [Delouis and others, 2009](https://www.csn.uchile.cl/wp-content/uploads/2016/11/BSSA-Tocopilla2007.pdf). Normal faults from north to south: [Journal of Maps](https://doi.org/10.1080/17445647.2013.867419). How fast it rises is left out: the studies do not agree.
