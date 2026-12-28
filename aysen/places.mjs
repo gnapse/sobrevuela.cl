@@ -1,30 +1,40 @@
 // Metres east and south of the origin in grid.py. Only the menu stops have cards.
 const cards = {
   capilla: {
-    type: 'El islote más pequeño de los dos',
-    text: 'Mira el espacio entre los pilares. El agua del lago disuelve la calcita del mármol y abre huecos en las fracturas. Arriba, en la punta que queda fuera del alcance de las olas, crecen pequeños arbustos.',
-    note: 'Forma y pilares aproximados a partir de fotos',
-    link: ['Geology Science', 'https://geologyscience.com/es/gallery/geological-wonders/the-marble-caves/'],
+    type: 'Islote de mármol',
+    text: 'La Capilla es el menor de los dos islotes. El agua del lago disuelve el mármol a lo largo de las grietas y deja en pie los pilares. Arriba, donde no llegan las olas, crecen arbustos.',
+    note: 'La forma de los pilares es aproximada.',
+    link: [
+      'Centro de Investigación en Ecosistemas de la Patagonia',
+      'https://ciep.cl/inicio/wp-content/uploads/2025/04/Guia-Rutas-Cientificas-Archipielagos-Version-3.pdf#page=94',
+    ],
   },
   catedral: {
-    type: 'Santuario de la Naturaleza',
+    type: 'Islote de mármol',
     text: 'La Catedral es el islote grande. Por debajo lo atraviesan galerías. Las bandas grises y blancas son de la roca. El azul que se ve en las bóvedas viene de la luz que refleja el lago.',
-    note: 'Modelado a mano. Los arcos son aproximados',
+    note: 'Los arcos son aproximados.',
     link: ['Capilla de Mármol', 'https://es.wikipedia.org/wiki/Capilla_de_M%C3%A1rmol'],
   },
   lago: {
-    type: 'Un lago compartido',
-    text: 'El agua continúa hacia el este en Argentina, donde el lago se llama Buenos Aires. Para seguir su curso hasta el mar hay que ir en sentido contrario. La única salida está en un brazo estrecho del suroeste, entre las montañas.',
-    link: ['Aysén Patagonia', 'https://aysenpatagonia.cl/destinos/chelenko'],
+    type: 'Lago en Aysén',
+    rows: [
+      ['Superficie', '1.850 km² entre los dos países'],
+      ['Profundidad', 'hasta 590 m'],
+    ],
+    text: 'Es el lago más grande de Chile y lo comparte con Argentina, donde se llama Buenos Aires. Su agua turquesa pasa al lago Bertrand y da origen al Baker, el río más caudaloso del país.',
+    link: [
+      'Interpatagonia',
+      'https://www.interpatagonia.com/puerto-tranquilo/lago-general-carrera-desde-puerto-rio-tranquilo.html',
+    ],
   },
   tranquilo: {
-    type: 'Un pueblo para tener escuela',
+    type: 'Pueblo en la orilla occidental',
     rows: [['Fundación', '1955']],
     text: 'Las familias del sector querían que sus hijos pudieran estudiar cerca de casa. Así nació el pueblo. De esta orilla salen las lanchas hacia los mármoles. Por tierra, el camino hacia el oeste se interna en el valle Exploradores.',
     link: ['Aysén Patagonia', 'https://www.aysenpatagonia.cl/localidades/puerto-tranquilo'],
   },
   cristal: {
-    type: 'El regreso de Los Cristalinos',
+    type: 'Antiguo pueblo minero',
     rows: [['Cierre de la mina', '1997']],
     text: 'Del cerro Cristal se extraían plomo y zinc. Abajo, junto al muelle, se levantó un pueblo para las familias mineras. Tras el cierre, antiguos habitantes se organizaron como Los Cristalinos para volver a reunirse aquí.',
     link: [
@@ -33,7 +43,7 @@ const cards = {
     ],
   },
   chico: {
-    type: 'Cerezas en la Patagonia',
+    type: 'Ciudad junto al lago General Carrera',
     text: 'Los rectángulos verdes al este del pueblo son las chacras. El lago suaviza las temperaturas y aquí llueve poco. En este rincón de Aysén maduran cerezas. Al otro lado del río Jeinemeni queda Los Antiguos, en Argentina.',
     link: [
       'Instituto de Investigaciones Agropecuarias',
@@ -41,9 +51,8 @@ const cards = {
     ],
   },
   puente: {
-    type: 'La salida del General Carrera',
+    type: 'Puente de la Carretera Austral',
     text: 'Bajo el puente colgante de la Carretera Austral, el agua pasa al lago Bertrand. En el extremo sur del Bertrand nace el río Baker, que lleva el agua de los dos lagos hasta el Pacífico, junto a Caleta Tortel.',
-    note: 'Torres y cables reconstruidos a partir de fotos',
     link: ['Guía de Aysén', 'https://files.aysenpatagonia.cl/uploads/biblioteca/6748d4696d174.pdf#page=40'],
   },
 };

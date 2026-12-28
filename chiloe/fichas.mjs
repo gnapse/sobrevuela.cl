@@ -33,7 +33,7 @@ const C = Object.fromEntries([
     'Nuestra Señora de los Dolores, Dalcahue',
     '1893 a 1902',
     '15 de septiembre',
-    'Está donde los jesuitas tenían su capilla. La explanada de enfrente, donde se reunían los fieles, es hoy la plaza del pueblo.',
+    'La Virgen de los Dolores lleva un vestido de lana y aros de madera y fibra vegetal. Detrás del altar, el Cristo tiene bisagras en los hombros que permiten bajar los brazos.',
   ),
   church(
     'chonchi',
@@ -110,7 +110,7 @@ const C = Object.fromEntries([
     'San Juan Bautista, San Juan',
     'Hacia 1887',
     '24 de junio',
-    'Tras el terremoto y maremoto de 1960 el mar quedó casi a su puerta. Al lado hay un astillero que todavía construye lanchas de madera.',
+    'Tras el terremoto y tsunami de 1960 el mar quedó casi a su puerta. Al lado hay un astillero que todavía construye lanchas de madera.',
   ),
   church(
     'chelin',
@@ -136,26 +136,26 @@ export const CARDS = {
     type: 'Ciudad',
     name: 'Castro',
     rows: [['Fundación', '1567']],
-    text: 'La fundó Martín Ruiz de Gamboa, y es una de las ciudades más antiguas de Chile. Es la capital de la provincia de Chiloé.',
-    link: [
-      'Consejo de Monumentos',
-      'https://www.uchile.cl/cultura/chiloe/articulos/Postulaciones%20de%20las%20iglesias%20de%20Chiloe.pdf',
-    ],
+    text: 'Castro creció junto al puerto. A orillas del canal, las casas de los palafitos se levantan sobre pilotes. En el centro está la iglesia de San Francisco, también de madera.',
+    link: ['Chile Travel', 'https://chile.travel/itinerarios/imperdibles-de-chiloe-que-ver-y-hacer-durante-tres-dias/'],
   },
   palafitos: {
     type: 'Barrio de Castro',
     name: 'Palafitos de Gamboa',
-    text: 'Casas sobre pilotes en el borde del mar, que cubre y descubre la marea. Por un lado dan a la calle. Por el otro tienen una terraza donde se amarraba el bote. Los de Castro nacieron con el puerto, en el siglo XIX.',
+    text: 'Cuando baja la marea quedan a la vista los pilotes que sostienen las casas. Por un lado dan a la calle y por el otro tienen una terraza donde se amarraba el bote. Nacieron con el puerto, en el siglo XIX.',
     link: [
       'Revista PORTUS',
       'https://portusonline.org/entre-tierra-y-mar-los-palafitos-y-el-puerto-de-castro-isla-de-chiloe-en-el-siglo-xx-2/',
     ],
   },
   feria: {
-    type: 'Dalcahue',
+    type: 'Mercado en Dalcahue',
     name: 'Feria artesanal y cocinerías',
-    text: 'La feria vende tejidos de lana de oveja y cestería de fibras vegetales, que llegan desde las islas. Al lado, las cocinerías miran al canal.',
-    link: ['Chile Travel', 'https://chile.travel/atractivos/dalcahue/'],
+    text: 'En la feria se venden tejidos de lana de oveja y canastos de fibra vegetal que llegan de las islas. Al lado, en las cocinerías frente al canal, se come pescado fresco y curanto con milcao.',
+    link: [
+      'Chile Travel',
+      'https://chile.travel/blog/recorre-chiloe-en-3-dias-conoce-lo-mejor-de-la-magica-isla-chilena-2/',
+    ],
   },
 };
 // The twelve churches without a model. Their card says so

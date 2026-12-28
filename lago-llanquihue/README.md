@@ -65,7 +65,7 @@ Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`, `pue
 - **Calbuco, 2015.** It began on 22 April at 18:04, and the column rose more than 15 km over the crater: [Smithsonian](https://volcano.si.edu/volcano.cfm?vn=358020). About 6,600 people left, a figure from the press only.
 - **Puerto Varas:** the card is about its wooden houses, a choice of the owner of the site: a good side of the city, not the conflict of the settlement. Villa on 30 October 1897, Zona Típica by decree 290 of 1992, houses from about 1900 on of native wood and alerce shingles, with German influence, the skill of the carpenters of Chiloé and Huilliche heritage: [Turismo Puerto Varas](https://turismo.ptovaras.cl/recursos/tou_informationdigitals/gYcI0VQWS6tTaw7yl1GGXjrbD1570K2gOig69qFi.pdf).
 - **Vicente Pérez Rosales, 17 August 1926:** say «the oldest national park of Chile that still exists», not «the first». The park Benjamín Vicuña Mackenna was made in 1925 and undone four years later: [Radio UChile](https://radio.uchile.cl/2026/11/14/declarar-no-es-proteger-las-deudas-de-la-conservacion-en-chile/). Other sources do call it the first.
-- **Osorno:** at least ten important eruptions in the 18th and 19th centuries and none in the 20th: [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-98217.html). The date of the last one is not on the card: some say 1835 and others 1869.
+- **Osorno:** at least ten important eruptions in the 18th and 19th centuries and none in the 20th: [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-98217.html). The card gives both dates for the last eruption.
 - **Calbuco:** a second eruption at 01:00 on 23 April: [Bulletin of Volcanology](https://repositorio.uchile.cl/bitstream/handle/2250/142920/Eruptive-parameters-and-dynamics-of-the-April-2015.pdf). The numbers of people who left do not agree, so the card gives none.
 - **Lake Llanquihue:** 860 km² on Wikipedia, 877 elsewhere. The depth is left out: 317 m or more than 350 m.
 - **Lake Todos los Santos:** the names are from [Wikipedia](https://en.wikipedia.org/wiki/Todos_los_Santos_Lake).
@@ -73,3 +73,9 @@ Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`, `pue
 - **Church:** ordered in 1915 from Edmundo Niklitschek and Bernardo Klenner, opened in 1918, inspired by the Marienkirche of the Black Forest, ulmo and roble covered with iron, National Monument: [Turismo Puerto Varas](https://turismo.ptovaras.cl/recursos/tou_informationdigitals/s3OZ7UZsjKZ0pCVrDj19RCfgWCmaXVNrFGvNbb92.pdf). The height on the card is ours.
 - **Theatre:** opened on 6 November 2010, 11,000 m², about 1,200 seats: [its own page](https://www.teatrodellago.cl/en/arquitectura/). Wikipedia says 10,000 m² and 1,178 seats.
 - **Frutillar:** the first Creative City of Chile, 31 October 2017: [Ministry of Cultures](https://www.cultura.gob.cl/actualidad/frutillar-es-reconocida-por-la-unesco-como-la-primera-ciudad-creativa-de-chile/). The theatre opened on 6 November 2010: [Wikipedia](https://es.wikipedia.org/wiki/Teatro_del_Lago).
+
+## Sources for the cards and map
+
+- Ski facilities and the eruption Darwin saw. [Chile Travel](https://chile.travel/atractivos/centro-de-montana-volcan-osorno/), [Darwin Correspondence Project](https://darwinproject.ac.uk/commentary/geology/darwin-s-earthquakes).
+- The two dates for the last eruption. [Sernageomin](https://rnvv.sernageomin.cl/volcanes/osorno), [Smithsonian](https://volcano.si.edu/volcano.cfm?vn=358010).
+- The date of the national park. [Marca Chile](https://www.marcachile.cl/en/cien-anos-de-parques-nacionales-en-chile-la-evolucion-de-un-sistema-para-proteger-la-naturaleza/).

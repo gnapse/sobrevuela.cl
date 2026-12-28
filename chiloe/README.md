@@ -97,3 +97,8 @@ The menu «Vista» has two layers, both off at first: Ruta 5, which ends at Quel
 The bridge over the Dalcahue channel is not there because it does not exist: in 2024 it was still being studied, and nothing newer was found.
 
 No open drone image was found for Castro (OpenAerialMap), and no CBERS image of 2 m.
+
+## Sources for the cards and map
+
+- Clothes and carvings in the church, the waterfront in Castro and the food stalls in Dalcahue. [Church route](https://www.rutaiglesiaschiloe.cl/iglesias/dalcahue), [Castro](https://chile.travel/itinerarios/imperdibles-de-chiloe-que-ver-y-hacer-durante-tres-dias/), [Dalcahue](https://chile.travel/blog/recorre-chiloe-en-3-dias-conoce-lo-mejor-de-la-magica-isla-chilena-2/).
+- Foundation of Castro. [Consejo de Monumentos](https://www.uchile.cl/cultura/chiloe/articulos/Postulaciones%20de%20las%20iglesias%20de%20Chiloe.pdf).

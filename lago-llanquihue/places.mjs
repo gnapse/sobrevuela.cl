@@ -2,7 +2,7 @@
 const CARDS = {
   lago: {
     name: 'Lago Llanquihue',
-    type: 'El segundo lago más grande de Chile',
+    type: 'Lago en la Región de Los Lagos',
     rows: [
       ['Superficie', '860 km²'],
       ['Desagua por', 'el río Maullín'],
@@ -12,38 +12,40 @@ const CARDS = {
   },
   crater: {
     name: 'Volcán Osorno',
-    type: 'El volcán que vio Darwin',
+    type: 'Volcán',
     rows: [
       ['Altura', '2.652 m'],
-      ['Darwin lo vio', '19 de enero de 1835'],
+      ['Última erupción', '1835 o 1869'],
     ],
-    text: 'Charles Darwin vio su erupción de noche, desde el Beagle, anclado en Ancud. El volcán tuvo al menos diez erupciones importantes en los siglos XVIII y XIX, y ninguna en el XX.',
-    link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-98217.html'],
+    text: 'Su cono nevado domina el lago y en la ladera hay un centro de esquí. Charles Darwin lo vio en erupción una noche de enero de 1835 desde el Beagle, anclado en Ancud.',
+    link: ['Darwin Correspondence Project', 'https://darwinproject.ac.uk/commentary/geology/darwin-s-earthquakes'],
   },
   saltos: {
     name: 'Saltos del Petrohué',
-    type: 'El río sobre la lava',
+    type: 'Saltos de agua en el río Petrohué',
     rows: [
       ['Río', 'nace en el lago Todos los Santos'],
       ['Roca', 'lava del volcán Osorno'],
     ],
     text: 'El río baja del lago y se reparte entre brazos de lava. El agua suele ser clara y verde. Cuando bajan aluviones del volcán llega cargada de arena, que pule la roca.',
-    note: 'Hechos a mano, a partir de fotos',
     link: ['Wikipedia', 'https://en.wikipedia.org/wiki/Petrohu%C3%A9_Waterfalls'],
   },
   petrohue: {
     name: 'Lago Todos los Santos',
-    type: 'Parque Nacional Vicente Pérez Rosales',
-    rows: [['Parque desde', '17 de agosto de 1926']],
+    type: 'Lago en el Parque Nacional Vicente Pérez Rosales',
+    rows: [['Creación del parque', '17 de agosto de 1926']],
     text: 'Es el parque nacional más antiguo de Chile que sigue existiendo. El nombre del lago lo pusieron los jesuitas. Los colonos alemanes lo llamaban Esmeralda, por el verde del agua.',
-    link: ['Wikipedia', 'https://en.wikipedia.org/wiki/Todos_los_Santos_Lake'],
+    link: [
+      'Marca Chile',
+      'https://www.marcachile.cl/en/cien-anos-de-parques-nacionales-en-chile-la-evolucion-de-un-sistema-para-proteger-la-naturaleza/',
+    ],
   },
   varas: {
     name: 'Puerto Varas',
-    type: 'Casas de madera frente al lago',
+    type: 'Ciudad junto al Llanquihue',
     rows: [
       ['Villa', 'desde 1897'],
-      ['Zona Típica', 'desde 1992'],
+      ['Protección', 'Zona típica desde 1992'],
     ],
     text: 'Conserva casas de hace más de cien años, de madera nativa y tejuela de alerce. En ellas se juntan la influencia alemana, el oficio de los carpinteros chilotes y la herencia huilliche.',
     link: [
@@ -53,13 +55,12 @@ const CARDS = {
   },
   iglesia: {
     name: 'Iglesia del Sagrado Corazón',
-    type: 'Puerto Varas',
+    type: 'Iglesia en Puerto Varas',
     rows: [
-      ['Inaugurada', '1918'],
-      ['Torre', 'unos 34 m, medida en fotos'],
+      ['Inauguración', '1918'],
+      ['Protección', 'Monumento nacional'],
     ],
-    text: 'Edmundo Niklitschek y Bernardo Klenner la diseñaron inspirados en la Marienkirche, una iglesia de la Selva Negra alemana. Es de ulmo y roble, cubierta con planchas de fierro. Es Monumento Nacional.',
-    note: 'Hecha a mano, a partir de fotos',
+    text: 'La iglesia se inspira en la Marienkirche, en la Selva Negra alemana. Bajo las planchas de fierro que la recubren, la estructura es de ulmo y roble.',
     link: [
       'Turismo Puerto Varas',
       'https://turismo.ptovaras.cl/recursos/tou_informationdigitals/s3OZ7UZsjKZ0pCVrDj19RCfgWCmaXVNrFGvNbb92.pdf',
@@ -67,18 +68,17 @@ const CARDS = {
   },
   teatro: {
     name: 'Teatro del Lago',
-    type: 'Frutillar',
+    type: 'Teatro en Frutillar',
     rows: [
-      ['Abrió', '6 de noviembre de 2010'],
+      ['Inauguración', '6 de noviembre de 2010'],
       ['Sala principal', 'unas 1.200 personas'],
     ],
-    text: 'Es un teatro y sala de conciertos de 11.000 m², en la orilla del lago. La torre de vidrio mira al agua, y una pasarela da la vuelta al edificio.',
-    note: 'Hecho a mano, a partir de fotos',
+    text: 'Una pasarela rodea la sala de conciertos a orillas del Llanquihue. Desde el lado del lago se distingue la torre de vidrio que mira al agua.',
     link: ['Teatro del Lago', 'https://www.teatrodellago.cl/en/arquitectura/'],
   },
   frutillar: {
     name: 'Frutillar',
-    type: 'La ciudad de la música',
+    type: 'Ciudad junto al Llanquihue',
     rows: [
       ['Teatro del Lago', 'desde 2010'],
       ['Ciudad de la Música', 'UNESCO, 2017'],
@@ -91,12 +91,9 @@ const CARDS = {
   },
   calbuco: {
     name: 'Volcán Calbuco',
-    type: 'La erupción de 2015',
-    rows: [
-      ['Empezó', '22 de abril, 18:04'],
-      ['Columna de ceniza', 'más de 15 km'],
-    ],
-    text: 'Fue la primera de dos erupciones en pocas horas. El volcán está a unos 30 km de Puerto Varas y Puerto Montt. Hubo que evacuar los alrededores.',
+    type: 'Volcán',
+    rows: [['Inicio de la erupción', '22 de abril de 2015, 18:04']],
+    text: 'A unos 30 kilómetros de Puerto Varas y Puerto Montt, el Calbuco entró en erupción dos veces en pocas horas. La ceniza de la primera erupción formó una columna de más de 15 kilómetros.',
     link: ['Smithsonian', 'https://volcano.si.edu/volcano.cfm?vn=358020'],
   },
 };

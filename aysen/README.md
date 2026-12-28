@@ -51,3 +51,8 @@ En `data/capturas/`, las imágenes `rumbo-N.jpg`, `rumbo-E.jpg`, `rumbo-S.jpg` y
 En `data/capturas/` están `final.jpg` y `m-final.jpg`. Para comparar nombres a distintas alturas, ver `norte.jpg`, `islas.jpg`, `puntilla.jpg` y `bovedas.jpg`, también con el prefijo `m-`. Para ver otras orillas, abrir `oriente.jpg`, `guadal.jpg`, `sanchez.jpg` y `borde.jpg`. Los archivos que empiezan por `prueba-` son anteriores a las correcciones.
 
 Conservaría las dos visitas al mármol y el paso al Bertrand. En `perfil.jpg` y `huecos.jpg` se aprecia cómo apoya cada roca en el agua. Mejoraría el bosque de la puntilla y la cara posterior de la Capilla (`reverso.jpg`). En `cristal.jpg` cuesta distinguir el campamento. Su historia justifica la parada, pero sería la primera que quitaría del menú si se priorizan las vistas.
+
+## Sources for the cards and map
+
+- Area, depth and drainage of the lake. [Instituto de Ecología y Biodiversidad](https://ieb-chile.cl/wp-content/uploads/2019/02/libro-ecologia-del-agua-cc-pdf.pdf#page=44), [Interpatagonia](https://www.interpatagonia.com/puerto-tranquilo/lago-general-carrera-desde-puerto-rio-tranquilo.html), [Aysén Patagonia](https://aysenpatagonia.cl/destinos/chelenko).
+- How water dissolves the marble. [CIEP, p. 94](https://ciep.cl/inicio/wp-content/uploads/2025/04/Guia-Rutas-Cientificas-Archipielagos-Version-3.pdf#page=94).
