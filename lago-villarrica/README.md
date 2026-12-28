@@ -1,0 +1,82 @@
+# Lake Villarrica from the sky
+
+The lake with a town at each end, Villarrica and Pucón, and the volcano between them and lake Calafquén. The crater is made by hand from a measured plan. The opening flight takes 72 seconds: around the crater, down to Villarrica and the start of the river Toltén, and along the lake to the black beach of Pucón. The menu has ten places.
+
+First local version. Not published, `noindex`, no panel on the home page and no link from the Chile map. The recorded flight for phones and the picture for sharing are missing.
+
+What it has that `lago-llanquihue` does not: an open crater to look into, the grey tracks of the lahars down to two lakes, three volcanoes in a line, and two towns with different stories on the same lake.
+
+## Local viewer
+
+`PORT=5196 pnpm run view`, then http://localhost:5196/lago-villarrica/. `?v=crater` opens a place (`places.mjs`), `?movil` the scene for phones.
+
+## Scripts
+
+| File | What it does |
+| --- | --- |
+| `fetch.py` | Copernicus heights, Overture Maps, OpenStreetMap |
+| `cells.py` | Google Open Buildings 2.5D: height and presence of houses |
+| `stack.py` | Ground colour from Sentinel-2: 25 December 2024 at 10 m, eight dates on a finer grid in the towns |
+| `far.py` | The horizon, 300 by 260 km |
+| `terrain.py` | Heights without houses and trees, level lakes, distance to the shore, where there is forest |
+| `roads.py` | Distance to the edge of the streets |
+| `ground.py` | Ground colour without houses, black beaches, one blue for each lake |
+| `reg.py`, `crater.py` | Fit the plan of the crater to the map, and model it at 1 m from the lines in `crater.json` |
+| `buildings.py` | 143,901 buildings: outline, height, roof, colour |
+| `orillas.py` | Bridges, piers, ski lifts and parasols, written to `orillas.mjs` |
+| `export.py`, `pack.py` | Write `data/web/`. `unpack.js` reads it |
+| `rivers.py` | Put each river name in the middle of the water and write `rios.mjs` |
+
+Run them in that order. `export.py` takes the parts to do. After changing the scene, make the menu pictures again from the project root with `heavy node tools/thumbs.mjs lago-villarrica` and CHROMIUM set.
+
+`scene.js` draws the ground, the snow and the water. `piedra.js` is the texture of the lava, `hotel.js` the Gran Hotel, `orillas.js` the shore, `barcos.js` the boats, `build.worker.js` the houses. The forest is `valdivia/bosque.js`, and the trips between places are `valle-del-elqui/viaje.js`: a change there shows here too.
+
+## Names
+
+`places.mjs` has the views, cards and fixed labels. The lakes that are far away have a label. Near ones have their name on the water. **Vista → Nombres de los ríos** starts off. `nombres.js` is the one of Valdivia with the height of each lake or river.
+
+The horizon names Lanín, Llaima, Lonquimay, Sollipulli, Mocho-Choshuenco and Puyehue-Cordón Caulle when no hill hides them. Santiago is 672 km away in a straight line, at 12° on the grid. Cerro Cañi and Cerro Chaquilcura have no height: the map gives none.
+
+150 views in each of the two sizes of screen, turning, moving and zooming around every place: no label on top of another.
+
+## How closely the scene follows the map
+
+- **Crater:** the lines of equal height of Fig. 1a of Rosenblatt and others (2022), from a drone survey of January 2020. Its rim, pit and terrace follow the plan. The rock, snow and colours are made up. The bottom has no lava. Nothing on the page shows the activity of the volcano. The crater changes over the years.
+- **Terrain:** 30 m, a little soft on the ridges.
+- **Outlines** of houses, streets, bridges and piers are real. Railings and pillars are made up.
+- **Heights of houses:** 87 come from the map. The others come from Google, with a mean error of 2.2 m on those, and 11 m for the few over 20 m. The buildings in front of the hotel had false heights and were set by eye.
+- **Gran Hotel Pucón:** by hand from photos, looked at only.
+- **Fronts, colours, boats, cars, parasols** and most trees are made up.
+
+## How near each place holds
+
+| Place | Convinces from | Closer |
+| --- | --- | --- |
+| Crater | 60 m over the rim | The rock looks like dry mud |
+| Hotel and beach | 45 m high | Fine, but the wings at its sides are plain blocks |
+| Bridges of the Toltén | 80 m over the river | Simple deck |
+| La Poza | 180 m high | Large plain buildings behind |
+| Villarrica | 250 m high, better from 500 m | Repeated fronts, grey centre, a pale patch of ground at the point |
+| Licán Ray, Coñaripe | 500 m high | Only 10 m of image, small houses |
+| Mouth of the Trancura | 300 m high | Flat green |
+| Ski centre | 1,500 m away | The lifts are almost invisible, the snow blurs |
+
+`room` in `main.js` keeps the camera 25 m over the crater, 100 m over the towns and 230 m elsewhere. The camera stays inside a box from Villarrica to the valley of Pucón and from the north shore to Coñaripe.
+
+## Weight and memory
+
+- Computer: 15.3 MB of scene data. About 1.33 GB of graphics memory.
+- Phone (`?movil`): 8.5 MB. About 0.30 GB of graphics memory.
+- The menu pictures add 0.15 MB. Memory is the sum of what the page asks from WebGL, counted on a computer. Not tried on a real phone.
+
+## Sources of the cards
+
+- **Pucón:** fort of 27 February 1883: [Interpatagonia](https://www.interpatagonia.com/pucon/historia.html), [Wikipedia](https://en.wikipedia.org/wiki/Puc%C3%B3n). Hotel by the state railways: [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-543974.html), [Geocrítica](https://www.ub.edu/geocrit/sn/sn-418/sn-418-12.htm). They say 1934 or 1935, so the card says the middle of the thirties.
+- **Trancura, Toltén, lake:** Wikipedia on the [lake](https://en.wikipedia.org/wiki/Lake_Villarrica) and the [river](https://en.wikipedia.org/wiki/Tolt%C3%A9n_River), [Ministry of the Environment](https://mma.gob.cl/wp-content/uploads/2017/12/Tolten.pdf). Passengers by boat: [Wikipedia](https://en.wikipedia.org/wiki/Puc%C3%B3n). The level of 213 m is from the terrain.
+- **Villarrica:** 1552, siege from 1599 to 1602, 1 January 1883: [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-96472.html). The agreement with Epulef: [Interpatagonia](https://www.interpatagonia.com/villarrica/historia.html).
+- **Crater:** plan and drone survey: [Rosenblatt and others, 2022](https://doi.org/10.1007/s00445-022-01607-y). Lava lake and the crater as a horn: Johnson and others, 2018, and Watson and others, 2019, in Geophysical Research Letters and Eos.
+- **Volcano:** Rucapillán and height: [Wikipedia](https://en.wikipedia.org/wiki/Villarrica_(volcano)). Lahars of 1971: [Naranjo and Moreno, 2004](https://biblat.unam.mx/en/revista/boletin-servicio-nacional-de-geologia-y-mineria/articulo/laharic-debris-flows-from-villarrica-volcano) for the north, [a thesis of the UCSC](https://tesis.ucsc.cl/bitstreams/41611449-6fa2-4597-842e-604e436aceaa/download) for the rest. Park of 1940: [Wikipedia](https://en.wikipedia.org/wiki/Villarrica_National_Park).
+- **Three volcanoes:** [Wikipedia](https://en.wikipedia.org/wiki/Villarrica_(volcano)). Lanín with the 3,747 m of the other pages.
+- **Licán Ray:** [Interpatagonia](https://www.interpatagonia.com/licanray/licanray-peninsula-ziwilwe-playas-y-arco-de-piedra.html). Who looks after the peninsula is left out: sources disagree.
+- **Coñaripe:** 2 March 1964, before dawn, half of the village: [La Tercera](https://www.latercera.com/que-pasa/noticia/de-la-destruccion-de-conaripe-a-los-28-muertos-de-1971-estas-son-las-peores-erupciones-del-volcan-villarrica/BMCFGEY5TZE4BJEWI4T6GIU47Q/), [T13](https://www.t13.cl/noticia/actualidad/nacional/las-principales-erupciones-que-ha-tenido-el-volcan-villarrica). The number of dead is left out: 22 to 27.
+- **Left out:** the origin of the water at Ojos del Caburgua, guests of the Hotel Antumalal, and the coat of arms with the island. Not confirmed well enough.
