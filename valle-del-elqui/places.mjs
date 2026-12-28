@@ -327,5 +327,5 @@ export const SIGNS = [
   { name: 'E', a: 90 },
   { name: 'S', a: 180 },
   { name: 'O', a: 270 },
-  { name: 'Santiago', text: '390 km', a: 178, city: true },
+  { name: 'Santiago', text: '375 km', a: 178, city: true },
 ];

@@ -391,7 +391,7 @@ export const MARKS = [
   // The horizon. Positions: the highest point near each volcano in the heights of the page
   peak('Volcán Villarrica', 113500, -40500, 2847, 260000, 0.3),
   peak('Volcán Osorno', 60300, 144900, 2652, 260000, 0.31),
-  peak('Volcán Lanín', 150100, -15100, 3747, 260000, 0.32),
+  peak('Volcán Lanín', 150100, -15100, 3776, 260000, 0.32),
   peak('Mocho-Choshuenco', 103900, 15900, 2422, 260000, 0.4),
   peak('Puyehue-Cordón Caulle', 93900, 89100, 2236, 260000, 0.41),
   peak('Volcán Calbuco', 49300, 169700, 1974, 260000, 0.42),

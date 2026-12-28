@@ -83,7 +83,7 @@ const CARDS = {
     rows: [
       ['Villarrica', '2.847 m'],
       ['Quetrupillán', '2.360 m'],
-      ['Lanín', '3.747 m'],
+      ['Lanín', '3.776 m'],
     ],
     text: 'La cordillera va de norte a sur, pero estos tres volcanes forman una fila que la cruza, de noroeste a sudeste. El Lanín, el último, está en la frontera con Argentina.',
     link: ['Wikipedia', 'https://en.wikipedia.org/wiki/Villarrica_(volcano)'],
@@ -302,7 +302,7 @@ export const MARKS = [
   town('Panguipulli', -34638, 23511, 34000),
   town('Ñancul', -31320, -16427, 22000),
   town('Catripulli', 20379, -7380, 22000),
-  { kind: 'mark', name: 'Isla Allaquillén', x: -17516, z: -19433, rank: 0.9, far: 26000, near: 500 },
+  { kind: 'mark', name: 'Isla Aillaquillén', x: -17516, z: -19433, rank: 0.9, far: 26000, near: 500 },
   { kind: 'mark', name: 'Península de Pucón', x: -4200, z: -16650, rank: 0.92, far: 15000, near: 900 },
   { kind: 'mark', name: 'Isla Trailafquén', x: -25823, z: 12346, rank: 1.1, far: 16000, near: 700 },
   // Villarrica
@@ -321,7 +321,7 @@ export const MARKS = [
   // Pucón
   spot('La Poza', -3130, -16120, 'spot', 3800, 1.05),
   spot('Gran Hotel Pucón', -2792, -16562, 'spot', 4500, 0.98),
-  spot('Casino Enjoy', -2599, -16549, 'spot', 2200, 1.15),
+  spot('Casino de Pucón', -2599, -16549, 'spot', 2200, 1.15),
   spot('Plaza de Pucón', -2871, -16389, 'spot', 2000, 1.15),
   spot('Universidad de La Frontera', -2948, -16355, 'uni', 1500, 1.25),
   spot('Municipalidad', -2399, -16106, 'spot', 1600, 1.3),
@@ -353,7 +353,7 @@ export const MARKS = [
     [-27158, 27125],
     [-31000, 24500],
   ]),
-  lake('Lago Colico', [[-18117, -31952]]),
+  lake('Lago Colico', [[-2800, -38200]]),
   lake('Lago Pellaifa', [[-2703, 19334]], 1500, 24000),
   lake('Lago Pullinque', [[-18059, 15420]], 1500, 18000),
   // The mountains of the area, at the highest point of the terrain
@@ -366,7 +366,7 @@ export const MARKS = [
   peak('Cerro Chaquilcura', 2700, -22800, null, 26000, 0.75),
   peak('Cerro Llancahue', -2360, 14920, 1394, 26000, 0.75),
   // The horizon. Positions: the highest point near each volcano in the heights of the page
-  peak('Volcán Lanín', 36680, 25440, 3747, 260000, 0.3),
+  peak('Volcán Lanín', 36680, 25440, 3776, 260000, 0.3),
   peak('Volcán Llaima', 20900, -79700, 3125, 260000, 0.31),
   peak('Volcán Lonquimay', 34700, -114300, 2865, 260000, 0.42),
   peak('Nevados de Sollipulli', 37700, -46300, 2282, 260000, 0.41),

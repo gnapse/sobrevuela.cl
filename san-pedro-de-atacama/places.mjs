@@ -12,7 +12,7 @@ export const PLACES = [
   { id: 'tebenquiche', name: 'Laguna Tebenquiche', x: -100, z: 23500, h: 0, a: 215, d: 4200, y: 3500, f: 40 },
   { id: 'chaxa', name: 'Laguna Chaxa', x: 9100, z: 45000, h: 0, a: 260, d: 4500, y: 3700, f: 38 },
   { id: 'toconao', name: 'Toconao', x: 25900, z: 29900, h: 0, a: 265, d: 2600, y: 3500, f: 38 },
-  { id: 'licancabur', name: 'Licancabur', x: 38616, z: -9422, h: -500, a: 250, d: 13000, y: 5600, f: 36 },
+  { id: 'licancabur', name: 'Volcán Licancabur', x: 38616, z: -9422, h: -500, a: 250, d: 13000, y: 5600, f: 36 },
   { id: 'lascar', name: 'Volcán Láscar', x: 53600, z: 49700, h: -100, a: 300, d: 7000, y: 7300, f: 38 },
   { id: 'alma', name: 'ALMA', x: 51640, z: 12250, h: 0, a: 205, d: 1100, y: 5330, f: 38 },
   { id: 'tatio', name: 'Géiseres del Tatio', x: 25720, z: -63850, h: 0, a: 240, d: 700, y: 4470, f: 38 },
@@ -26,7 +26,7 @@ const water = (name, x, z, rank = 2, far = 22000) => ({ name, x, z, rank, far, k
 const zone = (name, spots, near, far, rank = 0.4) => ({ name, spots, near, far, rank, kind: 'zone' });
 const land = (name, spots, far = 130000, rank = 0.2) => ({ name, spots, near: 9000, far, rank, kind: 'zone land' });
 export const MARKS = [
-  mark('Licancabur', 38616, -9422, 5916, 0, 90000),
+  mark('Volcán Licancabur', 38616, -9422, 5916, 0, 90000),
   mark('Juriques', 44626, -8000, 5704, 1.8),
   mark('Láscar', 53054, 49735, 5592, 0.3, 80000),
   mark('Aguas Calientes', 58730, 49525, 5924, 2.2, 30000),
