@@ -56,18 +56,16 @@ let now = at(first ?? PLACES[0]),
   trip = null,
   t0 = performance.now(),
   dirty = true;
-// How close: 20 m over the roofs in the centre, where the streets and the river front are made by hand, and 40 m by the bridge Cau Cau and the castle of Niebla. Elsewhere higher: the images have 2.5 m in the city and in the bay, and 10 m outside
+// Clearance over roofs and water. At Niebla stay above the cliff even when approaching from the sea.
 const step = (v, a, b) => ((v = clamp((v - a) / (b - a), 0, 1)), v * v * (3 - 2 * v)),
   from = (x, z, a, b, r0, r1) => 1 - step(Math.hypot(x - a, z - b), r0, r1),
   room = (x, z) =>
-    20 +
-    90 *
-      (1 -
-        Math.max(
-          from(x, z, -60, -40, 430, 900),
-          0.8 * from(x, z, -371, -1360, 320, 700),
-          0.8 * from(x, z, -13350, 6050, 330, 800),
-        )) +
+    110 -
+    Math.max(
+      90 * from(x, z, -60, -40, 430, 900),
+      72 * from(x, z, -371, -1360, 320, 700),
+      50 * from(x, z, -13350, 6050, 330, 800),
+    ) +
     170 * (1 - Math.max(from(x, z, 384, 512, 4300, 6500), from(x, z, -14464, 7552, 2300, 4000))),
   lim = o => {
     o.x = clamp(o.x, -22000, 13000);
@@ -224,7 +222,9 @@ const addTag = m => {
   tags.sort((a, b) => a.rank - b.rank);
 };
 MARKS.forEach(addTag);
-const water = createNames([...RIVERS, ...WATERS], $('labels'), s);
+const water = createNames([...RIVERS, ...WATERS], $('labels'), s),
+  bridges = tags.filter(m => m.kind === 'bridge'),
+  landmarks = tags.filter(m => m.kind !== 'bridge');
 // The points of the compass on the horizon
 const signs = SIGNS.map(g => {
   const l = document.createElement('span'),
@@ -295,39 +295,41 @@ const q = new s.T.Vector3(),
       if (p.el) {
         q.copy(p.v).project(s.cam);
         const y = ((1 - q.y) / 2) * innerHeight - 16,
+          w = (p.w ||= p.el.offsetWidth),
           on =
             q.z < 1 &&
             // Whole, not cut by the edge of the screen
-            (1 - Math.abs(q.x)) * innerWidth > (p.w || 120) &&
-            q.y > -1.1 &&
+            (1 - Math.abs(q.x)) * innerWidth > w + 8 &&
+            q.y > -1 &&
             p.v.distanceTo(s.cam.position) < p.far &&
             p.v.distanceTo(s.cam.position) > (p.near ?? 0) &&
             y > top0 &&
-            !under(((q.x + 1) / 2) * innerWidth, y, p.w || 120) &&
+            !under(((q.x + 1) / 2) * innerWidth, y, w) &&
             s.seen(p.v.x, p.v.y, p.v.z);
         p.el.style.visibility = on ? '' : 'hidden';
         if (on) put.push([p, ((q.x + 1) / 2) * innerWidth, y]);
       }
     put.sort((a, b) => b[2] - a[2]);
-    put.forEach((l, i) => {
-      for (let j = 0; j < i; j++)
-        if (Math.abs(put[j][1] - l[1]) < 120 && Math.abs(put[j][2] - l[2]) < 28) l[2] = put[j][2] - 28;
-      l[0].el.style.transform = `translate(${l[1]}px,${l[2]}px) translate(-50%,-100%)`;
-      boxes.push([l[1], l[2], (l[0].w ||= l[0].el.offsetWidth)]);
-    });
-    water(
-      boxes,
-      (x, y, w) => x > 12 && x < innerWidth - 12 && y > top0 && y < innerHeight - 20 && !under(x, y + 10, w),
-    );
+    // Keep each leader on its landmark. If two names compete, show the nearer one.
+    for (const [p, x, y] of put) {
+      if (boxes.some(b => Math.abs(b[0] - x) < (b[2] + p.w) / 2 + 6 && Math.abs(b[1] - y) < 30)) {
+        p.el.style.visibility = 'hidden';
+        continue;
+      }
+      p.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+      boxes.push([x, y, p.w]);
+    }
     // Mountains and other names: only when no hill hides them, and never on top of another label
     let left = small() ? 5 : 16;
-    for (const m of tags) {
+    const placeTag = m => {
       let on = false;
       for (const v of (m.few && !left) || s.cam.position.y < m.high ? [] : m.spots) {
         const far = v.distanceTo(s.cam.position);
         if (far > m.far || far < (m.near ?? 0)) continue;
         // The ground falls with the curve of the Earth, as in scene.js
-        q.copy(v).setY(v.y - far * far * 6.7e-8);
+        const dx = v.x - s.cam.position.x,
+          dz = v.z - s.cam.position.z;
+        q.copy(v).setY(v.y - (dx * dx + dz * dz) * 6.7e-8);
         q.project(s.cam);
         const x = ((q.x + 1) / 2) * innerWidth,
           y = ((1 - q.y) / 2) * innerHeight - (far > 60000 ? 12 : m.near ? 0 : 8),
@@ -349,7 +351,17 @@ const q = new s.T.Vector3(),
         break;
       }
       m.el.style.visibility = on ? '' : 'hidden';
-    }
+    };
+    // Up close, let the river name move along the water to clear a bridge.
+    // In the overview there may only be room for the river.
+    const wide = s.cam.position.y > 2000;
+    if (!wide) bridges.forEach(placeTag);
+    water(
+      boxes,
+      (x, y, w) => x > 12 && x < innerWidth - 12 && y > top0 && y < innerHeight - 20 && !under(x, y + 10, w),
+    );
+    if (wide) bridges.forEach(placeTag);
+    landmarks.forEach(placeTag);
     // Signs on the horizon, over the other names. When the camera looks down a little, north, south, east and west stay at the top edge
     for (const g of signs) {
       q.copy(g.at).multiplyScalar(60000).add(s.cam.position);

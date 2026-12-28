@@ -80,7 +80,7 @@ export function createNames(list, layer, scene) {
             // height of the water on screen, across the river
             high = (Math.abs(u[0] * v[1] - u[1] * v[0]) / l) * p.w;
           if (high < 8) continue;
-          const size = clamp(high * 0.6, most * 0.56, most),
+          const size = clamp(high * 0.6, Math.max(12, most * 0.56), most),
             up = Math.abs(u[1]) / l,
             k =
               (1 + Math.abs(p.s[0] / W - 0.5) * 1.6 + Math.abs(p.s[1] / H - 0.55) * 1.3) *
@@ -180,7 +180,6 @@ export function createNames(list, layer, scene) {
           t.on = !!done;
           for (const e of t.el) e.style.visibility = done ? '' : 'hidden';
         }
-        if (!done && !other) other = null;
       }
     }
   };
