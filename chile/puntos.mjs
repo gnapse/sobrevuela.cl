@@ -1,3 +1,4 @@
+import { flyover } from './places.mjs';
 // The points of the layers «Volcanes» and «Observatorios», from north to south. Sources and doubts: "Volcanoes and observatories" in README.md
 // name: as in places.mjs if the map already has that name, which hides while the layer is on. lat, lon: the summit in the terrain data. ele: metres. z: height to draw the point at, if not ele
 // page: its page at Sernageomin, if it is one of those under watch
@@ -57,6 +58,7 @@ export const VOLCANES = {
       'Sin fecha conocida',
       'Es el cono que se ve desde San Pedro de Atacama, en la frontera con Bolivia. En el cráter hay una laguna y en el borde quedan ruinas arqueológicas.',
       {
+        fly: flyover('san-pedro-de-atacama', 'licancabur'),
         link: [
           'Chile Travel',
           'https://chile.travel/blog/nieve-en-el-desierto-de-atacama-un-increible-fenomeno-natural/',
@@ -70,7 +72,7 @@ export const VOLCANES = {
       5592,
       'Febrero de 2026',
       'El más activo del norte de Chile. En abril de 1993 tuvo la mayor erupción histórica de esa zona, y su ceniza llegó a Buenos Aires.',
-      { page: 'lascar' },
+      { fly: flyover('san-pedro-de-atacama', 'lascar'), page: 'lascar' },
     ],
     [
       'Volcán Llullaillaco',
@@ -193,7 +195,7 @@ export const VOLCANES = {
       2847,
       '2026 (seguía en noviembre de 2026)',
       'A 16 km de Pucón, el Villarrica suele tener un lago de lava en el cráter. En 2023 encabezó la lista de volcanes de mayor riesgo de Sernageomin.',
-      { page: 'villarrica' },
+      { fly: flyover('lago-villarrica', 'volcan'), page: 'villarrica' },
     ],
     [
       'Volcán Lanín',
@@ -238,7 +240,7 @@ export const VOLCANES = {
       2652,
       '1835 o 1869',
       'Su cono nevado se alza entre los lagos Llanquihue y Todos los Santos, con un centro de esquí en la ladera. Darwin lo vio en erupción desde el Beagle en enero de 1835.',
-      { page: 'osorno' },
+      { fly: flyover('lago-llanquihue', 'crater'), page: 'osorno' },
     ],
     [
       'Volcán Calbuco',
@@ -247,7 +249,7 @@ export const VOLCANES = {
       2015,
       'Abril y mayo de 2015',
       'En 2015 la columna de ceniza subió más de 15 km sobre el volcán. Está a unos 30 km de Puerto Montt y Puerto Varas.',
-      { page: 'calbuco' },
+      { fly: flyover('lago-llanquihue', 'calbuco'), page: 'calbuco' },
     ],
     [
       'Volcán Chaitén',
@@ -285,6 +287,7 @@ export const OBSERVATORIOS = {
   points: [
     {
       name: 'ALMA',
+      fly: flyover('san-pedro-de-atacama', 'alma'),
       lat: -23.0193,
       lon: -67.7532,
       ele: 5040,
@@ -346,6 +349,7 @@ export const OBSERVATORIOS = {
     },
     {
       name: 'Cerro Tololo',
+      fly: flyover('valle-del-elqui', 'tololo'),
       lat: -30.1692,
       lon: -70.8067,
       ele: 2207,
@@ -358,6 +362,7 @@ export const OBSERVATORIOS = {
     },
     {
       name: 'Rubin y Gemini Sur',
+      fly: flyover('valle-del-elqui', 'rubin'),
       lat: -30.2427,
       lon: -70.743,
       ele: 2700,

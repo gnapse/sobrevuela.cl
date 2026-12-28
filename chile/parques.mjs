@@ -1,26 +1,29 @@
 // The cards of the layer «Parques nacionales», from north to south. Sources and doubts: "National parks" in README.md. The shapes are made by parques.py
 // id: as in parques.py. The names are in places.mjs. year: as a national park. since: the year it was first protected, if it was a reserve before. ha: hectares according to CONAF. page: its page there
 // route: one of the 18 parks of the Ruta de los Parques. over: a name in places.mjs that hides while the layer is on, because it says the same
-import { PLACES, FLYOVERS } from './places.mjs';
+import { PLACES, flyover } from './places.mjs';
 const CONAF = 'https://www.conaf.cl/parque_nacionales/parque-nacional-';
 const LAGOS = 'Los Lagos',
   MAG = 'Magallanes';
-const park = ([id, region, ha, year, page, text, o]) => ({
-  id,
-  name: PLACES.find(p => p.park === id).short,
-  ha,
-  type: 'Parque nacional',
-  text,
-  note: 'Superficie según CONAF, 2026.',
-  ...o,
-  rows: [
-    ['Región', region],
-    ['Superficie', ha.toLocaleString('es-CL', { useGrouping: 'always' }) + ' hectáreas'],
-    ['Creación', o?.since ? `${year}, reserva desde ${o.since}` : '' + year],
-  ],
-  fly: FLYOVERS[PLACES.find(p => p.park === id).fly],
-  link: ['Página oficial', CONAF + page + '/'],
-});
+const park = ([id, region, ha, year, page, text, o]) => {
+  const place = PLACES.find(p => p.park === id);
+  return {
+    id,
+    name: place.short,
+    ha,
+    type: 'Parque nacional',
+    text,
+    note: 'Superficie según CONAF, 2026.',
+    ...o,
+    rows: [
+      ['Región', region],
+      ['Superficie', ha.toLocaleString('es-CL', { useGrouping: 'always' }) + ' hectáreas'],
+      ['Creación', o?.since ? `${year}, reserva desde ${o.since}` : '' + year],
+    ],
+    fly: flyover(place.fly, place.at),
+    link: ['Página oficial', CONAF + page + '/'],
+  };
+};
 export const PARKS = [
   [
     'lauca',

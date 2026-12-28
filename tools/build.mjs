@@ -1,4 +1,5 @@
 // pnpm build: writes dist/, with the home page and one folder per flyover, that any static web host can serve
+import { checkLinks } from './links.mjs';
 import { bundle } from './bundle.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,6 +18,7 @@ if(!no){const e=document.createElement('script');e.type='module';e.src='https://
     return html.replace('</html>', () => beacon + '</html>');
   };
 process.chdir(path.join(import.meta.dirname, '..'));
+await checkLinks();
 fs.rmSync('dist', { recursive: true, force: true });
 for (const p of pages()) {
   const out = 'dist/' + p;
