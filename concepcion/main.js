@@ -68,11 +68,12 @@ const step = (v, a, b) => ((v = clamp((v - a) / (b - a), 0, 1)), v * v * (3 - 2 
   room = (x, z) =>
     110 -
     Math.max(...NEAR.map(([a, b, k, r0, r1]) => k * (1 - step(Math.hypot(x - a, z - b), r0, r1)))) +
-    310 * step(Math.max(-11300 - x, x - 4300, -14600 - z, z - 6200), 0, 1800),
+    310 * step(Math.max(-11300 - x, x - 4000, -14500 - z, z - 6200), 0, 900),
   lim = o => {
     o.x = clamp(o.x, -20500, 12000);
     o.z = clamp(o.z, -30500, 15000);
-    o.d = clamp(o.d, 45, 30000);
+    // where the camera has to stay high it also stays far, so that it does not end up looking straight down
+    o.d = clamp(o.d, Math.max(45, room(o.x, o.z) * 0.9), 30000);
     const [ex, , ez] = eye(o),
       g = s.ground(o.x, o.z);
     o.y = clamp(o.y, over(ex, ez, 6) + room(ex, ez), g + 40 + o.d * 2.2);
