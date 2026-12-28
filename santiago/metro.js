@@ -257,15 +257,17 @@ export async function createMetro({ S, T, cam, height, land }, dpr, el, changed,
       } else {
         p.el = el('station soon', p.name);
         p.el.prepend(...pills);
-        const y = document.createElement('small');
-        y.textContent = p.year;
-        p.el.append(y);
+        if (p.year) {
+          const y = document.createElement('small');
+          y.textContent = p.year;
+          p.el.append(y);
+        }
         fresh.push(p);
       }
     }
     for (const [k, name, years, c, t] of d.lines) {
       const s = document.createElement('span');
-      s.append(badge(k, c, t), name.startsWith('Línea') ? years : `${name}, ${years}`);
+      s.append(badge(k, c, t), !years ? name : name.startsWith('Línea') ? years : `${name}, ${years}`);
       box.append(s);
     }
     const f = document.createElement('small');
