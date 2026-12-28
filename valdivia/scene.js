@@ -139,7 +139,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return m;
   };
   const aniso = Math.min(lite ? 4 : 16, R.capabilities.getMaxAnisotropy());
-  const tex = async (n, srgb, blob = get(n + '.avif')) => {
+  const tex = async (n, format = T.RGBAFormat, blob = get(n + '.avif')) => {
     const im = await createImageBitmap(await blob, {
         imageOrientation: 'none',
         premultiplyAlpha: 'none',
@@ -149,7 +149,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     t.flipY = false;
     t.generateMipmaps = true;
     t.minFilter = T.LinearMipmapLinearFilter;
-    t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
+    t.format = format;
+    if (format === T.RGBAFormat) t.colorSpace = T.SRGBColorSpace;
     t.anisotropy = aniso;
     t.needsUpdate = true;
     t.onUpdate = () => {
@@ -209,7 +210,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return t;
   })();
 
-  const maps = Promise.all(Object.entries(IMG).map(([k, n]) => tex(n, !k.endsWith('-r')))),
+  const maps = Promise.all(Object.entries(IMG).map(([k, n]) => tex(n, k.endsWith('-r') ? T.RGFormat : T.RGBAFormat))),
     pack = n => get(n + '.bin').then(unpack),
     later = [pack('woods'), pack('trees'), pack('buildings')],
     [terrain, centre, ...fort] = await Promise.all(['terrain', 'centro', 'niebla', 'corral'].map(n => pack(n + sfx))),

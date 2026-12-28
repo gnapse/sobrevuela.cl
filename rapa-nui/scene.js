@@ -114,7 +114,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return m;
   };
   const aniso = Math.min(16, R.capabilities.getMaxAnisotropy());
-  const tex = async (n, srgb) => {
+  const tex = async (n, format = T.RGBAFormat) => {
     const im = await createImageBitmap(await get(n + '.avif'), {
         imageOrientation: 'none',
         premultiplyAlpha: 'none',
@@ -124,7 +124,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     t.flipY = false;
     t.generateMipmaps = true;
     t.minFilter = T.LinearMipmapLinearFilter;
-    t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
+    t.format = format;
+    if (format === T.RGBAFormat) t.colorSpace = T.SRGBColorSpace;
     t.anisotropy = aniso;
     t.needsUpdate = true;
     t.onUpdate = () => {
@@ -186,13 +187,13 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     objects = get('objects.bin').then(unpack),
     townD = get('town.bin').then(unpack),
     maps = Promise.all([
-      tex('land' + sfx, true),
-      tex('sea', true),
-      tex('shore' + sfx),
-      tex('surf' + sfx),
-      tex('town' + sfx, true),
+      tex('land' + sfx),
+      tex('sea'),
+      tex('shore' + sfx, T.RedFormat),
+      tex('surf' + sfx, T.RedFormat),
+      tex('town' + sfx),
     ]),
-    pt = Promise.all(names.map(n => tex('p_' + n, true)));
+    pt = Promise.all(names.map(n => tex('p_' + n)));
   const { head: G, r } = await terrain,
     Z = r.grid(G.rows, G.cols, 0.1),
     PZ = {};

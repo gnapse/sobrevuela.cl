@@ -93,7 +93,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       lamp.position.copy(p).addScaledVector(L.sun, from);
       R.shadowMap.needsUpdate = true;
     };
-  const tex = async (n, srgb = true) => {
+  const tex = async (n, format = T.RGBAFormat) => {
     const im = await createImageBitmap(await (await get(n)).blob(), {
         imageOrientation: 'none',
         premultiplyAlpha: 'none',
@@ -101,7 +101,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       }),
       t = new T.Texture(im);
     t.flipY = false;
-    t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
+    t.format = format;
+    if (format === T.RGBAFormat) t.colorSpace = T.SRGBColorSpace;
     t.minFilter = T.LinearMipmapLinearFilter;
     t.anisotropy = aniso;
     t.needsUpdate = true;
@@ -117,7 +118,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
         ...[`land${m}.bin`, 'woods.bin', 'houses.bin', 'roads.bin'].map(pack),
         ...['achao.json', 'dalcahue.json', 'chonchi.json'].map(n => get(n).then(r => r.json())),
         ...['land', 'plaza', 'gamboa', 'mid' + m, 'far' + m, 'achao', 'dalcahue', 'chonchi'].map(n => tex(n + '.avif')),
-        tex(`water${m}.avif`, false),
+        tex(`water${m}.avif`, T.RedFormat),
       ]);
   await progress(0.5);
   const isle = island(S, L, LP, { mid, far }, CASTRO, lite, [
