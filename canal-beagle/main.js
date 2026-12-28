@@ -2,11 +2,13 @@ import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
 import { navigation } from '../portada/enlace.js';
+import { flightNames, placeNames } from '../portada/firme.js';
+import { horizon } from '../portada/horizonte.js';
 import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path, DUR } from './path.mjs';
-import { PLACES, MARKS, SIGNS } from './places.mjs';
+import { PLACES, CATS, MARKS, SIGNS } from './places.mjs';
 import { createBorder } from './frontera.js';
 import { createTown } from './town.js';
 import { createCard } from '../portada/ficha.js';
@@ -61,10 +63,19 @@ const NEAREST = 450,
     return o;
   };
 // The card of a place opens on arrival. The opening flight arrives at Puerto Williams
+let chosen;
 const card = createCard(),
   arrive = p => {
     mark(p.id);
-    if (p.data && !$('labels').hidden) card.show(p.data);
+    if (p.data) {
+      card.show(p.data, {
+        onclose: () => {
+          chosen = null;
+          dirty = true;
+        },
+      });
+      chosen = p;
+    }
   };
 const free = () => {
   if (intro.active) {
@@ -88,7 +99,7 @@ const free = () => {
   }
   mark();
 };
-const mark = explorer(PLACES, p => go(p));
+const mark = explorer(PLACES, p => go(p), CATS);
 const SUN = [52, 32], // the morning sun of the satellite images, from the north-east
   LOW = [262, 11]; // the evening, from the west
 let am = false,
@@ -196,6 +207,8 @@ for (const p of PLACES) {
     $('labels').append(l);
     p.el = l;
     p.v = new s.T.Vector3(p.label[0], s.ground(p.label[0], p.label[2]) + p.label[1], p.label[2]);
+    // In the close view the usual anchor falls outside the portrait frame.
+    if (p.cardAim) p.aim = new s.T.Vector3(p.x, s.ground(p.x, p.z) + p.label[1], p.z);
   }
 }
 // Names of peaks, lagoons, areas and countries
@@ -226,17 +239,6 @@ const addTag = m => {
   tags.sort((a, b) => a.rank - b.rank);
 };
 MARKS.forEach(addTag);
-// Where the horizon leads to: north, the ocean, Santiago
-const signs = SIGNS.map(g => {
-  const l = document.createElement('span'),
-    b = document.createElement('b');
-  b.textContent = g.name;
-  l.className = 'sign' + (g.city ? ' city' : '');
-  l.append(b);
-  if (g.text) l.append(' ' + g.text);
-  $('labels').append(l);
-  return { ...g, el: l, at: new s.T.Vector3(Math.sin(g.a * RAD), 0, -Math.cos(g.a * RAD)) };
-});
 let border;
 createBorder(s, dpr)
   .then(b => {
@@ -295,40 +297,43 @@ window.view = {
   },
 };
 let fixed;
-const q = new s.T.Vector3(),
+const visibility = flightNames(() => intro.playing || !!trip),
+  signs = horizon(s, visibility, SIGNS),
+  q = new s.T.Vector3(),
   labels = () => {
+    if ($('labels').hidden) return;
+    visibility.begin();
     const put = [],
       boxes = [],
       top0 = 40,
       bar = $('top').getBoundingClientRect(),
       open = card.open && document.getElementById('card').getBoundingClientRect(),
+      map = $('mini').getBoundingClientRect(),
       under = (x, y, w) =>
+        (x + w / 2 > map.left - 6 && y < map.bottom + 24) ||
         (x - w / 2 < bar.right + 6 && y < bar.bottom + 44) ||
         (open && x + w / 2 > open.left - 6 && x - w / 2 < open.right + 6 && y > open.top - 6 && y < open.bottom + 44) ||
         !hands.room(x, y, w);
     // A place hides when a hill is in front of the point its label stands on
     for (const p of PLACES)
       if (p.el) {
-        q.copy(p.v).project(s.cam);
+        const v = p === chosen && p.aim ? p.aim : p.v;
+        q.copy(v).project(s.cam);
         const y = ((1 - q.y) / 2) * innerHeight - 16,
+          w = (p.w ||= p.el.offsetWidth),
           on =
             q.z < 1 &&
-            Math.abs(q.x) < 1.1 &&
-            q.y > -1.1 &&
-            p.v.distanceTo(s.cam.position) < (p.far ?? Math.max(2500, now.d * 4)) &&
+            (1 - Math.abs(q.x)) * innerWidth > w + 8 &&
+            q.y > -1 &&
+            v.distanceTo(s.cam.position) < (p.far ?? Math.max(2500, now.d * 4)) &&
             y > top0 &&
-            !under(((q.x + 1) / 2) * innerWidth, y, p.w || 120) &&
-            s.seen(p.v.x, p.v.y, p.v.z);
-        p.el.style.visibility = on ? '' : 'hidden';
+            !under(((q.x + 1) / 2) * innerWidth, y, w) &&
+            visibility.clear(p, s.seen(v.x, v.y, v.z));
         if (on) put.push([p, ((q.x + 1) / 2) * innerWidth, y]);
+        else visibility.show(p, false);
       }
     put.sort((a, b) => b[2] - a[2]);
-    put.forEach((l, i) => {
-      for (let j = 0; j < i; j++)
-        if (Math.abs(put[j][1] - l[1]) < 120 && Math.abs(put[j][2] - l[2]) < 28) l[2] = put[j][2] - 28;
-      l[0].el.style.transform = `translate(${l[1]}px,${l[2]}px) translate(-50%,-100%)`;
-      boxes.push([l[1], l[2], (l[0].w ||= l[0].el.offsetWidth)]);
-    });
+    placeNames(put, boxes, visibility.show, chosen);
     // Mountains and other names: only when no hill hides them, and never on top of another label
     for (const m of tags) {
       let on = false;
@@ -356,35 +361,9 @@ const q = new s.T.Vector3(),
         m.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
         break;
       }
-      m.el.style.visibility = on ? '' : 'hidden';
+      visibility.show(m, on, m.at?.[0], m.at?.[1]);
     }
-    // Signs on the horizon, over the other names. When the camera looks down a little, north, south, east and west stay at the top edge
-    for (const g of signs) {
-      q.copy(g.at).multiplyScalar(60000).add(s.cam.position);
-      q.y -= 240;
-      q.project(s.cam);
-      const w = (g.w ||= g.el.offsetWidth),
-        x = ((q.x + 1) / 2) * innerWidth,
-        y0 = ((1 - q.y) / 2) * innerHeight - 22;
-      let on =
-          q.z < 1 &&
-          x > w / 2 + 4 &&
-          x < innerWidth - w / 2 - 4 &&
-          y0 > (g.city ? top0 : -innerHeight * 0.35) &&
-          y0 < innerHeight - 60,
-        y = Math.max(y0, top0 + 4);
-      const hit = () =>
-        under(x, y, w) || boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 34);
-      if (on && hit()) {
-        // room over or under the name in the way
-        const free = [-34, 34].map(k => Math.max(y0, top0 + 4) + k).find(v => ((y = v), v > top0 && !hit()));
-        on = free != null;
-      }
-      g.el.style.visibility = on ? '' : 'hidden';
-      if (!on) continue;
-      boxes.push([x, y, w]);
-      g.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
-    }
+    signs(boxes, under);
   };
 const draw = o => {
   const g = s.ground(o.x, o.z) + o.h;

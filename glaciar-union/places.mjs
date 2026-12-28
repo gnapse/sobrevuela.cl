@@ -13,15 +13,17 @@ const mark = (name, x, z, ele, rank = 2, far = 60000) => ({ name, x, z, ele, ran
 const spot = (name, x, z, rank = 3, far = 9000) => ({ name, x, z, rank, far, kind: 'spot' });
 const ice = (name, x, z, rank = 2, far = 30000) => ({ name, x, z, rank, far, kind: 'ice' });
 const zone = (name, spots, near, far, rank = 0.4) => ({ name, spots, near, far, rank, kind: 'zone' });
+// to: menu view opened by this name. Several peaks can share a view.
 export const MARKS = [
-  mark('Macizo Vinson', -55912, -137760, 4892, 0, 260000),
-  mark('Monte Rossman', 6300, 1700, 1450, 0.6, 30000),
-  mark('Monte Dolence', -2300, 8700, 1950, 0.7, 40000),
+  { to: 'vinson', ...mark('Macizo Vinson', -55912, -137760, 4892, 0, 260000) },
+  { to: 'rossman', ...mark('Monte Rossman', 6300, 1700, 1450, 0.6, 30000) },
+  { to: 'dolence', ...mark('Monte Dolence', -2300, 8700, 1950, 0.7, 40000) },
   mark('Pico Charles', -1500, -4300, 990, 1, 25000),
-  { ...spot('Estación Glaciar Unión (Chile)', 4000, -270, 0.1, 26000), note: 'solo en verano' },
+  { to: 'estacion', ...spot('Estación Glaciar Unión (Chile)', 4000, -270, 0.1, 26000), note: 'solo en verano' },
   spot('Campamento de ALE', 5050, -1160, 0.5, 9000),
-  spot('Pista de hielo azul', -4400, 900, 0.3, 22000),
-  ice('Glaciar Unión', 1200, -900, 0.6, 40000),
+  { to: 'pista', ...spot('Pista de hielo azul', -4400, 900, 0.3, 22000) },
+  { to: 'hielo', ...ice('Hielo azul', -6500, 3600, 1, 10000) },
+  { to: 'todo', ...ice('Glaciar Unión', 1200, -900, 0.6, 40000) },
   zone(
     'Cordillera Heritage',
     [
@@ -33,9 +35,9 @@ export const MARKS = [
   ),
 ];
 export const SIGNS = [
-  { a: 180, name: 'Polo Sur', text: 'a 1.140 km', city: true },
-  { a: 16, name: 'Punta Arenas', text: 'a 3.000 km', city: true },
-  { a: 0, name: 'Norte' },
-  { a: 90, name: 'Este' },
-  { a: 270, name: 'Oeste' },
+  { a: 180, name: 'Polo Sur', text: '1.140 km', city: true },
+  { a: 16, name: 'Punta Arenas', text: '3.000 km', city: true },
+  { a: 0, name: 'N' },
+  { a: 90, name: 'E' },
+  { a: 270, name: 'O' },
 ];

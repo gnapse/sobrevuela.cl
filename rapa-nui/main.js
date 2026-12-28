@@ -2,11 +2,13 @@ import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
 import { navigation } from '../portada/enlace.js';
+import { flightNames, placeNames } from '../portada/firme.js';
+import { horizon } from '../portada/horizonte.js';
 import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path } from './path.mjs';
-import { PLACES, MARKS } from './places.mjs';
+import { PLACES, CATS, MARKS } from './places.mjs';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
@@ -85,7 +87,7 @@ const free = () => {
   }
   mark();
 };
-const mark = explorer(PLACES, p => go(p));
+const mark = explorer(PLACES, p => go(p), CATS);
 let am = false,
   sunAt = '300,30';
 const light = (m, at = m ? [80, 28] : [300, 30]) => {
@@ -209,6 +211,7 @@ $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = $('mini').hidden = !m;
+  dirty = true;
 };
 for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
@@ -235,8 +238,12 @@ window.view = {
   },
 };
 let fixed;
-const q = new s.T.Vector3(),
+const visibility = flightNames(() => intro.playing || !!trip),
+  signs = horizon(s, visibility),
+  q = new s.T.Vector3(),
   labels = () => {
+    if ($('labels').hidden) return;
+    visibility.begin();
     const put = [],
       boxes = [],
       top0 = 40,
@@ -251,24 +258,20 @@ const q = new s.T.Vector3(),
       if (p.el) {
         q.copy(p.v).project(s.cam);
         const y = ((1 - q.y) / 2) * innerHeight - 16,
+          w = (p.w ||= p.el.offsetWidth),
           on =
             q.z < 1 &&
-            Math.abs(q.x) < 1.1 &&
-            q.y > -1.1 &&
+            (1 - Math.abs(q.x)) * innerWidth > w + 8 &&
+            q.y > -1 &&
             p.v.distanceTo(s.cam.position) < (p.far ?? Math.max(2500, now.d * 4)) &&
             y > top0 &&
-            !under(((q.x + 1) / 2) * innerWidth, y, p.w || 120) &&
-            s.seen(p.v.x, p.v.y, p.v.z);
-        p.el.style.visibility = on ? '' : 'hidden';
+            !under(((q.x + 1) / 2) * innerWidth, y, w) &&
+            visibility.clear(p, s.seen(p.v.x, p.v.y, p.v.z));
         if (on) put.push([p, ((q.x + 1) / 2) * innerWidth, y]);
+        else visibility.show(p, false);
       }
     put.sort((a, b) => b[2] - a[2]);
-    put.forEach((l, i) => {
-      for (let j = 0; j < i; j++)
-        if (Math.abs(put[j][1] - l[1]) < 120 && Math.abs(put[j][2] - l[2]) < 28) l[2] = put[j][2] - 28;
-      l[0].el.style.transform = `translate(${l[1]}px,${l[2]}px) translate(-50%,-100%)`;
-      boxes.push([l[1], l[2], (l[0].w ||= l[0].el.offsetWidth)]);
-    });
+    placeNames(put, boxes, visibility.show);
     // Mountains and other names: only when no hill hides them, and never on top of another label
     for (const m of MARKS) {
       q.copy(m.v).project(s.cam);
@@ -284,13 +287,14 @@ const q = new s.T.Vector3(),
         y < innerHeight - 60 &&
         !(m.far && m.v.distanceTo(s.cam.position) > m.far) &&
         !boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 38) &&
-        s.seen(m.v.x, m.v.y + 30, m.v.z);
-      m.el.style.visibility = on ? '' : 'hidden';
+        visibility.clear(m, s.seen(m.v.x, m.v.y + 30, m.v.z));
+      visibility.show(m, on, x, y);
       if (on) {
         boxes.push([x, y, w]);
         m.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
       }
     }
+    signs(boxes, under);
   };
 const draw = o => {
   const g = s.ground(o.x, o.z) + o.h;

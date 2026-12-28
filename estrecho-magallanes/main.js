@@ -67,7 +67,7 @@ const NEAREST = 3500,
 const card = createCard(),
   arrive = p => {
     mark(p.id);
-    if (p.data && !$('labels').hidden) card.show(p.data);
+    if (p.data) card.show(p.data);
   };
 const free = () => {
   if (intro.active) {
@@ -107,7 +107,7 @@ const go = async (p, direct = false) => {
     free();
     loading = true;
     try {
-      await voyages.open(p.voyage, direct, () => me === asked);
+      await voyages.open(p.voyage, direct, () => me === asked, voyageButton);
     } catch (e) {
       console.warn(e.message);
     }
@@ -278,8 +278,11 @@ const flash = t => {
   if (faros[0].hide) return;
   for (const m of faros) m.light.style.opacity = MOVE ? Math.max(0, 1 - Math.max(0, (t % m.period) - 250) / 600) : 1;
 };
-// Opens the menu at the voyages
+// Return to the control that opened the menu, including the voyage shortcut.
+let voyageButton = $('viajes');
+$('go').firstElementChild.addEventListener('click', e => (voyageButton = e.currentTarget));
 $('viajes').onclick = () => {
+  voyageButton = $('viajes');
   $('go').open = true;
   document.querySelector('#cats button:nth-child(3)').click();
   document.querySelector('#places button:not([hidden])').focus({ focusVisible: false });

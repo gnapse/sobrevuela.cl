@@ -2,6 +2,8 @@ import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
 import { navigation } from '../portada/enlace.js';
+import { flightNames } from '../portada/firme.js';
+import { horizon } from '../portada/horizonte.js';
 import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
@@ -250,8 +252,12 @@ window.view = {
   },
 };
 let fixed;
-const q = new s.T.Vector3(),
+const visibility = flightNames(() => intro.playing || !!trip),
+  signs = horizon(s, visibility),
+  q = new s.T.Vector3(),
   labels = () => {
+    if ($('labels').hidden) return;
+    visibility.begin();
     const put = [],
       boxes = [],
       top0 = 40,
@@ -313,6 +319,7 @@ const q = new s.T.Vector3(),
       }
       m.el.style.visibility = on ? '' : 'hidden';
     }
+    signs(boxes, under);
   };
 const draw = o => {
   const g = s.ground(o.x, o.z) + o.h;

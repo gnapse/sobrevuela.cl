@@ -160,6 +160,7 @@ export const PLACES = [
   { id: 'valle', name: 'Valle del Elqui', x: 14500, z: -3600, h: 0, a: -104, d: 15500, y: 2900, f: 40 },
   {
     id: 'puclaro',
+    cardAim: true,
     name: 'Embalse Puclaro',
     x: 700,
     z: -8350,
@@ -173,6 +174,7 @@ export const PLACES = [
   },
   {
     id: 'vicuna',
+    cardAim: true,
     name: 'Vicuña',
     x: 15298,
     z: -4451,

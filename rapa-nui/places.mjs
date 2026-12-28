@@ -1,11 +1,13 @@
 // Views for the menu. x east and z south of the middle of the island, in metres.
 // h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance, y: camera altitude above sea level, sun: direction and height of the sun if not the usual one,
 // far: hide the label beyond this distance, near: [how far around, closest zoom] for places drawn in enough detail.
+export const CATS = { isla: 'Isla y costa', pueblo: 'Hanga Roa', moai: 'Moáis', volcanes: 'Volcanes y Orongo' };
 export const PLACES = [
-  { id: 'isla', name: 'Toda la isla', x: -900, z: 1900, h: 0, a: -24, d: 20500, y: 12800, f: 37 },
-  { id: 'sur', name: 'Costa sur', x: 3600, z: -900, h: 0, a: -68, d: 8200, y: 1500, f: 34 },
+  { id: 'isla', cat: 'isla', name: 'Toda la isla', x: -900, z: 1900, h: 0, a: -24, d: 20500, y: 12800, f: 37 },
+  { id: 'sur', cat: 'isla', name: 'Costa sur', x: 3600, z: -900, h: 0, a: -68, d: 8200, y: 1500, f: 34 },
   {
     id: 'hangaroa',
+    cat: 'pueblo',
     name: 'Hanga Roa',
     x: -7900,
     z: 2750,
@@ -19,6 +21,7 @@ export const PLACES = [
   },
   {
     id: 'caleta',
+    cat: 'pueblo',
     name: 'Caleta Hanga Roa',
     x: -8462,
     z: 2715,
@@ -33,6 +36,7 @@ export const PLACES = [
   },
   {
     id: 'iglesia',
+    cat: 'pueblo',
     name: 'Iglesia de la Santa Cruz',
     x: -7870,
     z: 2925,
@@ -47,6 +51,7 @@ export const PLACES = [
   },
   {
     id: 'tahai',
+    cat: 'moai',
     name: 'Ahu Tahai',
     x: -8122,
     z: 1862,
@@ -61,6 +66,7 @@ export const PLACES = [
   },
   {
     id: 'akivi',
+    cat: 'moai',
     name: 'Ahu Akivi',
     x: -4918,
     z: -808,
@@ -72,9 +78,21 @@ export const PLACES = [
     near: [150, 55],
     label: [-4918, 16, -808],
   },
-  { id: 'terevaka', name: 'Maunga Terevaka', x: -3420, z: -3980, h: 0, a: -25, d: 3900, y: 1500, f: 36 },
+  {
+    id: 'terevaka',
+    cat: 'volcanes',
+    name: 'Maunga Terevaka',
+    x: -3420,
+    z: -3980,
+    h: 0,
+    a: -25,
+    d: 3900,
+    y: 1500,
+    f: 36,
+  },
   {
     id: 'anakena',
+    cat: 'isla',
     name: 'Anakena',
     x: 2335,
     z: -5228,
@@ -87,9 +105,22 @@ export const PLACES = [
     near: [260, 60],
     label: [2297, 24, -5275],
   },
-  { id: 'poike', name: 'Poike', x: 8700, z: -1600, h: 0, a: -40, d: 5200, y: 1650, f: 36, label: [8980, 40, -1660] },
+  {
+    id: 'poike',
+    cat: 'volcanes',
+    name: 'Poike',
+    x: 8700,
+    z: -1600,
+    h: 0,
+    a: -40,
+    d: 5200,
+    y: 1650,
+    f: 36,
+    label: [8980, 40, -1660],
+  },
   {
     id: 'tongariki',
+    cat: 'moai',
     name: 'Ahu Tongariki',
     x: 6772,
     z: 535,
@@ -103,6 +134,7 @@ export const PLACES = [
   },
   {
     id: 'raraku',
+    cat: 'moai',
     name: 'Rano Raraku',
     x: 5725,
     z: 600,
@@ -116,6 +148,7 @@ export const PLACES = [
   },
   {
     id: 'mataveri',
+    cat: 'pueblo',
     name: 'Aeropuerto Mataveri',
     x: -8410,
     z: 4060,
@@ -127,9 +160,22 @@ export const PLACES = [
     near: [260, 90],
     label: [-8446, 14, 4003],
   },
-  { id: 'kau', name: 'Rano Kau', x: -9250, z: 7150, h: 0, a: 40, d: 3300, y: 1500, f: 34, label: [-9250, 190, 7150] },
+  {
+    id: 'kau',
+    cat: 'volcanes',
+    name: 'Rano Kau',
+    x: -9250,
+    z: 7150,
+    h: 0,
+    a: 40,
+    d: 3300,
+    y: 1500,
+    f: 34,
+    label: [-9250, 190, 7150],
+  },
   {
     id: 'orongo',
+    cat: 'volcanes',
     name: 'Orongo',
     x: -9780,
     z: 7385,
