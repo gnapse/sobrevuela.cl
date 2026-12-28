@@ -1,5 +1,6 @@
 // Scene of lake Llanquihue and the Osorno. Metres from the summit of the volcano: x east, y altitude above sea level, z south.
 import * as T from 'three';
+import { sunShadow } from '../portada/sombra.js';
 import { AO } from '../portada/look.js';
 import { trees } from '../portada/town.js';
 import { unpack } from '../portada/unpack.js';
@@ -54,9 +55,6 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   R.setSize(W, H, false);
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 1;
-  R.shadowMap.enabled = true;
-  R.shadowMap.type = T.PCFShadowMap;
-  R.shadowMap.autoUpdate = false;
   const S = new T.Scene(),
     cam = new T.PerspectiveCamera(30, W / H, 20, 420000);
   // The sun goes from the east to the west with the camera: over lake Todos los Santos and the falls it is morning, over lake Llanquihue afternoon. So it lights the side of the volcano that one sees
@@ -83,11 +81,10 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   aim(-9000);
   const SH = lite ? 2048 : 8192,
     L = new T.DirectionalLight(new T.Color(1, 0.93, 0.82), 4.3);
-  L.castShadow = true;
-  L.shadow.mapSize.setScalar(SH);
   const sc = L.shadow.camera;
   sc.near = 100;
   sc.far = 60000;
+  sunShadow(R, L, SH);
   S.add(L, L.target, new T.HemisphereLight(new T.Color(0.52, 0.69, 1), new T.Color(0.3, 0.32, 0.27), 1.25));
   // The shadow map covers more ground when the camera is far away, and moves in steps
   let half = 0;

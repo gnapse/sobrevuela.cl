@@ -1,5 +1,6 @@
 // Scene of Valdivia. Metres from the middle of the city, by the square: x east, y altitude above the water of the rivers, z south.
 import * as T from 'three';
+import { sunShadow } from '../portada/sombra.js';
 import { AO } from '../portada/look.js';
 import { works } from '../portada/obra.js';
 import { unpack } from '../portada/unpack.js';
@@ -57,9 +58,6 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   R.setSize(W, H, false);
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 1;
-  R.shadowMap.enabled = true;
-  R.shadowMap.type = T.PCFShadowMap;
-  R.shadowMap.autoUpdate = false;
   const S = new T.Scene(),
     cam = new T.PerspectiveCamera(30, W / H, 20, 420000);
   // Afternoon in summer: the sun comes from the north-west and lights the bank of the city
@@ -68,11 +66,10 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   sun.set(Math.sin(SUN[0]) * Math.cos(SUN[1]), Math.sin(SUN[1]), -Math.cos(SUN[0]) * Math.cos(SUN[1]));
   const SH = lite ? 2048 : 8192,
     L = new T.DirectionalLight(new T.Color(1, 0.93, 0.82), 4.3);
-  L.castShadow = true;
-  L.shadow.mapSize.setScalar(SH);
   const sc = L.shadow.camera;
   sc.near = 100;
   sc.far = 60000;
+  sunShadow(R, L, SH);
   S.add(L, L.target, new T.HemisphereLight(new T.Color(0.52, 0.69, 1), new T.Color(0.3, 0.32, 0.27), 1.5));
   // The shadow map covers more ground when the camera is far away, and moves in steps
   let half = 0;

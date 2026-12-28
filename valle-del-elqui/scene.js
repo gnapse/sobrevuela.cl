@@ -1,5 +1,6 @@
 // Scene of the Elqui valley. Metres from a point near the Puclaro dam: x east, y altitude above sea level, z south.
 import * as T from 'three';
+import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpack.js';
 import { createModels } from './models.js';
 const D = 'data/web/';
@@ -55,9 +56,6 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   R.setSize(W, H, false);
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 0.86;
-  R.shadowMap.enabled = true;
-  R.shadowMap.type = T.PCFShadowMap;
-  R.shadowMap.autoUpdate = false;
   const S = new T.Scene(),
     cam = new T.PerspectiveCamera(30, W / H, 20, 420000);
   const sun = new T.Vector3(),
@@ -69,11 +67,10 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   aim(62, 38);
   const SH = lite ? 2048 : 8192,
     L = new T.DirectionalLight(new T.Color(1, 0.92, 0.8), 4.4);
-  L.castShadow = true;
-  L.shadow.mapSize.setScalar(SH);
   const sc = L.shadow.camera;
   sc.near = 100;
   sc.far = 60000;
+  sunShadow(R, L, SH);
   // By night there is no moon: only the light of the sky, as a camera sees it with the shutter open for some seconds
   if (night) {
     L.castShadow = false;

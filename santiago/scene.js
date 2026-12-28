@@ -1,5 +1,6 @@
 // Santiago scene. Metres from Costanera Center: x east, y altitude above sea level, z south.
 import * as T from 'three';
+import { sunShadow } from '../portada/sombra.js';
 import { createLanes } from './lanes.js';
 import { picture } from './picture.js';
 import { unpack } from '../portada/unpackraw.js';
@@ -61,9 +62,6 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   R.setSize(W, H, false);
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 1.08;
-  R.shadowMap.enabled = true;
-  R.shadowMap.type = T.PCFShadowMap;
-  R.shadowMap.autoUpdate = false;
   const heights = file('terrain.bin'),
     forest = file('trees.bin'),
     channel = cutFile && file(cutFile).then(openRiver),
@@ -83,8 +81,6 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const SH = lite ? 2048 : FILM ? 12288 : 8192,
     SB = lite ? 8192 / SH : 1,
     L = new T.DirectionalLight(new T.Color(1, 0.74, 0.48), 4.7);
-  L.castShadow = true;
-  L.shadow.mapSize.setScalar(SH);
   const sc = L.shadow.camera;
   sc.left = -3400;
   sc.right = 3400;
@@ -92,6 +88,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   sc.bottom = -2600;
   sc.near = 100;
   sc.far = 16000;
+  sunShadow(R, L, SH);
   L.shadow.bias = -0.0004 * SB;
   L.shadow.normalBias = 1.2 * SB;
   // Shadows cover about 7 km round the point the camera looks at, and follow it in steps. Close up they cover 1.4 km, five times sharper

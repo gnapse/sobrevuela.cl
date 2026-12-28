@@ -1,5 +1,6 @@
 // Castro, a sample for the flyover of Chiloé: the church of San Francisco, the palafitos of Gamboa and what is around. Metres from a point beside the church: x east, y altitude above the high tide, z south.
 import * as T from 'three';
+import { sunShadow } from '../portada/sombra.js';
 import { Kit } from '../portada/kit.js';
 import { look } from '../portada/look.js';
 import { shade } from '../portada/shade.js';
@@ -43,9 +44,6 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   R.setSize(W, H, false);
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 0.95;
-  R.shadowMap.enabled = true;
-  R.shadowMap.type = T.PCFShadowMap;
-  R.shadowMap.autoUpdate = false;
   const S = new T.Scene(),
     cam = new T.PerspectiveCamera(35, W / H, 0.5, 240000),
     aniso = Math.min(lite ? 4 : 16, R.capabilities.getMaxAnisotropy()),
@@ -59,9 +57,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const SH = lite ? 2048 : 4096,
     lamp = new T.DirectionalLight(warm[0], 5.4),
     sc = lamp.shadow.camera;
-  lamp.castShadow = true;
-  lamp.shadow.mapSize.setScalar(SH);
   sc.near = 10;
+  sunShadow(R, lamp, SH);
   S.add(lamp, lamp.target, L.dome);
   S.environment = L.env();
   S.environmentIntensity = 0.9;

@@ -1,5 +1,6 @@
 // Strait of Magellan scene, copied from canal-beagle/. Metres from 53.4° S 71.5° W: x east, y altitude above sea level, z south.
 import * as T from 'three';
+import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpack.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. NEAR: with an image of their own. IN: which ones cut a hole in each
@@ -39,9 +40,6 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   R.setSize(W, H, false);
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 0.86;
-  R.shadowMap.enabled = true;
-  R.shadowMap.type = T.PCFShadowMap;
-  R.shadowMap.autoUpdate = false;
   const S = new T.Scene(),
     cam = new T.PerspectiveCamera(30, W / H, 20, 1400000);
   const sun = new T.Vector3(),
@@ -53,11 +51,10 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   aim(46, 38);
   const SH = lite ? 2048 : 8192,
     L = new T.DirectionalLight(new T.Color(1, 0.9, 0.76), 4.7);
-  L.castShadow = true;
-  L.shadow.mapSize.setScalar(SH);
   const sc = L.shadow.camera;
   sc.near = 100;
   sc.far = 240000;
+  sunShadow(R, L, SH);
   S.add(L, L.target, new T.HemisphereLight(new T.Color(0.5, 0.68, 1), new T.Color(0.32, 0.31, 0.29), 1.25));
   // The shadow map covers more ground when the camera is far away, and moves in steps
   let half = 0;

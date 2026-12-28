@@ -1,5 +1,6 @@
 // Glaciar Unión scene. Metres from a point on the glacier between the runway and the station: x east, y altitude above sea level, z south.
 import * as T from 'three';
+import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpack.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon: the runway, the station and the hills around them (near), the glacier and its mountains (mid), and up to the Vinson massif (far). IN: which ones cut a hole in each
@@ -38,9 +39,6 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   R.setSize(W, H, false);
   R.toneMapping = T.NeutralToneMapping; // keeps the white of the snow, which ACES turns gray
   R.toneMappingExposure = 1;
-  R.shadowMap.enabled = true;
-  R.shadowMap.type = T.PCFShadowMap;
-  R.shadowMap.autoUpdate = false;
   const S = new T.Scene(),
     cam = new T.PerspectiveCamera(30, W / H, 20, 420000);
   const sun = new T.Vector3(),
@@ -52,11 +50,10 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   aim(84, 16.5);
   const SH = lite ? 2048 : 8192,
     L = new T.DirectionalLight(new T.Color(1, 0.91, 0.78), 6.3);
-  L.castShadow = true;
-  L.shadow.mapSize.setScalar(SH);
   const sc = L.shadow.camera;
   sc.near = 100;
   sc.far = 60000;
+  sunShadow(R, L, SH);
   S.add(L, L.target, new T.HemisphereLight(new T.Color(0.46, 0.6, 0.9), new T.Color(0.6, 0.66, 0.74), 1.35));
   // The shadow map covers more ground when the camera is far away, and moves in steps
   let half = 0;
