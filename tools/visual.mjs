@@ -95,10 +95,40 @@ await inBrowser(async (browser, baseURL) => {
         window.KEEP = true;
       });
       if (name === 'portada') {
+        const photos = [],
+          videos = [];
+        page.on('request', r => {
+          if (r.url().endsWith('.webp')) photos.push(r.url());
+          if (r.url().endsWith('.mp4')) videos.push(r.url());
+        });
         await page.goto('/');
+        const count = pages().length - 1;
+        assert.equal(await page.locator('main a').count(), count);
+        if (mobile) {
+          // The full-page screenshot needs the photos below the fold too.
+          assert.equal(photos.length, 6);
+          for (const img of await page.locator('main img').all()) {
+            await img.scrollIntoViewIfNeeded();
+            await page.waitForFunction(i => i.naturalWidth > 0, await img.elementHandle());
+          }
+          await page.evaluate(() => scrollTo(0, 0));
+        }
         await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
-        assert.equal(await page.locator('main a').count(), pages().length - 1);
+        assert.equal(photos.length, count);
         picture(key, await page.screenshot({ fullPage: true }));
+        if (!mobile) {
+          await page.evaluate(() => {
+            for (const panel of document.querySelectorAll('main a')) {
+              panel.dispatchEvent(new PointerEvent('pointerenter'));
+              panel.dispatchEvent(new PointerEvent('pointerleave'));
+            }
+          });
+          await page.waitForTimeout(300);
+          assert.equal(videos.length, 0);
+          await page.keyboard.press('Tab');
+          await page.waitForFunction(() => document.activeElement.querySelector('video')?.currentTime > 0);
+          assert.equal(videos.length, 1);
+        } else assert.equal(videos.length, 0);
       } else {
         const { PLACES } = await import('../' + name + '/places.mjs');
         const places = PLACES.filter(p => !p.night);
