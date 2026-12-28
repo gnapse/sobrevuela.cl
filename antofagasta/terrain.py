@@ -108,7 +108,10 @@ def main():
             )
         if k == 'city':
             z = dig(cut(z, d, X, Y), X, Y)
-            z = np.where((X < -700) & (X > -1230) & (Y < 60) & (Y > -1000), z.clip(0, 3.2), z)  # the port is flat
+            # the port is flat, and a little lower than its paving
+            z = np.where((X < -700) & (X > -1230) & (Y < 60) & (Y > -1000), z.clip(0, 2.8), z)
+            w = step(34, 2, shapely.distance(DECK, shapely.points(X, Y)))
+            z = np.where(w > 0, z * (1 - w) + np.minimum(z, 2.8) * w, z)
         # the shore: the cells of 30 m mix the water with the land
         z = np.maximum(z, np.clip(0.3 + d * 0.05, 0.3, 2.0))
         z = np.where(d <= 0, 0, z)

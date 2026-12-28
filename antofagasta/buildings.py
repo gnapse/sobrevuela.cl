@@ -190,6 +190,9 @@ def main():
     wet = shapely.union_all(water())
     shapely.prepare(wet)
     wet = shapely.contains_xy(wet, cx, cy)
+    # what is small on the quays are containers and lorries: the page has its own
+    quay = shapely.contains_xy(DECK, cx, cy)
+    wet |= quay & (ar < 420)
     # and the small things of the square, which is made by hand
     wet |= (np.abs(cx + 86 + (cy + 26)) < 60) & (np.abs(cx + 86 - (cy + 26)) < 60)
     p = height80(G)
@@ -288,10 +291,18 @@ def main():
             kinds[kind] += 1
             z = Z(pts[:, 0], pts[:, 1])
             z0, z1 = z.min(), max(np.median(np.append(z, zc[n])), z.max() - 2.2)
+            if ar[n] > 1200:
+                # the walls of the big ones go down to the lowest ground: no posts under them
+                h, z1 = h + max(z1 - z0, 0), min(z1, z0)
             if h >= 15:
                 wall, cls = pick(rg, TOWER), 2
             else:
                 wall, cls = pick(rg, STRONG if ar[n] < 260 and rg.random() < 0.24 else QUIET if h < 8 else TOWER), 1
+            if quay[n]:
+                # the long sheds of the port, blue in the photos
+                wall, cls, h, kind = srgb(66, 84, 108), 0, 8.5, GABLE if len(pts) == 4 else FLAT
+            if (r[1] or '').startswith('Mall ') and ar[n] > 4000:
+                wall, cls = srgb(182, 176, 166), 0
             if r[1] == 'Museo del Desierto de Atacama':
                 wall, cls, h, kind = srgb(150, 144, 130), 0, 5.2, FLAT
             elif ar[n] > 1500 and h < 14 and r[4] in ('warehouse', 'industrial', 'hangar', 'roof', 'retail', None):

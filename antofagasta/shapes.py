@@ -1,6 +1,6 @@
 """What the map says, in metres of the scene: rows of Overture and shapes of OpenStreetMap, and where the water is."""
 
-import json, duckdb, numpy as np, shapely
+import json, re, duckdb, numpy as np, shapely
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from scipy import ndimage as nd
@@ -67,17 +67,18 @@ def cover(G, box, r, k=1):
     return a.astype('f4') if k == 1 else a.reshape(H, k, W, k).mean((1, 3), dtype='f4')
 
 
-# The breakwater of the port, read in the image of 2 m: in the map it is water
-MOLE = [
-    [(-1198, -6), (-1180, -6), (-1172, -60), (-1158, -200), (-1149, -312), (-1115, -345), (-1080, -343), (-1058, -600), (-1077, -602), (-1068, -748), (-1012, -778), (-998, -743), (-832, -820), (-845, -850), (-728, -899), (-700, -880), (-600, -900), (-600, -990), (-660, -987), (-1000, -848), (-1078, -803), (-1115, -752), (-1130, -690), (-1167, -330)],
-    [(-946, 15), (-944, 28), (-770, 52), (-768, 38)],
-]  # fmt: skip
+# The quays and the breakwater of the port, read in the image of 2 m: in the map the breakwater is water. The page draws the same outline
+PORT = (HERE / 'muelles.mjs').read_text().split('default')[-1].strip(' \n;')
+PORT = json.loads(re.sub(r',(\s*[\]}])', r'\1', re.sub(r'(\w+):', r'"\1":', PORT)))
+DECK = shapely.Polygon(PORT['deck'])
 
 
 def water():
     """The sea. The pools and the tailings of the map are left out."""
     _, g = read(f"select ST_AsWKB(geom) from {tab('water')} where ST_Area(geom)>0 and subtype='ocean'")
-    g = shapely.difference(shapely.make_valid(g), shapely.union_all([shapely.Polygon(p) for p in MOLE]))
+    g = np.append(shapely.make_valid(g), shapely.Polygon(PORT['basin']))
+    # the walls of the quays stand in the water: the ground ends a little before them
+    g = shapely.difference(g, shapely.union(DECK.buffer(-1.6), shapely.Polygon(PORT['rocks'])))
     return [x for x in g if x.area > 150]
 
 

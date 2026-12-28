@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { Kit, rect, round, ring, lancet } from '../chiloe/kit.js';
 import { col, random } from '../chiloe/palafitos.js';
+import { createDeck, edges } from './puerto.js';
 const RAD = Math.PI / 180,
   GLASS = 7,
   WHITE = col('#ece8de'),
@@ -589,9 +590,9 @@ const port = (k, f, r, lite) => {
     k.bar([0, 21.8, 0], [P[0] * 0.8, P[1] * 0.83, 0], 0.12, DARK);
     f.bar(P, [P[0], 9, 0], 0.08, DARK);
   };
-  crane(-1096, -398, 2.4, 1.05);
-  crane(-1088, -520, 0.5, 0.95);
-  crane(-925, -812, 1.5, 1.1);
+  crane(-1086.5, -398, 2.4, 1.05);
+  crane(-1075, -520, 0.5, 0.95);
+  crane(-921, -788, 1.5, 1.1);
   // A bulk carrier at each berth, as in the photos. s: metres to the bow
   const ship = (x, n, a, L, W, hull, low, cranes) => {
     k.place(x, 0, -n, a);
@@ -599,7 +600,7 @@ const port = (k, f, r, lite) => {
         (W / 2) *
         Math.min(
           1,
-          (1 - Math.max(0, (Math.abs(s) - (s > 0 ? 0.3 : 0.42) * L) / ((s > 0 ? 0.205 : 0.085) * L)) ** 2) ** 0.5 ||
+          (1 - Math.max(0, (Math.abs(s) - (s > 0 ? 0.3 : 0.42) * L) / ((s > 0 ? 0.2005 : 0.085) * L)) ** 2) ** 0.5 ||
             0.02,
         ),
       N = 40,
@@ -624,6 +625,9 @@ const port = (k, f, r, lite) => {
       const y = top(s) - 0.9;
       k.quad(...[[s, a0], [t, a1], [t, -a1], [s, -a0]].map(([q, w]) => new T.Vector3(q, y, w)), col('#8a4a3a')); // prettier-ignore
     }
+    // The stem closes the bow
+    k.box(L / 2 - 0.3, L / 2 + 0.25, -1, 2.6, -1.1, 1.1, low);
+    k.box(L / 2 - 0.3, L / 2 + 0.25, 2.6, top(L / 2), -1.1, 1.1, hull);
     for (let i = 0; i < 5; i++) {
       const s = -L * 0.24 + i * L * 0.135;
       k.box(s, s + L * 0.095, D - 1, D + 1.1, -W * 0.3, W * 0.3, col('#9c5a45'));
@@ -652,10 +656,10 @@ const port = (k, f, r, lite) => {
     k.box(-L * 0.345, -L * 0.325, D + 12, D + 14, -W * 0.52, W * 0.52, WHITE);
     k.box(-L * 0.41, -L * 0.385, D + 13, D + 18, -2, 2, hull);
   };
-  ship(-1052, -470, Math.PI / 2 + 0.085, 176, 27, col('#26364a'), col('#8e3a30'), true);
-  ship(-789, -330, Math.PI / 2, 146, 22, col('#34393d'), col('#7d3831'), false);
+  ship(-1054.5, -470, Math.PI / 2 + 0.094, 176, 27, col('#26364a'), col('#8e3a30'), true);
+  ship(-786.5, -330, Math.PI / 2 - 0.019, 146, 22, col('#34393d'), col('#7d3831'), false);
   // Breakwater: a wall on top, and the lamp
-  k.place(-1192, 0, 14, 0);
+  k.place(-1188.5, 0, 17, 0);
   k.turn(0, 0, [[4.2, 0, col('#b9b2a4')], [4.2, 5.4, col('#b9b2a4')], [2.2, 5.5, WHITE], [2.1, 9, col('#b23a2c')], [2, 12.2, WHITE], [1.9, 15.2, col('#b23a2c')], [2.9, 15.4, WHITE], [2.9, 15.7, WHITE], [1.4, 15.8, DARK], [1.4, 17.4, col('#b23a2c')], [0, 18.6, DARK]], lite ? 12 : 20); // prettier-ignore
 };
 // Fishing boats at anchor by the pier, where the image has them
@@ -841,6 +845,8 @@ export function createCentre({ S, patch, height, lite, mark }) {
   mark(-22.5, 143, 63);
   customs(k, f, height(-71, -195) - 0.1);
   port(k, f, r, lite);
+  createDeck({ S, patch });
+  edges(k, f, r, lite);
   boats(k, r);
   stadium(k, height, lite);
   const m = patch(new T.MeshLambertMaterial({ vertexColors: true }), {
@@ -848,13 +854,16 @@ export function createCentre({ S, patch, height, lite, mark }) {
       vm: 'vK=aK;vN2=normal;',
       f: 'varying vec2 vK;varying vec3 vN2;float win=0.;',
       col: `float dc=length(vW-cameraPosition),k1=1.-smoothstep(60.,500.,dc);float a=texture2D(uN,vW.xz/9.3+vW.y/7.).r,b=texture2D(uN,vec2(vW.x+vW.z,vW.y*.3)/3.1).r;
-diffuseColor.rgb=pow(diffuseColor.rgb,vec3(1.))*(.86+.26*a+.18*(b-.5)*k1);if(vK.x>6.5&&vK.x<7.5){win=1.;diffuseColor.rgb*=.6;}`,
+diffuseColor.rgb=pow(diffuseColor.rgb,vec3(1.))*(.86+.26*a+.18*(b-.5)*k1);if(vK.x>4.5&&vK.x<5.5&&abs(vN2.y)<.2){float g=fract(vW.y/.46)*.46,w=max(fwidth(vW.y),.02);diffuseColor.rgb*=1.-.34*smoothstep(w+.05,.03,g)*(1.-smoothstep(90.,260.,dc));}
+if(vK.x>1.5&&vK.x<2.5){vec2 q=vec2(vW.x+vW.z,vW.y)/vec2(.55,.42);q.x+=.5*mod(floor(q.y),2.);vec2 e=fract(q);diffuseColor.rgb*=1.-(.30*smoothstep(.25,.0,e.y)+.14*smoothstep(.36,.5,abs(e.x-.5)))*(1.-smoothstep(70.,220.,dc));}
+if(vK.x>8.5&&vK.x<9.5)diffuseColor.rgb*=1.-.4*smoothstep(.5,.2,fract(vW.y/.24))*(1.-smoothstep(70.,200.,dc));
+if(vK.x>6.5&&vK.x<7.5){win=1.;diffuseColor.rgb*=.6;}`,
       em: `if(win>.5){vec3 V=normalize(cameraPosition-vW),n=normalize(vN2),r=reflect(-V,n);r.y=max(r.y,.03);outgoingLight+=(.07+.6*pow(1.-max(dot(V,n),0.),4.))*min(skyc(normalize(r)),vec3(1.4))*.7;}`,
     }),
     big = k.mesh(m),
     fine = f.mesh(m);
   for (const o of [big, fine]) S.add(o);
-  for (const [x, z, y] of [[-89, 25, 24], [-41, 79, 44], [-30, 92, 24], [-72, -195, 12], [-1096, 398, 45], [-1088, 520, 45], [-925, 812, 45], [-1192, 14, 20]]) mark(x, z, y); // prettier-ignore
+  for (const [x, z, y] of [[-89, 25, 24], [-41, 79, 44], [-30, 92, 24], [-72, -195, 12], [-1086, 398, 45], [-1075, 520, 45], [-921, 788, 45], [-1188, 17, 20]]) mark(x, z, y); // prettier-ignore
   for (let i = 0; i < 12; i++) mark(-735 + Math.cos(i * RAD * 30) * 85, 2663 + Math.sin(i * RAD * 30) * 85, 30);
   for (let i = 0; i < 8; i++) {
     mark(-1052 + i, 390 + i * 22, 30);
