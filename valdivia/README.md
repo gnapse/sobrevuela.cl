@@ -88,3 +88,10 @@ Look southeast from Valdivia to see Osorno. The peaks use the local high points 
 - **Bay:** up to seventeen forts and more than a hundred guns: [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-94646.html). 3 and 4 February 1820: [Wikipedia](https://es.wikipedia.org/wiki/Toma_de_Valdivia).
 - **Niebla:** rock-cut battery, 14 guns, moat and Casa del Castellano from the [museum](https://www.castillodeniebla.gob.cl/quienes-somos). 1645 to 1672: [Welcome Chile](https://www.welcomechile.com/valdivia/forts-castles.html). Cancagua and what it is good for: [Wikipedia](https://es.wikipedia.org/wiki/Castillo_de_Niebla_(Chile)).
 - **Corral and Mancera:** [Wikipedia](https://es.wikipedia.org/wiki/Castillo_de_San_Sebasti%C3%A1n_de_la_Cruz), [castle](https://es.wikipedia.org/wiki/Castillo_de_San_Pedro_de_Alc%C3%A1ntara_de_Mancera) and [island](https://es.wikipedia.org/wiki/Isla_Mancera).
+
+## Sources for the cards and map
+
+- Industry and the surviving building of the Anwandter brewery. [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-650344.html), [Universidad Austral](https://diario.uach.cl/adjudican-obras-para-primera-etapa-de-rehabilitacion-la-lenera/).
+- Service dates of the submarine and provisional opening of Cau Cau. [Registro de Museos](https://www.registromuseoschile.cl/663/w3-article-119207.html), [Cooperativa](https://www.cooperativa.cl/noticias/site/artic/20180815/pags-amp/20180815154456.html).
+- The wetland, the attack on Corral and construction of Niebla. [CONAF](https://www.conaf.cl/parque_nacionales/santuario-de-la-naturaleza-rio-cruces-y-chorocamayo/), [Chilean Navy](https://www.armada.cl/armada/tradicion-e-historia/principales-acciones-navales/laguerra-de-la-independencia-1810-1826/la-toma-de-corral-y-valdivia-3-y-4-defebrero-de-1820/2015-03-23/152008.html), [Welcome Chile](https://www.welcomechile.com/valdivia/fuertes-castillos.html).
+- The same height for Lanín appears on the Chile and Villarrica maps. [Smithsonian](https://volcano.si.edu/volcano.cfm?vn=357122).

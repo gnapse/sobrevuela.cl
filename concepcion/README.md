@@ -90,3 +90,10 @@ Turn to 32° on the map grid for the sign to Santiago, 435 km in a straight line
 - Huáscar: [Wikipedia](https://en.wikipedia.org/wiki/Hu%C3%A1scar_(ironclad)). It is a memorial for Peru and Chile: keep the card even-handed.
 - Mallplaza Trébol: [name and works](https://chocale.cl/2026/07/tiendas-gastronomia-y-entretencion-inician-ampliacion-de-mallplaza-trebol-en-el-gran-concepcion/). Mallplaza Premium Outlets, before Mirador Biobío: [Chocale](https://chocale.cl/2026/04/mallplaza-inauguro-su-primer-outlet-en-el-pais-esta-en-concepcion/). Mercado Central: [The Clinic](https://www.theclinic.cl/2026/07/28/aprueban-anteproyecto-de-recuperacion-del-mercado-central-de-concepcion-asi-sera-la-nueva-cara-del-monumento-historico-tras-incendiarse/), still a project in 2026.
 - Quiriquina: [Wikipedia](https://en.wikipedia.org/wiki/Quiriquina_Island). Penco: [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-573.html).
+
+## Sources for the cards and map
+
+- The river as a frontier and the two lagoons. [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-92262.html), [Map of the frontier](https://ediciones.uct.cl/wp-content/uploads/Los-mapuches-del-siglo-XVIII-1.pdf#page=14), [Municipal plan, p. 24](https://www.cultura.gob.cl/redcultura/wp-content/uploads/sites/69/2023/06/pmc-san-pedo-de-la-paz-2020-2024.pdf#page=24).
+- The two hill heights at the river mouth come from OpenStreetMap. [Hualpén](https://www.openstreetmap.org/#map=13/-36.76/-73.18).
+- The proclamation and the Mexican gift to the university. [Universidad del Bío-Bío](https://revistas.ubiobio.cl/index.php/RU/article/download/484/447/1939), [Atenea](https://revistas.udec.cl/index.php/atenea/article/download/12868/11046/33463#page=3).
+- The port and naval base. [Chilean Navy](https://www.armada.cl/dos-mil-deportistas-de-diversos-lugares-del-pais-participaron-en-la).
