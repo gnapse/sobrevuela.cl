@@ -64,7 +64,7 @@ const NEAREST = 450,
 const card = createCard(),
   arrive = p => {
     mark(p.id);
-    if (p.data && !$('labels').hidden) card.show(p.data);
+    if (p.data) card.show(p.data);
   };
 const free = () => {
   if (intro.active) {

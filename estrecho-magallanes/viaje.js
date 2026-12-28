@@ -45,7 +45,15 @@ export const createVoyages = (S, { dpr, move, travel, closed, addTag }) => {
   story.setAttribute('aria-live', 'polite');
   x.textContent = '×';
   x.setAttribute('aria-label', 'Cerrar el viaje');
-  x.onclick = () => close();
+  const dismiss = () => {
+    close();
+    document.getElementById('viajes').focus();
+  };
+  x.onclick = dismiss;
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !on || document.querySelector('details[open], #card:not([hidden])')) return;
+    dismiss();
+  });
   const key = (name, icon, act) => {
     const b = add('button', keys);
     b.setAttribute('aria-label', name);

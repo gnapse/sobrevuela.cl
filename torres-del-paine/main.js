@@ -228,7 +228,8 @@ const card = createCard(),
   open = (m, data) => focus => {
     card.show(data, { at: m.at, focus, onclose: inside => inside && m.el.focus() });
   };
-let lines;
+let lines,
+  autoCamps = false;
 const camps = CAMPS.map(c => {
     const m = { ...c, kind: 'camp', rank: 0.1, far: 40000 };
     m.open = open(m, c.data);
@@ -270,8 +271,15 @@ const choose = async (i, on) => {
   }
   t.textContent = names[i];
   b.setAttribute('aria-pressed', on);
-  // The camps come with the first trail
-  if (on && i !== 'camps' && [...'wo'].filter(pressed).length === 1) $('camps').setAttribute('aria-pressed', true);
+  // Only undo an automatic choice. A manual change lasts through both trails.
+  if (i === 'camps') autoCamps = false;
+  else if (on && !pressed('camps') && [...'wo'].filter(pressed).length === 1) {
+    autoCamps = true;
+    $('camps').setAttribute('aria-pressed', true);
+  } else if (!on && autoCamps && ![...'wo'].some(pressed)) {
+    $('camps').setAttribute('aria-pressed', false);
+    autoCamps = false;
+  }
   if (!on) card.close();
   showTrails();
 };

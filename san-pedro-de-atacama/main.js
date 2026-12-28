@@ -227,7 +227,7 @@ let border;
 createBorder(s, dpr)
   .then(b => {
     border = b;
-    b.show(!$('labels').hidden);
+    b.show($('border').getAttribute('aria-pressed') === 'true');
     dirty = true;
   })
   .catch(e => console.warn(e.message));
@@ -245,10 +245,15 @@ $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = $('mini').hidden = !m;
-  border?.show(m);
   dirty = true;
 };
-for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
+$('border').onclick = () => {
+  const on = $('border').getAttribute('aria-pressed') !== 'true';
+  $('border').setAttribute('aria-pressed', on);
+  border?.show(on);
+  dirty = true;
+};
+for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
 if (first) {
   light(!!first.morning, first.sun);

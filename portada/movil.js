@@ -24,11 +24,11 @@ $('c').after(v);
 const tip = document.createElement('div');
 tip.id = 'tip';
 tip.hidden = true;
-tip.textContent = 'Optimizado para computador:\nahí puedes explorar en 3D';
+tip.textContent = 'Vuelo grabado';
 $('ui').after(tip);
 // The 3D scene for phones failed or closed the page on an earlier visit (see rapa-nui/main.js). A way to try it again
 if ('fallback' in document.querySelector('script[data-page]').dataset) {
-  tip.textContent = 'El 3D falló en este teléfono. ';
+  tip.textContent = 'Falló el 3D. ';
   const b = document.createElement('button');
   b.textContent = 'Probar de nuevo';
   b.style.cssText = 'padding:2px 8px;text-decoration:underline;background:none';
@@ -43,10 +43,11 @@ if ('fallback' in document.querySelector('script[data-page]').dataset) {
 // The help is about the 3D controls, which are not here
 const h = [...$('panel').querySelectorAll('h2')].find(e => e.textContent === 'Cómo usarlo');
 h.nextElementSibling.textContent =
-  'En el teléfono ves un vuelo grabado. En un computador puedes mover la cámara, acercarte y elegir lugares.';
+  'Este vuelo está grabado. Toca el video para pausarlo o reanudarlo. Solo en 3D puedes mover la cámara y elegir lugares.';
 const en = $('panel').querySelector('div[lang=en]');
-en.lastElementChild.textContent =
-  'On a phone you see a recorded flight. On a computer you can move the camera, zoom in and choose places.';
+for (const p of $('panel').querySelectorAll('.layers-help')) p.remove();
+en.querySelector('p').textContent =
+  'This is a recorded flight. Tap the video to pause or resume. Moving the camera and choosing places requires 3D.';
 const show = () => {
     const on = !v.paused && !v.ended;
     $('play').classList.toggle('on', on);

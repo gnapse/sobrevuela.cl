@@ -116,9 +116,9 @@ export const guide = () => {
   const p = $('panel').querySelector('h2').nextElementSibling;
   if (kind === 'touch') {
     p.textContent =
-      'Arrastra con un dedo para moverte. Con dos dedos: sepáralos o júntalos para acercarte o alejarte, rótalos para girar, y súbelos o bájalos juntos para inclinar. La brújula vuelve al norte. Toca un nombre en el mapa, o usa «Explorar», para volar ahí.';
+      'Arrastra con un dedo para moverte. Con dos dedos: sepáralos o júntalos para acercarte o alejarte, rótalos para girar, y súbelos o bájalos juntos para inclinar. La brújula vuelve al norte. Toca el nombre de un lugar de «Explorar» en el mapa o elígelo en el menú.';
     $('panel').querySelector('div[lang=en] p').textContent =
-      'Drag with one finger to move. With two fingers: pinch to zoom, twist to turn, and slide both up or down to tilt. The compass goes back to north. Tap a name on the map, or use «Explorar», to fly there.';
+      'Drag with one finger to move. With two fingers: pinch to zoom, twist to turn, and slide both up or down to tilt. The compass goes back to north. Choose a place from «Explorar» or tap its name on the map.';
   }
   const again = document.createElement('button');
   again.textContent = 'Mostrar los gestos en el mapa';
