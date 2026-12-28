@@ -6,7 +6,7 @@ from scipy import ndimage as nd
 
 def corr(a, b, m=12):
     """Shift of b that best matches a, in pixels: (rows, columns), and the correlation."""
-    f = lambda z: (z - nd.gaussian_filter(z, 8))
+    f = lambda z: z - nd.gaussian_filter(z, 8)
     a, b = f(a), f(b)
     w = np.hanning(a.shape[0])[:, None] * np.hanning(a.shape[1])
     A, B = np.fft.rfft2(a * w), np.fft.rfft2(b * w)

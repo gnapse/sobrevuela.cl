@@ -7,20 +7,21 @@ import { createWoods } from './bosque.js';
 import { createCentre } from './centro.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. IN: which ones cut a hole in each
-const LV = ['centro', 'niebla', 'city', 'bay', 'mid', 'far'],
+const LV = ['centro', 'niebla', 'corral', 'city', 'bay', 'mid', 'far'],
   // Made by hand: the image is theirs alone
-  HAND = { centro: 'city', niebla: 'bay' },
-  IN = { city: ['centro'], bay: ['niebla'], mid: ['city', 'bay'], far: ['mid'] };
+  HAND = { centro: 'city', niebla: 'bay', corral: 'bay' },
+  IN = { city: ['centro'], bay: ['niebla', 'corral'], mid: ['city', 'bay'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(
-      ['centro', 'niebla', 'city', 'bay', 'mid', 'far', 'city-r', 'bay-r'].map(n => [n, n + sfx]),
+      ['centro', 'niebla', 'corral', 'city', 'bay', 'mid', 'far', 'city-r', 'bay-r'].map(n => [n, n + sfx]),
     ),
     files = [
       'terrain' + sfx + '.bin',
       'centro' + sfx + '.bin',
       'niebla' + sfx + '.bin',
+      'corral' + sfx + '.bin',
       'woods.bin',
       'trees.bin',
       'buildings.bin',
@@ -211,8 +212,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const maps = Promise.all(Object.entries(IMG).map(([k, n]) => tex(n, !k.endsWith('-r')))),
     pack = n => get(n + '.bin').then(unpack),
     later = [pack('woods'), pack('trees'), pack('buildings')],
-    [terrain, centre, fort] = await Promise.all(['terrain', 'centro', 'niebla'].map(n => pack(n + sfx))),
-    G = { ...terrain.head, centro: centre.head.ground, niebla: fort.head.ground },
+    [terrain, centre, ...fort] = await Promise.all(['terrain', 'centro', 'niebla', 'corral'].map(n => pack(n + sfx))),
+    G = { ...terrain.head, centro: centre.head.ground, niebla: fort[0].head.ground, corral: fort[1].head.ground },
     Z = {};
   for (const k of LV) {
     const g = G[k];
@@ -222,7 +223,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   for (const k of ['city', 'bay', 'mid', 'far']) Z[k] = terrain.r.grid(G[k].rows, G[k].cols, G[k].unit);
   for (const [k, q] of [
     ['centro', centre],
-    ['niebla', fort],
+    ['niebla', fort[0]],
+    ['corral', fort[1]],
   ]) {
     Z[k] = q.r.grid(G[k].rows, G[k].cols, G[k].unit);
     for (let i = 0; i < Z[k].length; i++) Z[k][i] += G[k].base;
@@ -305,6 +307,8 @@ gc=mix(gc,vec3(.225,.215,.195)*wear,on.y*.85);gc=mix(gc,mix(vec3(.150,.148,.142)
 #endif
 // Wet at the shore, and white water where the coast is open
 #ifndef FAR
+// a strip of stones along the coast: next to the water the image is already half water
+{float cs=smoothstep(-9600.,-11000.,vW.x)*(1.-own)*smoothstep(5.5,2.,sd+n4*3.);gc=mix(gc,vec3(.150,.136,.115)*(.7+.6*nz(vW.xz/2.7)*nr+.3*(1.-nr)),cs*.8*land);}
 {float sea=smoothstep(-9600.,-11200.,vW.x-max(0.,-vW.z-8000.)*.35)*smoothstep(6900.,5200.,vW.z);gc*=mix(mix(.72,.50,sea),1.,smoothstep(.3,mix(3.,16.,sea),sd+n4*3.))*land+wa;
 float o=-sd,ln=pow(.5+.5*sin(o*.16-uT*.55+nz(vW.xz/83.)*8.),6.)*smoothstep(27.,14.,o)*smoothstep(.42,.6,nz(vW.xz/57.+uT*.004));foam=clamp(smoothstep(13.,1.,o+n4*14.)+ln,0.,1.)*smoothstep(.30,.60,nz(vW.xz/11.-uT*.01)*.55+nz(vW.xz/4.7)*.45+.10)*sea*wa;}
 #endif

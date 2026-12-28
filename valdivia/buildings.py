@@ -22,6 +22,12 @@ HAND = {
     'Casa del Castellano': 0,
     'Polvorín': 0,
 }
+# Nothing stands here: the tower of the bridge Cau Cau, the terraces of the castle of Corral
+FREE = [
+    (shapely.Point(-324, 1392), 9),
+    (shapely.LineString([(-15492, -8024), (-15470, -8022)]), 4),
+    (shapely.Point(-15370, -8095), 6),
+]
 srgb = lambda *c: (np.array(c, 'f4') / 255) ** 2.2
 # Walls, counted by eye in photos: painted wood in light colours, bare wood, and some strong ones
 QUIET = [
@@ -188,8 +194,7 @@ def main():
     top_ = np.where(hill | ~town | (ar < 130), np.where(ar > 260, 8.6, 5.9), np.where(ar < 220, 14, 60))
     B, src, kinds = {}, dict(height=0, floors=0, google=0, none=0), [0] * 4
     for n, (r, g) in enumerate(zip(rows, G)):
-        # the last one is where the tower of the bridge Cau Cau stands
-        if r[1] in HAND or wet[n] or g.distance(shapely.Point(-324, 1392)) < 9:
+        if r[1] in HAND or wet[n] or any(g.distance(p) < d for p, d in FREE):
             continue
         rg = np.random.default_rng(zlib.crc32(r[0].encode()))
         if r[2]:

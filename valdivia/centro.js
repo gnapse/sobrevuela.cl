@@ -2,7 +2,7 @@
 // In the arguments n is north, so z = -n.
 import { castle } from './castillo.js';
 import { cauCau } from './caucau.js';
-import { forts } from './fuertes.js';
+import { corral, forts } from './fuertes.js';
 import * as T from 'three';
 import { Kit } from '../chiloe/kit.js';
 import { col, random } from '../chiloe/palafitos.js';
@@ -450,6 +450,7 @@ export function createCentre({ height, m, lite, head }) {
   boats(k, f, r);
   kiosk(k, 145, -106, height(145, 106));
   forts(k, head.forts, height);
+  corral(k, height);
   const niebla = castle({ height, m, lite, r });
   // Lamps and benches of the map
   for (const [x, z] of head.lamps) {

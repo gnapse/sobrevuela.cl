@@ -84,7 +84,7 @@ const v = (x, y, z) => new T.Vector3(x, y, z),
     [-13273, 6123],
   ];
 // Points along a line, every s metres: x, z, and the way it goes
-const along = (L, s, start = 0) => {
+export const along = (L, s, start = 0) => {
   const O = [];
   let r = start;
   for (let i = 0; i + 1 < L.length; i++) {
@@ -112,7 +112,7 @@ const beside = (L, closed) => {
   return (i, o, y) => v(L[i % n][0] + M[i % n][0] * o, y, L[i % n][1] + M[i % n][1] * o);
 };
 // Wall along a line. half: half of its width at the foot and at the top; lo, hi: heights of each corner
-const wall = (k, L, [r0, r1], [l0, l1], lo, hi, c, kind, top = TOP, closed = false) => {
+export const wall = (k, L, [r0, r1], [l0, l1], lo, hi, c, kind, top = TOP, closed = false) => {
   const P = beside(L, closed),
     n = L.length;
   for (let i = 0; i < (closed ? n : n - 1); i++) {
@@ -128,7 +128,7 @@ const wall = (k, L, [r0, r1], [l0, l1], lo, hi, c, kind, top = TOP, closed = fal
   k.quad(P(e, r0, lo(e)), P(e, -l0, lo(e)), P(e, -l1, hi(e)), P(e, r1, hi(e)), c, kind);
 };
 // A gun on its carriage: the muzzle looks along x
-const gun = (k, f) => {
+export const gun = (k, f) => {
   k.log([-1.45, 0.72, 0], [0.2, 0.98, 0], 0.21, 0.17, BARREL, 0, 8);
   k.log([0.2, 0.98, 0], [1.55, 1.19, 0], 0.17, 0.13, BARREL, 0, 8);
   k.log([1.45, 1.17, 0], [1.66, 1.21, 0], 0.18, 0.18, BARREL, 0, 8);
