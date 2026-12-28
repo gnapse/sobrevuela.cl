@@ -1,7 +1,8 @@
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { landmarks } from '../estrecho-magallanes/plaza.js';
-import { waterfront as buildWaterfront } from './costanera.js';
+import { centre } from './centro.js';
+import { architectureMaterial, waterfront as buildWaterfront } from './costanera.js';
 import { blocks } from './edificios.js';
 import { districts } from './entorno.js';
 import { oldPiers, pierMirror, distanceToPier } from './muelles.js';
@@ -247,7 +248,14 @@ export async function createScene(canvas, lite) {
   const ctx = { S, ground, patch, lite };
   const update = blocks(ctx, new DataView(buildings)),
     details = districts(ctx, JSON.parse(new TextDecoder().decode(props)));
-  S.add(...landmarks(ground, patch, { historic: false }), ...port(patch), ...historic, ...buildWaterfront(ctx));
+  const architecture = architectureMaterial(patch);
+  S.add(
+    ...landmarks(ground, patch, { historic: false }),
+    ...port(patch),
+    ...historic,
+    ...buildWaterfront(ctx, architecture),
+    ...centre(ctx, architecture),
+  );
   let previous;
   function shot(p, t, fov, ms) {
     cam.position.set(...p);

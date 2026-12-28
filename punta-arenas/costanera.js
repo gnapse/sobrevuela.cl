@@ -113,8 +113,8 @@ function promenade(k, ground) {
     for (const z of [-26140, -26109]) lamp(k.place(x, ground(x, z), z), 5.8, [-1, 1]);
   }
 }
-export function waterfront({ ground, patch }) {
-  const mat = patch(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), {
+export function architectureMaterial(patch) {
+  return patch(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), {
     v: 'attribute vec2 aK; varying float kind;',
     vm: 'kind=aK.x;',
     f: 'varying float kind;',
@@ -134,6 +134,8 @@ export function waterfront({ ground, patch }) {
  }
  }`,
   });
+}
+export function waterfront({ ground }, mat) {
   const port = new Kit(),
     hotel = new Kit(),
     walk = new Kit(),

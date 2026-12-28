@@ -1,6 +1,7 @@
 // Roof ridges follow the long axis of each footprint. Work in neighbourhood
 // batches so distant buildings can be culled before drawing their shadows.
 import * as T from 'three';
+import { replacesBlock } from './centro.js';
 import { Kit } from '../portada/kit.js';
 import { random } from '../portada/color.js';
 const colors = s => s.split(' ').map(c => new T.Color('#' + c).toArray());
@@ -92,6 +93,7 @@ export function blocks({ S, ground, patch, lite }, data) {
         !holes.length && spread > 1 && spread < 19 && h < 10 ? Math.min(3.2, spread * (0.12 + 0.14 * rand())) : 0;
       // The surveyed outlines also include the fountain and viewing platforms.
       if (Math.abs(x - 40363) < 60 && Math.abs(z + 26126) < 20) continue;
+      if (replacesBlock(x, z)) continue;
       // Custom models replace the two hotel footprints and a small annex.
       if (
         Math.hypot(x - 39750, z + 25875) < 4 ||

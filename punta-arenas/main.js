@@ -37,7 +37,7 @@ const floor = o => {
     Math.hypot(x - 39501, z + 26265) < 10 || Math.hypot(x - 39615, z + 26130) < 31
       ? 35
       : Math.hypot(x - 39677, z + 26223) < 35
-        ? 26
+        ? 31
         : 0;
   const pier = 4.2 + 14.8 * clamp((distanceToPier(x, z) - 6) / 30, 0, 1);
   const d = ancudDistance(x, z);
@@ -126,9 +126,7 @@ function arrive(p) {
     },
   });
   dirty = true;
-  $('compare').href =
-    '../estrecho-magallanes/?v=' +
-    (p.cat === 'norte' || (p.cat === 'costa' && p.id !== 'muelle-prat') ? 'arenas' : p.id);
+  $('compare').href = '../estrecho-magallanes/?v=' + p.comparison;
 }
 function go(p) {
   free();
@@ -170,8 +168,8 @@ const path = [
   [39662, -25622, 5, 63, 454, 147, 44],
   [39616, -25871, 5, 43, 467, 144, 44],
   [39582, -26137, 5, 36, 358, 133, 45],
-  [39583, -26249, 5, 16, 220, 127, 44],
-  [39588, -26258, 5, -4, 161, 114, 43],
+  [39583, -26249, 5, 11, 229, 130, 44],
+  [39592, -26250, 5, -12, 179, 123, 43],
 ];
 const flight = u => {
   const t = u * (path.length - 1),
@@ -193,6 +191,18 @@ const flight = u => {
   }
   return o;
 };
+const labelHeight = {
+  catedral: 31,
+  'sara-braun': 17,
+  dreams: 44,
+  'diego-de-almagro': 29,
+  gobierno: 17,
+  'jose-menendez': 18,
+  'cabo-de-hornos': 29,
+  inach: 17,
+  montes: 22,
+  'braun-menendez': 15,
+};
 const labels = PLACES.filter(p => p.far).map(p => {
   const b = document.createElement('span');
   b.className = 'go';
@@ -208,20 +218,7 @@ const labels = PLACES.filter(p => p.far).map(p => {
   };
   $('labels').append(b);
   const [x, z] = p.id === 'cerro-cruz' ? [39075, -26538] : p.id === 'muelles' ? [39914, -25827] : [p.x, p.z];
-  const pos = new s.T.Vector3(
-    x,
-    s.ground(x, z) +
-      (p.id === 'catedral'
-        ? 31
-        : p.id === 'sara-braun'
-          ? 17
-          : p.id === 'dreams'
-            ? 44
-            : p.id === 'diego-de-almagro'
-              ? 29
-              : 11),
-    z,
-  );
+  const pos = new s.T.Vector3(x, s.ground(x, z) + (labelHeight[p.id] ?? 11), z);
   return { p, b, pos };
 });
 function names() {
@@ -235,6 +232,7 @@ function names() {
       w = b.offsetWidth;
     const show =
       p !== chosen &&
+      !(chosen?.cat === 'centro' && chosen.d < 120 && p.cat !== 'centro') &&
       !(chosen?.id === 'dreams' && p.id === 'muelles') &&
       !(chosen?.id === 'colon' && p.id === 'ancud') &&
       v.z < 1 &&

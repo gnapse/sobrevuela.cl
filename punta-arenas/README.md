@@ -16,7 +16,9 @@ PORT=5180 pnpm run view
 
 Open http://localhost:5180/punta-arenas/ for the flight or use
 `?v=plaza` for a fixed view. The comparison link opens the same stop in
-the Strait when available. Stops exclusive to the city use the overview. The Goleta Ancud card also links to the 1843 voyage.
+the Strait when available. The new stops around Plaza Muñoz Gamero
+link to the plaza in the Strait. Other city-only stops link to the overview.
+The Goleta Ancud card also links to the 1843 voyage.
 
 The study reuses the Strait terrain, satellite imagery, street map and landmark
 models. The build retains the outlines of buildings within 1,560 m of the plaza,
@@ -25,6 +27,11 @@ rectangles. OpenStreetMap floor counts and Overture heights take priority over
 estimates. Roof colours use Sentinel imagery as a guide. Facades, roof details,
 vegetation, road markings, vehicles, vessels and cemetery monuments are illustrative.
 The help panel lists credits and licences.
+
+The city adds exterior models of the Palacio de Gobierno and Casa de los Intendentes,
+Hotel Cabo de Hornos, the Chilean Antarctic Institute and the José Menéndez,
+José Montes and Braun Menéndez palaces. The footprints follow the street map.
+Heights and details of the facades and roofs are estimated from photographs.
 
 The waterfront has two modelled hotels and an interpretation of Guillermo Meriño’s
 [monument to the crew of the Ancud](https://guillermomerino.com/esculturas.shtml).

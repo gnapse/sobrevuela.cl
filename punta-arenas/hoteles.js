@@ -13,7 +13,7 @@ const glass = col('#35506b'),
   stone = col('#ac9678');
 const v = (...p) => new T.Vector3(...p);
 
-function sign(k, text, x, y, z, w, h, rotation = 0) {
+export function sign(k, text, x, y, z, w, h, rotation = 0) {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 96;
