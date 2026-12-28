@@ -8,6 +8,7 @@ import { bridges, ports } from './puentes.js';
 import { huascar, HUASCAR } from './huascar.js';
 import { ships } from './barcos.js';
 import { landmarks } from './hitos.js';
+import { blocks as large } from './edificios.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon. IN: which ones cut a hole in each
 const LV = ['city', 'mid', 'far'],
@@ -575,6 +576,7 @@ diffuseColor.rgb=cc;`,
     ...bridges(big, fine, height),
     ...ports(big, fine, height),
     ...landmarks(big, fine, height),
+    ...large(big, fine, height),
     ...ships(big),
     [HUASCAR.x, HUASCAR.z, 28],
   ])

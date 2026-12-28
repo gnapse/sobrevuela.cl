@@ -18,7 +18,10 @@ HAND = {
     'Facultad de Ciencias Biológicas (Arco)',
     'Catedral de Concepción',
     'Teatro Regional del Bío-Bío',
+    'Mercado Central de Concepción',
 }
+# The same without a name: Mallplaza Trébol, the vault of the market, La Tortuga and its block (edificios.js). A point inside and the area
+HAND_AT = [(-1287, -3879, 62360), (-138, -111, 2582), (-4898, -11900, 4895), (-4875, -11953, 109), (-4902, -11954, 190), (-4921, -11951, 429)]
 # Towers that the map gives without an outline of their own: middle, long side, short side, turn from east to north, height
 EXTRA = [('Torre del Centro', 558, -216, 34, 26, 45, 105)]
 srgb = lambda *c: (np.array(c, 'f4') / 255) ** 2.2
@@ -230,9 +233,21 @@ def main():
     yard = shapely.contains_xy(yards, cx, cy) & np.array([r[4] not in ('house', 'residential', 'apartments') for r in rows])
     print('in yards', yard.sum())
     top_ = np.where(hill | ~town | (ar < 130), np.where(ar > 260, 8.6, 5.9), np.where(ar < 220, 14, 60))
+    byhand = np.zeros(len(G), bool)
+    for x, z, a in HAND_AT:
+        byhand |= (np.hypot(cx - x, cy + z) < 6) & (np.abs(ar / a - 1) < 0.1)
+    print('by hand', byhand.sum(), 'of', len(HAND_AT))
+    # Kiosks and containers in the car parks of the mall would come out as little houses
+    byhand |= (np.hypot(cx + 1290, cy - 3880) < 260) & (ar < 320)
+    # Big shops and stores: so deep that they are not houses, schools or offices. Blank walls
+    deep = np.zeros(len(G), bool)
+    i = np.where((ar > 1500) & ~yard)[0]
+    deep[i] = shapely.length(shapely.maximum_inscribed_circle(G[i])) > 16
+    deep &= np.array([r[4] in (None, 'retail', 'commercial', 'supermarket', 'warehouse') for r in rows])
+    print('big stores', deep.sum())
     B, src, kinds = {}, dict(height=0, floors=0, google=0, none=0), [0] * 4
     for n, (r, g) in enumerate(zip(rows, G)):
-        if r[1] in HAND or wet[n]:
+        if r[1] in HAND or byhand[n] or wet[n]:
             continue
         rg = np.random.default_rng(zlib.crc32(r[0].encode()))
         if r[2]:
@@ -293,6 +308,8 @@ def main():
             if yard[n] and not shop and h < 15:
                 wall, cls = pick(rg, METAL), 0
                 kind = (GABLE if q.area > 260 else SHED if q.area > 160 else FLAT) if len(pts) == 4 else FLAT
+            elif deep[n] and not shop and h < 15:
+                wall, cls = pick(rg, METAL if rg.random() < 0.4 else QUIET[:4]), 0
             if r[6] and r[6][0] == '#':
                 top = srgb(*bytes.fromhex(r[6][1:])) * 0.6 + 0.03
             elif sure[n]:

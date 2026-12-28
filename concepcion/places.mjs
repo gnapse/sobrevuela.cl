@@ -153,7 +153,7 @@ export const PLACES = [
     f: 38,
     tall: { d: 640, y: 160, h: -60 },
     label: [-2560, 22, 245],
-    far: 9000,
+    far: 7000,
     near: 600,
   },
   {
@@ -317,7 +317,8 @@ const town = (name, x, z, far = 14000, rank = 1) => ({ kind: 'town', name, x, z,
   lake = (name, x, z, far, rank = 1.1) => ({ kind: 'lake', name, x, z, rank, far, near: 400 });
 export const MARKS = [
   // Towns and quarters
-  town('Concepción', 600, 500, 60000, 0.7),
+  // Over the towers, so that it stays clear of the names of the bridges in front
+  { ...town('Concepción', 600, -100, 60000, 0.7), spots: [[600, -100, 90]] },
   town('San Pedro de la Paz', -4742, 1558, 44000, 0.8),
   town('Hualpén', -3774, -3823, 44000, 0.82),
   town('Chiguayante', 1900, 9600, 44000, 0.84),
@@ -357,6 +358,8 @@ export const MARKS = [
   // What stands out
   spot('Estadio Ester Roa', 2482, -1185, 'spot', 9000, 1.02),
   spot('Estadio CAP', -4870, -8028, 'spot', 6000, 1.15),
+  spot('Mallplaza Trébol', -1287, -3879, 'spot', 9000, 1.03),
+  spot('Centro Urbano Hualpén', -1610, -3390, 'spot', 4200, 1.2),
   spot('Club Hípico', -3481, -4754, 'spot', 6500, 1.15),
   spot('Coliseo La Tortuga', -4904, -11905, 'spot', 5500, 1.15),
   spot('Refinería Bío Bío', -6700, -5300, 'spot', 13000, 1.0),
@@ -365,7 +368,7 @@ export const MARKS = [
   spot('Puerto de Lirquén', 6419, -12276, 'viaje', 11000, 1.04),
   spot('ASMAR, astillero', -4000, -14850, 'spot', 9000, 1.05),
   spot('Torre del Centro', 558, -216, 'spot', 5000, 1.08),
-  { ...spot('Mallplaza Mirador Biobío', -1096, 336, 'spot', 3600, 1.2) },
+  { ...spot('Mallplaza Premium Outlets', -1096, 336, 'spot', 3600, 1.2) },
   spot('Mercado Central', -138, -107, 'spot', 1900, 1.25),
   spot('Tribunales', 422, -106, 'spot', 2200, 1.25),
   spot('Catedral', -5, 109, 'spot', 1800, 1.05, 60),

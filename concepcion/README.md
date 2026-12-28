@@ -21,17 +21,19 @@ First local version, 28 December 2026. Not published: `noindex`, no panel on the
 | `ground.py` | Ground colour without houses, with lawns, car parks and beaches of the map |
 | `fire.py` | Areas burnt between 28 December 2025 and 6 February 2026 |
 | `puentes.py` | Bridges, piers, breakwaters and tanks, to `puentes.mjs` |
-| `buildings.py` | 208,021 buildings: outline, height, roof, colour |
+| `buildings.py` | 207,986 buildings: outline, height, roof, colour. Very deep ones in commercial use get blank walls, not windows |
 | `rivers.py` | Room on the water for each river name, to `rios.mjs` |
 | `export.py`, `pack.py` | Write `data/web/`. `unpack.js` reads it |
 
 Run them in this order, through `heavy`. `terrain.py` and `export.py` take arguments to do only a part. After a change to the scene, make the menu pictures again from the project root: `heavy node tools/thumbs.mjs concepcion`, with CHROMIUM set.
 
-`scene.js` draws the ground and the water, `build.worker.js` the buildings. By hand: `puentes.js` (bridges, piers, tanks), `hitos.js` (bell tower, arch, cathedral, theatre, memorial, stadium), `huascar.js` and `barcos.js`. They use parts of `valdivia/`, `chiloe/`, `lago-llanquihue/` and `valle-del-elqui/`: a change there shows here too.
+`scene.js` draws the ground and the water, `build.worker.js` the buildings. By hand: `puentes.js` (bridges, piers, tanks), `hitos.js` (bell tower, arch, cathedral, theatre, memorial, stadium), `edificios.js` (Mallplaza Trébol, La Tortuga, Mercado Central), `huascar.js` and `barcos.js`. They use parts of `valdivia/`, `chiloe/`, `lago-llanquihue/` and `valle-del-elqui/`: a change there shows here too.
 
 ## Names
 
 `places.mjs` holds the views, cards and fixed names. Bays, ocean and gulf are part of the general names. **Vista → Nombres de los ríos** starts off. To move a river name, edit `SITES` in `rivers.py` and run it.
+
+A name must not blink. The name of a town ignores the roofs around it, only hills hide it. For the others, what is in the way counts after 0.4 s, and a hidden name rests 0.9 s (`steady`, `resting` and `show` in `main.js`).
 
 Turn to 32° on the map grid for the sign to Santiago, 435 km in a straight line. The volcanoes on the horizon use the summit heights of OpenStreetMap. In the terrain grid each one is within 130 m of them.
 
@@ -46,6 +48,9 @@ Turn to 32° on the map grid for the sign to Santiago, 435 km in a straight line
 - **Huáscar:** its place is on the map. The bow to the north-northeast was deduced from photos. Masts, turret and boats by eye.
 - **Memorial 27F:** eight towers of 23 m, as published. The place of each tower is by eye.
 - **Cathedral, bell tower, arch, theatre, stadium:** real outlines or places, details from photos.
+- **Mallplaza Trébol:** outline of the map; roofs, galleries of glass and halls placed over a picture from above. Heights by eye and from Google. The works that began in June 2026 are not shown, nor is the car park building to the north-west. Kiosks in the car parks are left out.
+- **La Tortuga:** size from a picture from above. The 27 m of the shell and the 33 m of the block are estimates from one photo.
+- **Mercado Central:** as it stands since the fire of 2013, bare arches over an empty floor. Outline of the map, 18.5 m high by eye, twelve arches.
 - **Water levels:** the sea at 0, the river climbs inland, each lake has its own level.
 - **Burnt houses:** 1,179 outlines inside the areas burnt in the summer of 2026 are left out. Some may stand, and others may be rebuilt. No card mentions it.
 - **Made up:** cargo ships, fronts, most roof colours, and part of the trees.
@@ -57,6 +62,7 @@ Turn to 32° on the map grid for the sign to Santiago, 435 km in a straight line
 | Huáscar | 20 m | Plain deck houses |
 | Railway bridges | 35 m | Fine |
 | University, theatre | 30 m | The other buildings of the campus are generic |
+| Mallplaza Trébol, La Tortuga, Mercado Central | 110 m | Plain walls, no signs |
 | Plaza and cathedral | 60 m | No fountain in the square, generic fronts |
 | San Vicente, Huachipato, refinery | 250 m | Sheds and tanks only. No blast furnace, no pipes, no cranes |
 | ASMAR | 300 m | Rough quays, no dry docks |
@@ -65,10 +71,11 @@ Turn to 32° on the map grid for the sign to Santiago, 435 km in a straight line
 
 ## Measured
 
-- Download: 17.1 MB on a computer, 11.5 MB with `?movil`.
+- Download: 17.1 MB on a computer, 11.6 MB with `?movil`.
 - Graphics memory, added up from the calls of the page: 1.34 GB on a computer (0.54 are shadows) and about 0.31 GB with `?movil`.
 - Opening flight on the computer: 60 frames per second, 99% of the frames under 17 ms.
-- 630 views on each screen size: no name on top of another, no jump and no change of size while turning, moving and zooming.
+- 630 views on each screen size: no name on top of another, no jump and no change of size while turning, moving and zooming. The names on the water are not in this count.
+- Opening flight: the name Concepción went from 138 changes to 2.
 - 110 flights between places: 2.6 to 7.3 s, one climb each, never under 40 m over the ground or the roofs.
 
 ## Sources of the cards
@@ -81,4 +88,5 @@ Turn to 32° on the map grid for the sign to Santiago, 435 km in a straight line
 - Theatre: [Dezeen](https://www.dezeen.com/2018/07/27/architecture-smiljan-radic-eduardo-castillo-gabriela-medrano-teatro-regional-del-biobio-chile-concepcion/), [prize](https://radionuevomundo.cl/2026/03/smiljan-radic-arquitecto-de-teatro-biobio-obtiene-el-premio-pritzker-2026/?print=pdf). Memorial: [La Tercera](https://www.latercera.com/la-tercera-pm/noticia/el-abandonado-memorial-del-terremoto-del-27f-en-concepcion-cumple-nueve-anos-esperando-ser-restaurado/H67THLUP3ZAELC76OUXDEXSTDI/). Earthquake: [Ohio State](https://news.osu.edu/researchers-show-how-far-south-american-cities-moved-in-quake/).
 - Talcahuano: the strip of about 2 km was measured on the map, 2.2 to 2.4 km at its narrowest. Furnace: [BioBioChile](https://www.biobiochile.cl/noticias/nacional/region-del-bio-bio/2024/09/16/el-ultimo-arrabio-que-sale-se-apaga-alto-horno-de-huachipato-y-pone-fin-a-74-anos-de-historia.shtml).
 - Huáscar: [Wikipedia](https://en.wikipedia.org/wiki/Hu%C3%A1scar_(ironclad)). It is a memorial for Peru and Chile: keep the card even-handed.
+- Mallplaza Trébol: [name and works](https://chocale.cl/2026/07/tiendas-gastronomia-y-entretencion-inician-ampliacion-de-mallplaza-trebol-en-el-gran-concepcion/). Mallplaza Premium Outlets, before Mirador Biobío: [Chocale](https://chocale.cl/2026/04/mallplaza-inauguro-su-primer-outlet-en-el-pais-esta-en-concepcion/). Mercado Central: [The Clinic](https://www.theclinic.cl/2026/07/28/aprueban-anteproyecto-de-recuperacion-del-mercado-central-de-concepcion-asi-sera-la-nueva-cara-del-monumento-historico-tras-incendiarse/), still a project in 2026.
 - Quiriquina: [Wikipedia](https://en.wikipedia.org/wiki/Quiriquina_Island). Penco: [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-573.html).
