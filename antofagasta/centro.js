@@ -212,62 +212,166 @@ const square = (k, height, lite) => {
   }
 };
 // --- Cathedral San José: white, with one spire over the front, which looks at the square
-const church = (k, y) => {
-  const W = col('#e6e3dc'),
-    R = col('#8b8a86');
-  const a = Math.atan2(-34.5, 31.5),
-    L = 46;
+// The cathedral, from photos of its front (Wikimedia Commons, in data/ref) and from its outline: three naves, the middle one with windows of its own over the roofs of the sides. The side walls touch the neighbours. What no photo shows, the back, is plain
+const church = (k, y, lite) => {
+  const W = col('#eee6d3'),
+    Y = col('#e3d6ab'),
+    R = col('#b9bbb6'),
+    Z = col('#a3adb0'),
+    DOOR = col('#5a3524'),
+    SAW = 5,
+    L = 46,
+    IN = 4.7,
+    OUT = 9.8;
   // Local x runs to the back, away from the square
-  k.place(-41.2, y, 78.5, a);
+  k.place(-41.6, y, 78.6, -0.83);
   k.seed = 0.5;
+  const V = (a, b, c) => new T.Vector3(a, b, c),
+    // A flat piece on the side s, from x0,h0,z0 to x1,h1,z1
+    slope = (s, x0, x1, h0, z0, h1, z1, c, d) => {
+      const p = [V(x0, h0, s * z0), V(x1, h0, s * z0), V(x1, h1, s * z1), V(x0, h1, s * z1)];
+      k.quad(...(s > 0 ? p : [p[1], p[0], p[3], p[2]]), c, d);
+    },
+    N = 8,
+    bay = (L - 5) / N;
   for (const s of [1, -1]) {
-    const F = k.face(s > 0 ? [3, 0, 7.4] : [L, 0, -7.4], s > 0 ? 0 : 180);
-    F.block(0, L - 3, -1.5, 8.6, -1, 0, W);
-    for (let i = 0; i < 8; i++) {
-      F.fill(lancet(3.2 + i * 5.2, 1.5, 2.6, 5.4), 0.04, DARK, GLASS);
-      F.frame(lancet(3.2 + i * 5.2, 1.5, 2.6, 5.4), 0.18, 0, 0.12, WHITE);
-      F.block(5.4 + i * 5.2, 6.1 + i * 5.2, -1, 9.4, 0, 0.7, W);
+    // The side nave and its low roof
+    const A = k.face([s > 0 ? 1 : L, 0, s * OUT], s > 0 ? 0 : 180);
+    A.fill(rect((L - 1) / 2, L - 1, -1, 7.5), 0, Y);
+    A.block(0, L - 1, 7.3, 7.8, 0, 0.25, W);
+    slope(s, 1, L, 7.75, OUT + 0.2, 9.3, IN, R, 8);
+    // The wall of the middle nave over it: a pointed window in each bay, a hood, and a pilaster between
+    const B = k.face([s > 0 ? 4 : L, 0, s * IN], s > 0 ? 0 : 180);
+    B.fill(rect((L - 4) / 2, L - 4, 9, 13.2), 0, Y);
+    B.block(0, L - 4, 13.1, 13.6, 0, 0.45, W);
+    for (let i = 0; i <= N; i++) {
+      const q = 0.5 + i * bay;
+      B.block(q - 0.3, q + 0.3, 9, 13.1, 0, 0.35, Y, 0, W);
+      if (i === N) break;
+      const w = lancet(q + bay / 2, 1.7, 9.9, 11.5);
+      B.fill(w, 0.03, DARK, GLASS);
+      B.frame(w, 0.24, 0, 0.16, W);
     }
-    const p = [
-      new T.Vector3(2, 8.5, s * 7.7),
-      new T.Vector3(L, 8.5, s * 7.7),
-      new T.Vector3(L, 14.4, 0),
-      new T.Vector3(2, 14.4, 0),
-    ];
-    k.quad(...(s > 0 ? p : [p[1], p[0], p[3], p[2]]), R, 8);
+    // The crest along the edge, with a cross at each bay
+    if (!lite) for (let q = 0.3; q < L - 4; q += 0.55) B.block(q, q + 0.16, 13.6, 13.95, 0.2, 0.32, W);
+    for (let i = 1; i <= N; i += 2) {
+      const q = 0.5 + i * bay;
+      B.block(q - 0.07, q + 0.07, 13.6, 14.9, 0.2, 0.32, W);
+      B.block(q - 0.32, q + 0.32, 14.35, 14.5, 0.2, 0.32, W);
+    }
+    slope(s, 3, L, 13.6, IN + 0.45, 16.6, 0, R, 8);
+    slope(s, L, L + 0.01, 13.6, IN + 0.45, 16.6, 0, Y, 0);
   }
-  k.face([L, 0, 0], 90).fill([[-7.4, -1], [7.4, -1], [7.4, 8.5], [0, 14.3], [-7.4, 8.5]], 0, W); // prettier-ignore
-  // The front
-  const F = k.face([2, 0, 0], 270);
-  F.fill([[-7.6, -1], [7.6, -1], [7.6, 10], [0, 15.2], [-7.6, 10]], 0, W); // prettier-ignore
-  F.strip(-7.7, 10, 0, 15.3, 0.4, -0.4, 0.3, WHITE);
-  F.strip(0, 15.3, 7.7, 10, 0.4, -0.4, 0.3, WHITE);
+  k.face([L, 0, 0], 90).fill([[-OUT, -1], [OUT, -1], [OUT, 7.8], [IN, 9.3], [IN, 13.6], [0, 16.6], [-IN, 13.6], [-IN, 9.3], [-OUT, 7.8]], 0, Y); // prettier-ignore
+  // --- The front. a: metres to the right of its axis
+  const F = k.face([0, 0, 0], 270),
+    // A door in a pointed arch under a steep gable
+    portal = (a, w, h, tip, o) => {
+      const P = lancet(a, w, -0.2, h, 0.95);
+      F.fill(P, o + 0.03, W);
+      F.fill(rect(a, w * 0.72, -0.2, h - 0.1), o + 0.06, DOOR, 6);
+      F.block(a - 0.03, a + 0.03, 0, h - 0.15, o + 0.06, o + 0.1, DARK);
+      F.block(a - w / 2, a + w / 2, h - 0.12, h + 0.12, o, o + 0.18, W);
+      for (const [d, e] of [[0, 0.6], [0.24, 0.42], [0.46, 0.24]]) F.frame(lancet(a, w + 2 * d, -0.2, h, 0.95), 0.2, o, o + e, W, true); // prettier-ignore
+      const g = w / 2 + 0.75;
+      for (const s of [-1, 1]) {
+        F.strip(...(s < 0 ? [a - g, h + 0.5, a, tip] : [a, tip, a + g, h + 0.5]), 0.34, o, o + 0.7, W);
+        F.block(a + s * (w / 2 + 0.34) - 0.2, a + s * (w / 2 + 0.34) + 0.2, -0.2, h + 0.3, o, o + 0.72, W);
+      }
+      F.frame(ring(a, h + (tip - h) * 0.72, w * 0.1, 12), 0.1, o, o + 0.14, W);
+      F.block(a - 0.13, a + 0.13, tip, tip + 0.8, o + 0.2, o + 0.46, W);
+    },
+    // A little tower with gables and a point
+    pin = (x, z, r, h, top) => {
+      k.square(x, z, [[r, h, W], [r, h + (top - h) * 0.36, W], [r * 1.25, h + (top - h) * 0.38, W], [r * 1.25, h + (top - h) * 0.42, W], [r * 0.72, h + (top - h) * 0.46, W], [0, top, W]]); // prettier-ignore
+      for (const d of [0, 90, 180, 270]) {
+        const G = k.face([x, 0, z], d),
+          g = h + (top - h) * 0.4;
+        G.fill([[-r, g], [r, g], [0, g + r * 2]], r * 1.05, W); // prettier-ignore
+        if (!lite) G.fill(lancet(0, r * 0.9, h + 0.25, h + (top - h) * 0.26), r + 0.02, Z);
+      }
+    };
   for (const s of [-1, 1]) {
-    F.fill(lancet(s * 5.2, 1.4, 0.3, 3), 0.04, DARK, GLASS);
-    F.frame(lancet(s * 5.2, 1.4, 0.3, 3), 0.25, 0, 0.25, WHITE);
-    F.fill(lancet(s * 5.2, 1, 5.2, 7.2), 0.04, DARK, GLASS);
-    k.square(2.2, s * 7.3, [[0.75, -1, W], [0.75, 11, W], [0.95, 11.2, W], [0.6, 11.4, W], [0.55, 13, W], [0, 17, W]]); // prettier-ignore
-    k.square(1, s * 3.1, [[0.6, -1, W], [0.6, 14.2, W], [0.5, 14.4, W], [0, 18.4, W]]); // prettier-ignore
+    // The side bay under its sloping edge
+    F.fill([[s * 3, -1], [s * OUT, -1], [s * OUT, 8.3], [s * 5, 9.9], [s * 3, 9.9]], 0, W, SAW); // prettier-ignore
+    k.box(0.02, 1.2, 7, 8.3, s > 0 ? OUT - 0.3 : -OUT, s > 0 ? OUT : 0.3 - OUT, W);
+    F.strip(...(s < 0 ? [-OUT, 8.35, -5.6, 9.95] : [5.6, 9.95, OUT, 8.35]), 0.42, -0.5, 0.42, W);
+    if (!lite)
+      for (let i = 0; i < 6; i++) {
+        const q = 8.6 - i * 0.5;
+        F.block(s * q - 0.12, s * q + 0.12, 8.25 + (OUT - q) * 0.36 - 0.75, 8.2 + (OUT - q) * 0.36, 0, 0.16, W);
+      }
+    const at = (a, b) => (s > 0 ? [a, b] : [-b, -a]);
+    F.block(...at(9.0, 9.9), -1, 8.4, 0, 0.55, W, SAW);
+    F.block(...at(8.85, 10.0), 8.3, 8.75, -0.4, 0.75, W);
+    k.turn(0.0, s * 9.45, [[0.2, 8.75, W], [0.42, 9.2, W], [0.42, 9.5, W], [0.12, 9.9, W], [0, 10.1, W]], 8); // prettier-ignore
+    // The buttress between the bays, in two steps, and its pinnacle
+    F.block(...at(4.7, 6.0), -1, 9.7, 0, 0.8, W, SAW);
+    F.block(...at(4.55, 6.15), 9.6, 10.1, -0.5, 1.0, W);
+    F.block(...at(4.75, 5.75), 10, 13.4, -0.7, 0.6, W, SAW);
+    F.block(...at(4.55, 5.95), 13.3, 13.85, -0.9, 0.8, W);
+    pin(0.05, s * 5.25, 0.5, 13.8, 19);
+    F.fill([[s * 3, 9], [s * 4.8, 9], [s * 4.8, 13.4], [s * 3, 15.4]], -0.3, W, SAW); // prettier-ignore
+    portal(s * 7.45, 2.1, 3.5, 7, 0);
+    // The tall buttress at the corner of the tower, closed with a slope of scales
+    F.block(...at(2.35, 3.75), -1, 13.2, 0, 1.35, W, SAW);
+    F.block(...at(2.25, 3.85), 13.1, 13.6, 0, 1.5, W);
+    const q = at(2.3, 3.8);
+    k.quad(F.at(q[0], 13.6, 1.45), F.at(q[1], 13.6, 1.45), F.at(q[1], 15.2, 0.75), F.at(q[0], 15.2, 0.75), Z, 2);
+    F.fill([[q[0], 13.6], [q[1], 13.6], [q[1], 15.2], [q[0], 15.2]], 0.7, W); // prettier-ignore
   }
-  // The tower, out of the front
-  k.box(-0.6, 4.6, -1, 18.4, -2.7, 2.7, W);
-  const G = k.face([-0.6, 0, 0], 270);
-  G.fill(lancet(0, 2.3, 0.1, 3.6), 0.04, DARK, 6);
-  G.frame(lancet(0, 2.3, 0.1, 3.6), 0.45, 0, 0.45, WHITE);
-  G.strip(-2.2, 5.2, 0, 8.2, 0.3, 0, 0.3, WHITE);
-  G.strip(0, 8.2, 2.2, 5.2, 0.3, 0, 0.3, WHITE);
+  // The middle: door, window with its hood, a band, and the tower
+  F.block(-2.4, 2.4, -1, 15.2, -1, 0.75, W, SAW);
+  portal(0, 2.9, 4, 8.2, 0.75);
+  const w = lancet(0, 1.15, 7.9, 10.1);
+  F.fill(w, 0.82, DARK, GLASS);
+  F.frame(w, 0.45, 0.75, 1.05, W);
+  F.frame(lancet(0, 2.05, 10, 10.2), 0.22, 0.75, 1.2, W, true);
+  F.block(-2.4, 2.4, 12.5, 12.8, 0.7, 1, W);
+  for (const a of [-1.25, 0, 1.25]) F.frame(lancet(a, 0.95, 13.4, 14.2), 0.12, 0.75, 0.88, W);
+  const X = 2.55,
+    H = 3.35;
+  k.box(X - H, X + H, 13.6, 21, -H, H, W, SAW);
+  k.box(0.5, X + H, 9, 13.6, -H, H, W);
   for (const d of [270, 0, 180, 90]) {
-    const H = k.face([2 + 2.6 * Math.sin(d * RAD), 0, 2.7 * Math.cos(d * RAD)], d);
-    H.fill(lancet(0, 1.7, 9.4, 12.6), 0.05, DARK, GLASS);
-    H.frame(lancet(0, 1.7, 9.4, 12.6), 0.3, 0, 0.25, WHITE);
-    H.fill(ring(0, 15.9, 0.8, 18), 0.05, DARK, GLASS);
-    H.frame(ring(0, 15.9, 0.8, 18), 0.25, 0, 0.2, WHITE);
-    H.fill([[-2.7, 18.2], [2.7, 18.2], [0, 21.6]], 0, W); // prettier-ignore
+    const G = k.face([X, 0, 0], d);
+    G.block(-H - 0.15, H + 0.15, 14.9, 15.3, H - 0.1, H + 0.3, W);
+    for (const s of [-1, 1]) {
+      G.block(s * 3.05 - 0.5, s * 3.05 + 0.5, 15.2, 20.6, H, H + 0.25, W, SAW);
+      const l = lancet(s * 0.85, 1.2, 15.6, 18);
+      G.fill(l, H + 0.03, col('#8f8d86'), 9);
+      G.frame(l, 0.2, H, H + 0.2, W);
+    }
+    // The rose under a pointed arch, and the gable over it
+    const o = ring(0, 19.9, 0.95, lite ? 16 : 24);
+    G.fill(o, H + 0.05, col('#c9c7be'));
+    G.frame(o, 0.22, H, H + 0.25, W);
+    for (let i = 0; i < 8; i++) {
+      const t = (i * Math.PI) / 4;
+      G.strip(0.2 * Math.cos(t), 19.9 + 0.2 * Math.sin(t), 0.9 * Math.cos(t), 19.9 + 0.9 * Math.sin(t), 0.12, H, H + 0.16, W); // prettier-ignore
+    }
+    G.fill([[-2.5, 20.8], [2.5, 20.8], [0, 23.4]], H + 0.02, W); // prettier-ignore
+    G.strip(-2.7, 20.7, 0, 23.5, 0.3, H - 0.3, H + 0.3, W);
+    G.strip(0, 23.5, 2.7, 20.7, 0.3, H - 0.3, H + 0.3, W);
   }
-  for (const [x, z] of [[-0.5, -2.6], [-0.5, 2.6], [4.5, -2.6], [4.5, 2.6]]) k.square(x, z, [[0.45, 9, W], [0.45, 19.4, W], [0.6, 19.6, W], [0, 23.4, W]]); // prettier-ignore
-  k.turn(2, 0, [[2.75, 18.4, W], [2.1, 21, W], [1.35, 25.6, W], [0.18, 32.4, W], [0, 32.6, W]], 8, Math.PI / 8); // prettier-ignore
-  k.bar([2, 32.2, 0], [2, 34.6, 0], 0.14, DARK);
-  k.bar([2, 33.7, -0.6], [2, 33.7, 0.6], 0.14, DARK);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) pin(X + a * 2.95, b * 2.95, 0.5, 20.9, 25.2);
+  // The point: eight sides of zinc scales, with crockets on the edges
+  k.turn(X, 0, [[3.3, 20.9, Z, 2], [2.35, 23.2, Z, 2], [0.2, 31.2, Z, 2], [0.34, 31.3, W], [0, 31.8, W]], 8, Math.PI / 8); // prettier-ignore
+  for (let i = 0; i < 8; i++) {
+    const t = Math.PI / 8 + (i * Math.PI) / 4;
+    for (let j = 0; j < (lite ? 0 : 9); j++) {
+      const h = 23.6 + j * 0.82,
+        r = 2.35 - ((h - 23.2) / 8) * 2.15;
+      k.box(X + Math.sin(t) * r - 0.1, X + Math.sin(t) * r + 0.1, h, h + 0.26, Math.cos(t) * r - 0.1, Math.cos(t) * r + 0.1, W); // prettier-ignore
+    }
+  }
+  for (const d of [0, 90, 180, 270]) {
+    const G = k.face([X, 0, 0], d);
+    G.fill([[-0.75, 23.6], [0.75, 23.6], [0, 25.8]], 2.2, W); // prettier-ignore
+    G.fill(ring(0, 24.3, 0.3, 10), 2.24, DARK);
+  }
+  k.bar([X, 31.6, 0], [X, 33.6, 0], 0.14, DARK);
+  k.bar([X, 32.8, -0.6], [X, 32.8, 0.6], 0.14, DARK);
 };
 // --- The old customs house, now the museum: two wings and a middle part, red panels between white wood, a gallery all round
 const customs = (k, f, y) => {
@@ -343,6 +447,99 @@ const customs = (k, f, y) => {
 };
 // --- The port: containers in stacks, cranes, ships, the lamp at the end of the breakwater
 const BOX = ['#a5402c', '#2c4f86', '#b8532f', '#7d2f2a', '#3a6f8e', '#8c8f90', '#2f6a5a', '#c08a3a'].map(c => col(c));
+// Beside the cathedral, in the same photos: a bank in an old house of two tall floors, one of glass and concrete, and the white tower behind. Outlines of the map; the tower, which the map does not have, from the heights of Google Open Buildings and from two photos
+const beside = (k, y, lite) => {
+  const prism = (P, h, c, top, kind = 0) => {
+    // P: x and north, clockwise seen from above
+    const n = P.length,
+      V = ([x, q], b) => new T.Vector3(x, b, -q);
+    k.place(0, y, 0);
+    P.forEach((p, i) => k.quad(V(P[(i + 1) % n], -1), V(p, -1), V(p, h), V(P[(i + 1) % n], h), c, kind));
+    for (const t of T.ShapeUtils.triangulateShape(
+      P.map(p => new T.Vector2(...p)),
+      [],
+    )) {
+      const [a, b, d] = t.map(i => V(P[i], h)),
+        up = (b.x - a.x) * (d.z - a.z) - (b.z - a.z) * (d.x - a.x) < 0;
+      k.tri(...(up ? [a, b, d] : [a, d, b]), top, 0);
+    }
+  };
+  // The wall from p to q (x, north) seen from the street, with a to the right
+  const wall = (p, q) => {
+    const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    k.place(p[0], y, -p[1], Math.atan2(q[1] - p[1], q[0] - p[0]));
+    return [k.face([0, 0, 0], 0), l];
+  };
+  const O = col('#e6e6e2'),
+    TOP = col('#8d8a84');
+  k.seed = 0.3;
+  prism([[-33.6, -72], [-19.6, -60.2], [-4.4, -77.9], [1.7, -85.1], [10.5, -95.4], [-2.1, -106.5]], 11.2, O, TOP); // prettier-ignore
+  {
+    const [F, l] = wall([-19.6, -60.2], [-33.6, -72]),
+      n = 5;
+    for (const [a, b, c] of [[4.9, 5.3, 0.45], [9.9, 10.5, 0.7], [11.2, 12.2, 0.2], [12.2, 12.5, 0.45], [-1, 0.7, 0.2]]) F.block(0, l, a, b, -0.4, c, WHITE); // prettier-ignore
+    for (let i = 0; i <= n; i++) F.block((i * (l - 0.8)) / n, (i * (l - 0.8)) / n + 0.8, 0.7, 9.9, 0, 0.3, WHITE);
+    for (let i = 0; i < n; i++) {
+      const a = 0.4 + ((i + 0.5) * (l - 0.8)) / n;
+      for (const [h0, h1] of [
+        [1.1, 4.1],
+        [6.1, 8.7],
+      ]) {
+        const w = rect(a, 1.25, h0, h1);
+        F.fill(w, 0.03, DARK, GLASS);
+        F.frame(w, 0.2, 0, 0.2, WHITE);
+        F.block(a - 0.95, a + 0.95, h1 + 0.25, h1 + 0.45, 0, 0.4, WHITE);
+      }
+    }
+  }
+  const C = col('#a8a49b'),
+    B = col('#36536b');
+  prism([[-75.2, -107.6], [-48.9, -85], [-30.4, -106.9], [-42.5, -117.5], [-31.7, -129.7], [-48.8, -144.6], [-75.4, -113.6]], 13.6, C, TOP); // prettier-ignore
+  for (const [p, q] of [
+    [
+      [-48.9, -85],
+      [-75.2, -107.6],
+    ],
+    [
+      [-75.4, -113.6],
+      [-48.8, -144.6],
+    ],
+  ]) {
+    // Blue glass between a foot and an edge of concrete
+    const [F, l] = wall(p, q);
+    F.block(2.4, l - 0.5, 4.3, 12.7, -0.2, 0.7, B, 0);
+    F.fill(rect(l / 2 + 1, l - 3.4, 4.5, 12.6), 0.73, B, 0);
+    for (let a = 2.4; a < l - 0.4; a += 1.6) F.block(a - 0.04, a + 0.04, 4.3, 12.7, 0.7, 0.78, col('#7d95a5'));
+    for (let h = 4.3; h < 12.8; h += 1.4) F.block(2.4, l - 0.5, h - 0.04, h + 0.04, 0.7, 0.78, col('#7d95a5'));
+    F.fill(rect(l / 2 + 1, l - 5, 0.4, 3.5), 0.04, DARK, GLASS);
+  }
+  // The tower. Its long side looks to the square
+  const M = col('#dcdcd8'),
+    G = 13.2,
+    D = 9.5,
+    H = 59;
+  k.place(-22.5, y, 143, -0.83);
+  k.box(-D, D, 0, H, -G, G, M, 0, TOP);
+  k.box(-D + 1, -D + 7, H, H + 4, -3.4, 3.4, M);
+  for (const [O, d, w] of [
+    [[-D, 0, 0], 270, G],
+    [[D, 0, 0], 90, G],
+    [[0, 0, G], 0, D],
+    [[0, 0, -G], 180, D],
+  ]) {
+    const F = k.face(O, d);
+    F.block(-w, w, H, H + 0.4, -0.3, 0.25, M);
+    F.block(-w, w, H + 1.2, H + 1.6, -0.3, 0.25, M);
+    for (let a = -w; a < w; a += lite ? 2 : 1) F.block(a, a + 0.35, H + 0.4, H + 1.2, -0.1, 0.15, M);
+    for (let h = 5; h < H - 3; h += 2.8)
+      for (const s of [-1, 1]) {
+        const m = s * w * 0.52;
+        F.block(m - w * 0.25, m + w * 0.25, h, h + 1.25, 0, 0.04, DARK, GLASS);
+        F.block(m - w * 0.27, m + w * 0.27, h - 0.2, h, 0, 0.16, WHITE);
+      }
+  }
+  for (const [a, h] of [[-2, 9], [1.6, 6]]) k.bar([-D + 4, H + 4, a], [-D + 4, H + 4 + h, a], 0.2, col('#a33b30')); // prettier-ignore
+};
 const port = (k, f, r, lite) => {
   // Where the image has stacks: x0, x1, north, north
   const stack = (x0, x1, n0, n1, most) => {
@@ -639,7 +836,9 @@ export function createCentre({ S, patch, height, lite, mark }) {
   pier(k, f, lite);
   clock(k, f, -88.6, 24.8, height(-88.6, 24.8) + 0.1);
   square(k, height, lite);
-  church(k, height(-34, 90) - 0.2);
+  church(k, height(-34, 90) - 0.2, lite);
+  beside(k, height(-34, 90) - 0.2, lite);
+  mark(-22.5, 143, 63);
   customs(k, f, height(-71, -195) - 0.1);
   port(k, f, r, lite);
   boats(k, r);

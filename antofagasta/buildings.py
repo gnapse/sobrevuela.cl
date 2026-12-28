@@ -17,6 +17,8 @@ HAND = {
     'Catedral de Antofagasta': 0,
     'Museo Regional de Antofagasta': 0,
     'Estadio Regional Calvo y Bascuñán': 0,
+    '2a0a5b0e-b1f9-4e16-ac37-1fe87f42380b': 0,  # at both sides of the cathedral: a bank in an old house
+    'd918f879-fe69-4153-932f-29113e72dd8e': 0,  # and one of glass
 }
 srgb = lambda *c: (np.array(c, 'f4') / 255) ** 2.2
 # Walls, by eye in photos: plaster in pale colours, bare blocks, and some strong ones
@@ -240,7 +242,7 @@ def main():
     )
     B, src, kinds = {}, dict(height=0, floors=0, google=0, none=0), [0] * 4
     for n, (r, g) in enumerate(zip(rows, G)):
-        if r[1] in HAND or wet[n]:
+        if r[1] in HAND or r[0] in HAND or wet[n]:
             continue
         rg = np.random.default_rng(zlib.crc32(r[0].encode()))
         if r[2]:
