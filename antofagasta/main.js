@@ -67,7 +67,7 @@ const step = (v, a, b) => ((v = clamp((v - a) / (b - a), 0, 1)), v * v * (3 - 2 
     return LOW.reduce((v, [a, b, h, r0, r1]) => Math.min(v, h + (m - h) * step(Math.hypot(x - a, z - b), r0, r1)), m);
   },
   lim = o => {
-    o.x = clamp(o.x, -21000, 8000);
+    o.x = clamp(o.x, -23500, 8000);
     o.z = clamp(o.z, -71000, 14000);
     o.d = clamp(o.d, 45, 30000);
     const [ex, , ez] = eye(o),

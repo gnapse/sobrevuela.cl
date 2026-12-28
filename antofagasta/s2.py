@@ -63,7 +63,7 @@ def keep(j):
 def main():
     t = time.time()
     N = 8
-    J = [(DAY, f, b, 'mid', MID, k, N) for f in find(DAY) for b in BANDS for k in range(N)]
+    J = [(DAY, f, b, 'mid2', MID, k, N) for f in find(DAY) for b in BANDS for k in range(N)]
     H, W = round((MID[3] - MID[1]) / 10), round((MID[2] - MID[0]) / 10)
     o = np.zeros((4, H + 2, W), 'f4')
     with ThreadPoolExecutor(16) as e:

@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from shapes import *
 from terrain import BOX, STEP
-from ground import SEA, islet
+from ground import SEA, fill, islet
 import pack
 
 
@@ -52,6 +52,8 @@ def horizon():
     white = smooth(0.12, 0.4, f.mean(0))
     f = f * (k * (1 - white) + white)
     sea = nd.gaussian_filter((z < 0.5).astype('f4'), 0.7)
+    # By the shore the picture mixes land and dark water. The land there takes the colour of the land behind, or the coast has a black rim
+    f = fill(f.astype('f4'), nd.maximum_filter(sea, 5) < 0.02, ((1.0, 1.0), (3, 0.02), (10, 1e-4)))
     f = f * (1 - sea) + SEA[:, None, None] * sea
     return pic(f, 0.5 - sea, 250)
 
