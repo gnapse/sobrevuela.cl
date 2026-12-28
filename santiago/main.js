@@ -2,6 +2,8 @@ import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
 import { navigation } from '../portada/enlace.js';
+import { flightNames, placeNames } from '../portada/firme.js';
+import { horizon } from '../portada/horizonte.js';
 import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
@@ -271,12 +273,10 @@ const visit = (l, name, x, z, wide) => {
 };
 for (const p of SPOTS) visit(p.el, p.name, p.x, p.z, p.kind);
 for (const m of MARKS) if (m.x > -9500 && m.x < 9400 && m.z > -3500 && m.z < SOUTH) visit(m.el, m.name, m.x, m.z, true);
-const show = (o, on) => {
-  if (o.on !== on) {
-    o.on = on;
-    o.el.style.visibility = on ? '' : 'hidden';
-    o.el.classList.toggle('on', on);
-  }
+const show = (o, on, x, y) => {
+  const old = o.on;
+  visibility.show(o, on, x, y);
+  if (o.on !== old) o.el.classList.toggle('on', o.on);
 };
 // No roof or hill between a point and the camera. The first metres do not count: the roof grid has 20 m cells, so the houses next to a street would hide it
 const clear = (x, y, z, skip) => {
@@ -418,6 +418,7 @@ $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = $('mini').hidden = !m;
+  dirty = true;
 };
 for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
@@ -437,8 +438,12 @@ window.view = {
     return !!trip || intro.playing;
   },
 };
-const q = new s.T.Vector3(),
+const visibility = flightNames(() => intro.playing || !!trip),
+  signs = horizon(s, visibility),
+  q = new s.T.Vector3(),
   labels = () => {
+    if ($('labels').hidden) return;
+    visibility.begin();
     const put = [],
       boxes = [],
       top0 = 40,
@@ -447,39 +452,32 @@ const q = new s.T.Vector3(),
       map = $('mini').getBoundingClientRect(),
       leg = $(rail ? 'legend' : 'bikeleg').getBoundingClientRect(),
       under = (x, y, w) =>
-        (x - w / 2 < bar.right + 6 && y < bar.bottom + 30) ||
-        (x + w / 2 > map.left - 6 && y < map.bottom + 30) ||
+        (x - w / 2 < bar.right + 6 && y < bar.bottom + 44) ||
+        (x + w / 2 > map.left - 6 && y < map.bottom + 44) ||
         (leg.width && x - w / 2 < leg.right + 6 && y > leg.top - 4) ||
         !hands.room(x, y, w),
       free = (x, y, w) =>
         x > w / 2 + 4 && x < innerWidth - w / 2 - 4 && y > top0 && y < innerHeight - 60 && !under(x, y, w);
     // With the borders on, every district name on screen shows, before anything else
     if (bord) districts(boxes, free, true);
-    const D = boxes.slice(); // A place hides when a hill is in front of the point its label stands on
+    // A place hides when a hill is in front of the point its label stands on
     for (const p of PLACES)
       if (p.el) {
         q.copy(p.v).project(s.cam);
         const y = ((1 - q.y) / 2) * innerHeight - 16,
+          w = (p.w ||= p.el.offsetWidth),
           on =
             q.z < 1 &&
-            Math.abs(q.x) < 1.1 &&
-            q.y > -1.1 &&
+            (1 - Math.abs(q.x)) * innerWidth > w + 8 &&
+            q.y > -1 &&
             y > top0 &&
-            !under(((q.x + 1) / 2) * innerWidth, y, p.w || 120) &&
-            s.seen(p.v.x, p.v.y + (p.hill ? 60 : 0), p.v.z);
-        show(p, on);
+            !under(((q.x + 1) / 2) * innerWidth, y, w) &&
+            visibility.clear(p, s.seen(p.v.x, p.v.y + (p.hill ? 60 : 0), p.v.z));
         if (on) put.push([p, ((q.x + 1) / 2) * innerWidth, y]);
+        else show(p, false);
       }
     put.sort((a, b) => b[2] - a[2]);
-    put.forEach((l, i) => {
-      for (let j = 0; j < i; j++)
-        if (Math.abs(put[j][1] - l[1]) < 120 && Math.abs(put[j][2] - l[2]) < 28) l[2] = put[j][2] - 28;
-      const w = (l[0].w ||= l[0].el.offsetWidth);
-      if (D.some(b => Math.abs(b[0] - l[1]) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - l[2]) < 30))
-        return show(l[0], false);
-      l[0].el.style.transform = `translate(${l[1]}px,${l[2]}px) translate(-50%,-100%)`;
-      boxes.push([l[1], l[2], w]);
-    });
+    placeNames(put, boxes, show);
     // Mountains and other names: only when no hill hides them, and never on top of another label
     for (const m of MARKS) {
       q.copy(m.v).project(s.cam);
@@ -496,8 +494,8 @@ const q = new s.T.Vector3(),
         y < innerHeight - 60 &&
         !(m.far && (now.d < 300 || m.v.distanceTo(s.cam.position) > m.far)) &&
         !boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 38) &&
-        s.seen(m.v.x, m.v.y + 30, m.v.z);
-      m.el.style.visibility = on ? '' : 'hidden';
+        visibility.clear(m, s.seen(m.v.x, m.v.y + 30, m.v.z));
+      visibility.show(m, on, x, y);
       if (on) {
         boxes.push([x, y, w]);
         m.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
@@ -505,6 +503,7 @@ const q = new s.T.Vector3(),
     }
     (rail ? stops : close)(boxes, free, bord);
     if (bikes?.group.visible) racks(boxes, free);
+    signs(boxes, under);
   };
 // Bike stations: the nearest few that no roof hides
 const racks = (boxes, free) => {
@@ -611,7 +610,7 @@ const close = (boxes, free, bord) => {
     const [x, y0] = px(q),
       y = y0 - 8,
       on = left > 0 && q.z < 1 && free(x, y, p.w) && !hit(x, y, p.w, small ? 44 : 34) && clear(p.v.x, p.v.y, p.v.z, 30);
-    show(p, on);
+    show(p, on, x, y);
     if (on) {
       left--;
       boxes.push([x, y, p.w]);
@@ -677,7 +676,7 @@ const close = (boxes, free, bord) => {
         }
       }
       t.now = ok?.p;
-      show(t, !!ok);
+      show(t, !!ok, ok?.x, ok?.y);
       if (ok) {
         if (t === w.tags[0]) w.at = [ok.x, ok.y];
         room--;

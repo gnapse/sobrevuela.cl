@@ -221,6 +221,7 @@ export const PLACES = [
   },
   {
     id: 'hornos',
+    cardAim: true,
     cat: 'islas',
     name: 'Cabo de Hornos',
     x: 67500,

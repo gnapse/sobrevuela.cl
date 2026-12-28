@@ -2,6 +2,8 @@ import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { explorer } from '../portada/lugares.js';
 import { navigation } from '../portada/enlace.js';
+import { flightNames } from '../portada/firme.js';
+import { horizon } from '../portada/horizonte.js';
 import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
@@ -281,6 +283,7 @@ $('lab').onclick = () => {
   const m = $('lab').getAttribute('aria-pressed') !== 'true';
   $('lab').setAttribute('aria-pressed', m);
   $('labels').hidden = $('mini').hidden = !m;
+  dirty = true;
 };
 for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
@@ -307,8 +310,12 @@ window.view = {
   },
 };
 let fixed;
-const q = new s.T.Vector3(),
+const visibility = flightNames(() => intro.playing || !!trip),
+  signs = horizon(s, visibility),
+  q = new s.T.Vector3(),
   labels = () => {
+    if ($('labels').hidden) return;
+    visibility.begin();
     const boxes = [],
       top0 = 40,
       bar = $('top').getBoundingClientRect(),
@@ -344,8 +351,9 @@ const q = new s.T.Vector3(),
         m.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
         break;
       }
-      m.el.style.visibility = on ? '' : 'hidden';
+      visibility.show(m, on, m.at?.[0], m.at?.[1]);
     }
+    signs(boxes, under);
   };
 const draw = o => {
   const g = s.ground(o.x, o.z) + o.h;

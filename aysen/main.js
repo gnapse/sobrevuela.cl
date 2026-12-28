@@ -3,6 +3,8 @@ import { hop } from '../portada/cerca.js';
 import { createScene } from './scene.js';
 import { explorer } from '../portada/lugares.js';
 import { navigation } from '../portada/enlace.js';
+import { flightNames, placeNames } from '../portada/firme.js';
+import { horizon } from '../portada/horizonte.js';
 import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
@@ -75,10 +77,19 @@ const step = (v, a, b) => ((v = clamp((v - a) / (b - a), 0, 1)), v * v * (3 - 2 
     return o;
   };
 // The card of a place opens on arrival. The opening flight arrives at one too
+let chosen;
 const card = createCard(),
   arrive = p => {
     mark(p.id);
-    if (p.data) card.show(p.data);
+    if (p.data) {
+      card.show(p.data, {
+        onclose: () => {
+          chosen = null;
+          dirty = true;
+        },
+      });
+      chosen = p;
+    }
   };
 const free = () => {
   if (intro.active) {
@@ -240,17 +251,6 @@ borderButton.onclick = () => {
   border?.show(on);
   dirty = true;
 };
-// The points of the compass on the horizon
-const signs = SIGNS.map(g => {
-  const l = document.createElement('span'),
-    b = document.createElement('b');
-  b.textContent = g.name;
-  l.className = 'sign' + (g.city ? ' city' : '');
-  l.append(b);
-  if (g.text) l.append(' ' + g.text);
-  $('labels').append(l);
-  return { ...g, el: l, at: new s.T.Vector3(Math.sin(g.a * RAD), 0, -Math.cos(g.a * RAD)) };
-});
 intro.connect(hands, () => {
   select();
   trip = null;
@@ -288,9 +288,12 @@ window.view = {
   },
 };
 let fixed;
-const q = new s.T.Vector3(),
+const visibility = flightNames(() => intro.playing || !!trip),
+  signs = horizon(s, visibility, SIGNS),
+  q = new s.T.Vector3(),
   labels = () => {
     if ($('labels').hidden) return;
+    visibility.begin();
     const put = [],
       boxes = [],
       top0 = 40,
@@ -313,27 +316,20 @@ const q = new s.T.Vector3(),
           w = (p.w ||= p.el.offsetWidth),
           on =
             q.z < 1 &&
-            // Whole, not cut by the edge of the screen
             (1 - Math.abs(q.x)) * innerWidth > w + 8 &&
             q.y > -1 &&
             p.v.distanceTo(s.cam.position) < p.far &&
-            p.v.distanceTo(s.cam.position) > (p.near ?? 0) &&
+            (p === chosen || p.v.distanceTo(s.cam.position) > (p.near ?? 0)) &&
             y > top0 &&
             !under(((q.x + 1) / 2) * innerWidth, y, w) &&
-            s.seen(p.v.x, p.v.y, p.v.z);
-        p.el.style.visibility = on ? '' : 'hidden';
+            // At the galleries the roof of the rock itself obscures its centre.
+            ((p === chosen && p.id === 'catedral' && p.v.distanceTo(c) < p.near) ||
+              visibility.clear(p, s.seen(p.v.x, p.v.y, p.v.z)));
         if (on) put.push([p, ((q.x + 1) / 2) * innerWidth, y]);
+        else visibility.show(p, false);
       }
     put.sort((a, b) => a[0].v.distanceToSquared(s.cam.position) - b[0].v.distanceToSquared(s.cam.position));
-    // Keep each leader on its landmark. If two names compete, show the nearer one.
-    for (const [p, x, y] of put) {
-      if (boxes.some(b => Math.abs(b[0] - x) < (b[2] + p.w) / 2 + 6 && Math.abs(b[1] - y) < 30)) {
-        p.el.style.visibility = 'hidden';
-        continue;
-      }
-      p.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
-      boxes.push([x, y, p.w]);
-    }
+    placeNames(put, boxes, visibility.show, chosen);
     // Mountains and other names: only when no hill hides them, and never on top of another label
     let left = small() ? 5 : 16;
     const placeTag = m => {
@@ -367,7 +363,7 @@ const q = new s.T.Vector3(),
         m.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
         break;
       }
-      m.el.style.visibility = on ? '' : 'hidden';
+      visibility.show(m, on, m.at?.[0], m.at?.[1]);
     };
     tags.forEach(placeTag);
     const freeWater = (x, y, w) =>
@@ -387,32 +383,7 @@ const q = new s.T.Vector3(),
         }
       }
     }
-    // The sign stays on its bearing. Hide it behind the skyline.
-    for (const g of signs) {
-      q.copy(g.at).multiplyScalar(60000).add(s.cam.position);
-      q.y -= 240;
-      q.project(s.cam);
-      const w = (g.w ||= g.el.offsetWidth),
-        x = ((q.x + 1) / 2) * innerWidth,
-        y0 = ((1 - q.y) / 2) * innerHeight - 22;
-      let on =
-          q.z < 1 &&
-          x > w / 2 + 4 &&
-          x < innerWidth - w / 2 - 4 &&
-          y0 > (g.city ? top0 : -innerHeight * 0.35) &&
-          y0 < innerHeight - 60,
-        y = Math.max(y0, top0 + 4);
-      const hit = () =>
-        under(x, y, w) || boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - y) < 34);
-      on &&= !hit();
-      // Not on the slope of a mountain that hides the horizon
-      const c = s.cam.position;
-      on &&= s.seen(c.x + g.at.x * 25000, c.y + 200, c.z + g.at.z * 25000);
-      g.el.style.visibility = on ? '' : 'hidden';
-      if (!on) continue;
-      boxes.push([x, y, w]);
-      g.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
-    }
+    signs(boxes, under);
   };
 const draw = o => {
   const g = s.ground(o.x, o.z) + o.h;
