@@ -231,7 +231,12 @@ export function districts({ S, ground, patch, lite }, list) {
   const tiles = new Map(),
     models = {},
     all = [];
-  for (const [key, x, z, a, h] of list) {
+  for (let [key, x, z, a, h] of list) {
+    // The generated lamp falls on the theatre steps. Move it along the curb.
+    if (key === 'l' && Math.hypot(x - 39792.7, z + 26441) < 1) {
+      x += 3.77;
+      z -= 5.89;
+    }
     if (Math.abs(x - 40363) < 62 && z > -26165 && z < -26102) continue;
     if (key === 'v' && x > 39680 && x < 39780 && Math.abs(z + 25931 + (x - 39746) * 0.53) < 6) continue;
     if (Math.abs(x - 39735) < 39 && Math.abs(z + 25872) < 27) continue;

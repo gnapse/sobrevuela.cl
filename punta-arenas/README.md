@@ -33,6 +33,11 @@ Hotel Cabo de Hornos, the Chilean Antarctic Institute and the José Menéndez,
 José Montes and Braun Menéndez palaces. The footprints follow the street map.
 Heights and details of the facades and roofs are estimated from photographs.
 
+The José Bohr theatre stop faces the entrance on Magallanes. The market stop
+looks through the curved waterfront facade into a simplified dining room.
+The entrance on 21 de Mayo and the timber roof follow the
+[market photographs](https://arauco.com/chile/ayuda_proyectos/mercado-municipal-de-punta-arenas/).
+
 The waterfront has two modelled hotels and an interpretation of Guillermo Meriño’s
 [monument to the crew of the Ancud](https://guillermomerino.com/esculturas.shtml).
 Building outlines and road alignments come from the map. Sculpture poses, dimensions,

@@ -149,6 +149,9 @@ export function waterfront({ ground }, mat) {
     [40403, -26159, Math.PI, 1],
     [40351, -26159, Math.PI, 4],
     [39719, -25900, -0.46, 2],
+    [39391.5, -25734.7, 0.556, 3],
+    [39414.8, -25749.7, 0.526, 0],
+    [39417.8, -25737, 3.82, 2],
     [39731, -25906, -0.54, 0],
     [39749, -25913, -0.53, 3],
     [40332, -26190, 0.36, 3],
@@ -170,6 +173,16 @@ export function waterfront({ ground }, mat) {
     [40391, -26183],
   ]) {
     lamp(walk.place(x, ground(x, z), z), 6, [-1]);
+  }
+  // The avenue beside the market is outside the detailed street texture.
+  walk.place(0, 0, 0);
+  for (let i = -5; i <= 5; i++) {
+    const at = d => {
+      const x = 39405.1 + d * 0.855,
+        z = -25741.3 - d * (d < 0 ? 0.53 : 0.497);
+      return [x, ground(x, z) + 0.046, z];
+    };
+    walk.bar(at(i * 8), at(i * 8 + 3.7), 0.16, light, 0, 0.018);
   }
   promenade(walk, ground);
   plaza(square, ground);

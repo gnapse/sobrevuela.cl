@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { Kit, rect, ring, round } from '../portada/kit.js';
 import { col } from '../portada/color.js';
+import { market } from './mercado.js';
 import { sign } from './hoteles.js';
 
 const sites = [
@@ -12,18 +13,18 @@ const sites = [
   [jose, 39648, -26314, 0, [39654, -26322]],
   [montes, 39546, -26194, 2, [39540, -26186]],
   [museum, 39722, -26312, -1, [39732, -26298]],
+  [theatre, 39792.2, -26437.5, -1, [39814, -26424]],
+  [market, 39398.3, -25744.3, 1, [39377, -25755]],
 ];
 const footprints = sites.flatMap(site => site.slice(4));
-export const replacesBlock = (x, z) =>
-  Math.abs(x - 39600) < 150 && Math.abs(z + 26250) < 100 && footprints.some(([a, b]) => Math.hypot(x - a, z - b) < 2);
+export const replacesBlock = (x, z) => footprints.some(([a, b]) => Math.abs(x - a) < 1 && Math.abs(z - b) < 1);
 
-export function centre({ ground }, material) {
+export function centre({ ground, patch }, material) {
   const meshes = [];
   for (const [build, x, z, side] of sites) {
     const k = new Kit().place(x, ground(x, z), z, -0.57 + (side * Math.PI) / 2);
-    const panel = build(k);
-    meshes.push(k.mesh(material));
-    if (panel) meshes.push(panel);
+    const extras = build(k, patch) ?? [];
+    meshes.push(k.mesh(material), ...extras);
   }
   return meshes;
 }
@@ -314,7 +315,7 @@ function cabo(k) {
   f.block(16.8, 21.2, 5.3, 5.89, -0.05, 3.8, cap);
   for (const x of [17.1, 20.9]) pilaster(f, x, 0.1, 5.31, 0.3, band);
   f.block(14.56, 23.59, 6.3, 7.69, -0.05, 0.12, cap);
-  return sign(k, 'CABO DE HORNOS', 19.07, 7, 0.18, 8.5, 1.07);
+  return [sign(k, 'CABO DE HORNOS', 19.07, 7, 0.18, 8.5, 1.07)];
 }
 
 function dormer(k, x, y, z, w, c) {
@@ -577,4 +578,142 @@ function museum(k) {
   for (const x of [-2.99, -1.92, 1.92, 2.99]) k.log([x, 2, 0.81], [x, 6.77, 0.81], 0.107, 0.09, iron);
   k.box(-3.26, 3.26, 6.74, 6.99, -2, 0.96, iron);
   railing(k, -3.21, 3.21, 7, 0.87);
+}
+
+// José Bohr. The three groups of three bays belong to the shallow street
+// block. Behind the mansard, the auditorium runs deep into the block.
+function theatre(k) {
+  const ashlar = col('#e5d7c3'),
+    trim = col('#bcaa94'),
+    oak = col('#a4683d'),
+    zinc = col('#464e62');
+  const f = front(k);
+  k.box(-9.57, 9.57, -2, 11.7, -10, 0, ashlar);
+  k.box(-9.52, 9.52, -2, 11.26, -51, -10, trim);
+  roof(k, -9.56, 9.56, -41, -9.86, 11.26, 3.29, 8.87, col('#62717b'));
+  k.box(-9.51, 9.51, 11.24, 15.5, -50.92, -39.56, stone);
+  cornice(k, -9.51, 9.51, -50.92, -39.56, 15.5, trim);
+  roof(k, -9.77, 9.77, -51.24, -39.25, 15.65, 1.31, 5.74, zinc);
+  for (const x of [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5]) {
+    const wall = front(k, -39.56);
+    wall.fill(rect(x, 1.66, 13.23, 14.51), 0.06, iron);
+    for (let j = 0; j < 6; j++) wall.block(x - 0.88, x + 0.88, 13.28 + j * 0.21, 13.36 + j * 0.21, 0, 0.14, shadow);
+  }
+  for (const s of [-1, 1]) {
+    bays(k.face([s * 9.52, 0, -45.2], 90 * s), 4, 2.5, [13], 1.34, 1.11);
+    for (let i = 0; i < 18; i++) {
+      const z = -11.3 - 1.6 * i,
+        run = Math.min(-9.86 - z, z + 41, 8.87);
+      k.bar([9.56 * s, 11.29, z], [(9.56 - run) * s, 11.29 + (run * 3.29) / 8.87, z], 0.073, stone);
+    }
+  }
+  // The central portion of the slate roof stands above the outer pair of oculi.
+  cornice(k, -9.57, 9.57, -10, 0, 11.69, trim);
+  roof(k, -9.66, 9.66, -10, 0.22, 11.84, 2.34, 1.14, zinc);
+  roof(k, -6.98, 6.98, -9.96, 0.25, 11.84, 3.12, 1.39, zinc);
+  for (const x of [-8.39, -5.72, -2.1, 2.1, 5.72, 8.39]) {
+    const d = front(k, -0.13),
+      y = Math.abs(x) > 7 ? 12.64 : 12.95;
+    const circle = ring(x, y, 0.39, 16);
+    d.fill(circle, 0.15, glass, 1);
+    d.frame(circle, 0.105, -0.86, 0.21, wood);
+    d.frame(ring(x, y, 0.5, 16), 0.155, -1, 0.16, iron);
+    d.block(x - 0.105, x + 0.105, y + 0.53, y + 0.77, -0.9, 0.25, iron);
+  }
+  for (const x of [-1, 1]) k.box(x * 7.1 - 1.53, x * 7.1 + 1.53, 14.14, 14.29, -9, -0.91, iron);
+  k.box(-5.69, 5.69, 14.92, 15.08, -8.65, -1.09, iron);
+  const dorm = front(k, 0.06);
+  dorm.block(-0.78, 0.78, 11.84, 14.44, -1.82, 0, zinc);
+  pane(dorm, 0, 0.87, 12.28, 13.68, oak);
+  dorm.frame(round(0, 1.38, 11.93, 14.05, 12), 0.16, -1.55, 0.18, iron, true);
+  k.bar([0, 12.05, 0.58], [0, 16.31, 0.58], 0.055, white);
+  for (let i = 0; i < 10; i++) f.fill(rect(0, 19.12, 0.54 + i * 0.414, 0.57 + i * 0.414), 0.02, trim);
+  for (const y of [0.69, 4.65, 8.29, 11.04]) f.block(-9.58, 9.58, y - 0.09, y + 0.05, 0, 0.17, trim);
+  for (const x of [-9.36, -3.46, 3.46, 9.36]) pilaster(f, x, 4.68, 11.43, 0.24, ashlar);
+  for (let i = -13; i <= 13; i++) {
+    const x = i * 0.683;
+    f.block(x - 0.09, x + 0.09, 11.07, 11.54, 0.1, 0.44, trim);
+  }
+  for (let i = -4; i <= 4; i++) {
+    const x = i * 2.035,
+      door = Math.abs(i) <= 1 || i === -4;
+    const opening = round(x, 1.35, door ? 0.52 : 1.28, 3.82, 8).map(([u, y]) => [
+      u,
+      y > 3.82 ? 3.82 + (y - 3.82) * 0.35 : y,
+    ]);
+    f.fill(opening, 0.068, glass, 1);
+    f.frame(opening, 0.099, 0.01, 0.154, oak);
+    f.fill(rect(x, 1.36, 3.04, 3.17), 0.136, oak);
+    f.fill(rect(x, 0.086, door ? 0.52 : 1.28, 3.08), 0.139, oak);
+    if (door) {
+      f.block(x - 0.69, x + 0.69, 0.4, 1.04, 0, 0.15, oak);
+      for (const s of [-1, 1]) f.block(x + s * 0.32 - 0.225, x + s * 0.32 + 0.225, 0.54, 0.91, 0.15, 0.17, wood);
+      for (const s of [-1, 1]) f.block(x + s * 0.11 - 0.02, x + s * 0.11 + 0.02, 1.49, 1.87, 0.14, 0.205, cream);
+    }
+    for (const [y, t] of [
+      [5.4, 7.57],
+      [8.95, 10.67],
+    ]) {
+      pane(f, x, 1.28, y, t, oak);
+      f.frame(rect(x, 1.56, y - 0.14, t + 0.14), 0.085, 0.01, 0.145, trim);
+      f.block(x - 0.91, x + 0.91, y - 0.24, y - 0.12, 0.09, 0.29, trim);
+    }
+    if (Math.abs(i) === 1) pediment(f, x, 7.83, 0.85, trim);
+    else if (Math.abs(i) < 4) {
+      f.block(x - 0.89, x + 0.89, 7.76, 7.9, 0, 0.27, trim);
+      for (let j = 0; j < 10; j++) {
+        const point = a => [x + 0.84 * Math.cos(a), 7.87 + 0.42 * Math.sin(a), 0.18];
+        k.bar(point((j * Math.PI) / 10), point(((j + 1) * Math.PI) / 10), 0.17, trim);
+      }
+    }
+    if (Math.abs(i) <= 1) {
+      f.block(x - 0.84, x + 0.84, 5.44, 5.55, 0, 0.39, trim);
+      for (let j = -3; j <= 3; j++)
+        k.log([x + j * 0.207, 4.76, 0.24], [x + j * 0.207, 5.46, 0.24], 0.076, 0.046, ashlar);
+    }
+  }
+  steps(k, 0, 7.24, 0.15, 0.54, 4);
+  for (const s of [-1, 1]) {
+    k.box(s * 6.55 - 2.92, s * 6.55 + 2.92, -0.58, 0.56, 0, 1.39, ashlar);
+    const x = s * 4.24;
+    k.box(x - 0.6, x + 0.6, 0.31, 1.32, 0.16, 1.4, trim, 0, stone);
+    k.log([x, 1.3, 0.77], [x, 1.92, 0.77], 0.06, 0.06, wood);
+    k.turn(
+      x,
+      0.77,
+      [
+        [0, 1.53, lawn],
+        [0.58, 1.73, lawn],
+        [0.69, 2.16, col('#647340')],
+        [0.43, 2.54, lawn],
+        [0, 2.61],
+      ],
+      9,
+    );
+  }
+  // Radial iron ribs over the three doors, with curved brackets at the two piers.
+  const edge = t => [3.27 * t, 4.47 - 0.48 * t * t, 2.1 - 0.48 * t * t];
+  for (let i = -9; i <= 9; i++) {
+    const t = i / 9;
+    k.bar([t * 3, 4.2 - 0.21 * t * t, 0.07], edge(t), 0.054, iron);
+    if (i === 9) break;
+    const u = (i + 1) / 9;
+    k.bar(edge(t), edge(u), 0.068, iron);
+    k.quad(
+      v(t * 3, 4.18 - 0.21 * t * t, 0),
+      v(...edge(t)),
+      v(...edge(u)),
+      v(u * 3, 4.18 - 0.21 * u * u, 0),
+      col('#729099'),
+      1,
+    );
+  }
+  for (const x of [-1.02, 1.02]) {
+    k.bar([x, 2.64, 0.21], [x, 5.36, 0.21], 0.07, iron);
+    for (let i = 0; i < 8; i++) {
+      const bracket = t => [x, 2.8 + 1.59 * Math.sin(t), 1.9 - 1.68 * Math.cos(t)];
+      k.bar(bracket((i * Math.PI) / 16), bracket(((i + 1) * Math.PI) / 16), 0.064, iron);
+    }
+    k.bar([x, 5.26, 0.21], [x, 4.44, 1.99], 0.045, iron);
+  }
 }

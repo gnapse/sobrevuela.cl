@@ -202,6 +202,8 @@ const labelHeight = {
   inach: 17,
   montes: 22,
   'braun-menendez': 15,
+  teatro: 16,
+  mercado: 17,
 };
 const labels = PLACES.filter(p => p.far).map(p => {
   const b = document.createElement('span');
