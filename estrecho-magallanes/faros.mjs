@@ -1,25 +1,27 @@
 // The eight lighthouses of George Slight, from the Pacific to the Atlantic. Positions: OpenStreetMap. Texts, dates and lights: the book in the link, see README.md
 // period: seconds from one flash to the next. miles: how far the light reaches. a, d, y: the view, as in places.mjs
-const LINK = [
+const link = page => [
   'Martinić y Fernández, Faros del Estrecho de Magallanes',
-  'https://www.puntaarenas.cl/archivos/500/FAROS.pdf',
+  `https://www.puntaarenas.cl/archivos/500/FAROS.pdf#page=${page}`,
 ];
 export const FAROS = [
   {
     id: 'evangelistas',
+    page: 35,
     name: 'Faro Evangelistas',
     x: -244980,
     z: -106413,
     lit: '18 de septiembre de 1896',
     period: 10,
     miles: 23,
-    text: 'Fue el primero del Estrecho, y es uno de los más aislados del mundo. Unos 80 hombres trabajaron dos años en esta roca azotada por el mar. Dicen que el clima solo permitía trabajar uno de cada tres días.',
+    text: 'Según las fechas oficiales, fue el primero de los ocho faros de George Slight en el Estrecho. Unos 80 hombres tardaron dos años en levantarlo en esta roca azotada por el mar.',
     a: 292,
     d: 20000,
     y: 4600,
   },
   {
     id: 'fairway',
+    page: 65,
     name: 'Faro Fairway',
     x: -154100,
     z: -71908,
@@ -32,6 +34,7 @@ export const FAROS = [
   },
   {
     id: 'felix',
+    page: 61,
     name: 'Faro Bahía Félix',
     x: -172763,
     z: -45791,
@@ -45,32 +48,35 @@ export const FAROS = [
   },
   {
     id: 'isidro',
+    page: 55,
     name: 'Faro San Isidro',
     x: 34633,
     z: 43002,
     lit: '15 de julio de 1904',
     period: 5,
     miles: 9,
-    text: 'Está al sur de la península de Brunswick, frente al paso del Hambre. Hasta aquí llegaba el telégrafo por el sur. En la bahía vecina funcionó una factoría ballenera.',
+    text: 'Frente al paso del Hambre, en el sur de la península de Brunswick, el faro marcaba también el extremo sur del telégrafo. En la bahía vecina funcionó una factoría ballenera.',
     a: 50,
     d: 11000,
     y: 3300,
   },
   {
     id: 'magdalena',
+    page: 51,
     name: 'Faro Isla Magdalena',
     x: 62178,
     z: -53130,
     lit: '15 de abril de 1902',
     period: 10,
     miles: 10,
-    text: 'Es Monumento Histórico desde 1976. La isla está protegida por su colonia de pingüinos. El edificio se restauró y se abrió al público en 1998.',
+    text: 'El faro se levanta en una isla protegida por su colonia de pingüinos. Es monumento histórico desde 1976 y abrió al público en 1998, después de su restauración.',
     a: 30,
     d: 11000,
     y: 3600,
   },
   {
     id: 'delgada',
+    page: 42,
     name: 'Faro Punta Delgada',
     x: 132899,
     z: -103273,
@@ -84,6 +90,7 @@ export const FAROS = [
   },
   {
     id: 'posesion',
+    page: 47,
     name: 'Faro Cabo Posesión',
     x: 173161,
     z: -120374,
@@ -97,6 +104,7 @@ export const FAROS = [
   },
   {
     id: 'dungeness',
+    page: 38,
     name: 'Faro Punta Dungeness',
     x: 208874,
     z: -107411,
@@ -119,6 +127,6 @@ export const FAROS = [
       ...(f.miles ? [['Alcance', `${f.miles} millas (${Math.round(f.miles * 1.852)} km)`]] : []),
     ],
     text: f.text,
-    link: LINK,
+    link: link(f.page),
   },
 }));

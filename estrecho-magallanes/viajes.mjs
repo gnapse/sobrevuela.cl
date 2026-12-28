@@ -10,7 +10,7 @@ export const VOYAGES = {
     note: 'Ruta aproximada, sin las idas y vueltas. Fechas del calendario de la época.',
     link: [
       'Martinić, Una travesía memorable',
-      'https://www.schhg.cl/wp-content/uploads/2019/01/Libro-Una-travesia-Memorable-Mateo-Martinic.pdf',
+      'https://www.schhg.cl/wp-content/uploads/2019/01/Libro-Una-travesia-Memorable-Mateo-Martinic.pdf#page=61',
     ],
     stops: [
       {
@@ -35,7 +35,7 @@ export const VOYAGES = {
         id: 'isabel',
         when: 'Hacia el 28 de octubre',
         name: 'Isla Isabel',
-        text: 'Bajan a medir la altura del sol. El piloto Francisco Albo anota la latitud en su derrotero.',
+        text: 'Tras pasar las dos angosturas, las naves encuentran una bahía con tres islas. El piloto Francisco Albo cuenta que anclan junto a una de ellas.',
         a: 125,
         d: 32000,
         y: 9500,
@@ -184,7 +184,7 @@ export const VOYAGES = {
         id: 'fairway',
         when: '17 de septiembre',
         name: 'Islote Fairway',
-        text: 'La goleta llega desde los canales del norte. Salió de Ancud el 22 de mayo con 23 personas. La manda John Williams, a quien en Chile llaman Juan Guillermos.',
+        text: 'La goleta llega desde los canales del norte. Salió de Ancud el 22 de mayo con poco más de veinte personas. La manda John Williams, a quien en Chile llaman Juan Guillermos.',
         a: 195,
         d: 32000,
         y: 9500,
@@ -220,7 +220,7 @@ export const VOYAGES = {
         id: 'aguila',
         when: '20 de septiembre',
         name: 'Bahía Águila',
-        text: 'Cargan agua y leña. El capitán nota que la costa es más baja y tiene mejores fondeaderos.',
+        text: 'Después de la borrasca de cabo Froward, la tripulación recoge agua y leña. El capitán anota que en esta costa más baja hay mejores lugares para anclar.',
         a: 325,
         d: 24000,
         y: 6500,

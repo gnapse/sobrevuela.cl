@@ -1,9 +1,5 @@
 import { FAROS } from './faros.mjs';
 // Cards that open on arrival, or from a name on the map. Only what a source says: see README.md
-const LINK = [
-  'Martinić y Fernández, Faros del Estrecho de Magallanes',
-  'https://www.puntaarenas.cl/archivos/500/FAROS.pdf',
-];
 const CARDS = {
   estrecho: {
     name: 'Estrecho de Magallanes',
@@ -12,7 +8,7 @@ const CARDS = {
       ['Largo', 'unos 570 km'],
       ['Primer cruce europeo', '1520'],
     ],
-    text: 'Une el Atlántico con el Pacífico. Las naves de Hernando de Magallanes llegaron a la boca oriental el 21 de octubre de 1520. La escuadra completa empezó a navegarlo el 1 de noviembre.',
+    text: 'Antes de que se abriera el canal de Panamá, los vapores cruzaban del Atlántico al Pacífico por este paso. En Punta Arenas se detenían a cargar carbón para seguir viaje.',
     link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-641.html'],
   },
   dungeness: {
@@ -20,21 +16,21 @@ const CARDS = {
     type: 'Boca oriental',
     rows: [['Faro', '20 de febrero de 1899']],
     text: 'Aquí se entra desde el Atlántico. La frontera con Argentina llega al mar en esta punta.',
-    link: LINK,
+    link: ['Faros del Estrecho de Magallanes', 'https://www.puntaarenas.cl/archivos/500/FAROS.pdf#page=38'],
   },
   angostura: {
     name: 'Primera Angostura',
     type: 'Paso estrecho',
     rows: [['Faro Punta Delgada', '1901']],
-    text: 'El primer paso angosto al venir del Atlántico. El faro Punta Delgada está en su comienzo oriental.',
-    link: LINK,
+    text: 'Al llegar desde el Atlántico, el faro Punta Delgada marca la entrada al primer paso estrecho. Aquí se cruzan las rutas de los barcos que recorren el Estrecho y los que van a Tierra del Fuego.',
+    link: ['Faros del Estrecho de Magallanes', 'https://www.puntaarenas.cl/archivos/500/FAROS.pdf#page=43'],
   },
   arenas: {
     name: 'Punta Arenas',
     type: 'Ciudad',
-    rows: [['Fundada', '18 de diciembre de 1848']],
-    text: 'Antes del canal de Panamá, los vapores que pasaban de un océano al otro cargaban carbón aquí. Era uno de los puertos más importantes de Chile.',
-    link: ['Wikipedia', 'https://en.wikipedia.org/wiki/Punta_Arenas'],
+    rows: [['Fundación', '18 de diciembre de 1848']],
+    text: 'Punta Arenas nació como colonia penal. Creció con el paso de los vapores y la lana de las estancias ovejeras, que ocuparon tierras indígenas. Llegaron miles de inmigrantes europeos y chilotes.',
+    link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-681.html'],
   },
   bulnes: {
     name: 'Fuerte Bulnes y Puerto del Hambre',
@@ -43,8 +39,8 @@ const CARDS = {
       ['Rey Don Felipe', '25 de marzo de 1584'],
       ['Toma de posesión de Chile', '21 de septiembre de 1843'],
     ],
-    text: 'La goleta Ancud llegó en 1843 a tomar posesión del Estrecho y levantó el fuerte. El lugar era duro, y la población se trasladó a Punta Arenas. A 2 km estuvo Rey Don Felipe, el fuerte español de Sarmiento de Gamboa. Hacia 1587 estaba en la ruina, y el corsario Thomas Cavendish lo llamó Puerto del Hambre.',
-    link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-714.html'],
+    text: 'La tripulación de la goleta Ancud levantó el fuerte al tomar posesión del Estrecho para Chile. Cerca estuvo la colonia española Rey Don Felipe, que Cavendish llamó Puerto del Hambre en 1587.',
+    link: ['Parque del Estrecho', 'https://parquedelestrecho.cl/atractivos/puerto-del-hambre/'],
   },
   froward: {
     name: 'Cabo Froward',
@@ -66,16 +62,9 @@ const CARDS = {
   carlos: {
     name: 'Isla Carlos III',
     type: 'Parque marino Francisco Coloane',
-    rows: [['Área protegida', 'desde 2003']],
+    rows: [['Protección', 'desde 2003']],
     text: 'Cada verano llegan ballenas jorobadas a alimentarse en estas aguas.',
     link: ['Mongabay', 'https://es.mongabay.com/2019/06/chile-ballena-jorobada-se-recupera/'],
-  },
-  nevado: {
-    name: 'Gran Campo Nevado',
-    type: 'Campo de hielo',
-    rows: [['Superficie', 'unos 200 km²']],
-    text: 'Un campo de hielo pequeño, al sur de la península Muñoz Gamero.',
-    link: ['Wikipedia', 'https://en.wikipedia.org/wiki/Gran_Campo_Nevado'],
   },
   pacifico: {
     name: 'La salida al Pacífico',
@@ -84,14 +73,14 @@ const CARDS = {
       ['Desde el Atlántico', 'unos 570 km'],
       ['Faro Evangelistas', '18 de septiembre de 1896'],
     ],
-    text: 'El Estrecho termina junto al cabo Pilar. En los islotes Evangelistas, mar afuera, se encendió el primer faro del Estrecho. Es uno de los más aislados del mundo.',
-    link: LINK,
+    text: 'El Estrecho termina junto al cabo Pilar. Mar afuera, en los islotes Evangelistas, se encendió el primero de los ocho faros de George Slight según las fechas oficiales.',
+    link: ['Faros del Estrecho de Magallanes', 'https://www.puntaarenas.cl/archivos/500/FAROS.pdf#page=35'],
   },
   ambassador: {
     name: 'Ambassador',
     type: 'Naufragio',
     rows: [
-      ['Construido', '1869'],
+      ['Construcción', '1869'],
       ['Varado', '1899'],
     ],
     text: 'Fue un clíper británico que llevaba té. Quedó muy dañado al doblar el cabo de Hornos, y terminó de bodega flotante en Punta Arenas. Su armazón de hierro sigue en la playa de San Gregorio.',
@@ -249,7 +238,6 @@ export const PLACES = [
     f: 36,
     label: [-108158, 60, -64351],
     far: 160000,
-    data: CARDS.nevado,
   },
   {
     id: 'pacifico',

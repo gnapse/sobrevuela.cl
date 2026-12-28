@@ -48,3 +48,9 @@ Order: `fetch`, `stack`, `far`, `border`, `town`, `export`. Everything runs on t
 Images at half size, half the points of the ground and a smaller shadow map: about 0.26 GB of graphics memory, measured in Chrome. Not tried on a real iPhone.
 
 See [CREDITS.md](CREDITS.md) for sources and licences.
+
+## Sources for the cards and map
+
+- Retreat of the glacier from 1913 to 2011. [Glacier inventory](https://investigadores.anid.cl/en/public_search/work?id=405478).
+- Sailing routes and the memorial. [Revista de Marina](https://revistamarina.cl/revistas/2015/6/temadeportada.pdf#page=4), [Cap Horniers](https://caphorniers.cl/wp-content/uploads/2024/05/Monumento-_Cabo-de-Hornos_.pdf#page=2).
+- The hotel claim is dated January 2027. The position of Lakutaia Lodge comes from a single booking site. [AFAR](https://www.afar.com/magazine/now-open-cormorant-at-55-south-worlds-southernmost-hotel), [Lakutaia Lodge](https://destinia.com/en/hotels/south-america/chile/magallanes-y-antartica/puerto-williams/lodge-lakutaia/ho-297848).

@@ -74,3 +74,9 @@ Sources:
 - White summits look flat: there is little shadow in the images at that brightness.
 - Close to the ground the image is soft, above all outside the three boxes. The camera stops at 3.5 km.
 - It is spring: there is more snow than in summer.
+
+## Sources for the cards and map
+
+- Punta Arenas and the former Spanish settlement. [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-681.html), [Parque del Estrecho](https://parquedelestrecho.cl/atractivos/puerto-del-hambre/), [Ancud](https://www.memoriachilena.gob.cl/602/w3-article-714.html).
+- Note 21 distinguishes installation from the official lighting dates. The crossing is next to Punta Delgada. [Lighthouse chronology](https://www.puntaarenas.cl/archivos/500/FAROS.pdf#page=26), [Crossing](https://www.puntaarenas.cl/archivos/500/FAROS.pdf#page=43).
+- The three islands and Albo’s account. The log of the Ancud gives two counts, 22 and 23. [Martinić](https://www.schhg.cl/wp-content/uploads/2019/01/Libro-Una-travesia-Memorable-Mateo-Martinic.pdf#page=61), [First count](http://www.memoriachilena.gob.cl/archivos2/pdfs/MC0001189.pdf#page=12), [Second count](http://www.memoriachilena.gob.cl/archivos2/pdfs/MC0001189.pdf#page=19).

@@ -5,13 +5,13 @@ const CARDS = {
     type: 'Glaciar',
     rows: [['Retroceso', 'unos 15 km, 1913–2011']],
     text: 'Hace un siglo el hielo llenaba buena parte de la bahía que hoy se ve al frente.',
-    link: ['Journal of Glaciology', 'https://www.cambridge.org/core/product/3DD8B57563F716EFCCC85392874FDBDB'],
+    link: ['Inventario de glaciares', 'https://investigadores.anid.cl/en/public_search/work?id=405478'],
   },
   williams: {
     name: 'Puerto Williams',
     type: 'Ciudad',
     rows: [
-      ['Fundada', '1953'],
+      ['Fundación', '1953'],
       ['Ciudad', 'desde 2019'],
       ['Capital', 'provincia Antártica Chilena'],
     ],
@@ -25,16 +25,16 @@ const CARDS = {
     name: 'The Cormorant at 55 South',
     type: 'Hotel',
     rows: [
-      ['Abrió', 'noviembre de 2026'],
+      ['Inauguración', 'noviembre de 2026'],
       ['Habitaciones', '150'],
     ],
-    text: 'El hotel más austral del mundo. Lo usan pasajeros de los cruceros de Silversea a la Antártica.',
+    text: 'A enero de 2027, es el hotel más austral del mundo. Lo usan pasajeros de los cruceros de Silversea a la Antártica.',
     link: ['AFAR', 'https://www.afar.com/magazine/now-open-cormorant-at-55-south-worlds-southernmost-hotel'],
   },
   toro: {
     name: 'Puerto Toro',
     type: 'Caserío',
-    rows: [['Fundado', '1892']],
+    rows: [['Fundación', '1892']],
     text: 'El lugar más austral del mundo donde vive gente todo el año, sin contar las bases de la Antártica.',
     link: [
       'Guinness World Records',
@@ -48,8 +48,11 @@ const CARDS = {
       ['Faro', '1991'],
       ['Monumento', '1992'],
     ],
-    text: 'Se suele llamar el extremo sur de América. Las islas Diego Ramírez, también de Chile, están aún más al sur. El monumento es un albatros en vuelo, de acero y 7 metros de alto, obra de José Balcells. Está en la isla Hornos, al este del cabo.',
-    link: ['Cap Horniers de Chile', 'https://caphorniers.cl/wp-content/uploads/2024/05/Monumento-_Cabo-de-Hornos_.pdf'],
+    text: 'Durante siglos los veleros pasaron por aquí de un océano a otro, entre vientos y naufragios. El tráfico disminuyó al abrirse el canal de Panamá en 1914. El albatros de acero recuerda a los marinos que murieron.',
+    link: [
+      'Cap Horniers de Chile',
+      'https://caphorniers.cl/wp-content/uploads/2024/05/Monumento-_Cabo-de-Hornos_.pdf#page=2',
+    ],
   },
 };
 // Views for the menu. x east and z south of a point south of Navarino, in metres.
