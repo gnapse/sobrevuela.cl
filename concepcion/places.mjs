@@ -2,7 +2,7 @@
 const CARDS = {
   biobio: {
     name: 'El Biobío y sus puentes',
-    type: 'Río entre Concepción y San Pedro de la Paz',
+    type: 'Río en el Gran Concepción',
     rows: [
       ['Largo', '380 km'],
       ['Ancho cerca del mar', 'unos 2 km'],

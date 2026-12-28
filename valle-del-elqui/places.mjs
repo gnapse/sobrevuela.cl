@@ -30,7 +30,7 @@ const CARDS = {
   vicuna: {
     name: 'Vicuña',
     type: 'Ciudad del valle del Elqui',
-    rows: [['Nacimiento de Gabriela Mistral', '7 de abril de 1889']],
+    rows: [['Nació Mistral', '7 de abril de 1889']],
     text: 'Desde Vicuña se sube al observatorio Mamalluca para mirar las estrellas. En la ciudad, un museo recoge la vida y la obra de Gabriela Mistral, que nació aquí.',
     link: ['Chile Travel', 'https://chile.travel/atractivos/vicuna/'],
   },
