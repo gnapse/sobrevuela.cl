@@ -48,7 +48,7 @@ for (const v of Object.values(VOYAGES)) {
 
 async function destinations(page) {
   for (const ext of ['mp4', 'webp']) assert(fs.statSync('portada/data/web/movil-' + page + '.' + ext).isFile(), page);
-  const { PLACES, CATS } = await import('../' + page + '/places.mjs');
+  const { PLACES, CATS, MARKS } = await import('../' + page + '/places.mjs');
   const ids = new Set(),
     photos = new Set(),
     cameras = [];
@@ -80,6 +80,7 @@ async function destinations(page) {
     if (file.startsWith('data/web/places/')) photos.add(path.basename(file));
     views++;
   }
+  for (const m of MARKS ?? []) if (m.to) assert(ids.has(m.to), page + '/' + m.name + ' → ' + m.to);
   assert.deepEqual(
     new Set(fs.readdirSync(page + '/data/web/places').filter(f => !f.startsWith('.'))),
     photos,

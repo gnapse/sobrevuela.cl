@@ -6,7 +6,7 @@ import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path } from './path.mjs';
-import { PLACES, MARKS } from './places.mjs';
+import { PLACES, CATS, MARKS } from './places.mjs';
 const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
@@ -85,7 +85,7 @@ const free = () => {
   }
   mark();
 };
-const mark = explorer(PLACES, p => go(p));
+const mark = explorer(PLACES, p => go(p), CATS);
 let am = false,
   sunAt = '300,30';
 const light = (m, at = m ? [80, 28] : [300, 30]) => {

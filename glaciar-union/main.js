@@ -171,17 +171,6 @@ addEventListener('resize', () => {
   s.resize(...size());
   dirty = true;
 });
-for (const p of PLACES) {
-  if (p.label) {
-    const l = document.createElement('span');
-    l.textContent = p.name;
-    l.className = 'go';
-    l.onclick = () => go(p);
-    $('labels').append(l);
-    p.el = l;
-    p.v = new s.T.Vector3(p.label[0], s.ground(p.label[0], p.label[2]) + p.label[1], p.label[2]);
-  }
-}
 // Names of peaks, lagoons, areas and countries
 const tags = [];
 const addTag = m => {
@@ -193,16 +182,10 @@ const addTag = m => {
     e.textContent = m.note ?? m.ele.toLocaleString('es-CL', { useGrouping: 'always' }) + ' m';
     l.append(e);
   }
-  if (m.open) {
-    l.className += ' go';
-    l.tabIndex = 0;
-    l.setAttribute('role', 'button');
-    l.onclick = () => m.open();
-    l.onkeydown = e => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault();
-      m.open(true);
-    };
+  if (m.to) {
+    const place = PLACES.find(p => p.id === m.to);
+    l.classList.add('go');
+    l.onclick = () => go(place);
   }
   $('labels').append(l);
   m.spots = (m.spots ?? [[m.x, m.z]]).map(([x, z, up = 0]) => new s.T.Vector3(x, s.height(x, z) + up, z));
@@ -264,34 +247,10 @@ window.view = {
 let fixed;
 const q = new s.T.Vector3(),
   labels = () => {
-    const put = [],
-      boxes = [],
+    const boxes = [],
       top0 = 40,
       bar = $('top').getBoundingClientRect(),
       under = (x, y, w) => (x - w / 2 < bar.right + 6 && y < bar.bottom + 44) || !hands.room(x, y, w);
-    // A place hides when a hill is in front of the point its label stands on
-    for (const p of PLACES)
-      if (p.el) {
-        q.copy(p.v).project(s.cam);
-        const y = ((1 - q.y) / 2) * innerHeight - 16,
-          on =
-            q.z < 1 &&
-            Math.abs(q.x) < 1.1 &&
-            q.y > -1.1 &&
-            p.v.distanceTo(s.cam.position) < (p.far ?? Math.max(2500, now.d * 4)) &&
-            y > top0 &&
-            !under(((q.x + 1) / 2) * innerWidth, y, p.w || 120) &&
-            s.seen(p.v.x, p.v.y, p.v.z);
-        p.el.style.visibility = on ? '' : 'hidden';
-        if (on) put.push([p, ((q.x + 1) / 2) * innerWidth, y]);
-      }
-    put.sort((a, b) => b[2] - a[2]);
-    put.forEach((l, i) => {
-      for (let j = 0; j < i; j++)
-        if (Math.abs(put[j][1] - l[1]) < 120 && Math.abs(put[j][2] - l[2]) < 28) l[2] = put[j][2] - 28;
-      l[0].el.style.transform = `translate(${l[1]}px,${l[2]}px) translate(-50%,-100%)`;
-      boxes.push([l[1], l[2], (l[0].w ||= l[0].el.offsetWidth)]);
-    });
     // Mountains and other names: only when no hill hides them, and never on top of another label
     for (const m of tags) {
       let on = false;

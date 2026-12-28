@@ -6,7 +6,7 @@ import { opening } from '../portada/vuelo.js';
 import { controls } from '../portada/controles.js';
 import { plane, ease } from '../portada/agarre.js';
 import { path, DUR } from './path.mjs';
-import { PLACES, MARKS, SIGNS } from './places.mjs';
+import { PLACES, CATS, MARKS, SIGNS } from './places.mjs';
 import { createBorder } from './frontera.js';
 import { createTown } from './town.js';
 import { createCard } from '../portada/ficha.js';
@@ -88,7 +88,7 @@ const free = () => {
   }
   mark();
 };
-const mark = explorer(PLACES, p => go(p));
+const mark = explorer(PLACES, p => go(p), CATS);
 const SUN = [52, 32], // the morning sun of the satellite images, from the north-east
   LOW = [262, 11]; // the evening, from the west
 let am = false,

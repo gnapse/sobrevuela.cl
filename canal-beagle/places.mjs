@@ -57,10 +57,12 @@ const CARDS = {
 };
 // Views for the menu. x east and z south of a point south of Navarino, in metres.
 // h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance, y: camera altitude above sea level
+export const CATS = { canal: 'Canal y bahías', hielo: 'Glaciares', islas: 'Navarino y Hornos' };
 export const PLACES = [
-  { id: 'todo', name: 'Canal Beagle', x: -46000, z: -45000, h: 0, a: 62, d: 62000, y: 17000, f: 36 },
+  { id: 'todo', cat: 'canal', name: 'Canal Beagle', x: -46000, z: -45000, h: 0, a: 62, d: 62000, y: 17000, f: 36 },
   {
     id: 'pia',
+    cat: 'hielo',
     name: 'Glaciar Pía',
     x: -80500,
     z: -56500,
@@ -74,6 +76,7 @@ export const PLACES = [
   },
   {
     id: 'romanche',
+    cat: 'hielo',
     name: 'Glaciar Romanche',
     x: -70300,
     z: -39800,
@@ -87,6 +90,7 @@ export const PLACES = [
   },
   {
     id: 'alemania',
+    cat: 'hielo',
     name: 'Glaciar Alemania',
     x: -58000,
     z: -43000,
@@ -100,6 +104,7 @@ export const PLACES = [
   },
   {
     id: 'italia',
+    cat: 'hielo',
     name: 'Glaciar Italia',
     x: -53000,
     z: -35500,
@@ -113,6 +118,7 @@ export const PLACES = [
   },
   {
     id: 'marinelli',
+    cat: 'hielo',
     name: 'Glaciar Marinelli',
     x: -77500,
     z: -72500,
@@ -127,6 +133,7 @@ export const PLACES = [
   },
   {
     id: 'yendegaia',
+    cat: 'canal',
     name: 'Bahía Yendegaia',
     x: -25500,
     z: -42500,
@@ -140,6 +147,7 @@ export const PLACES = [
   },
   {
     id: 'williams',
+    cat: 'islas',
     name: 'Puerto Williams',
     x: 49150,
     z: -31550,
@@ -155,6 +163,7 @@ export const PLACES = [
   },
   {
     id: 'hotel',
+    cat: 'islas',
     name: 'Hotel The Cormorant',
     x: 47540,
     z: -31357,
@@ -169,6 +178,7 @@ export const PLACES = [
   },
   {
     id: 'dientes',
+    cat: 'islas',
     name: 'Dientes de Navarino',
     x: 45300,
     z: -23300,
@@ -182,6 +192,7 @@ export const PLACES = [
   },
   {
     id: 'toro',
+    cat: 'islas',
     name: 'Puerto Toro',
     x: 82780,
     z: -14280,
@@ -196,6 +207,7 @@ export const PLACES = [
   },
   {
     id: 'wulaia',
+    cat: 'canal',
     name: 'Bahía Wulaia',
     x: 14300,
     z: -19300,
@@ -209,6 +221,7 @@ export const PLACES = [
   },
   {
     id: 'hornos',
+    cat: 'islas',
     name: 'Cabo de Hornos',
     x: 67500,
     z: 84000,
