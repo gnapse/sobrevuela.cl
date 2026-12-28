@@ -11,15 +11,14 @@ const park = ([id, region, ha, year, page, text, o]) => ({
   ha,
   type: 'Parque nacional',
   text,
+  note: 'Superficie según CONAF, 2026.',
   ...o,
   rows: [
     ['Región', region],
     ['Superficie', ha.toLocaleString('es-CL', { useGrouping: 'always' }) + ' hectáreas'],
     ['Creación', o?.since ? `${year}, reserva desde ${o.since}` : '' + year],
-    ...(o?.route ? [['Ruta de los Parques', 'Sí']] : []),
   ],
   fly: FLYOVERS[PLACES.find(p => p.park === id).fly],
-  note: 'Superficie según CONAF, 2026.',
   link: ['Página oficial', CONAF + page + '/'],
 });
 export const PARKS = [
@@ -45,7 +44,7 @@ export const PARKS = [
     110049,
     2023,
     'salar-del-huasco',
-    'Salar del altiplano sin salida al mar, rodeado de montañas de cerca de 5.000 metros. Aquí anidan tres especies de flamencos.',
+    'Tres especies de flamencos anidan en este salar del altiplano. Lo rodean montañas de cerca de 5.000 metros.',
   ],
   [
     'morromoreno',
@@ -69,7 +68,7 @@ export const PARKS = [
     43754,
     1985,
     'pan-de-azucar',
-    'Costa desértica con más de 18 especies de cactus, playas e islotes. Incluye la isla Pan de Azúcar.',
+    'En esta costa del desierto, entre playas e islotes, crecen más de 18 especies de cactus.',
   ],
   [
     'trescruces',
@@ -77,7 +76,7 @@ export const PARKS = [
     59082,
     1994,
     'nevado-de-tres-cruces',
-    'Dos sectores separados de lagunas y salares, sobre los 3.800 metros: Laguna Santa Rosa y Laguna del Negro Francisco.',
+    'En las lagunas Santa Rosa y del Negro Francisco se pueden ver flamencos a más de 3.800 metros de altura, entre los salares de la cordillera.',
   ],
   [
     'desiertoflorido',
@@ -109,7 +108,7 @@ export const PARKS = [
     8000,
     1967,
     'la-campana',
-    'Cerros de la cordillera de la Costa, de hasta 2.222 metros. Aquí se juntan plantas del norte, del centro y del sur de Chile.',
+    'Charles Darwin subió al cerro La Campana en 1834. En Ocoa crecen las palmas chilenas y en las laderas del cerro se juntan plantas del norte, del centro y del sur del país.',
   ],
   [
     'juanfernandez',
@@ -117,7 +116,7 @@ export const PARKS = [
     9174,
     1935,
     'archipielago-juan-fernandez',
-    'Ocupa casi todas las islas Robinson Crusoe, Santa Clara y Alejandro Selkirk. Tiene 137 especies de plantas que no existen en ningún otro lugar.',
+    'El marinero escocés Alexander Selkirk sobrevivió en la isla que hoy se llama Robinson Crusoe. Su historia inspiró la novela de Daniel Defoe. En el parque crecen 137 especies de plantas que solo existen aquí.',
   ],
   [
     'rapanui',
@@ -125,7 +124,7 @@ export const PARKS = [
     6908,
     1935,
     'rapa-nui',
-    'Protege los moái y los sitios ceremoniales de la isla, patrimonio mundial desde 1995. Lo administra la comunidad indígena Ma’u Henua.',
+    'Protege los moai y los sitios ceremoniales de la isla, patrimonio mundial desde 1995. Lo administra la comunidad indígena Ma’u Henua.',
   ],
   [
     'glaciares',
@@ -141,7 +140,7 @@ export const PARKS = [
     13134,
     2019,
     'rio-clarillo',
-    'Bosque de peumo, litre y quillay en la precordillera de Pirque. También hay ciprés de la cordillera.',
+    'En la precordillera de Pirque, el ciprés de la cordillera crece junto a bosques de peumo, litre y quillay.',
     { since: 1982 },
   ],
   [
@@ -150,7 +149,7 @@ export const PARKS = [
     3709,
     1972,
     'las-palmas-de-cocalan',
-    'Unas 3.500 palmas chilenas, la población más austral de la especie. El terreno es de propiedad privada.',
+    'Unas 3.500 palmas chilenas, una de las poblaciones más australes de la especie. El terreno es de propiedad privada.',
   ],
   [
     'radal',
@@ -159,6 +158,7 @@ export const PARKS = [
     2008,
     'radal-siete-tazas',
     'El río Claro baja aquí por una serie de pozas y saltos que talló en la roca de basalto, entre bosques nativos.',
+    { since: 1996 },
   ],
   [
     'nonguen',
@@ -191,7 +191,7 @@ export const PARKS = [
     6374,
     1935,
     'tolhuaca',
-    'Bosques de araucaria y ciprés de la cordillera. Es parte de la reserva de la biósfera Araucarias.',
+    'Entre bosques de araucarias y cipreses de la cordillera, un sendero de 1,7 km lleva al salto del río Malleco.',
   ],
   [
     'conguillio',
@@ -215,7 +215,7 @@ export const PARKS = [
     53460,
     1940,
     'villarrica',
-    'Va desde el volcán Villarrica hasta la frontera con Argentina, junto al volcán Lanín. Tiene bosques de araucaria y lenga.',
+    'Los bosques de araucarias y lengas se extienden desde el volcán Villarrica hasta la frontera con Argentina, junto al Lanín.',
   ],
   [
     'alercecostero',
@@ -231,7 +231,7 @@ export const PARKS = [
     112755,
     1941,
     'puyehue',
-    'Bosque húmedo siempreverde sobre suelos volcánicos. Sus sectores son Antillanca, Anticura y Aguas Calientes.',
+    'El bosque siempreverde crece sobre suelo volcánico. En el sector de Aguas Calientes, entre los árboles, están las termas.',
   ],
   [
     'perezrosales',
@@ -257,7 +257,7 @@ export const PARKS = [
     66196,
     1988,
     'hornopiren',
-    'Montañas abruptas, valles angostos y unas 3.000 hectáreas de glaciares. Conserva casi 9.000 hectáreas de alerce.',
+    'Entre las montañas y los valles angostos hay bosques de alerce y glaciares que cubren unas 3.000 hectáreas.',
     { route: true },
   ],
   [
@@ -292,7 +292,7 @@ export const PARKS = [
     105500,
     2018,
     'melimoyu',
-    'Bosque lluvioso, turberas y fiordos junto al volcán Melimoyu.',
+    'Entre el volcán Melimoyu y los fiordos se alternan bosques lluviosos, turberas y praderas húmedas. En los bosques habitan el carpintero negro y el chucao.',
     { route: true },
   ],
   [
@@ -301,7 +301,7 @@ export const PARKS = [
     154093,
     1983,
     'queulat',
-    'Selva fría y montañas que llegan hasta los fiordos. Su glaciar colgante cae sobre la laguna Témpanos.',
+    'El ventisquero del Queulat cuelga sobre la laguna Témpanos, entre montañas cubiertas de selva fría que llegan hasta los fiordos.',
     { route: true },
   ],
   [
@@ -336,7 +336,7 @@ export const PARKS = [
     1742000,
     1959,
     'laguna-san-rafael',
-    'Contiene el Campo de Hielo Norte. El glaciar San Rafael suelta témpanos en la laguna del mismo nombre.',
+    'El glaciar San Rafael llega hasta la laguna del mismo nombre y allí se desprenden los témpanos. Es parte del Campo de Hielo Norte.',
     { route: true },
   ],
   [
@@ -345,7 +345,7 @@ export const PARKS = [
     304528,
     2018,
     'patagonia',
-    'Estepa, bosques de lenga y lagos en el valle Chacabuco, Jeinimeni y Tamango. Une dos antiguas reservas con tierras donadas por Tompkins Conservation.',
+    'En el valle Chacabuco la estepa se encuentra con los bosques de lenga. El parque une dos antiguas reservas con tierras que donó Tompkins Conservation.',
     { route: true },
   ],
   [
@@ -363,7 +363,7 @@ export const PARKS = [
     227298,
     1959,
     'torres-del-paine',
-    'Torres de granito, lagos y glaciares en torno a la cordillera Paine. Es reserva de la biósfera desde 1978.',
+    'El circuito O da la vuelta al macizo del Paine. Por el sur comparte el camino con la W, que llega a la base de las torres de granito, al valle del Francés y al glaciar Grey.',
     { route: true, over: ['Torres del Paine'] },
   ],
   [
@@ -372,8 +372,8 @@ export const PARKS = [
     2842329,
     2018,
     'kawesqar',
-    'Miles de islas, fiordos y canales que se recorren navegando. El parque es solo la tierra: las aguas dentro de su contorno son la Reserva Nacional Kawésqar.',
-    { route: true },
+    'Entre miles de islas, los canales y fiordos son el camino para recorrer el parque en barco.',
+    { route: true, note: 'La superficie solo incluye tierra. Las aguas son parte de la Reserva Nacional Kawésqar.' },
   ],
   [
     'paliaike',
@@ -390,8 +390,8 @@ export const PARKS = [
     1460000,
     1965,
     'alberto-de-agostini',
-    'La cordillera Darwin, con glaciares que bajan hasta el canal Beagle. La superficie cuenta solo la tierra.',
-    { route: true },
+    'Desde la cordillera Darwin los glaciares bajan hasta el canal Beagle.',
+    { route: true, note: 'La superficie solo incluye tierra.' },
   ],
   [
     'yendegaia',
@@ -421,7 +421,7 @@ export const ROUTE = {
     ['Largo', '2.800 km por tierra y mar'],
     ['Parques nacionales', '18'],
   ],
-  text: 'Une los parques nacionales del sur. La línea sigue los caminos y los transbordadores que existen hoy, hasta Puerto Williams. El camino por Tierra del Fuego hasta Yendegaia aún no está terminado.',
-  note: 'Datos de Rewilding Chile, 2026.',
+  text: 'Une los parques nacionales de la Patagonia por caminos y transbordadores. El camino por Tierra del Fuego hasta Yendegaia aún no está terminado.',
+  note: 'La línea llega hasta Puerto Williams. Datos de Rewilding Chile, 2026.',
   link: ['Página oficial', 'https://www.rutadelosparques.org/'],
 };

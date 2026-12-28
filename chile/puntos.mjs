@@ -9,15 +9,17 @@ const volcano = ([name, lat, lon, ele, last, text, o]) => ({
   lon,
   ele,
   text,
+  link: o?.page && ['Sernageomin', 'https://rnvv.sernageomin.cl/volcanes/' + o.page],
   ...o,
-  link: o?.page && ['Estado actual en Sernageomin', 'https://rnvv.sernageomin.cl/volcanes/' + o.page],
   rows: [
     ['Altura', o?.height ?? m(ele)],
     ['Última erupción', last],
+    ...(o?.collapse ? [['Derrumbe', o.collapse]] : []),
   ],
 });
 export const VOLCANES = {
   kind: 'volcano',
+  type: 'Volcán',
   note: 'Datos de diciembre de 2026.',
   points: [
     [
@@ -26,8 +28,8 @@ export const VOLCANES = {
       -69.1414,
       6348,
       'Hacia el año 290',
-      'Cono casi perfecto en la frontera con Bolivia. Hace unos 8.000 años se derrumbó, y la avalancha formó el lago Chungará.',
-      { page: 'parinacota' },
+      'Cono casi perfecto en la frontera con Bolivia. Parte del volcán se derrumbó y la avalancha formó el lago Chungará.',
+      { page: 'parinacota', collapse: 'hace 8.000 a 20.000 años' },
     ],
     [
       'Volcán Guallatiri',
@@ -35,7 +37,7 @@ export const VOLCANES = {
       -69.0906,
       6071,
       '1960',
-      'Cumbre helada que emite vapor y gases de forma continua. Es el único de la Región de Arica y Parinacota con erupciones confirmadas en el siglo XX.',
+      'De la cumbre cubierta de hielo salen vapor y gases de forma continua.',
       { page: 'guallatiri' },
     ],
     [
@@ -43,8 +45,8 @@ export const VOLCANES = {
       -19.1553,
       -68.82,
       5550,
-      '1913, sin confirmar por Sernageomin',
-      'Da nombre a un parque nacional cerca de Colchane. Su cráter emite vapor y gases de forma permanente.',
+      '1913 o 1960 (actividad incierta)',
+      'Del cráter del Isluga salen vapor y gases de forma continua. El volcán da nombre al parque nacional cerca de Colchane.',
       { page: 'isluga' },
     ],
     [
@@ -53,7 +55,13 @@ export const VOLCANES = {
       -67.8828,
       5916,
       'Sin fecha conocida',
-      'Cono en la frontera con Bolivia, cerca de San Pedro de Atacama. En su cráter hay una laguna y, en el borde, ruinas arqueológicas.',
+      'Es el cono que se ve desde San Pedro de Atacama, en la frontera con Bolivia. En el cráter hay una laguna y en el borde quedan ruinas arqueológicas.',
+      {
+        link: [
+          'Chile Travel',
+          'https://chile.travel/blog/nieve-en-el-desierto-de-atacama-un-increible-fenomeno-natural/',
+        ],
+      },
     ],
     [
       'Volcán Láscar',
@@ -70,7 +78,8 @@ export const VOLCANES = {
       -68.5367,
       6739,
       '1877',
-      'En la frontera con Argentina. Es el volcán más alto del mundo con erupciones registradas en la historia.',
+      'En la cumbre, en plena frontera con Argentina, hay un santuario inca. Es el volcán más alto del mundo con erupciones registradas en la historia.',
+      { link: ['CONAF', 'https://www.conaf.cl/parque_nacionales/parque-nacional-llullaillaco/'] },
     ],
     [
       'Ojos del Salado',
@@ -78,14 +87,15 @@ export const VOLCANES = {
       -68.5414,
       6893,
       'Hacia el año 750',
-      'El volcán más alto del mundo, en la frontera con Argentina. Según la fuente, su altura va de 6.879 a 6.893 m.',
+      'En la frontera con Argentina se alza el volcán más alto del mundo.',
+      { link: ['Smithsonian', 'https://volcano.si.edu/faq/Highest_Volcanoes_List.cfm'], height: '6.879 a 6.893 m' },
     ],
     [
       'Volcán Tupungatito',
       -33.401,
       -69.802,
       5603,
-      'Noviembre de 1987',
+      '1986 o 1987',
       'Está a unos 80 km de Santiago, junto a la frontera con Argentina. Uno de sus cráteres tiene un lago ácido.',
       { page: 'tupungatito' },
     ],
@@ -94,9 +104,9 @@ export const VOLCANES = {
       -33.7894,
       -69.8956,
       5856,
-      '1960',
-      'En lo alto del Cajón del Maipo, a unos 80 km de Santiago y en la frontera con Argentina.',
-      { page: 'san-jose' },
+      '1960, sin confirmar por Sernageomin',
+      'En lo alto del Cajón del Maipo, a unos 80 km de Santiago, se agrupan seis cráteres y varios conos volcánicos junto a la frontera con Argentina.',
+      { page: 'san-jose', link: ['Smithsonian', 'https://volcano.si.edu/volcano.cfm?vn=357020'] },
     ],
     [
       'Planchón-Peteroa',
@@ -104,7 +114,7 @@ export const VOLCANES = {
       -70.5717,
       3977,
       'Octubre a diciembre de 2025',
-      'Dos volcanes muy erosionados, con varios cráteres entre ellos, en la frontera con Argentina. Está a unos 70 km de Curicó.',
+      'El Azufre, el Peteroa y el Planchón forman este grupo de volcanes en la frontera con Argentina. En 2017 y 2018 el Planchón expulsó gases y ceniza.',
       { page: 'planchon-peteroa' },
     ],
     [
@@ -113,7 +123,7 @@ export const VOLCANES = {
       -70.7461,
       3953,
       '1932 a 1933',
-      'Su cima es un cráter lleno de hielo de más de un kilómetro de ancho. Se reconoce desde el valle central.',
+      'La cima es un cráter de más de un kilómetro de ancho, lleno de hielo.',
       { page: 'descabezados' },
     ],
     [
@@ -140,8 +150,14 @@ export const VOLCANES = {
       -71.3511,
       2979,
       '1869',
-      'Un antiguo derrumbe de este volcán cerró el valle y formó la laguna del Laja.',
-      { page: 'antuco' },
+      'Un derrumbe del volcán cerró el valle y formó la laguna del Laja. En 2005 murieron 45 soldados durante una marcha por sus laderas.',
+      {
+        page: 'antuco',
+        link: [
+          'Biblioteca del Congreso Nacional',
+          'https://obtienearchivo.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F27234%2F1%2FTragedia_de_Antuco._Medidas_adoptadas_en_el_ambito_de_la_Defensa_Nacional.pdf#page=2',
+        ],
+      },
     ],
     [
       'Volcán Copahue',
@@ -149,7 +165,7 @@ export const VOLCANES = {
       -71.1828,
       2965,
       'Octubre de 2024',
-      'En la frontera con Argentina, con un lago en el cráter. Sus erupciones recientes han sido pequeñas.',
+      'En la frontera con Argentina, el cráter del Copahue alberga un lago.',
       { page: 'copahue' },
     ],
     [
@@ -176,25 +192,25 @@ export const VOLCANES = {
       -71.9397,
       2847,
       '2026 (seguía en noviembre de 2026)',
-      'Primero en el ranking de riesgo de Sernageomin de 2023. Está a 16 km de Pucón y suele tener un lago de lava en el cráter.',
+      'A 16 km de Pucón, el Villarrica suele tener un lago de lava en el cráter. En 2023 encabezó la lista de volcanes de mayor riesgo de Sernageomin.',
       { page: 'villarrica' },
     ],
     [
       'Volcán Lanín',
       -39.6372,
       -71.5028,
-      3747,
+      3776,
       'Hacia el año 560',
       'Cono nevado en la frontera con Argentina, rodeado de araucarias. No hay erupciones registradas en la historia.',
-      { page: 'lanin' },
+      { page: 'lanin', link: ['Smithsonian', 'https://volcano.si.edu/volcano.cfm?vn=357122'] },
     ],
     [
       'Mocho-Choshuenco',
       -39.9319,
       -72.0294,
       2422,
-      '1937',
-      'Dos volcanes unidos, con un glaciar en la cima. Sernageomin solo menciona erupciones de los siglos XVIII y XIX.',
+      '1864 o 1937',
+      'Dos volcanes unidos que comparten un glaciar en la cumbre.',
       { page: 'mocho-choshuenco' },
     ],
     [
@@ -212,7 +228,7 @@ export const VOLCANES = {
       -72.1186,
       2236,
       '2011 a 2012',
-      'Sus erupciones recientes salieron de las grietas del Cordón Caulle, no del cono. La de 1960 empezó horas después del terremoto de Valdivia.',
+      'Sus erupciones recientes salieron de las grietas del Cordón Caulle, no del cono. La de 1960 empezó menos de dos días después del terremoto de Valdivia.',
       { page: 'puyehue-cordon-caulle' },
     ],
     [
@@ -220,8 +236,8 @@ export const VOLCANES = {
       -41.1044,
       -72.4958,
       2652,
-      '1869; según Sernageomin, 1835',
-      'Cono nevado entre los lagos Llanquihue y Todos los Santos. Darwin describió la erupción de 1835.',
+      '1835 o 1869',
+      'Su cono nevado se alza entre los lagos Llanquihue y Todos los Santos, con un centro de esquí en la ladera. Darwin lo vio en erupción desde el Beagle en enero de 1835.',
       { page: 'osorno' },
     ],
     [
@@ -239,8 +255,8 @@ export const VOLCANES = {
       -72.6514,
       1122,
       '2008 a 2011',
-      'Está a 10 km del pueblo de Chaitén. La erupción que empezó en 2008 fue la primera de la que hay registro directo.',
-      { page: 'chaiten' },
+      'En mayo de 2008 el volcán despertó después de siglos y hubo que evacuar Chaitén, a 10 km. La ceniza y el desborde del río Blanco destruyeron gran parte del pueblo.',
+      { page: 'chaiten', link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-92768.html'] },
     ],
     [
       'Volcán Hudson',
@@ -258,7 +274,7 @@ export const VOLCANES = {
       3587,
       '1979',
       'Está cubierto de hielo, en pleno Campo de Hielo Sur. Sus erupciones se conocen por la ceniza que quedó sobre el hielo.',
-      { height: 'unos 3.600 m' },
+      { height: 'unos 3.600 m', link: ['Smithsonian', 'https://volcano.si.edu/volcano.cfm?vn=358060'] },
     ],
   ].map(volcano),
 };
@@ -276,7 +292,8 @@ export const OBSERVATORIOS = {
         ['Altura', 'unos 5.000 m'],
         ['Funciona desde', '2011'],
       ],
-      text: '66 antenas en el llano de Chajnantor que observan juntas, como un solo radiotelescopio. Se inauguró en 2013.',
+      text: 'En el llano de Chajnantor, 66 antenas observan el cielo juntas como si fueran un solo radiotelescopio.',
+      link: ['ESO', 'https://www.eso.org/public/spain/teles-instr/alma/'],
     },
     {
       name: 'ELT',
@@ -289,6 +306,7 @@ export const OBSERVATORIOS = {
         ['Primera luz', 'Prevista para 2029'],
       ],
       text: 'El Telescopio Extremadamente Grande, de ESO, en el cerro Armazones. Su espejo principal medirá 39 metros.',
+      link: ['ESO', 'https://elt.eso.org/chile/about/facts/?lang='],
     },
     {
       name: 'Paranal',
@@ -300,6 +318,7 @@ export const OBSERVATORIOS = {
         ['Funciona desde', '1999'],
       ],
       text: 'De ESO, el Observatorio Europeo Austral. Aquí está el VLT: cuatro telescopios con espejos de 8,2 metros.',
+      link: ['ESO', 'https://www.eso.org/public/chile/about-eso/visitors/paranal/'],
     },
     {
       name: 'Las Campanas',
@@ -310,7 +329,8 @@ export const OBSERVATORIOS = {
         ['Altura', 'unos 2.400 m'],
         ['Funciona desde', '1971'],
       ],
-      text: 'De Carnegie Science, con los dos telescopios Magallanes de 6,5 metros. Al lado se construye el Telescopio Gigante de Magallanes, previsto en 2026 para comienzos de la década de 2030.',
+      text: 'Aquí funcionan los dos telescopios Magallanes de Carnegie Science, cada uno con un espejo de 6,5 metros. Al lado se construye el Telescopio Gigante de Magallanes.',
+      link: ['Carnegie Science', 'https://carnegiescience.edu/instrumentation/our-telescopes/magellan'],
     },
     {
       name: 'La Silla',
@@ -321,7 +341,8 @@ export const OBSERVATORIOS = {
         ['Altura', m(2400)],
         ['Funciona desde', '1969'],
       ],
-      text: 'El primer observatorio de ESO, el Observatorio Europeo Austral.',
+      text: 'Fue el primer observatorio de ESO, el Observatorio Europeo Austral. Con un instrumento llamado HARPS se buscan planetas que giran alrededor de otras estrellas.',
+      link: ['ESO', 'https://www.eso.org/public/chile/about-eso/travel/lasilla/'],
     },
     {
       name: 'Cerro Tololo',
@@ -330,9 +351,13 @@ export const OBSERVATORIOS = {
       ele: 2207,
       rows: [
         ['Altura', m(2207)],
-        ['Inaugurado en', '1967'],
+        ['Funciona desde', '1967'],
       ],
-      text: 'Observatorio de Estados Unidos. Su telescopio mayor, el Víctor M. Blanco, tiene un espejo de 4 metros.',
+      text: 'Para encontrar el mejor cielo, el astrónomo Jürgen Stock recorrió los cerros con los instrumentos a lomo de mula. Las mulas figuraban en la lista del personal.',
+      link: [
+        'Barbara K. Silva',
+        'https://www.environmentandsociety.org/arcadia/stars-mules-and-interferometers-early-transnational-astronomy-1960s-chile',
+      ],
     },
     {
       name: 'Rubin y Gemini Sur',
@@ -344,7 +369,8 @@ export const OBSERVATORIOS = {
         ['Gemini Sur', 'Inaugurado en 2002'],
         ['Rubin', 'Primeras imágenes en 2025'],
       ],
-      text: 'Dos telescopios de unos 8 metros, a un kilómetro uno del otro, en el cerro Pachón. A mediados de 2026 el Rubin empezó un registro del cielo del sur que durará diez años.',
+      text: 'Dos telescopios de unos 8 metros, a poco más de un kilómetro uno del otro, en el cerro Pachón. A mediados de 2026 el Rubin empezó un registro del cielo del sur que durará diez años.',
+      link: ['NOIRLab', 'https://noirlab.edu/public/media/archives/presskits/pdf/presskit002.pdf#page=15'],
     },
   ],
 };

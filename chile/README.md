@@ -75,10 +75,11 @@ The download takes a few minutes. If it says that some files failed, run it agai
 
 The data in `puntos.mjs` was checked on 25 December 2026. Whatever ages carries its year in the card. To renew it, check Villarrica and Nevados de Chillán first (both were erupting in November 2026), then the ELT and the Giant Magellan Telescope.
 
-- **Last eruption:** the [Global Volcanism Program](https://volcano.si.edu/) (GVP), confirmed eruptions only. Sernageomin differs on Osorno (1835, not 1869), Isluga (1913 not confirmed) and Mocho-Choshuenco (none in the 20th century). The cards say so. Years such as 290 or 750 are datings of rock, not records.
+- **Last eruption:** the [Global Volcanism Program](https://volcano.si.edu/) (GVP), confirmed eruptions only. The GVP gives 1913 for Isluga. Sernageomin reports activity in 1960 but is uncertain about its nature. The sources also differ on Osorno (1835 or 1869), Tupungatito (1986 or 1987), San José (the 1960 report is uncertain) and Mocho-Choshuenco (1864 or 1937). Years such as 290 or 750 are datings of rock, not records.
 - **Position:** the highest point near the volcano in Copernicus DEM GLO-30. Carrán-Los Venados, Chaitén, Hudson and Tupungatito have no single summit there, so their points mark the middle of the group or caldera.
 - **Height:** the page of each volcano at [Sernageomin](https://rnvv.sernageomin.cl/volcanes), all within about 30 m of the terrain data. The GVP and Sernageomin's book of 2018 differ by up to 57 m on eight of them, and by 214 m on San José, where the terrain data agrees with the page. Exceptions:
   - Puyehue, Chaitén, Descabezado Grande and Cerro Azul: the book of 2018, because the page gives a rounded number, the height of another place or one for the whole group.
+  - Lanín uses the Smithsonian elevation of 3,776 m.
   - Licancabur and Llullaillaco: the GVP, because Sernageomin has no page for them.
   - Ojos del Salado: 6,893 m, the number used in Chile. The GVP says 6,879, the book 6,887, and a measurement with GPS in 2007 6,891.
   - Lautaro: «unos 3.600 m». The GVP says 3,542, the terrain data at least 3,587, other sources 3,607.
@@ -124,7 +125,18 @@ The cards are in `terremotos.mjs`, the zones come from `terremotos.py`. Checked 
 | 2015 | 200 to 250, CSN |
 
 - **Magnitudes:** USGS and CSN. They differ on 2015 (8.3 and 8.4), and those before 1960 are estimates.
-- **Victims:** sources differ, so most cards have a range or «unos». 1877 counts only the coast of South America (about 380); a report of 2,000 in Fiji is doubtful. 1906 goes from 2,000 to 4,000, 1922 from 500 to 700, 1939 from 24,000 to 30,000 (5,648 were identified) and 1960 from 490 to 5,700. 2010 has the government's final count of January 2011: 525 dead and 25 missing.
+- **Victims:** sources differ, so most cards have a range or «unos». For 1877, hundreds died on the South American coast. NOAA lists 2,385 in total, including an uncertain report from Fiji. 1906 goes from 2,000 to 4,000, 1922 from 500 to 700, 1939 from 24,000 to 30,000 (5,648 were identified) and 1960 from 490 to 5,700. 2010 has the government's final count of January 2011: 525 dead and 25 missing.
 - **Tsunami heights:** the greatest at any one place, from NOAA.
 
 See [CREDITS.md](CREDITS.md) for sources and licences.
+
+## Sources for the cards and map
+
+- The collapse at Parinacota and the two dates for activity at Isluga. [Parinacota, GVP](https://volcano.si.edu/volcano.cfm?vn=355012&vtab=Eruptions), [Parinacota, Sernageomin](https://rnvv.sernageomin.cl/volcanes/parinacota), [Isluga, GVP](https://volcano.si.edu/volcano.cfm?vn=355030), [Isluga, Sernageomin](https://rnvv.sernageomin.cl/volcanes/isluga).
+- Eruption dates and the three volcanoes in the Planchón group. [Tupungatito, GVP](https://volcano.si.edu/volcano.cfm?vn=357010), [Tupungatito, Sernageomin](https://rnvv.sernageomin.cl/volcanes/tupungatito), [San José](https://rnvv.sernageomin.cl/volcanes/san-jose), [Planchón-Peteroa](https://rnvv.sernageomin.cl/volcanes/planchon-peteroa), [Puyehue-Cordón Caulle](https://rnvv.sernageomin.cl/volcanes/puyehue-cordon-caulle).
+- The height of Lanín and the eruptions at Mocho-Choshuenco and Osorno. [Lanín](https://volcano.si.edu/volcano.cfm?vn=357122), [Mocho-Choshuenco](https://volcano.si.edu/volcano.cfm?vn=357130), [Osorno](https://volcano.si.edu/volcano.cfm?vn=358010), [Ski area](https://chile.travel/atractivos/centro-de-montana-volcan-osorno/), [Darwin](https://darwinproject.ac.uk/commentary/geology/darwin-s-earthquakes).
+- The military march at Antuco and the evacuation and damage in Chaitén. [BCN](https://obtienearchivo.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F27234%2F1%2FTragedia_de_Antuco._Medidas_adoptadas_en_el_ambito_de_la_Defensa_Nacional.pdf#page=2), [Memoria Chilena](https://www.memoriachilena.gob.cl/602/w3-article-92768.html), [Ministry of Education](https://emergenciaydesastres.mineduc.cl/erupcion-volcan-chaiten/).
+- Tololo and the telescopes on Cerro Pachón. [Blanco telescope](https://noirlab.edu/public/blog/anniversary-ctio), [Site selection](https://www.environmentandsociety.org/arcadia/stars-mules-and-interferometers-early-transnational-astronomy-1960s-chile), [Rubin and Gemini South](https://noirlab.edu/public/media/archives/presskits/pdf/presskit002.pdf#page=15).
+- Palms south of Cocalán and the earlier reserve at Radal Siete Tazas. [Environment Ministry](https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2019/12/Jubaea_chilensis_16RCE_PAC.pdf#page=5), [Decree 15](https://www.bcn.cl/leychile/navegar?i=275464).
+- Darwin on La Campana, Selkirk on Robinson Crusoe and the hot springs in Puyehue. [MOP](https://proactiva.subdere.gov.cl/bitstream/handle/123456789/188/PLAN_REGIONAL_MOP_VALPARAISO_2012.PDF?isAllowed=y&sequence=1#page=65), [Chile Travel, La Campana](https://chile.travel/atractivos/parque-nacional-la-campana/), [Robinson Crusoe](https://chile.travel/destinos/isla-robinson-crusoe/), [Puyehue](https://chile.travel/blog/parque-nacional-puyehue-la-aventura-de-tu-vida-en-un-lugar-magico/).
+- The 1877 record gives Ms 8.3 and separates deaths in the earthquake from total deaths. The USGS catalogue gives 7.85 for 1939. [NOAA record](https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/earthquakes/2248), [USGS catalogue](https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/iscgem901785.geojson).
