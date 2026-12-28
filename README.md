@@ -52,7 +52,7 @@ For an intentional change, inspect the differences first. Run `pnpm check --save
 The browser checks start a temporary local server and a clean Chrome profile. Set `CHROMIUM` to use a different executable. Run one command at a time.
 
 1. Before editing, run `pnpm check:visual --save` to save pictures and styles in the ignored `reference/visual/` directory.
-2. After editing, run `pnpm check:visual` on the same machine with the same browser and GPU. It compares the home page and three fixed views per scene at 1120 × 700 and 390 × 844. The scene pictures exclude moving labels and controls. The check compares computed styles on the same elements with the current and saved CSS. A different PNG gets an `.actual.png` copy. Append page names to either command to limit the run, for example `pnpm check:visual valdivia chiloe`.
+2. After editing, run `pnpm check:visual` on the same machine with the same browser and GPU. It compares the home page and three fixed views per scene at 1120 × 700 and 390 × 844. The scene pictures exclude moving labels and controls. The check compares computed styles on the same elements with the current and saved CSS. It then forces WebGL loss and checks the desktop prompt or mobile video. A different PNG gets an `.actual.png` copy. Append page names to either command to limit the run, for example `pnpm check:visual valdivia chiloe`.
 3. Run `pnpm check:recovery` to interrupt downloads, lose WebGL and test the fallback. Emulation cannot reproduce an iPhone memory limit. Check Safari on the device too.
 
 ## Data
@@ -74,7 +74,7 @@ See [NEW-PLACE.md](NEW-PLACE.md) for how to add another city or place, data incl
 
 ## Menu of places
 
-The menu with pictures is the same code in every flyover: `portada/lugares.js` and `portada/lugares.css`. `pnpm build` puts both inside each page. Each page passes its `PLACES` from `places.mjs`, and may pass groups to filter by, as Santiago and Chile do. The pictures are in `<page>/data/web/places/`, not in Git, and download when the menu opens. To make them, from the repository root:
+Most flyovers use `portada/pagina.css` for the common layout and keep local rules after it. Chiloé keeps its own layout. The menu with pictures is the same code in every flyover: `portada/lugares.js` and `portada/lugares.css`. `pnpm build` puts both inside each page. Each page passes its `PLACES` from `places.mjs`, and may pass groups to filter by, as Santiago and Chile do. The pictures are in `<page>/data/web/places/`, not in Git, and download when the menu opens. To make them, from the repository root:
 
 ```sh
 CHROMIUM=/path/to/chromium node tools/thumbs.mjs <page> [id ...]

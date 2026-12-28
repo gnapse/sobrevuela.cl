@@ -71,17 +71,48 @@ await inBrowser(async (browser, origin) => {
   assert.equal(await state(), 'ok');
   console.log('All essential download failures, including module loading');
 
+  // Optional overlays keep their own retry state and never select the video.
   await block('streets.json');
-  await block('metro.json');
-  await page.goto('/santiago/?movil');
+  for (const [name, file, id] of [
+    ['santiago', 'metro.json', 'metro'],
+    ['chiloe', 'ruta5.json', 'ruta'],
+    ['torres-del-paine', 'senderos.json', 'w'],
+    ['chile', 'rios.json', 'rios'],
+  ]) {
+    await block(file);
+    await page.goto('/' + name + '/?movil');
+    await ready();
+    await page.click('#layers summary');
+    const option = page.locator('#' + id);
+    await option.click();
+    await option.filter({ hasText: 'Probar de nuevo' }).waitFor();
+    await option.click();
+    await page.waitForSelector('#' + id + '[aria-pressed=true]');
+    assert.equal(await state(name), 'try');
+    console.log(name, 'optional layer retry:', id);
+  }
+  await page.goto('/estrecho-magallanes/?movil');
   await ready();
-  await page.click('#layers summary');
-  await page.click('#metro');
-  await page.locator('#metro').filter({ hasText: 'Probar de nuevo' }).waitFor();
-  await page.click('#metro');
-  await page.waitForSelector('#metro[aria-pressed=true]');
-  assert.equal(await state('santiago'), 'try');
-  console.log('Santiago: optional street names and metro, then metro retry');
+  await page.click('#go summary');
+  await page.click('[data-id=v-magallanes]');
+  await page.waitForSelector('#viaje');
+  await page.getByRole('button', { name: 'Cerrar el viaje' }).click();
+  await page.goto('/valle-del-elqui/?noche');
+  await ready();
+  assert(await page.locator('#play').isHidden());
+  await page.waitForSelector('#card');
+  console.log('Historical voyage and Elqui night scene');
+
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.route('**/terrain-m.bin', r => r.fulfill({ status: 503, body: 'Unavailable' }), { times: 1 });
+  await page.goto(url);
+  await retry.waitFor();
+  assert.equal(await state(), 'ok');
+  await page.goto('/');
+  await page.goBack();
+  await ready();
+  console.log('HTTP 503 and Back');
 
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => {

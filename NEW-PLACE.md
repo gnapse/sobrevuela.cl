@@ -14,7 +14,7 @@ Read the [editorial guide](EDITORIAL.md) before writing names, cards and descrip
 
 ## What every flyover has
 
-- **Web side**, in the folder: `index.html`, `main.js` (page logic, menu, camera), `scene.js` (three.js scene), `places.mjs` (places in the menu and names on the map), `path.mjs` (the opening flight), `unpack.js` (reads the packed files) and any `*.worker.js`.
+- **Web side**, in the folder: `index.html`, `main.js` (page logic, menu, camera), `scene.js` (three.js scene), `places.mjs` (places in the menu and names on the map), `path.mjs` (the opening flight), a reader for packed files and any `*.worker.js`.
 - **Data side**, in the same folder: Python scripts that download raw data into `data/` and write the finished files into `data/web/`. Only `data/web/` is served.
 - `README.md` with the steps to rebuild, and `CREDITS.md` with every source and its licence.
 
@@ -34,11 +34,22 @@ Read the [editorial guide](EDITORIAL.md) before writing names, cards and descrip
 6. **Check phones.** Add `?movil` to the address. The phone scene must stay under about 0.7 GB of graphics memory, or Safari on an iPhone closes the page. See "Phones and tablets" in the main README.
 7. **Fill in `CREDITS.md`**, and add the page to the home page (`index.html`, `portada/`). For a place in Chile, add it also to `FLYOVERS` in `chile/places.mjs`, with `fly` in its places and cities.
 
+## Views, data and shared code
+
+- Keep scene code in the page that uses it. When two pages need the same JavaScript, put it in `portada/` and import it by relative path. Avoid imports from another flyover. Preserve entry points and worker names inside each page.
+- Use `portada/unpack.js` for standard packed data. Santiago and Valparaíso use `portada/unpackraw.js`. Chiloé has its own reader. Match the reader to the Python writer.
+- Use `portada/ficha.js` for cards, `viaje.js` for flights between places and `cerca.js` for short hops. The Estrecho's historical voyages use its local `viaje.js`. For water labels use `nombresmar.js` at sea level or `nombresagua.js` at the local elevation.
+- Keep the page's script selector, `#load` and `#retry`. Set the same page slug in the storage key and the script's `data-page`. Call `guard(canvas)` before loading. Pass startup errors to `fail(error)` from `portada/lite.js`. Handle optional layer errors on their own controls. Include the vertical video and poster in `portada/data/web/`.
+- Export `PLACES` from `places.mjs`. Each entry needs a stable `id` (lowercase letters, digits or hyphens, unique on this page), a `name` and a camera. The default picture is `data/web/places/<id>.webp`. Set `img` to reuse a file. When the menu has groups, set `cat` to a key in `CATS`.
+- Most cameras use `x, z, h, a, d, y, f` in the scene's coordinates. Santiago also accepts `up` above the ground instead of `y`. Chile uses `lat, lon, d, a, p` with optional `f`. The optional `tall` object overrides fields in portrait mode. On Santiago and Rapa Nui, `near` is a pair of radius and minimum distance. Elsewhere a number controls label visibility.
+- A card normally lives in `data` on a place. Chiloé uses `fichas.mjs`, and Chile keeps cards with each layer. Supply `name`, `type`, `rows` (label and value pairs), `text`, an optional `note` and `link` (source name and absolute web address).
+- Expose `window.view.go(id)` and `busy` for thumbnails. For moving water support `view.look(place, milliseconds)` so the visual check can hold the camera and waves still. Follow the [local checks](README.md#local-checks) before updating references. Verify a new page on both screens.
+
 ## Connect the controls
 
 Mouse, touch, keyboard, the buttons and the help of the first visit are shared: see "Controls" in the main README. A page copied from another already has them. To connect a page by hand:
 
-1. In `index.html`, load `../portada/controles.css` after `lugares.css`. Put `#go`, `#layers` (if any) and `#cr` inside `<div id=top>`. The first heading of `#panel` must be «Cómo usarlo», with its paragraph after it, and an English version in `div[lang=en]`. The heading of the credits needs `id=credits`. Add `<button id=src>© …</button>` with the main sources.
+1. In `index.html`, load `../portada/controles.css` after `lugares.css`. Load `../portada/pagina.css` next, then the page’s own styles. Chiloé keeps its different layout in the page. Put `#go`, `#layers` (if any) and `#cr` inside `<div id=top>`. The first heading of `#panel` must be «Cómo usarlo», with its paragraph after it, and an English version in `div[lang=en]`. The heading of the credits needs `id=credits`. Add `<button id=src>© …</button>` with the main sources.
 2. In `main.js`, remove `touchHelp`, `playing` and all the code for pointers, wheel, keys and closing menus. Keep `free`, `move`, `turn` and `zoom`:
 
    ```js

@@ -13,12 +13,13 @@ fs.mkdirSync(dir, { recursive: true });
 let changed = 0;
 function picture(file, png) {
   const target = dir + '/' + file + '.png';
+  const actual = dir + '/' + file + '.actual.png';
   if (save) fs.writeFileSync(target, png);
   else if (!fs.readFileSync(target).equals(png)) {
-    fs.writeFileSync(dir + '/' + file + '.actual.png', png);
+    fs.writeFileSync(actual, png);
     console.error('Different picture:', file);
     changed++;
-  }
+  } else fs.rmSync(actual, { force: true });
 }
 
 // Compare on the same DOM, in the same frame: label positions and visibility depend on the camera.
@@ -80,6 +81,7 @@ await inBrowser(async (browser, baseURL) => {
       const page = await browser.newPage({
         baseURL,
         isMobile: mobile,
+        reducedMotion: name === 'chile' || name === 'santiago' ? 'reduce' : 'no-preference',
         hasTouch: mobile,
         viewport: mobile ? { width: 390, height: 844 } : { width: 1120, height: 700 },
       });
@@ -118,6 +120,8 @@ await inBrowser(async (browser, baseURL) => {
             { p, name },
           );
           await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+          // A large jump raises the camera to clear hills. Set it again at zero speed.
+          if (name !== 'santiago' && name !== 'chile') await page.evaluate(p => view.look(p, 3000), p);
           await page.waitForFunction(() => !view.busy && !view.scene?.moving && view.done !== false);
           await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
           picture(key + '-' + p.id, await page.screenshot({ style: 'body > :not(#c){visibility:hidden!important}' }));
@@ -126,6 +130,13 @@ await inBrowser(async (browser, baseURL) => {
         await page.waitForSelector('#places button:visible');
         await styles(page, key);
         assert.equal(await page.locator('#retry:visible').count(), 0);
+        await page.evaluate(() =>
+          document.getElementById('c').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(),
+        );
+        if (mobile) {
+          await page.waitForFunction(() => document.querySelector('video')?.currentTime > 0);
+          await page.getByRole('button', { name: 'Probar de nuevo' }).waitFor();
+        } else await page.getByRole('button', { name: 'Recargar' }).waitFor();
       }
       assert.deepEqual(errors, []);
       await page.close();

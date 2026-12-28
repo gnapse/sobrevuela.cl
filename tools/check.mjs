@@ -37,12 +37,19 @@ for (const c of [...PARKS, ...TERREMOTOS, ...VOLCANES.points, ...OBSERVATORIOS.p
   card(c);
 for (const c of CHURCHES) if (c.card) card(churchCard(c.card));
 for (const c of [...CAMPS, ...Object.values(TRAILS)]) card(c.data);
-for (const v of Object.values(VOYAGES)) link(v);
+for (const v of Object.values(VOYAGES)) {
+  link(v);
+  assert.equal(new Set(v.stops.map(p => p.id)).size, v.stops.length, v.name);
+  for (const p of v.stops) {
+    assert([p.id, p.name, p.when, p.text].every(nonempty) && [p.a, p.d, p.y].every(Number.isFinite), v.name);
+  }
+}
 for (const [name, f] of Object.entries(FLYOVERS)) {
   assert(pages().includes(name) && f.href === '../' + name + '/' && fs.existsSync(path.join('chile', f.img)), name);
 }
 
 async function destinations(page) {
+  for (const ext of ['mp4', 'webp']) assert(fs.statSync('portada/data/web/movil-' + page + '.' + ext).isFile(), page);
   const { PLACES, CATS } = await import('../' + page + '/places.mjs');
   const ids = new Set(),
     photos = new Set(),
@@ -70,8 +77,9 @@ async function destinations(page) {
         key + ' near',
       );
     cameras.push([p.id, ...fields.map(k => p[k]), p.f, p.tall, p.near, p.wide]);
-    const file = path.normalize(p.img ?? 'data/web/places/' + p.id + '.webp');
-    assert(fs.statSync(path.join(page, file)).size > 0, key);
+    const file = path.posix.normalize(p.img ?? 'data/web/places/' + p.id + '.webp');
+    const picture = fs.statSync(path.join(page, file));
+    assert(picture.isFile() && picture.size > 0, key);
     if (file.startsWith('data/web/places/')) photos.add(path.basename(file));
     views++;
   }
