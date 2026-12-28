@@ -8,8 +8,8 @@ const CARDS = {
       ['Largo', 'unos 570 km'],
       ['Primer cruce europeo', '1520'],
     ],
-    text: 'En el siglo XIX, los vapores preferían este paso para ir del Atlántico al Pacífico. Era la ruta más corta y, a diferencia de los veleros, podían avanzar contra el viento.',
-    link: ['Faros del Estrecho de Magallanes', 'https://www.puntaarenas.cl/archivos/500/FAROS.pdf#page=12'],
+    text: 'Este paso natural une el Atlántico con el Pacífico y separa la Patagonia de Tierra del Fuego. En el siglo XIX los vapores lo preferían porque acortaba el viaje entre los dos océanos.',
+    link: ['Armada de Chile', 'https://www.directemar.cl/directemar/generalidades-del-estrecho-de-magallanes'],
   },
   dungeness: {
     name: 'Punta Dungeness',
@@ -29,8 +29,8 @@ const CARDS = {
     name: 'Punta Arenas',
     type: 'Ciudad',
     rows: [['Fundación', '18 de diciembre de 1848']],
-    text: 'Punta Arenas nació como colonia penal. Creció con el paso de los vapores y la lana de las estancias ovejeras, que ocuparon tierras indígenas. Llegaron miles de inmigrantes europeos y chilotes.',
-    link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-681.html'],
+    text: 'Punta Arenas es la capital de Magallanes y un puerto del Estrecho. De aquí parten vuelos a la Antártica. La ciudad creció con la lana de las estancias ovejeras que ocuparon tierras indígenas.',
+    link: ['Chile Travel', 'https://chile.travel/destinos/punta-arenas-y-estrecho-de-magallanes/'],
   },
   bulnes: {
     name: 'Fuerte Bulnes y Puerto del Hambre',

@@ -4,17 +4,17 @@ const CARDS = {
     name: 'Valdivia',
     type: 'Ciudad',
     rows: [['Fundación', '1552']],
-    text: 'Los ríos rodean casi por completo la capital de Los Ríos. En el siglo XIX los colonos alemanes instalaron aquí fábricas y cervecerías. En 1960 sufrió el terremoto más fuerte que se ha medido.',
-    link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-650344.html'],
+    text: 'En la capital de Los Ríos, el puente Pedro de Valdivia une dos orillas muy distintas. De un lado está el Mercado Fluvial y del otro, en Isla Teja, el campus de la Universidad Austral.',
+    link: ['Chile Travel', 'https://chile.travel/destinos/valdivia/'],
   },
   costanera: {
     name: 'La costanera',
     type: 'Paseo junto al río',
-    rows: [['Desagüe del Riñihue', 'de mayo a julio']],
-    text: 'Dos meses después del terremoto de 1960, el río inundó la costanera. Los derrumbes habían tapado la salida del lago Riñihue y cientos de obreros cavaron un desagüe para evitar una inundación mayor.',
+    rows: [['Muelle', 'Schuster']],
+    text: 'Desde aquí salen barcos de paseo por los ríos Valdivia y Calle-Calle, y otros que llegan hasta Corral. En 1960, dos meses después del terremoto, el desagüe del lago Riñihue inundó esta ribera.',
     link: [
-      'El Mostrador',
-      'https://www.elmostrador.cl/destacado/2020/07/25/a-60-anos-del-rinihuazo-la-amenaza-y-la-tragedia-podrian-repetirse/',
+      'Municipalidad de Valdivia',
+      'https://www.munivaldivia.cl/doctos/plan_regulador/anexos_pladetur.pdf#page=24',
     ],
   },
   mercado: {
@@ -47,18 +47,18 @@ const CARDS = {
   plaza: {
     name: 'Plaza de la República',
     type: 'Plaza en Valdivia',
-    rows: [['Inauguración de la catedral', '1998']],
-    text: 'Toda la comunidad juntó fondos para levantar la catedral que da a la plaza. La primera piedra la trajo Juan Pablo II en 1987.',
-    link: ['Wikipedia', 'https://es.wikipedia.org/wiki/Catedral_de_Valdivia'],
+    rows: [['Plantación de los tilos', '1910']],
+    text: 'Entre los tilos de la plaza principal de Valdivia hay una pérgola y piletas de agua. La plaza ocupa el mismo lugar desde que se fundó la ciudad en 1552.',
+    link: [
+      'Municipalidad de Valdivia',
+      'https://www.munivaldivia.cl/doctos/plan_regulador/anexos_pladetur.pdf#page=23',
+    ],
   },
   teja: {
     name: 'Isla Teja',
     type: 'Isla en Valdivia',
-    text: 'En esta isla funcionó la cervecería Anwandter. De la fábrica queda en pie la antigua leñera, en el campus de la Universidad Austral, a un puente del centro de Valdivia.',
-    link: [
-      'Universidad Austral',
-      'https://diario.uach.cl/adjudican-obras-para-primera-etapa-de-rehabilitacion-la-lenera/',
-    ],
+    text: 'En el campus de la Universidad Austral, el Jardín Botánico llega hasta la orilla del río. En la isla aún se conserva la leñera de la antigua cervecería Anwandter.',
+    link: ['Chile Travel', 'https://chile.travel/itinerarios/conoce-los-imperdibles-de-valdivia-en-2-dias/'],
   },
   caucau: {
     name: 'Puente Cau Cau',
@@ -78,7 +78,7 @@ const CARDS = {
       ['Superficie', '4.877 hectáreas'],
       ['Protección', 'Sitio Ramsar desde 1981'],
     ],
-    text: 'Antes de 1960 estos eran campos. El terremoto hundió la tierra y el río la cubrió. Fue el primer sitio Ramsar de Chile, y es conocido por sus cisnes de cuello negro.',
+    text: 'Los cisnes de cuello negro nadan donde antes había campos. El terremoto de 1960 hundió el terreno y el río Cruces lo cubrió de agua.',
     link: ['CONAF', 'https://www.conaf.cl/parque_nacionales/santuario-de-la-naturaleza-rio-cruces-y-chorocamayo/'],
   },
   bahia: {

@@ -108,7 +108,7 @@ export const PARKS = [
     8000,
     1967,
     'la-campana',
-    'Charles Darwin subió al cerro La Campana en 1834. En Ocoa crecen las palmas chilenas y en las laderas del cerro se juntan plantas del norte, del centro y del sur del país.',
+    'Las palmas chilenas de Ocoa crecen en un parque donde se juntan plantas del norte, del centro y del sur del país. En 1834 Charles Darwin subió al cerro La Campana.',
   ],
   [
     'juanfernandez',
@@ -116,7 +116,7 @@ export const PARKS = [
     9174,
     1935,
     'archipielago-juan-fernandez',
-    'El marinero escocés Alexander Selkirk sobrevivió en la isla que hoy se llama Robinson Crusoe. Su historia inspiró la novela de Daniel Defoe. En el parque crecen 137 especies de plantas que solo existen aquí.',
+    'En el parque crecen 137 especies de plantas que solo existen en estas islas. En una de ellas sobrevivió el marinero Alexander Selkirk, cuya historia inspiró la novela Robinson Crusoe.',
   ],
   [
     'rapanui',

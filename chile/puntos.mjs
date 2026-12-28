@@ -353,11 +353,8 @@ export const OBSERVATORIOS = {
         ['Altura', m(2207)],
         ['Funciona desde', '1967'],
       ],
-      text: 'Para encontrar el mejor cielo, el astrónomo Jürgen Stock recorrió los cerros con los instrumentos a lomo de mula. Las mulas figuraban en la lista del personal.',
-      link: [
-        'Barbara K. Silva',
-        'https://www.environmentandsociety.org/arcadia/stars-mules-and-interferometers-early-transnational-astronomy-1960s-chile',
-      ],
+      text: 'El telescopio Blanco tiene una cámara de 570 megapíxeles. Con ella se han fotografiado cientos de millones de galaxias para estudiar por qué se acelera la expansión del universo.',
+      link: ['NOIRLab', 'https://noirlab.edu/public/blog/anniversary-ctio'],
     },
     {
       name: 'Rubin y Gemini Sur',

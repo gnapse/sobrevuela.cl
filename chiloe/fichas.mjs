@@ -136,7 +136,7 @@ export const CARDS = {
     type: 'Ciudad',
     name: 'Castro',
     rows: [['Fundación', '1567']],
-    text: 'Castro creció junto al puerto. A orillas del canal, las casas de los palafitos se levantan sobre pilotes. En el centro está la iglesia de San Francisco, también de madera.',
+    text: 'En Castro, los palafitos se levantan sobre pilotes a orillas del canal. En el centro de la ciudad está la iglesia de San Francisco, también de madera.',
     link: ['Chile Travel', 'https://chile.travel/itinerarios/imperdibles-de-chiloe-que-ver-y-hacer-durante-tres-dias/'],
   },
   palafitos: {

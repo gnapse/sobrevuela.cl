@@ -7,7 +7,7 @@ const CARDS = {
       ['Largo', '380 km'],
       ['Ancho cerca del mar', 'unos 2 km'],
     ],
-    text: 'En tiempos de la Colonia, el Biobío marcó la Frontera entre españoles y mapuches. Hoy cuatro puentes para autos y uno para trenes unen sus orillas a la altura de Concepción.',
+    text: 'A la altura de Concepción, cuatro puentes para autos y uno para trenes cruzan el Biobío. En tiempos de la Colonia, el río marcó la Frontera entre españoles y mapuches.',
     link: [
       'Ediciones UC Temuco',
       'https://ediciones.uct.cl/wp-content/uploads/Los-mapuches-del-siglo-XVIII-1.pdf#page=14',
@@ -58,13 +58,12 @@ const CARDS = {
     type: 'Teatro en Concepción',
     rows: [
       ['Inauguración', '2018'],
-      ['Altura de las torres', '23 m'],
-      ['Terremoto', '27 de febrero de 2010, magnitud 8,8'],
+      ['Salas', 'Principal y de Cámara'],
     ],
-    text: 'Junto al teatro se levantan las ocho torres del memorial del 27F. Recuerdan a las víctimas del terremoto que desplazó Concepción al menos tres metros hacia el oeste.',
+    text: 'De noche, la cubierta translúcida del teatro se ilumina y se ve desde la ribera del Biobío. Al lado se alzan las ocho torres del memorial del 27F.',
     link: [
-      'La Tercera',
-      'https://www.latercera.com/la-tercera-pm/noticia/el-abandonado-memorial-del-terremoto-del-27f-en-concepcion-cumple-nueve-anos-esperando-ser-restaurado/H67THLUP3ZAELC76OUXDEXSTDI/',
+      'Teatro Biobío',
+      'https://blog.teatrobiobio.cl/teatro-biobio-gana-el-premio-aporte-urbano-2026-como-mejor-proyecto-de-infraestructura-urbana-del-pais/',
     ],
   },
   boca: {
@@ -121,12 +120,12 @@ const CARDS = {
   penco: {
     name: 'Penco',
     type: 'Ciudad en la bahía de Concepción',
-    rows: [
-      ['Fundación de Concepción', '1550'],
-      ['Terremoto y tsunami', 'mayo de 1751'],
+    rows: [['Fundación de Concepción', '1550']],
+    text: 'Desde la playa de Penco se puede salir en kayak a recorrer la bahía. En esta misma orilla se fundó Concepción. Por eso a los habitantes de esa ciudad aún se les dice penquistas.',
+    link: [
+      'Ruta de los humedales del Biobío',
+      'https://gefhumedales.mma.gob.cl/wp-content/uploads/2025/03/Ruta-Patrimonial-Humedales-Urbanos-del-Biobio.pdf#page=29',
     ],
-    text: 'Pedro de Valdivia fundó Concepción en esta orilla. En 1751 un terremoto y el mar la destruyeron, y la ciudad se mudó al valle de la Mocha, junto al Biobío. Por eso a la gente de Concepción aún se le dice penquista.',
-    link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-573.html'],
   },
 };
 // The groups of the menu

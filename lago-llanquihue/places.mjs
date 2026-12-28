@@ -83,7 +83,7 @@ const CARDS = {
       ['Teatro del Lago', 'desde 2010'],
       ['Ciudad de la Música', 'UNESCO, 2017'],
     ],
-    text: 'Fue la primera ciudad de Chile en la red de Ciudades Creativas de la UNESCO. Cada verano celebra las Semanas Musicales, en un teatro construido a la orilla del lago.',
+    text: 'Cada verano se celebran las Semanas Musicales en el Teatro del Lago, a orillas del Llanquihue. Frutillar fue la primera ciudad chilena en la red de Ciudades Creativas de la UNESCO.',
     link: [
       'Ministerio de las Culturas',
       'https://www.cultura.gob.cl/actualidad/frutillar-es-reconocida-por-la-unesco-como-la-primera-ciudad-creativa-de-chile/',

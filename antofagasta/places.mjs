@@ -66,13 +66,13 @@ const CARDS = {
   puerto: {
     name: 'El puerto',
     type: 'Puerto de Antofagasta',
-    rows: [
-      ['Primer tramo del tren', '1873'],
-      ['Molo', 'comenzado en 1920'],
-    ],
-    text: 'El ferrocarril a Bolivia empezó aquí, con carros de salitre tirados por animales. La línea fue subiendo por la cordillera hasta llegar a Oruro en 1892.',
+    rows: [['Inicio de obras del molo', '1920']],
+    text: 'Por este puerto pasan cobre, litio e insumos para la minería. También es una salida al Pacífico para la carga que llega desde Bolivia.',
     note: 'Los barcos y las grúas son ilustrativos.',
-    link: ['Wikipedia', 'https://es.wikipedia.org/wiki/Ferrocarril_de_Antofagasta_a_Bolivia'],
+    link: [
+      'Puerto Antofagasta',
+      'https://www.puertoantofagasta.cl/es/noticias/gerente-general-carlos-escobar-lo-que-decidamos-hoy-va-a-definir-el-puerto-que-antofagasta-tendra-para-las-proximas-generaciones',
+    ],
   },
   huanchaca: {
     name: 'Ruinas de Huanchaca',

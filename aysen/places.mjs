@@ -30,7 +30,7 @@ const cards = {
   tranquilo: {
     type: 'Pueblo en la orilla occidental',
     rows: [['Fundación', '1955']],
-    text: 'Las familias del sector querían que sus hijos pudieran estudiar cerca de casa. Así nació el pueblo. De esta orilla salen las lanchas hacia los mármoles. Por tierra, el camino hacia el oeste se interna en el valle Exploradores.',
+    text: 'De Puerto Río Tranquilo salen las lanchas que recorren las Capillas de Mármol. Hacia el oeste, el camino se interna en el valle Exploradores.',
     link: ['Aysén Patagonia', 'https://www.aysenpatagonia.cl/localidades/puerto-tranquilo'],
   },
   cristal: {

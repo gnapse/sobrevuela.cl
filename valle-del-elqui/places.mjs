@@ -30,12 +30,9 @@ const CARDS = {
   vicuna: {
     name: 'Vicuña',
     type: 'Ciudad del valle del Elqui',
-    rows: [
-      ['Nacimiento de Gabriela Mistral', '7 de abril de 1889'],
-      ['Premio Nobel', '1945'],
-    ],
-    text: 'Se llamaba Lucila Godoy Alcayaga. Fue la primera persona de América Latina en recibir el Nobel de Literatura.',
-    link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-3429.html'],
+    rows: [['Nacimiento de Gabriela Mistral', '7 de abril de 1889']],
+    text: 'Desde Vicuña se sube al observatorio Mamalluca para mirar las estrellas. En la ciudad, un museo recoge la vida y la obra de Gabriela Mistral, que nació aquí.',
+    link: ['Chile Travel', 'https://chile.travel/atractivos/vicuna/'],
   },
   montegrande: {
     name: 'Montegrande',
@@ -54,8 +51,8 @@ const CARDS = {
       ['Antes', 'La Unión'],
       ['Nombre actual', 'desde 1936'],
     ],
-    text: 'Una ley le cambió el nombre. Cinco años antes, Chile había reservado la palabra pisco para el aguardiente de Atacama y Coquimbo. Perú también reclama ese nombre.',
-    link: ['Ley del cambio de nombre', 'https://www.bcn.cl/leychile/Navegar?idNorma=269333&idVersion=1936-02-01'],
+    text: 'El pueblo es conocido por sus destilerías de pisco. Frente a la plaza, una de ellas exhibe en sus antiguas bodegas las máquinas con que se hacía el aguardiente.',
+    link: ['Chile Travel', 'https://chile.travel/blog/lugares-origen-pisco-chileno/'],
   },
   mamalluca: {
     name: 'Observatorio Mamalluca',
@@ -64,7 +61,7 @@ const CARDS = {
       ['Inauguración', 'fines de 1998'],
       ['Planetario', 'desde 2022'],
     ],
-    text: 'Fue el primer observatorio de Chile hecho para el turismo. Lo impulsaron aficionados de Vicuña, con el apoyo del observatorio Tololo. Aquí cualquiera puede mirar por el telescopio.',
+    text: 'En Mamalluca los visitantes pueden mirar las estrellas por el telescopio. Por iniciativa de aficionados de Vicuña, fue el primer observatorio de Chile dedicado al turismo.',
     link: ['Turismo de Estrellas', 'https://turismodeestrellas.com/observatorio-mamalluca'],
   },
   tololo: {
@@ -74,11 +71,8 @@ const CARDS = {
       ['Elegido', '1962'],
       ['Telescopio Blanco', 'espejo de 4 m'],
     ],
-    text: 'El astrónomo Jürgen Stock recorrió los cerros en busca del mejor cielo, con los instrumentos a lomo de mula. Las mulas quedaron anotadas como parte del personal.',
-    link: [
-      'Arcadia, Barbara K. Silva',
-      'https://www.environmentandsociety.org/arcadia/stars-mules-and-interferometers-early-transnational-astronomy-1960s-chile',
-    ],
+    text: 'Con el telescopio Blanco se estudia por qué se acelera la expansión del universo. Cuando Jürgen Stock buscaba el mejor sitio, las mulas que cargaban sus instrumentos figuraban en la lista del personal.',
+    link: ['NOIRLab', 'https://noirlab.edu/public/blog/anniversary-ctio'],
   },
   rubin: {
     name: 'Observatorio Rubin',

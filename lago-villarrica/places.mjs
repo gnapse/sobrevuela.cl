@@ -19,13 +19,13 @@ const CARDS = {
   },
   villarrica: {
     name: 'Villarrica',
-    type: 'Ciudad',
+    type: 'Ciudad en La Araucanía',
     rows: [
       ['Fundación', '1552'],
-      ['Refundación', '1 de enero de 1883'],
+      ['Costanera', '1,8 km'],
     ],
-    text: 'Los mapuches destruyeron la ciudad en 1602. Cuando el coronel Gregorio Urrutia llegó con una expedición militar para refundarla, el cacique Epulef intentó impedirle el paso dos veces y después aceptó la paz.',
-    link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-96472.html'],
+    text: 'Villarrica es un centro de comercio y servicios para los pueblos de la zona lacustre. Desde el embarcadero, la costanera bordea las playas hasta el camino a Pucón.',
+    link: ['Municipalidad de Villarrica', 'https://www.munivillarrica.cl/historia/'],
   },
   tolten: {
     name: 'Nace el Toltén',
@@ -95,13 +95,10 @@ const CARDS = {
   },
   conaripe: {
     name: 'Coñaripe',
-    type: 'Pueblo al sur del Villarrica',
-    rows: [
-      ['Lago', 'Calafquén'],
-      ['Aluvión', 'marzo de 1964'],
-    ],
-    text: 'El volcán Villarrica está a 17 kilómetros. Durante la erupción bajó de noche un lahar, un río de barro, hielo derretido y rocas que destruyó cerca de la mitad del pueblo.',
-    link: ['Michigan Tech', 'https://www.geo.mtu.edu/volcanoes/boris/mirror/mirrored_html/Villa_1963.html'],
+    type: 'Balneario en Los Ríos',
+    rows: [['Lago', 'Calafquén']],
+    text: 'La playa de arena volcánica se extiende por varios kilómetros. Desde Coñaripe se sube a las termas en las laderas del volcán Villarrica.',
+    link: ['Chile Travel', 'https://chile.travel/atractivos/conaripe/'],
   },
 };
 // The groups of the menu
