@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pages } from './pages.mjs';
-import { TAG } from './data.mjs';
+import { release, version } from './data.mjs';
 import { bundle } from './bundle.mjs';
 import { checkLinks } from './links.mjs';
 import { PARKS } from '../chile/parques.mjs';
@@ -19,7 +19,9 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = file => JSON.parse(fs.readFileSync(file));
 const nonempty = s => typeof s === 'string' && s.trim().length > 0;
 const reference = 'tools/checks.json';
-const actual = { bundles: {}, cameras: {}, data: { tag: TAG } };
+if (fs.existsSync(version))
+  assert.deepEqual(read(version), release, 'Installed data version differs from the expected release');
+const actual = { bundles: {}, cameras: {}, data: { tag: release.tag } };
 let views = 0,
   files = 0;
 function link({ name, link }) {
@@ -89,12 +91,6 @@ async function destinations(page) {
   actual.cameras[page] = hash(JSON.stringify(cameras));
 }
 
-// Exact pairs from the Dec 28 release. A different mismatch in the same file must fail.
-const known = {
-  'concepcion/buildings.bin': [3984584, 3983739],
-  'valle-del-elqui/trees.bin': [222770, 223277],
-  'valparaiso/trees.bin': [1607557, 1607649],
-};
 function data(page) {
   const root = page + '/data/web/';
   if (page !== 'portada') {
@@ -104,9 +100,7 @@ function data(page) {
       if (name === 'places' && stat.isDirectory()) continue; // directory size depends on the filesystem
       const key = page + '/' + name;
       assert(stat.isFile(), key);
-      if (stat.size === expected) continue;
-      assert.deepEqual([expected, stat.size], known[key], key + ' size: index ' + expected + ', disk ' + stat.size);
-      console.warn('Known size mismatch:', key, expected, stat.size);
+      assert.equal(stat.size, expected, key + ' size: index ' + expected + ', disk ' + stat.size);
     }
   }
   const entries = [];
@@ -127,7 +121,7 @@ for (const page of pages()) {
       actual.bundles[path.relative('dist', f.path).split(path.sep).join('/')] = hash(f.contents);
 }
 data('portada');
-console.log(Object.keys(actual.bundles).length, 'bundles,', views, 'views,', files, 'files,', TAG);
+console.log(Object.keys(actual.bundles).length, 'bundles,', views, 'views,', files, 'files,', release.tag);
 const save = process.argv.slice(2);
 if (save.length)
   assert(

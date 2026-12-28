@@ -13,7 +13,7 @@ LINES = [
     ('8', 'Línea 8', '2032–2033', 'FF6414', '000000', [1393386779, 1300649042, 1300649043]),
     ('9', 'Línea 9', '2030–2033', 'EE7FA9', '000000', [1393162715, 1300649044, 1393162711, 1300649046]),
     ('6', 'a Lo Errázuriz', '2027', '8E3A80', 'FFFFFF', [1408706007]),
-    ('6', 'a Isidora Goyenechea', '2028', '8E3A80', 'FFFFFF', [1300641303]),
+    ('6', 'a Isidora Goyenechea', None, '8E3A80', 'FFFFFF', [1300641303]),
 ]
 # Lines 8 and 9 open in sections. The other stations take the year of their line
 YEAR = {
@@ -98,7 +98,8 @@ for i, n in stops:
     p = Point(xz(n))
     q = track[i].interpolate(track[i].project(p))
     assert p.distance(q) < 60, (name, p.distance(q))
-    year = next((y for y, l in YEAR.get(i, {}).items() if l is None or name in l), int(LINES[i][2][:4]))
+    years = LINES[i][2]
+    year = next((y for y, l in YEAR.get(i, {}).items() if l is None or name in l), int(years[:4]) if years else None)
     # A station that is open already keeps the name it has there: the page puts both under one label
     near = [s for s in old if plain(s[0]) == plain(name) and np.hypot(s[1] - q.x, s[2] - q.y) < 700]
     name = near[0][0] if near else name
@@ -108,7 +109,8 @@ for i, n in stops:
     elif i not in s[2]:
         s[1].append(q)
         s[2].append(i)
-        s[3] = min(s[3], year)
+        # A single label covers all the lines. Do not imply a date for an undated extension.
+        s[3] = min(s[3], year) if s[3] and year else None
 for name, q, on, year, near in st:
     out['stations'].append([name, round(np.mean([a.x for a in q])), round(np.mean([a.y for a in q])), on, year])
 json.dump(out, open(WEB + 'metro_future.json', 'w'), ensure_ascii=False, separators=(',', ':'))

@@ -69,3 +69,4 @@ if __name__ == '__main__':
     pack.write(
         'trees.bin', dict(tiles=T), [pack.diff(O[:, 0], 2), pack.diff(O[:, 1], 2), pack.planes(O[:, 2].clip(0, 255), 1)]
     )
+    pack.manifest()

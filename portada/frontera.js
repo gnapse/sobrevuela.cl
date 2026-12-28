@@ -21,3 +21,36 @@ export const createBorder = async ({ S, height }, dpr) => {
   );
   return { show: v => all.forEach(o => (o.visible = v)) };
 };
+
+// Load independently of the scene. A failed request can be retried from Vista.
+export function borderControl(scene, dpr, button, redraw) {
+  if (!scene.hasBorder) return;
+  button.hidden = false;
+  const label = button.querySelector('.t'),
+    name = label.textContent;
+  let border;
+  const load = async () => {
+    button.setAttribute('aria-busy', true);
+    try {
+      border = await createBorder(scene, dpr);
+      border.show(button.getAttribute('aria-pressed') === 'true');
+      redraw();
+    } catch (e) {
+      console.warn(e);
+      button.setAttribute('aria-pressed', false);
+      label.textContent = 'Frontera. Probar de nuevo';
+    } finally {
+      button.removeAttribute('aria-busy');
+    }
+  };
+  button.onclick = () => {
+    const on = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', on);
+    label.textContent = name;
+    if (border) {
+      border.show(on);
+      redraw();
+    } else if (on && !button.hasAttribute('aria-busy')) load();
+  };
+  load();
+}

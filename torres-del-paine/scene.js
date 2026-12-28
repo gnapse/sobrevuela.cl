@@ -439,5 +439,18 @@ vec3 wc=gc*1.25*(1.-.45*pow(1.-nv,3.))*(1.+.10*(nz(p/vec2(1900.,700.))-.5))+skyc
     }
     return true;
   };
-  return { R, S, height, seen, cam, shot, resize, ground, setSun, T, time: t => (U.uT.value = t) };
+  return {
+    R,
+    S,
+    height,
+    seen,
+    cam,
+    shot,
+    resize,
+    ground,
+    setSun,
+    T,
+    hasBorder: !!sizes['frontera.json'],
+    time: t => (U.uT.value = t),
+  };
 }

@@ -58,3 +58,9 @@ See [CREDITS.md](CREDITS.md) for sources and licences.
 ## Sources for the place cards
 
 The account from [Las Torres](https://blog.lastorres.com/es/montanas-de-torres-del-paine-conoce-los-senderos-picos-e-historias-de-este-iconico-escenario-de-la-patagonia-chilena) identifies the granite of the Torres and the two rocks of the Cuernos. [Chile Travel](https://chile.travel/blog/5-imperdibles-de-torres-del-paine-mas-alla-del-sendero-base/) describes the colour change at the tips of the Cuernos. The cards leave out summit heights where sources differ.
+
+## Border with Argentina
+
+From the repository root, run `python tools/borders.py torres-del-paine` after exporting the terrain. It uses the shared OpenStreetMap ways in `chile/data/raw/frontera.json` from `chile/lineas.py`. The line follows the terrain and has its own switch in Vista.
+
+Only the eastern stretch (50.8–51.85° S, 72.6–71.95° W) is shown. The script checks it against the [Argentine IGN](https://www.ign.gob.ar/NuestrasActividades/InformacionGeoespacial/ServiciosOGC) international boundary, Tramo 07, in both directions. It stops if the separation reaches half the 400 m terrain step. Delete `data/raw/ign-east.geojson` to refresh the reference. Do not extend the line into the Southern Ice Field. See [the 1998 agreement, section B](https://www.argentina.gob.ar/normativa/nacional/ley-25110-58471/texto).

@@ -45,7 +45,7 @@ That is all you need to change the pages: cameras, menus, labels, shaders, the h
 
 ## Local checks
 
-Run `pnpm check` after installing the dependencies and data, and before publishing. It builds the same entry points as `pnpm build` in memory. It checks destinations, camera fields, menu pictures, card links and indexed file sizes. It compares SHA-256 hashes of bundles, camera lists and all served data against [tools/checks.json](tools/checks.json). Data hashes include relative paths and file contents per page. They are tied to the release tag in [tools/data.mjs](tools/data.mjs). This runs offline. Three old index sizes warn only for the exact pairs listed in [tools/check.mjs](tools/check.mjs).
+Run `pnpm check` after installing the dependencies and data, and before publishing. It builds the same entry points as `pnpm build` in memory. It checks destinations, camera fields, menu pictures, card links and indexed file sizes. It compares SHA-256 hashes of bundles, camera lists and all served data against [tools/checks.json](tools/checks.json). Data hashes include relative paths and file contents per page. They are tied to the release tag in [tools/data.mjs](tools/data.mjs). The check runs offline and also verifies the version recorded by `data:get` when present. All indexed files must match their recorded sizes.
 
 For an intentional change, inspect the differences first. Run `pnpm check --save bundles` to update just the JavaScript hashes. Use `cameras` for reviewed view changes and `data` only with verified release files and the matching tag. You can pass several groups together. Review the JSON diff and run `pnpm check` again.
 
@@ -73,7 +73,11 @@ Each flyover has a `data/` folder that is not in Git. It has two parts:
 
 The raw sources are public: Copernicus DEM, Sentinel-2, ESA WorldCover, Overture Maps, OpenStreetMap, Google Open Buildings and the Santiago transit timetable. Most of them can be downloaded again at any time. Overture removes old releases, and OpenStreetMap and the timetable change every day, so a rebuild months later gives a slightly different result.
 
-To publish new data after a rebuild: `pnpm data:pack`, then `gh release create data-YYYY-MM-DD dist-data/data-web.tar.gz`, then change `TAG` in `tools/data.mjs`.
+`pnpm data:get` needs `tar` and about 1.4 GB of free space. It downloads the archive to a temporary directory, checks its SHA-256 against the pinned release and extracts it there. A mirror set with `DATA_URL` must serve the same bytes. The installer replaces each entire `data/web` directory, removing obsolete files. It preserves raw data and rolls back failed replacements. It writes the tag and digest to `data/version.json` last. Run `node --test tools/data.test.mjs` to test interrupted downloads and rollback offline.
+
+**While preparing the next release**, the default download still gets `data-2026-12-28-b`. This branch checks the candidate `data-2026-12-28-c`. Use `pnpm data:get --local /path/to/data-web.tar.gz` before running the checks. Without a path, `--local` reads `dist-data/data-web.tar.gz`.
+
+After a rebuild, run `pnpm data:pack` (Python 3.11 or later). It writes `dist-data/data-web.tar.gz` with fixed metadata and sorted paths, plus `dist-data/manifest.json` with the archive digest and the size and digest of each file. Use the same Python and zlib versions for byte-for-byte reproduction. Review the changes, set the new tag and SHA-256 in `release` in `tools/data.mjs`, install with `pnpm data:get --local` and verify before publishing. Switch the default download only after the release is available.
 
 ## Add a flyover
 

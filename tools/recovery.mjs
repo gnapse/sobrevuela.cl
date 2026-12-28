@@ -91,6 +91,21 @@ await inBrowser(async (browser, origin) => {
     assert.equal(await state(name), 'try');
     console.log(name, 'optional layer retry:', id);
   }
+  for (const name of ['lago-villarrica', 'torres-del-paine']) {
+    await block('frontera.json');
+    await page.goto('/' + name + '/?movil');
+    await ready();
+    await page.click('#layers summary');
+    const border = page.locator('#border');
+    await border.filter({ hasText: 'Probar de nuevo' }).waitFor();
+    assert.equal(await border.getAttribute('aria-pressed'), 'false');
+    await border.click();
+    await page.waitForSelector('#border[aria-pressed=true]:not([aria-busy])');
+    await border.click();
+    assert.equal(await border.getAttribute('aria-pressed'), 'false');
+    assert.equal(await state(name), 'try');
+    console.log(name, 'border retry and toggle');
+  }
   await page.goto('/estrecho-magallanes/?movil');
   await ready();
   await page.click('#go summary');

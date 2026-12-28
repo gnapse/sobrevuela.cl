@@ -373,6 +373,7 @@ def main():
             pack.diff(P[:, 1], 2),
         ],
     )
+    pack.manifest()
     print(len(H), 'buildings', len(P), 'corners', len(T), 'tiles')
 
 

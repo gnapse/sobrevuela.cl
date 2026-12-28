@@ -1,45 +1,127 @@
-// The files each page serves (<page>/data/web/ and portada/data/web/) are not in Git. They live in a GitHub release.
-//   pnpm data:get    download them and unpack them in place. Replaces what is there.
-//   pnpm data:pack   write dist-data/data-web.tar.gz from the files on this computer, to upload as a new release:
-//                    gh release create data-YYYY-MM-DD dist-data/data-web.tar.gz, then change TAG below.
+// The finished files live in a GitHub release. Only replace data/web, never the raw sources.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync, spawn } from 'node:child_process';
-import { Readable } from 'node:stream';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { pipeline } from 'node:stream/promises';
 import { pages } from './pages.mjs';
 
-export const TAG = 'data-2026-12-28-b';
-const URL = process.env.DATA_URL || `https://github.com/gnapse/sobrevuela.cl/releases/download/${TAG}/data-web.tar.gz`;
+export const release = {
+  tag: 'data-2026-12-28-c',
+  sha256: '48e8f8cc89b26d5e44065d555396a042aba35a247cf0df2427861f8214ff8e9a',
+};
+// Until the candidate is published, keep the default download on the last available release.
+const published = {
+  tag: 'data-2026-12-28-b',
+  sha256: '7a63368207578ee4d3ae292d51b79c81874eb6c1b837e85c912ce69be00e4756',
+};
 const root = path.join(import.meta.dirname, '..');
-const folders = () => [...pages(), 'portada'].map(p => `${p}/data/web`).filter(d => fs.existsSync(path.join(root, d)));
+const folders = () => [...pages(), 'portada'].map(p => p + '/data/web');
+const archive = 'dist-data/data-web.tar.gz';
+export const version = 'data/version.json';
 
-async function get() {
-  console.log('Downloading', URL);
-  const r = await fetch(URL);
-  if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
-  const tar = spawn('tar', ['-xzf', '-'], { cwd: root, stdio: ['pipe', 'inherit', 'inherit'] });
-  const done = new Promise((ok, no) => tar.on('close', c => (c ? no(new Error('tar failed: ' + c)) : ok())));
-  await pipeline(Readable.fromWeb(r.body), tar.stdin);
-  await done;
-  console.log('Unpacked:', folders().join(', '));
+function directory(dir) {
+  if (!fs.lstatSync(dir).isDirectory()) throw Error('Expected a directory: ' + dir);
 }
 
-function pack() {
-  fs.mkdirSync(path.join(root, 'dist-data'), { recursive: true });
-  const out = 'dist-data/data-web.tar.gz';
-  const r = spawnSync('tar', ['-czf', out, '--exclude=.*', ...folders()], {
-    cwd: root,
-    stdio: 'inherit',
-    env: { ...process.env, COPYFILE_DISABLE: '1' },
-  });
-  if (r.status) process.exit(r.status);
-  console.log(out, (fs.statSync(path.join(root, out)).size / 1e6).toFixed(1), 'MB');
+// All the renames are on the same filesystem. Keep backups until the version marker is in place.
+function replace(base, stage, paths) {
+  const backup = path.join(base, 'data/installing');
+  fs.mkdirSync(backup); // also excludes concurrent installers
+  const undo = [];
+  try {
+    for (const name of [...paths, version]) {
+      const target = path.join(base, name);
+      const old = path.join(backup, name);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      if (fs.existsSync(target)) {
+        fs.mkdirSync(path.dirname(old), { recursive: true });
+        fs.renameSync(target, old);
+        undo.push(() => fs.renameSync(old, target));
+      }
+      fs.renameSync(path.join(stage, name), target);
+      undo.push(() => fs.renameSync(target, path.join(stage, name)));
+    }
+  } catch (error) {
+    try {
+      for (const restore of undo.reverse()) restore();
+    } catch (failure) {
+      throw new AggregateError([error, failure], 'Restore the remaining backups from ' + backup);
+    }
+    fs.rmSync(backup, { recursive: true });
+    throw error;
+  }
+  fs.rmSync(backup, { recursive: true });
+}
+
+export async function install(base, paths, source, expected, signal) {
+  const data = path.join(base, 'data');
+  fs.mkdirSync(data, { recursive: true });
+  directory(data);
+  const stage = fs.mkdtempSync(path.join(data, '.download-'));
+  try {
+    const file = path.join(stage, 'data-web.tar.gz');
+    if (source instanceof URL) {
+      const response = await fetch(source, { signal });
+      if (!response.ok) throw Error(response.status + ' ' + response.statusText);
+      await pipeline(response.body, fs.createWriteStream(file), { signal });
+    } else fs.copyFileSync(source, file);
+    const hash = createHash('sha256');
+    for await (const chunk of fs.createReadStream(file, { signal })) hash.update(chunk);
+    if (hash.digest('hex') !== expected.sha256) throw Error('SHA-256 mismatch for ' + expected.tag);
+    execFileSync('tar', ['-xzf', file], { cwd: stage });
+    for (const name of paths) {
+      const folder = path.join(stage, name);
+      directory(folder);
+      if (!fs.readdirSync(folder).length) throw Error('Empty folder: ' + name);
+      const parent = path.dirname(path.join(base, name));
+      directory(path.dirname(parent));
+      if (fs.existsSync(parent)) directory(parent);
+    }
+    fs.mkdirSync(path.join(stage, 'data'));
+    fs.writeFileSync(path.join(stage, version), JSON.stringify(expected) + '\n');
+    replace(base, stage, paths);
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
 }
 
 if (process.argv[1] === path.join(import.meta.dirname, 'data.mjs')) {
-  const cmd = process.argv[2];
-  if (cmd == 'get') await get();
-  else if (cmd == 'pack') pack();
-  else console.log('Usage: node tools/data.mjs get|pack');
+  const [, , cmd, option, localFile] = process.argv;
+  if (cmd === 'get' && (!option || option === '--local')) {
+    const expected = option ? release : published;
+    const source = option
+      ? localFile || path.join(root, archive)
+      : new URL(
+          process.env.DATA_URL ||
+            `https://github.com/gnapse/sobrevuela.cl/releases/download/${expected.tag}/data-web.tar.gz`,
+        );
+    console.log('Installing', expected.tag, 'from', String(source));
+    const cancel = new AbortController();
+    // Abort downloads cleanly. The synchronous swap finishes before signal handlers run.
+    for (const event of ['SIGINT', 'SIGTERM']) process.once(event, () => cancel.abort());
+    await install(root, folders(), source, expected, cancel.signal);
+    console.log('Installed', expected.tag);
+    if (expected.tag !== release.tag)
+      console.warn(
+        'This checkout expects',
+        release.tag,
+        'for pnpm check. Install the candidate with pnpm data:get --local.',
+      );
+  } else if (cmd === 'pack') {
+    const out = path.join(root, 'dist-data');
+    fs.mkdirSync(out, { recursive: true });
+    const tmp = fs.mkdtempSync(path.join(out, '.pack-'));
+    try {
+      execFileSync('python3', ['tools/pack-data.py', path.join(tmp, 'data-web.tar.gz'), ...folders()], {
+        cwd: root,
+        stdio: 'inherit',
+      });
+      for (const name of ['data-web.tar.gz', 'manifest.json'])
+        fs.renameSync(path.join(tmp, name), path.join(out, name));
+      console.log(archive);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  } else throw Error('Usage: node tools/data.mjs get [--local [archive]] | pack');
 }
