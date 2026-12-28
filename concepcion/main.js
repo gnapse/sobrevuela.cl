@@ -68,7 +68,7 @@ const step = (v, a, b) => ((v = clamp((v - a) / (b - a), 0, 1)), v * v * (3 - 2 
   room = (x, z) =>
     110 -
     Math.max(...NEAR.map(([a, b, k, r0, r1]) => k * (1 - step(Math.hypot(x - a, z - b), r0, r1)))) +
-    170 * step(Math.max(-11300 - x, x - 4300, -14600 - z, z - 6200), 0, 1800),
+    310 * step(Math.max(-11300 - x, x - 4300, -14600 - z, z - 6200), 0, 1800),
   lim = o => {
     o.x = clamp(o.x, -20500, 12000);
     o.z = clamp(o.z, -30500, 15000);

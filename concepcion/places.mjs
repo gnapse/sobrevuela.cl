@@ -17,7 +17,7 @@ const CARDS = {
       ['El antiguo', '1889 a 2025'],
       ['El nuevo', '1,9 km, dos vías'],
     ],
-    text: 'El puente ocre llevó trenes durante 135 años. El nuevo, de mástiles blancos, empezó a funcionar en julio de 2025. Al llegar a Concepción, las vías entran en un túnel bajo el cerro Chepe.',
+    text: 'El puente ocre llevó trenes hasta julio de 2025. Ese mes empezó a funcionar el nuevo, de mástiles blancos. Al llegar a Concepción, las vías entran en un túnel bajo el cerro Chepe.',
     note: 'Hechos a mano, a partir de fotos',
     link: ['Wikipedia', 'https://es.wikipedia.org/wiki/Nuevo_puente_ferroviario_Biob%C3%ADo_en_Concepci%C3%B3n'],
   },
@@ -97,7 +97,7 @@ const CARDS = {
       ['Zarpó', 'enero de 1866'],
       ['Combate de Angamos', '8 de octubre de 1879'],
     ],
-    text: 'Fue del Perú, y Chile lo capturó en Angamos. Allí murió su comandante, Miguel Grau. En la cubierta ya había muerto Arturo Prat, en Iquique. Hoy es museo y recuerda a los caídos de ambos países.',
+    text: 'Fue del Perú, y Chile lo capturó en Angamos. Allí murió su comandante, Miguel Grau. En su cubierta había muerto antes Arturo Prat, en el combate de Iquique. Hoy es museo y recuerda a los caídos de ambos países.',
     note: 'Hecho a mano, a partir de fotos',
     link: ['Wikipedia', 'https://es.wikipedia.org/wiki/Hu%C3%A1scar_(monitor)'],
   },
@@ -212,7 +212,7 @@ export const PLACES = [
     d: 340,
     y: 120,
     f: 38,
-    tall: { d: 440, y: 170, h: -35 },
+    tall: { d: 540, y: 215, h: -45 },
     label: [1240, 48, 250],
     far: 7000,
     near: 350,
@@ -246,7 +246,7 @@ export const PLACES = [
     f: 38,
     tall: { d: 7200, y: 3300, h: -900 },
     label: [-5417, 20, -12482],
-    far: 30000,
+    far: 60000,
     near: 2600,
   },
   {
@@ -273,12 +273,12 @@ export const PLACES = [
     z: -22000,
     h: 0,
     a: -14,
-    d: 5600,
-    y: 1700,
+    d: 4900,
+    y: 1500,
     f: 38,
     tall: { d: 7200, y: 2500, h: -700 },
     label: [-250, 40, -22400],
-    far: 34000,
+    far: 56000,
     near: 3000,
   },
   {
@@ -294,7 +294,7 @@ export const PLACES = [
     f: 38,
     tall: { d: 4400, y: 1700, h: -450 },
     label: [5326, 15, -9650],
-    far: 24000,
+    far: 44000,
     near: 1500,
   },
 ].map(p => ({ ...p, data: CARDS[p.id] }));
@@ -317,14 +317,14 @@ const town = (name, x, z, far = 14000, rank = 1) => ({ kind: 'town', name, x, z,
   lake = (name, x, z, far, rank = 1.1) => ({ kind: 'lake', name, x, z, rank, far, near: 400 });
 export const MARKS = [
   // Towns and quarters
-  town('Concepción', 600, 500, 40000, 0.7),
-  town('San Pedro de la Paz', -4742, 1558, 26000, 0.8),
-  town('Hualpén', -3774, -3823, 24000, 0.82),
-  town('Chiguayante', 1900, 9600, 26000, 0.84),
-  town('Tomé', 8852, -23062, 36000, 0.86),
+  town('Concepción', 600, 500, 60000, 0.7),
+  town('San Pedro de la Paz', -4742, 1558, 44000, 0.8),
+  town('Hualpén', -3774, -3823, 44000, 0.82),
+  town('Chiguayante', 1900, 9600, 44000, 0.84),
+  town('Tomé', 8852, -23062, 60000, 0.86),
   town('Lirquén', 6913, -12490, 20000, 0.95),
-  town('Coronel', -9937, 17396, 34000, 0.9),
-  town('Hualqui', 9703, 16789, 26000, 0.95),
+  town('Coronel', -9937, 17396, 60000, 0.9),
+  town('Hualqui', 9703, 16789, 40000, 0.95),
   town('San Vicente', -6076, -11464, 9000),
   town('Lorenzo Arenas', -1978, -1750, 7000, 1.05),
   town('Barrio Norte', 600, -2297, 7000, 1.05),
@@ -379,7 +379,7 @@ export const MARKS = [
   // Water inside the city
   lake('Laguna Grande', -5338, 3415, 15000, 0.92),
   lake('Laguna Chica', -3051, 2430, 15000, 0.93),
-  lake('Laguna Las Tres Pascualas', 520, -1425, 6500),
+  lake('Laguna Las Tres Pascualas', 520, -1425, 9000),
   lake('Laguna Redonda', -1452, -1572, 6000),
   lake('Laguna Lo Méndez', 64, -2837, 5500),
   lake('Laguna Lo Galindo', 991, -3036, 5000, 1.15),
@@ -389,7 +389,7 @@ export const MARKS = [
   peak('Cerro Teta Norte', -11578, -7086, 238, 26000, 0.75),
   peak('Cerro Teta Sur', -12512, -6166, 247, 26000, 0.76),
   peak('Cerro Manquimávida', 3540, 10211, 445, 24000, 0.8),
-  { ...peak('Península de Tumbes', -5700, -18800, null, 34000, 0.72), near: 2500 },
+  { ...peak('Península de Tumbes', -5700, -18800, null, 50000, 0.72), near: 2500 },
   { ...peak('Punta Tumbes', -5325, -23553, null, 14000, 1.0) },
   { ...peak('Punta Hualpén', -12336, -9059, null, 12000, 1.0) },
   // The horizon. Heights from OpenStreetMap
@@ -401,10 +401,10 @@ export const MARKS = [
 ];
 // The sea and the bays stay with the general labels. Same units as rios.mjs.
 export const WATERS = [
-  ['Océano Pacífico', -17500, -14500, 0.25, 1, 5500, 5000, 46000],
-  ['Bahía de Concepción', 1300, -15800, 0.1, 1, 3600, 6000, 40000],
+  ['Océano Pacífico', -16500, -13000, 1, -0.35, 3400, 5000, 60000],
+  ['Bahía de Concepción', 1500, -14600, 1, 0.12, 3600, 6000, 60000],
   ['Bahía de San Vicente', -9200, -9400, 1, -0.5, 1300, 3000, 22000],
-  ['Golfo de Arauco', -15500, 9500, 0.25, 1, 5200, 6000, 40000],
+  ['Golfo de Arauco', -15500, 9500, 1, -0.3, 4200, 6000, 60000],
 ];
 // On the horizon. a: degrees from the north of the map to the east
 export const SIGNS = [

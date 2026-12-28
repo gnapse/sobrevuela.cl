@@ -7,6 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 import shapely
 from shapely.ops import substring
 from shapes import *
+from grid import utm
 
 RES = 2.5
 LOW, SPAN = -6, 14
@@ -53,8 +54,28 @@ def half(c):
     return 0, NARROW.get(c, 1.4) / 2
 
 
+def rails():
+    """The railway on the ground, without its bridges and tunnels."""
+    _, G = read(f"select class,ST_AsWKB(geom) from {tab('roads')} where subtype='rail'")
+    T = []
+    for e in json.loads((RAW / 'osm_puentes.json').read_text())['elements']:
+        t = e.get('tags', {})
+        if t.get('railway') and (t.get('tunnel') or t.get('bridge')) and len(e.get('geometry', [])) > 1:
+            T.append(shapely.linestrings(np.column_stack(utm(*np.array([[q['lon'], q['lat']] for q in e['geometry']]).T))))
+    cut = shapely.buffer(shapely.union_all(T), 9, cap_style='flat')
+    for g in shapely.difference(G, cut):
+        for q in getattr(g, 'geoms', [g]):
+            if q.length > 4:
+                yield q
+
+
 def segments():
     S, B = [], []
+    # a bed of stones, 5 m wide for each track, painted like the pavements
+    for g in rails():
+        a = np.asarray(g.segmentize(60).coords)[:, :2]
+        S.append(np.column_stack([a[:-1], a[1:], np.full((len(a) - 1, 2), (0, 2.5))]))
+    print(len(S), 'pieces of railway')
     for c, n, g, b in lines():
         if g.length < 0.5:
             continue

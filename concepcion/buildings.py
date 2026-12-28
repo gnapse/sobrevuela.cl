@@ -2,7 +2,7 @@
 
 Heights, in this order: OSM height, OSM floors, Google Open Buildings 2.5D. The colour of the roof comes from the image where the roof is big enough. The colour of the walls is made up."""
 
-import zlib
+import json, re, zlib
 import numpy as np, shapely, shapely.affinity
 from sklearn.isotonic import IsotonicRegression
 from shapes import *
@@ -189,6 +189,9 @@ def main():
     burnt = sample(np.load(WORK / 'burnt.npy'), MID, 20, cx, cy) > 0.2
     print('burnt', (k & burnt).sum())
     k &= ~burnt
+    # the round tanks are made by the page (puentes.js)
+    for x, z, r, *_ in json.loads(re.sub(r',\s*\]', ']', re.search(r'TANKS = (\[.*?\]);', (HERE / 'puentes.mjs').read_text(), re.S)[1])):
+        k &= ~((np.hypot(cx - x, cy + z) < r * 0.5) & (ar < 5 * r * r))
     rows = [r for r, q in zip(rows, k) if q]
     G, cx, cy, ar = G[k], cx[k], cy[k], ar[k]
     # houses that the map puts in the water
