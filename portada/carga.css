@@ -1,0 +1,104 @@
+#load .flight {
+  width: min(400px, 86vw);
+  color: #f6f6f1;
+  text-align: left;
+}
+#load .flight img {
+  display: block;
+  width: 100%;
+  height: min(220px, 32vh, 49vw);
+  object-fit: cover;
+  border-radius: 14px;
+  background: #1a2a3e;
+}
+#load .flight small {
+  display: block;
+  margin: 24px 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font: 650 11px system-ui;
+  color: #90d8db;
+}
+#load .flight strong {
+  display: block;
+  font-size: clamp(26px, 6vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+#load .flight progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin: 24px 0 10px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  border-radius: 6px;
+  background: #344356;
+  overflow: hidden;
+}
+#load progress::-webkit-progress-bar {
+  background: #344356;
+}
+#load progress::-webkit-progress-value {
+  background: #90d8db;
+  border-radius: 6px;
+}
+#load progress::-moz-progress-bar {
+  background: #90d8db;
+  border-radius: 6px;
+}
+#load .flight b {
+  float: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+#load .flight footer {
+  color: #b1becf;
+  font-size: 13px;
+  margin-top: 24px;
+  text-wrap: balance;
+}
+#load .touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  #load .touch {
+    display: block;
+  }
+  #load .mouse {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  #load .flight img {
+    display: none;
+  }
+  #load .flight small {
+    margin-top: 0;
+  }
+  #load .flight footer {
+    margin-top: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body #load {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #load .flight progress:indeterminate {
+    background: linear-gradient(90deg, #344356 30%, #90d8db 50%, #344356 70%) 100% 0 / 240% 100%;
+    animation: starting 1.8s linear infinite;
+  }
+  #load progress:indeterminate::-webkit-progress-bar {
+    background: transparent;
+  }
+}
+@keyframes starting {
+  to {
+    background-position: 0 0;
+  }
+}

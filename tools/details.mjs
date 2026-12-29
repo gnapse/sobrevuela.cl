@@ -10,10 +10,16 @@ await inBrowser(async (browser, baseURL) => {
       reducedMotion: 'reduce',
       viewport: mobile ? { width: 390, height: 844 } : { width: 1120, height: 700 },
     });
+    const checkLoading = async () => {
+      assert.equal(await page.locator('#load progress').getAttribute('value'), '100');
+      assert.equal(await page.locator('#load').getAttribute('aria-hidden'), 'true');
+      assert(await page.locator('#load img').evaluate(img => img.naturalWidth > 0));
+    };
     const ready = () => page.waitForFunction(() => window.view && !view.busy && document.querySelector('#load.off'));
     const stats = () => page.evaluate(() => view.scene.barrio.stats);
     await page.goto('/valparaiso/?comparar&v=barrio');
     await ready();
+    await checkLoading();
     const camera = await page.evaluate(() => view.now);
     assert((await stats()).used > 0);
     await page.click('#detalle');
@@ -42,6 +48,7 @@ await inBrowser(async (browser, baseURL) => {
 
     await page.goto('/chiloe/?v=plaza-chonchi');
     await page.waitForFunction(() => window.view && !view.busy && view.s.detail.stats.used > 0);
+    await checkLoading();
     const wood = await page.evaluate(() => view.s.detail.stats);
     assert(!wood.failed && wood.peak <= wood.limit);
     await page.goto('/chiloe/?v=plaza-chonchi&detalle=0');

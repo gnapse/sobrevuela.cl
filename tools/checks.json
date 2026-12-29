@@ -10,7 +10,7 @@
     "chile/main.js": "52c30ba8fed09e4e06ba3b99f1263297e2836558aac3fd8f1cab1fd8b223f870",
     "chile/tile.worker.js": "69728b812a9d0c854dd0e82212772436bb6b38cd12de53ac36f783f1b561ac5c",
     "chiloe/detail.worker.js": "a24f8a4cf722c64330a228d090678bfb9d7fbb04222dfd2fbac406c878f82ab0",
-    "chiloe/main.js": "bd66df6bff0a69b0ed200748fd632860a45a3b773799bf65326920bb58329f73",
+    "chiloe/main.js": "2ff52cf45895fd1973cc298942768b48973301e060f9487418c13d8aa7b1d000",
     "chiloe/shade.worker.js": "45ebc0f47fd1ce8b98df992283d1f49fd11a503e10067515055183f0ebc818fc",
     "concepcion/build.worker.js": "b2e2fb708683172eb5a7cf6a675efde298b222c6c18a2ab215ef02d62b63fb66",
     "concepcion/main.js": "fc297aa6149b5b495c5b2c90f2f3dcc9cedc4efd0a7bb9b3c7e282bc7bf6e2da",
@@ -31,7 +31,7 @@
     "valle-del-elqui/main.js": "fedb63c6ae11972a04e3f0d4636b42c82245db630826d925caf8f52cf90c6d50",
     "valparaiso/build.worker.js": "ed0c06af08e3b82281e23d0630780ca1142f8c899ed790941b6c73877b92ba45",
     "valparaiso/detail.worker.js": "8b39fcad7697bcf9d878ad9c35f79bed36a1487234978476e3911372f9dee48b",
-    "valparaiso/main.js": "11d04acac5433fae667506f2957775ee892ebdf6f1ec797fe4816938fb326cad"
+    "valparaiso/main.js": "58cef8afd55f454f8d38e216510b7aa38110eb54e745483046f168aa0b6b6d9c"
   },
   "cameras": {
     "santiago": "30b5d1eb947a0a6a78b19be69743f09db701d11547986621ea7aa0ddcff98634",

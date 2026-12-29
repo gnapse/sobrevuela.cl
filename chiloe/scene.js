@@ -108,10 +108,22 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     t.needsUpdate = true;
     return t;
   };
+  // Count decoded resources as they finish, regardless of arrival order.
+  const download = tasks => {
+    let ready = 0;
+    progress(0, 'Cargando el mapa…');
+    return Promise.all(
+      tasks.map(async task => {
+        const result = await task;
+        progress(0.5 * (++ready / tasks.length));
+        return result;
+      }),
+    );
+  };
   const m = lite ? '-m' : '',
     pack = async n => unpack(await (await get(n)).blob()),
     [Zi, Ti, plan, sea, LP, WP, HP, RP, square, lawns, boxes, land, plaza, gamboa, mid, far, map, map2, map3, streaks] =
-      await Promise.all([
+      await download([
         int('terrain.bin'),
         int('trees.bin'),
         ...['houses.json', 'farms.json'].map(n => get(n).then(r => r.json())),
@@ -120,13 +132,18 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
         ...['land', 'plaza', 'gamboa', 'mid' + m, 'far' + m, 'achao', 'dalcahue', 'chonchi'].map(n => tex(n + '.avif')),
         tex(`water${m}.avif`, T.RedFormat),
       ]);
-  await progress(0.5);
+  // Give the browser a chance to paint before each synchronous build step.
+  const stage = async (value, label) => {
+    progress(value, label);
+    await new Promise(resolve => setTimeout(resolve, 0));
+  };
+  await stage(0.5, 'Preparando las islas…');
   const isle = island(S, L, LP, { mid, far }, CASTRO, lite, [
     { ...ACHAO, level: AC.level, map },
     { ...DALCAHUE, level: DA.level, map: map2 },
     { ...CHONCHI, level: CO.level, map: map3 },
   ]);
-  await progress(0.55);
+  await stage(0.55, 'Preparando el relieve…');
   const lin = (a, w, h, c, r, k) => {
       const j = Math.min(w - 2, Math.max(0, Math.floor(c))),
         i = Math.min(h - 2, Math.max(0, Math.floor(r))),
@@ -271,7 +288,7 @@ diffuseColor.rgb=gc;`,
   };
   const K1 = church(L.built, CHURCH);
   add(K1);
-  await progress(0.6);
+  await stage(0.6, 'Construyendo los pueblos…');
   let K3;
   const xs = plan.street,
     street = y => {
@@ -458,7 +475,7 @@ diffuseColor.rgb=gc;`,
     [[K1.p, K3.p], height, [10, 39.5, -62], [102, 35, 108], 0.6, 0.26],
     [[K2.p], height, [-662, -4, 0], [76, 16, 320], 0.7, 0.06],
   ]);
-  await progress(0.75);
+  await stage(0.75, 'Construyendo las casas…');
   const timber = [];
   function trim(h) {
     if (detailsEnabled && h[3] < 40 && h[3] * h[4] < 420 && Math.min(h[3], h[4]) >= 4) timber.push(timberHouse(h));
@@ -558,7 +575,7 @@ diffuseColor.rgb=gc;`,
     [-837, -15814, 14, 14, 0, 18],
   ])
     built(x, -y, l, w, a, h, ...TC);
-  await progress(0.9);
+  await stage(0.9, 'Calculando las sombras…');
   // --- Shade. Only two boxes fit in the shader, so they follow the camera: the church of Castro and the palafitos, the church of Achao, the church and the market of Dalcahue, or the church and the square of Chonchi
   const islands = shadeBoxes(worker, [
     [[A1.church.p, A1.k.p], height, [22708, 4, -774], [62, 27, 78], 0.6, 0.5],
@@ -590,7 +607,7 @@ diffuseColor.rgb=gc;`,
     ),
     ways = roads(S, L, RP, isle.height, [ACHAO, DALCAHUE, CHONCHI]);
   farms(S, L, sea);
-  await progress(0.93);
+  await stage(0.93, 'Preparando el mar…');
   // --- Water, with a mirror for what stands over it
   const RT = new T.WebGLRenderTarget(lite ? 768 : 1536, lite ? 512 : 1024, {
       type: T.HalfFloatType,
@@ -722,7 +739,7 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
   const to = new T.Vector3();
   let fresh = false,
     drawn = 0;
-  await progress(0.95);
+  await stage(0.95, 'Preparando la vista…');
   // The graphics programs are made before the first picture, for the screen and for the mirror, without freezing the page
   await R.compileAsync(S, cam);
   R.setRenderTarget(RT);
@@ -744,7 +761,7 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
       })
     : null;
   const dim = [...(await castro), ...(await islands)];
-  await progress(1);
+  progress(0.99);
   return {
     T,
     cam,

@@ -1,3 +1,4 @@
+import { loading } from '../portada/carga.js';
 // The middle of Chiloé: an opening flight, and then a scene to move around, with a menu of places. ?v=<name> opens one, ?movil the light scene for phones
 import { createScene } from './scene.js';
 import { navigation } from '../portada/enlace.js';
@@ -22,16 +23,12 @@ const $ = i => document.getElementById(i),
   clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
   tall = () => innerHeight > innerWidth,
   MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
-// The scene is built in steps. The page is drawn between them, so it shows how it goes
-const say = v => {
-  $('load').textContent = `Cargando Chiloé… ${Math.floor(v * 100)}%`;
-  return new Promise(r => setTimeout(r, 30));
-};
 const { first, select } = navigation(PLACES, lite);
 guard(c);
+const loadScreen = loading();
 let s;
 try {
-  s = await createScene(c, ...size(), say, { lite });
+  s = await createScene(c, ...size(), loadScreen.update, { lite });
 } catch (e) {
   fail(e);
   throw e;
@@ -218,7 +215,7 @@ addEventListener('resize', () => {
   s.resize(...size());
   dirty = true;
 });
-$('load').className = 'off';
+loadScreen.finish();
 if (first) arrive(first);
 let fixed;
 window.view = {

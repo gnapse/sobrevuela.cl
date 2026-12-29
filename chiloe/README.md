@@ -107,3 +107,7 @@ No open drone image was found for Castro (OpenAerialMap), and no CBERS image of 
 ## Optional close detail
 
 Compare `?v=plaza-chonchi` with `?v=plaza-chonchi&detalle=0`. The same switch works on fresh links to Castro and Gamboa. The shared timber style adds estimated trim to 341 eligible generic houses in the current extract. The hand-built landmarks retain their materials. The forest profile varies crown dimensions on the existing vegetation mask. These are illustrative choices based on local scene data. No extra map or model is downloaded. The instance cache holds up to 4 MB on mobile or 10 MB on desktop. Inspect `view.s.detail.stats` when enabled.
+
+## Loading screen
+
+The shared loader reuses the Castro thumbnail from the menu. The first half of the bar counts completed resources, including image decoding. The rest follows scene construction, shadows and the first view. The percentage describes stages, not elapsed time. The optional timber layer can continue after the screen clears.

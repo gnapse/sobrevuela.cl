@@ -12,6 +12,7 @@ const LV = ['val', 'vin', 'bay', 'far'],
   IN = { bay: ['val', 'vin'], far: ['bay'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, fewer trees, no small sheds, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  progress(0, 'Descargando el mapa…');
   const sfx = lite ? '-m' : '',
     files = [
       'terrain' + sfx + '.bin',
@@ -33,7 +34,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       if (done) break;
       P.push(value);
       got[n] = Math.min((got[n] || 0) + value.length, sizes[n]);
-      progress(Object.values(got).reduce((a, b) => a + b) / total);
+      const fraction = Object.values(got).reduce((a, b) => a + b) / total;
+      progress(0.6 * fraction, fraction >= 1 ? 'Preparando el relieve…' : 'Descargando el mapa…');
     }
     return new Blob(P);
   };
@@ -581,6 +583,8 @@ diffuseColor.rgb=cc;`,
       p0 += p;
       return j;
     }).sort((a, b) => b.x.length - a.x.length);
+    const count = jobs.length;
+    let built = 0;
     const crew = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
     await Promise.all(
       Array.from({ length: crew }, async () => {
@@ -591,6 +595,7 @@ diffuseColor.rgb=cc;`,
             w.onerror = e => fail(Error('building worker: ' + e.message));
             w.postMessage(j, [j.x.buffer, j.z.buffer]);
           });
+          progress(0.6 + 0.37 * (++built / count), 'Construyendo los edificios…');
           if (!d.I.length) continue;
           const g = new T.BufferGeometry(),
             at = (n, A, k, z) => g.setAttribute(n, new T.BufferAttribute(A, k, z).onUpload(free));
@@ -744,6 +749,7 @@ diffuseColor.rgb=cc;`,
     }
   };
   await Promise.all([buildings(), trees(), rocks()]);
+  progress(0.98, 'Preparando la vista…');
   const station = pieces({ T, S, patch, height, lite, data: await (await fetch(D + 'pieces.json')).json() });
   const barrio = district({
     cam,

@@ -1,3 +1,4 @@
+import { loading } from '../portada/carga.js';
 import { detailsAllowed } from '../portada/detalle.js';
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
@@ -36,16 +37,10 @@ const stops = [
 ];
 const { first, select } = navigation(compare ? [...PLACES, ...stops.filter(p => !PLACES.includes(p))] : PLACES, lite);
 guard(c);
+const loadScreen = loading();
 let s;
 try {
-  s = await createScene(
-    c,
-    ...size(),
-    v => {
-      $('load').textContent = v < 1 ? `Cargando Valparaíso… ${Math.floor(v * 100)}%` : 'Construyendo los cerros…';
-    },
-    { lite },
-  );
+  s = await createScene(c, ...size(), loadScreen.update, { lite });
 } catch (e) {
   fail(e);
   throw e;
@@ -257,7 +252,7 @@ $('lab').onclick = () => {
   dirty = true;
 };
 for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
-$('load').className = 'off';
+loadScreen.finish();
 if (compare) {
   document.body.append($('comparison').content);
   const picker = $('sector'),
