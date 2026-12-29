@@ -99,7 +99,7 @@ const CARDS = {
       ['Combate de Angamos', '8 de octubre de 1879'],
     ],
     text: 'Fue del Perú, y Chile lo capturó en Angamos. Allí murió su comandante, Miguel Grau. En su cubierta había muerto antes Arturo Prat, en el combate de Iquique. Hoy es museo y recuerda a los caídos de ambos países.',
-    link: ['Wikipedia', 'https://es.wikipedia.org/wiki/Hu%C3%A1scar_(monitor)'],
+    link: ['Armada de Chile', 'https://www.armada.cl/tradicion-e-historia/unidades-historicas/h/monitor-huascar'],
   },
   quiriquina: {
     name: 'Isla Quiriquina',
