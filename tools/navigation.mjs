@@ -25,6 +25,7 @@ const links = new Map([
   ['pn-villarrica', '/lago-villarrica/?v=volcan'],
   ['pn-paine', '/torres-del-paine/'],
   ['pn-rapanui', '/rapa-nui/'],
+  ['iquique', '/iquique/'],
   ['antofagasta', '/antofagasta/?v=antofagasta'],
   ['laserena', '/valle-del-elqui/?v=bahia'],
   ['valparaiso', '/valparaiso/'],
@@ -56,7 +57,7 @@ const links = new Map([
 await checkLinks();
 const menu = PLACES.filter(p => p.fly);
 const points = [...VOLCANES.points, ...OBSERVATORIOS.points].filter(p => p.fly);
-assert.equal(menu.length, 33);
+assert.equal(menu.length, 34);
 assert.equal(points.length, 8);
 for (const p of [...menu, ...points]) {
   const link = p.id ? flyover(p.fly, p.at) : p.fly;
@@ -65,6 +66,7 @@ for (const p of [...menu, ...points]) {
 assert.throws(() => destinations('chiloe', [{ id: 'lejos' }, { id: 'medio' }, { id: 'castro' }]), /Invalid alias/);
 const samples = {
   santiago: 'moneda',
+  iquique: 'cavancha',
   antofagasta: 'moreno',
   aysen: 'chico',
   'canal-beagle': 'hornos',

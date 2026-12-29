@@ -6,7 +6,8 @@ import { pages } from './pages.mjs';
 const args = process.argv.slice(2),
   save = args[0] === '--save';
 if (save) args.shift();
-const names = ['portada', ...pages()];
+// Include studies only when the caller selects a page by name.
+const names = ['portada', ...pages({ local: args.length > 0 })];
 for (const name of args) assert(names.includes(name), name);
 const dir = 'reference/visual';
 fs.mkdirSync(dir, { recursive: true });
@@ -112,6 +113,14 @@ await inBrowser(async (browser, baseURL) => {
           new Set(panels.map(n => n + '/')),
         );
         assert.equal(await page.locator('main a').count(), count);
+        if (!mobile) {
+          const cells = await page
+            .locator('main .p:not(.ch)')
+            .evaluateAll(cards => cards.map(c => [c.offsetLeft, c.offsetTop]));
+          assert.equal(cells.length, 16);
+          assert.equal(new Set(cells.map(([x]) => x)).size, 4);
+          assert.equal(new Set(cells.map(([, y]) => y)).size, 4);
+        }
         const search = await page.locator('#search').boundingBox();
         const chile = await page.locator('main .ch').boundingBox();
         assert(search.x >= chile.x && search.x + search.width <= chile.x + chile.width);

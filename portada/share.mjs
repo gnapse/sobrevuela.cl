@@ -1,4 +1,4 @@
-// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-16] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [estrecho] [punta-arenas] [elqui] [llanquihue] [chiloe] [union] [valdivia] [antofagasta] [lago-villarrica] [aysen] [concepcion] [icon]. The pictures in PAGES come from their own pages. Without names it makes the listed pages and icon again. The page must be running (pnpm run view)
+// Pictures for shared links (1200 x 630) and the phone icon, from the stills of the home page: node portada/share.mjs [home-17] [santiago] [chile] [isla] [paine] [atacama] [valparaiso] [beagle] [estrecho] [punta-arenas] [elqui] [llanquihue] [chiloe] [union] [valdivia] [iquique] [antofagasta] [lago-villarrica] [aysen] [concepcion] [icon]. The pictures in PAGES come from their own pages. Without names it makes the listed pages and icon again. The page must be running (pnpm run view)
 import { chromium } from 'playwright-core';
 const only = process.argv.slice(2),
   want = n => !only.length || only.includes(n);
@@ -13,9 +13,9 @@ const b = await chromium.launch({
 await p.goto(base, { waitUntil: 'networkidle' });
 await p.addStyleTag({
   content:
-    'footer{display:none!important}h1{font-size:40px!important}header p{font-size:20px!important}.p.ch div{bottom:18px!important}.p h2{font-size:20px!important}.p p{font-size:13px!important}.p.cb h2 small,.p.va h2 small,.p.sp h2 small,.p.rn h2 small{display:none}',
+    'footer,#search{display:none!important}h1{font-size:30px!important}header p{font-size:20px!important}.p.ch div{bottom:18px!important}.p h2{font-size:20px!important}.p p{font-size:13px!important}.p.cb h2 small,.p.va h2 small,.p.sp h2 small,.p.rn h2 small{display:none}',
 });
-if (want('home-16')) await shot('home-16');
+if (want('home-17')) await shot('home-17');
 // Pictures from the page itself: its address and the camera. Chile lies on its side, because its panel is too tall for this shape
 const PAGES = {
   'lago-villarrica': ['lago-villarrica/', { x: -2770, z: -16620, h: 36, a: -170, d: 780, y: 298, f: 32 }, 5000],
@@ -41,6 +41,7 @@ for (const [n, t, s, y] of [
   ['llanquihue', 'Lago Llanquihue', 'El volcán Osorno y los saltos del Petrohué', 30],
   ['chiloe', 'Chiloé', 'Iglesias de madera, palafitos y canales', 45],
   ['valdivia', 'Valdivia', 'La ciudad de los ríos', 50],
+  ['iquique', 'Iquique', 'De Cavancha a Alto Hospicio', 42],
   ['antofagasta', 'Antofagasta', 'La Portada y la ciudad entre el desierto y el mar', 50],
   ['lago-villarrica', 'Lago Villarrica', 'Pucón, Villarrica y el cráter del volcán', 50],
   ['aysen', 'Aysén', 'El lago General Carrera y las Capillas de Mármol', 50],

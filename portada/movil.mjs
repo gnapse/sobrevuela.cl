@@ -1,4 +1,4 @@
-// Frames for the phone videos: node portada/movil.mjs santiago|chile|rapa-nui|torres-del-paine|san-pedro-de-atacama|glaciar-union|valparaiso|canal-beagle|estrecho-magallanes|punta-arenas|valle-del-elqui|lago-llanquihue|chiloe|valdivia|antofagasta|lago-villarrica|aysen|concepcion outdir from to [step]. The page must be running (pnpm run view)
+// Frames for the phone videos: node portada/movil.mjs santiago|chile|rapa-nui|torres-del-paine|san-pedro-de-atacama|glaciar-union|valparaiso|canal-beagle|estrecho-magallanes|punta-arenas|valle-del-elqui|lago-llanquihue|chiloe|valdivia|iquique|antofagasta|lago-villarrica|aysen|concepcion outdir from to [step]. The page must be running (pnpm run view)
 // It opens the real page in a tall window and moves its clock by hand, so every frame is drawn in full and the place names are in the picture.
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
@@ -17,6 +17,7 @@ export const SPEED = {
   'lago-llanquihue': 1,
   chiloe: 1,
   valdivia: 1,
+  iquique: 1,
   antofagasta: 1,
   'lago-villarrica': 1,
   aysen: 1,

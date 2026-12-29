@@ -19,7 +19,7 @@ export async function catalog() {
     for (const p of city ? [...PLACES, ...points] : PLACES) {
       const group = p.group ?? CATS?.[p.cat];
       const terms = [
-        group,
+        group === name ? undefined : group,
         CATS?.[p.also],
         p.zone,
         p.data?.type,
@@ -32,7 +32,7 @@ export async function catalog() {
         page,
         id: p.id,
         slug: v === p.id ? undefined : v,
-        name: p.name,
+        name: p.searchName ?? p.name,
         terms: [...new Set(terms)].join(' '),
         img: p.group ? null : p.img,
         night: p.night || undefined,

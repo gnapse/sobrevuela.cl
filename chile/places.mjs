@@ -5,7 +5,7 @@ const zone = lat => (lat > -32 ? 'Norte' : lat > -36.2 ? 'Centro' : lat > -43.5 
 // Cities, from north to south: id, name, latitude, longitude, big, the view in the menu (d, a, p as below), and its flyover if it has one. big: shown before anything else and from further away. Neighbours share one label
 export const CITIES = [
   ['arica', 'Arica', -18.478, -70.321, 1, 34, 50, 32],
-  ['iquique', 'Iquique', -20.214, -70.152, 1, 34, 20, 32],
+  ['iquique', 'Iquique', -20.214, -70.152, 1, 34, 20, 32, 'iquique'],
   ['calama', 'Calama', -22.456, -68.929, 1, 38, 60, 36],
   ['antofagasta', 'Antofagasta', -23.65, -70.4, 1, 38, 20, 34, 'antofagasta', 'antofagasta'],
   ['copiapo', 'Copiapó', -27.366, -70.332, 1, 32, 110, 42],

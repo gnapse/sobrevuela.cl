@@ -4,12 +4,13 @@ Chile from the air: one website with a folder for each flyover. Address: `https:
 
 | Folder | Address | What it shows |
 |---|---|---|
-| [index.html](index.html), `portada/` | `/` | Home page with 16 panels |
+| [index.html](index.html), `portada/` | `/` | Todo Chile and 16 destinations |
 | [santiago](santiago/README.md) | `/santiago/` | The city of Santiago in front of the Andes |
 | [valparaiso](valparaiso/README.md) | `/valparaiso/` | The bay of Valparaíso and Viña del Mar, from Laguna Verde to Concón, seen from a little above the hills |
 | [chile](chile/README.md) | `/chile/` | The whole country from north to south, seen from about 80 km up. Prototype |
 | [san-pedro-de-atacama](san-pedro-de-atacama/README.md) | `/san-pedro-de-atacama/` | The Valle de la Luna, the Salar de Atacama and its lagoons, the volcanoes, ALMA and the Tatio |
 | [glaciar-union](glaciar-union/README.md) | `/glaciar-union/` | The glacier in the Antarctic with its blue ice runway and the Chilean summer station. No panel on the home page: it opens from the map of Chile |
+| [iquique](iquique/README.md) | `/iquique/` | Cavancha, the port and Alto Hospicio above the coastal cliff |
 | [antofagasta](antofagasta/README.md) | `/antofagasta/` | La Portada, the coast, the city and the Mejillones peninsula |
 | [valle-del-elqui](valle-del-elqui/README.md) | `/valle-del-elqui/` | The Elqui valley from the bay of Coquimbo to its villages and the observatories of Mamalluca, Cerro Tololo and Cerro Pachón, with a view of the night sky |
 | [concepcion](concepcion/README.md) | `/concepcion/` | The bridges over the Biobío, Concepción and Talcahuano with the Huáscar |
@@ -131,7 +132,7 @@ CHROMIUM=/path/to/chromium sh portada/media.sh          # all the panels
 CHROMIUM=/path/to/chromium sh portada/media.sh paine    # only one
 ```
 
-- `portada/santiago.mjs`, `portada/chile.mjs`, `portada/isla.mjs`, `portada/paine.mjs`, `portada/atacama.mjs`, `portada/valparaiso.mjs`, `portada/beagle.mjs`, `portada/estrecho.mjs`, `portada/elqui.mjs`, `portada/llanquihue.mjs`, `portada/chiloe.mjs` and `portada/ciudades.mjs` (Antofagasta, Valdivia, Concepción, Lake Villarrica and Aysén) hold the camera moves. The loops come from the real flyovers.
+- `portada/santiago.mjs`, `portada/chile.mjs`, `portada/isla.mjs`, `portada/paine.mjs`, `portada/atacama.mjs`, `portada/valparaiso.mjs`, `portada/beagle.mjs`, `portada/estrecho.mjs`, `portada/elqui.mjs`, `portada/llanquihue.mjs`, `portada/chiloe.mjs` and `portada/ciudades.mjs` (Iquique, Antofagasta, Valdivia, Concepción, Lake Villarrica and Aysén) hold the camera moves. The loops come from the real flyovers.
 
 `404.html` is the page for addresses that do not exist. Its picture of the Atacama Desert comes from `portada/desierto.mjs`. It can appear at any path, so its links start with `/`.
 

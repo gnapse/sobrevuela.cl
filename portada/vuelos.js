@@ -5,6 +5,7 @@ export const FLYOVERS = Object.fromEntries(
     ['santiago', 'Santiago', 'La ciudad frente a los Andes', 'andes'],
     ['valparaiso', 'Valparaíso y Viña del Mar', 'La bahía y sus cerros', 'todo'],
     ['san-pedro-de-atacama', 'San Pedro de Atacama', 'Desierto, salares y volcanes', 'anfiteatro'],
+    ['iquique', 'Iquique', 'De Cavancha a Alto Hospicio', 'cavancha'],
     ['antofagasta', 'Antofagasta', 'La Portada y sus acantilados', 'portada'],
     ['valle-del-elqui', 'Valle del Elqui', 'Del mar a los observatorios', 'tololo'],
     ['concepcion', 'Concepción', 'El Biobío y Talcahuano', 'biobio'],

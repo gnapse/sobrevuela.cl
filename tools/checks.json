@@ -7,14 +7,15 @@
     "antofagasta/main.js": "7e0be6a62d8427613c7b110c9e4f0c95482eaab1c21d115b5f2dd109278781c5",
     "aysen/main.js": "2250e53f85caf8a13ef87975b6e7650eaa4037ee32fc1cbd9063b165a3c97b5c",
     "canal-beagle/main.js": "a59bee24904cbcd2ccdb1e53bede576de8dcf739e9bced479139d7f831b9642b",
-    "chile/main.js": "c03bd1cf01974dec1166afbea04a2aac3b1b2402f603ca566b1be08f5a6ce9bd",
+    "chile/main.js": "b418127c5f12ffac73b63aa543676d4a0aaef1a44a85a090d62263a827887e34",
     "chile/tile.worker.js": "69728b812a9d0c854dd0e82212772436bb6b38cd12de53ac36f783f1b561ac5c",
     "chiloe/main.js": "23315d45c439240376e119df6ea8e6463917acd0fff7b89e46208973d8ecae24",
     "chiloe/shade.worker.js": "45ebc0f47fd1ce8b98df992283d1f49fd11a503e10067515055183f0ebc818fc",
     "concepcion/build.worker.js": "b2e2fb708683172eb5a7cf6a675efde298b222c6c18a2ab215ef02d62b63fb66",
     "concepcion/main.js": "d6b35e781aa18378961fa493c2c8dbc30ecf2b1e60550a0e66daedd460701a4a",
-    "estrecho-magallanes/main.js": "2e584621b6ac43ffe91ffe04b9d665bbc6da20f484a4a1321bac02256ea5cdcd",
-    "glaciar-union/main.js": "4e6907f771457a4a00292a5a013568d432ac467e502f9f001e8e63c62dad0d9a",
+    "estrecho-magallanes/main.js": "cae32efa431252093a934eabfbfea162852657be3d1d2a5dd0809f56211822f9",
+    "glaciar-union/main.js": "e3d5bd13d278c0fdf49876ea9ceeaf7e1de12d2e42a5a22c65303251699faa20",
+    "iquique/main.js": "e82d7c88215e0145915a19df2fff9a00a8c70261ad368a6525b604fa586d7fa4",
     "lago-llanquihue/main.js": "28af7e8b2f6ae47805e9e63e320145a1a23431dc8a603c71e5d68e3137a1a44b",
     "lago-llanquihue/shade.worker.js": "45ebc0f47fd1ce8b98df992283d1f49fd11a503e10067515055183f0ebc818fc",
     "lago-villarrica/build.worker.js": "b2e2fb708683172eb5a7cf6a675efde298b222c6c18a2ab215ef02d62b63fb66",
@@ -40,6 +41,7 @@
     "concepcion": "2953a913317d33a023b6606558d178e1c680e3d950e87754d26affbbf353356e",
     "estrecho-magallanes": "2f3e8f7ef3f5b1d0f5ed1bd90f04c7bca73261720f4d5d37a14f183ba3b97e86",
     "glaciar-union": "be2d6230e6ef761cdd5632820de0641068deb6a384d712b9146bb7bf7538eada",
+    "iquique": "19deb64562dfaa6728d35c606fa01d95cfddb2bb1332944b671c16c12a5e885d",
     "lago-llanquihue": "4e5882bfc3a6b8f2d8db3ce22a827b2c0c6e9240ecd37d004a1a5ea7b3756832",
     "lago-villarrica": "5b549c95bf788c3e5c7eb475371bffe591b78d281f7b8ed44b1241d5853767f6",
     "punta-arenas": "8db9e2b9afa13bd67e160efe1f6391dec75412a2f240de552b522a5fa5764106",
@@ -51,7 +53,7 @@
     "valparaiso": "684b63a2129c4e17de083417d7311e059a3eb92a97b490c2db8fb83f214c0179"
   },
   "data": {
-    "tag": "data-2026-12-28-e",
+    "tag": "data-2026-12-29",
     "santiago": "806dc14b7d5e616213a2b83fb88899b26e24c61aac532b550e28b3a5b2b9718f",
     "antofagasta": "8a5b375fd88971df008d99120d7f5075e1d224502ff23b5198c7ee462a05f07a",
     "aysen": "204de4ba34d8def7298c318215310cfde2255bc4566e984767c99ed10f12417e",
@@ -61,6 +63,7 @@
     "concepcion": "ebfc9d87f801eef5c499e1a1ffdf479941b7fdb4e395eb0324178e99373f52b0",
     "estrecho-magallanes": "95b27149a5b16e34b7ebf534c7957a2e5dce80d1c54a172a5117ef79e85a3f82",
     "glaciar-union": "30fe9bded5dd35c2a6ad8385ab6d5bb29dfbd4248ff5bbe46db1172ee71f1513",
+    "iquique": "7c4b21fad82f7d084d763283fe71435ee7468cdad53375278aa2c8477d1f090f",
     "lago-llanquihue": "4230aac0da85fef07c12eb621d814394497893d4b72c94c487ba6770c58cbbf7",
     "lago-villarrica": "1fa426782f2f29df7a404ec912c86788b1e94ecdf3a1cd82605018ca6581a7ea",
     "punta-arenas": "037f6de7aff5b5cfeefc0f118ceb1159c8094bacd69dc72edd75c2f391bdc707",
@@ -70,6 +73,6 @@
     "valdivia": "aaf64e1113e3be3052dbf5aa4a83c9d1a0d51a7a391572b983db6299846be234",
     "valle-del-elqui": "083a076745c1727e4465102c1d8096a520339275d533bc82f71d5dfadaeeea16",
     "valparaiso": "a8d10f377a6ae22feaf1b8fb683af2ea294241ed9f828cf6cfb5f425275a277a",
-    "portada": "b33ce0ff62be9739789de9a67d9e5922fd14fc7122ec7dc40fc47909d0d226c4"
+    "portada": "56db9c2cc803167b9a93759a08c674d7934063ba3f6b514fd7c493b8d1c7b4e3"
   }
 }
