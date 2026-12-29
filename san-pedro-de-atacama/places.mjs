@@ -154,7 +154,7 @@ export const MARKS = [
   { to: 'duna', ...spot('Duna Mayor', -4230, 2927, 1.1) },
   { to: 'marte', ...spot('Valle de Marte', 1900, -2200, 1, 12000) },
   spot('Las Tres Marías', -6168, -238, 2),
-  spot('Mirador de Kari', 680, 394, 2.4, 7000),
+  spot('Mirador de Kari', 680, -394, 2.4, 7000),
   { to: 'quitor', ...spot('Pukará de Quitor', 4515, -3314, 1.2) },
   spot('Aldea de Tulor', 1593, 5144, 1.4),
   spot('Termas de Puritama', 22225, -22155, 1.6, 16000),
