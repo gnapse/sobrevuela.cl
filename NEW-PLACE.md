@@ -84,13 +84,17 @@ Start with a few areas near existing destinations. Adapt mapped footprints to me
 
 Use a page-local `detail.worker.js` to transfer matrices and colours from `portada/instancias.js`. Update `portada/sectores.js` after updating the camera matrix, pass the landing position during trips, and keep drawing while pending, including with reduced motion. Choose separate mobile and desktop byte limits. Count additional meshes separately. Leave the base scene usable if the worker fails.
 
-Use `portada/detalle.js` for the shared iPhone Safari switch and the per-link override `detalle=0`. Run `node tools/details.mjs` for the bay, Chiloé, Valdivia and Concepción. Compare repeated flights on a physical iPhone with both settings, including rotation and backgrounding. Check for sudden detail changes, dropped frames, reloads and video fallback.
+Use `portada/detalle.js` for the shared iPhone Safari switch and the per-link override `detalle=0`. Run `node tools/details.mjs` for the bay, Chiloé, Valdivia, Concepción, Santiago and Antofagasta. Compare repeated flights on a physical iPhone with both settings, including rotation and backgrounding. Check for sudden detail changes, dropped frames, reloads and video fallback.
 
 ### Reuse the city renderer
 
 Valdivia and Concepción share `portada/manzanas.js` and the base worker in `portada/pisos.js`. Use this pair only for the same tile format (`[count, vertices, x, z, baseHeight]`, 5 cm units and the same roof and wall classes). Valparaíso uses another format. Pass the light-scene area cutoff and local zones in `scene.js`. Each zone uses its centre x and z and half-widths dx and dz in metres. The first matching zone wins. Set `shops` to `awning` or `arcade` where appropriate, or omit it to leave shopfronts alone.
 
 `detailWorker` in `portada/instancias.js` transfers instance data for the styles imported by the local worker. `portada/comercio.js` keeps the existing façade shaders. `portada/azotea.js` fits details inside flat roof outlines. `portada/madera.js` accepts the actual roof rise and overhang. Keep geometry generation in the worker. For byte manifests, use `mapFiles` in `portada/carga.js`. Compare the first usable view separately from the time until nearby detail finishes.
+
+Use `portada/alturas.js` for relief over existing façade materials. It supports glazed curtain walls, solid office fronts, coastal balconies and low buildings in the desert. The city adapter selects the style. For Antofagasta, class 3 means a stone landmark, so the southern shopfront rule would be wrong. Pass a local `profile` to `cityBlocks` and keep the matching base worker. Santiago selects single-ring towers in its own base worker after exclusions. Its coordinates use a different vertical datum.
+
+Group similar viewing distances with `reach` on each footprint. It scales the distance thresholds including eviction. Use the default of 1 for ordinary buildings. Check the number of visible tiles, retained bytes and a return to an overview before expanding coverage. The 150 m cells for Santiago group more buildings than the default 85 m cells. Its trim receives shadows without updating the large shadow map every time a tile arrives.
 
 ## Review a flyover
 

@@ -1,4 +1,5 @@
 import { streetNames, streetPoints } from '../portada/calles.js';
+import { loading } from '../portada/carga.js';
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { placeCard, underCard } from '../portada/ficha.js';
@@ -18,15 +19,14 @@ const $ = i => document.getElementById(i),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
 const { first, select } = navigation(PLACES, lite);
 guard(c);
+const loadScreen = loading();
 let s, top, ways;
 try {
   [s, top, ways] = await Promise.all([
     createScene(
       c,
       ...size(),
-      v => {
-        $('load').textContent = v < 1 ? `Cargando Santiago… ${Math.floor(v * 100)}%` : 'Construyendo la ciudad…';
-      },
+      loadScreen.update,
       // Scripts that record the page need the whole city from the start
       { lite, staged: !globalThis.KEEP && !globalThis.FILM },
     ),
@@ -428,13 +428,14 @@ $('lab').onclick = () => {
   dirty = true;
 };
 for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
-$('load').className = 'off';
+loadScreen.finish();
 if (first) {
   light(!!first.morning, first.sun);
   mark(first.id);
   card.arrive(first);
 }
 window.view = {
+  detail: s.detail,
   go: p => go(PLACES.find(q => q.id === p) ?? p),
   get now() {
     return now;
@@ -443,7 +444,7 @@ window.view = {
     return s.done;
   },
   get busy() {
-    return !!trip || intro.playing;
+    return !!trip || intro.playing || !!s.detail?.pending;
   },
 };
 const visibility = flightNames(() => intro.playing || !!trip),
@@ -642,6 +643,7 @@ let last = 0,
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
+  if (s.detail?.pending) dirty = true;
   if ((intro.active || trip) && s.step(trip?.b, calm && intro.active && !intro.playing)) dirty = true;
   if (intro.active) {
     const u = intro.frame(t);
@@ -659,7 +661,7 @@ let last = 0,
     if (u < 1) now.y = Math.max(now.y, over(ex, ez) + 35);
     const g1 = s.ground(b.x, b.z) + b.h,
       g0 = s.ground(a.x, a.z) + a.h;
-    s.shot(eye(now), [now.x, g0 + (g1 - g0) * e, now.z], now.f);
+    s.shot(eye(now), [now.x, g0 + (g1 - g0) * e, now.z], now.f, eye(b));
     labels();
     if (u >= 1) {
       goal = { ...b };

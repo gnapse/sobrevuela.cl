@@ -3,14 +3,14 @@ import { sectors } from './sectores.js';
 
 // For buildings.bin with tile-local heights. The first corner belongs to at most one zone.
 // Filter before copying a footprint, while the base renderer already walks its vertices.
-function neighbourhoods(zones) {
+function neighbourhoods(zones, profile) {
   if (!detailsEnabled) return null;
   const houses = [];
   function collect({ id: [ox, y0, oz], b, x, z, cut }, i, q) {
     const skin = b.k[i] & 3,
       n = b.n[i],
       roof = b.k[i] >> 2;
-    if (!skin || n < 4 || n > 32 || (skin === 1 && (n !== 4 || roof !== 1))) return;
+    if (!skin || n < 4 || n > 32) return;
     const X = ox + x[q] / 20,
       Z = oz + z[q] / 20;
     let zone;
@@ -21,6 +21,8 @@ function neighbourhoods(zones) {
       }
     }
     if (!zone) return;
+    const style = profile(zone, skin, roof, n);
+    if (!style) return;
     let area = 0;
     for (let j = 0; j < n; j++) {
       const a = q + j,
@@ -34,7 +36,7 @@ function neighbourhoods(zones) {
       d = span(1),
       h = b.h[i] / 20,
       seed = b.s[i];
-    if (h < 2.5 || (skin === 1 && (Math.min(w, d) < 4 || Math.max(w, d) > 38))) return;
+    if (h < 2.5 || (style === 'timber' && (Math.min(w, d) < 4 || Math.max(w, d) > 38))) return;
     const house = {
       points,
       base: y0 + (b.z[i] + b.d[i]) / 20,
@@ -42,11 +44,12 @@ function neighbourhoods(zones) {
       seed,
       w,
       d,
-      style: skin === 3 ? zone.shops : skin === 2 ? 'slab' : 'timber',
+      style,
     };
-    if (!house.style) return;
+
     // Match the slope and 30 cm roof overhang in build.worker.js.
-    if (skin === 1) {
+    if (style === 'coast') house.reach = 2;
+    if (style === 'timber') {
       house.rise = (d / 2) * (d > 16 ? 0.17 : 0.4 + (seed % 16) / 60);
       house.overhang = 0.3;
     }
@@ -68,6 +71,12 @@ function neighbourhoods(zones) {
   };
 }
 
+function southern(zone, skin, roof, n) {
+  if (skin === 3) return zone.shops;
+  if (skin === 2) return 'slab';
+  if (n === 4 && roof === 1) return 'timber';
+}
+
 // The base geometry and the optional detail must use the same offsets and mobile area cutoff.
 export async function cityBlocks({
   T,
@@ -83,10 +92,11 @@ export async function cityBlocks({
   buildURL,
   workerURL,
   zones,
+  profile = southern,
   cutoff = () => 45,
   invalidate,
 }) {
-  const neighbourhood = neighbourhoods(zones);
+  const neighbourhood = neighbourhoods(zones, profile);
   const blocks = [];
 
   const { head, r } = plan,

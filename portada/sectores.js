@@ -1,5 +1,18 @@
 // Live tile cache. The budget covers retained instance arrays, not textures or the base scene.
-export function sectors({ T, S, cam, material, houses, lite, workerURL, invalidate, limit, batchSize = 1 }) {
+export function sectors({
+  T,
+  S,
+  cam,
+  material,
+  houses,
+  lite,
+  workerURL,
+  invalidate,
+  limit,
+  batchSize = 1,
+  castShadow = true,
+  cell = 85,
+}) {
   const tiles = new Map(),
     shapes = [new T.BoxGeometry(), new T.PlaneGeometry()];
   // The material also draws vertex-coloured street furniture. White leaves instance colours intact.
@@ -7,11 +20,12 @@ export function sectors({ T, S, cam, material, houses, lite, workerURL, invalida
     g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
   for (const h of houses) {
     const [x, z] = h.points[0],
-      cx = Math.floor(x / 85) * 85 + 42.5,
-      cz = Math.floor(z / 85) * 85 + 42.5,
-      key = cx + ',' + cz;
+      cx = Math.floor(x / cell) * cell + cell / 2,
+      cz = Math.floor(z / cell) * cell + cell / 2,
+      reach = h.reach ?? 1,
+      key = cx + ',' + cz + ',' + reach;
     if (!tiles.has(key))
-      tiles.set(key, { center: new T.Vector3(cx, h.base + h.h / 2, cz), houses: [], size: 0, range: 0 });
+      tiles.set(key, { center: new T.Vector3(cx, h.base + h.h / 2, cz), houses: [], size: 0, range: 0, reach });
     const tile = tiles.get(key);
     tile.houses.push(h);
     tile.size = Math.max(tile.size, h.h, h.w, h.d);
@@ -82,7 +96,8 @@ export function sectors({ T, S, cam, material, houses, lite, workerURL, invalida
       m.count = matrices.length / 16;
       m.instanceMatrix = new T.InstancedBufferAttribute(matrices, 16);
       m.instanceColor = new T.InstancedBufferAttribute(colors, 3);
-      m.castShadow = m.receiveShadow = true;
+      m.castShadow = castShadow;
+      m.receiveShadow = true;
       group.add(m);
     });
     remove(t);
@@ -105,18 +120,19 @@ export function sectors({ T, S, cam, material, houses, lite, workerURL, invalida
     const zoom = Math.tan(Math.PI / 8) / Math.tan((cam.fov * Math.PI) / 360);
     queue.length = 0;
     for (const t of tiles.values()) {
-      const d = cam.position.distanceTo(t.center),
-        next = target ? destination.distanceTo(t.center) : Infinity;
+      const distance = cam.position.distanceTo(t.center),
+        d = distance / t.reach,
+        next = target ? destination.distanceTo(t.center) / t.reach : Infinity;
       if (Math.min(d, next) > 730) {
         remove(t);
         t.need = t.range = 0;
         t.blocked = false;
         continue;
       }
-      const visible = frustum.intersectsSphere(sphere.set(t.center, 70 + t.size));
+      const visible = frustum.intersectsSphere(sphere.set(t.center, cell * 0.82 + t.size));
       t.range = level(d, t.range);
       // Approximate projected span. Prefer the screen, then the landing point, then surroundings.
-      const span = (t.size * zoom) / Math.max(1, d);
+      const span = (t.size * zoom) / Math.max(1, distance);
       t.priority = visible && t.range ? 1 / span : next < 540 ? 100 + next / t.size : 200 + d / t.size;
       const need = t.range || level(next);
       if (t.need !== need || t.priority < t.lastPriority * 0.8 || used < t.blockedAt) t.blocked = false;

@@ -86,3 +86,11 @@ See [CREDITS.md](CREDITS.md) for sources and licences.
 
 - Mall names and the former name of Clínica RedSalud Santiago. [Cenco Malls](https://www.cencomalls.cl), [Superintendencia de Salud](https://www.superdesalud.gob.cl/registro/clinica-bicentenario/).
 - The INE lists a different head office. The old map point was ambiguous. [INE](https://www.ine.gob.cl/institucional/nuestra-institucion).
+
+## Close detail
+
+Compare `?v=sanhattan`, `?v=golf` or `?v=armas` with the same link plus `&detalle=0`. The loader uses the Costanera thumbnail. The second stage of the city continues during the flight. The extra geometry has its own worker and does not delay that stage.
+
+`torres.js` selects tall single-ring outlines in the first batch around Costanera, Sanhattan, El Golf, Parque Araucano, the centre, Bellas Artes, Lastarria and Baquedano. It uses the existing heights, wall classes and 400 m vertical datum. The base worker first removes replacements and small buildings omitted on phones. Dedicated meshes, landmark glass, courtyard plans and raised components are excluded. The vertical fins, floor bands, balconies and roof fittings are illustrative. The original windows and reflections remain visible. Still and film renders keep their original geometry.
+
+The current selection covers 1,429 buildings on desktop and 1,367 on phones. The tallest eastern towers get simplified trim from up to 1,944 m, so the skyline works from the standard cameras. `view.detail.stats` reports retained instance data, capped at 6 MB on mobile or 16 MB on desktop. This excludes the base scene, temporary work and graphics memory.

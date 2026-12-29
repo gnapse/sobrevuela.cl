@@ -1,4 +1,6 @@
 // Scene of Antofagasta. Metres from the plaza Colón: x east, y altitude above the sea, z south.
+import { cityBlocks } from '../portada/manzanas.js';
+import { mapFiles } from '../portada/carga.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpack.js';
@@ -25,23 +27,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       'buildings.bin',
       ...Object.values(IMG).map(n => n + '.avif'),
     ],
-    sizes = await (await fetch(D + 'index.json')).json(),
-    total = files.reduce((a, n) => a + sizes[n], 0),
-    got = {};
-  const get = async n => {
-    const q = await fetch(D + n);
-    if (!q.ok) throw Error(`${n}: ${q.status}`);
-    const P = [];
-    for (const rd = q.body.getReader(); ; ) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      P.push(value);
-      got[n] = Math.min((got[n] || 0) + value.length, sizes[n]);
-      progress(Object.values(got).reduce((a, b) => a + b) / total);
-    }
-    return new Blob(P);
-  };
-
+    get = await mapFiles(D, files, progress);
   const free = function () {
     this.array = null;
   };
@@ -495,62 +481,30 @@ diffuseColor.rgb=cc;`,
     }
     return y;
   };
-  const blocks = [];
-  const buildings = async () => {
-    const { head, r } = plan,
-      BT = head.tiles,
-      nb = BT.reduce((a, t) => a + t[0], 0),
-      np = BT.reduce((a, t) => a + t[1], 0),
-      B = { n: r.raw(nb, 1), z: r.diff(nb, 2), d: r.raw(nb, 2), h: r.raw(nb, 2) };
-    for (const k of ['k', 'wr', 'wg', 'wb', 'tr', 'tg', 'tb', 's']) B[k] = Uint8Array.from(r.raw(nb, 1));
-    const X = r.diff(np, 2),
-      Y = r.diff(np, 2);
-    let b0 = 0,
-      p0 = 0;
-    const jobs = BT.map(([n, p, ox, oz, y0]) => {
-      const b = {};
-      for (const k in B) b[k] = B[k].slice(b0, b0 + n);
-      const j = { id: [ox, y0, oz], b, x: X.slice(p0, p0 + p), z: Y.slice(p0, p0 + p), cut: lite ? 45 : 0 };
-      for (let i = 0, q = 0; i < n; i++) {
-        const y = y0 + (b.z[i] + b.d[i] + b.h[i]) / 20;
-        for (let e = q + b.n[i]; q < e; q++) mark(ox + j.x[q] / 20, oz + j.z[q] / 20, y);
-      }
-      b0 += n;
-      p0 += p;
-      return j;
-    }).sort((a, b) => b.x.length - a.x.length);
-    const crew = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
-    await Promise.all(
-      Array.from({ length: crew }, async () => {
-        const w = new Worker(new URL('./build.worker.js', import.meta.url), { type: 'module' });
-        for (let j; (j = jobs.shift()); ) {
-          const d = await new Promise((done, fail) => {
-            w.onmessage = e => done(e.data);
-            w.onerror = e => fail(Error('building worker: ' + e.message));
-            w.postMessage(j, [j.x.buffer, j.z.buffer]);
-          });
-          if (!d.I.length) continue;
-          const g = new T.BufferGeometry(),
-            at = (n, A, k, z) => g.setAttribute(n, new T.BufferAttribute(A, k, z).onUpload(free));
-          at('position', d.P, 4);
-          at('normal', d.N, 4, true);
-          at('fuv', d.F, 2);
-          at('bc', d.C, 4, true);
-          g.setIndex(new T.BufferAttribute(d.I, 1).onUpload(free));
-          const c = new T.Vector3((d.lo[0] + d.hi[0]) / 2, (d.lo[1] + d.hi[1]) / 2, (d.lo[2] + d.hi[2]) / 2);
-          g.boundingSphere = new T.Sphere(c, Math.hypot(...d.hi.map((v, i) => v - d.lo[i])) / 2);
-          const o = new T.Mesh(g, facade);
-          o.castShadow = o.receiveShadow = true;
-          o.scale.setScalar(0.05);
-          o.position.set(...d.id);
-          S.add(o);
-          blocks.push(o);
-        }
-        w.terminate();
-      }),
-    );
-  };
-  await buildings();
+  const { blocks, detail } = await cityBlocks({
+    T,
+    S,
+    cam,
+    patch,
+    lite,
+    plan,
+    facade,
+    mark,
+    free,
+    progress,
+    buildURL: new URL('./build.worker.js', import.meta.url),
+    workerURL: new URL('./detail.worker.js', import.meta.url),
+    invalidate: () => {
+      half = 0;
+    },
+    // Class 3 is bespoke stone here. Only decorate generic flat roofs.
+    profile: (_zone, skin, roof) => (roof ? null : skin === 1 ? 'desert' : skin === 2 ? 'coast' : null),
+    zones: [
+      { x: -25, z: -65, dx: 295, dz: 390 }, // Plaza Colón and the historic pier
+      { x: -1000, z: 2600, dx: 290, dz: 420 }, // waterfront
+      { x: -1420, z: 4400, dx: 270, dz: 270 }, // Huanchaca
+    ],
+  });
   const tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
     // No woods here, only the trees of the map
     none = { head: { rows: 4, cols: 4, x0: 0, z0: 0, step: 10 }, r: { raw: n => new Uint8Array(n) } },
@@ -587,7 +541,7 @@ diffuseColor.rgb=cc;`,
   sky.renderOrder = -1;
   sky.frustumCulled = false;
   S.add(sky);
-  const shot = (p, t, fov) => {
+  const shot = (p, t, fov, target) => {
     cam.position.set(...p);
     cam.fov = fov;
     const alt = Math.max(4, p[1] - height(p[0], p[2])),
@@ -596,6 +550,7 @@ diffuseColor.rgb=cc;`,
     cam.updateProjectionMatrix();
     cam.lookAt(...t);
     cam.updateMatrixWorld();
+    detail?.update(target);
     sky.position.copy(cam.position);
     // Points about two pixels apart on the screen are enough
     const px = (2 * Math.tan((fov * Math.PI) / 360)) / R.domElement.height;
@@ -649,8 +604,9 @@ diffuseColor.rgb=cc;`,
     shot,
     resize,
     T,
+    detail,
     get busy() {
-      return plant.busy;
+      return plant.busy || !!detail?.pending;
     },
     time: t => (U.uT.value = t),
   };

@@ -1,5 +1,8 @@
 // Santiago scene. Metres from Costanera Center: x east, y altitude above sea level, z south.
 import { central, trench, overRoad } from './central.js';
+import { detailsEnabled } from '../portada/detalle.js';
+import { sectors } from '../portada/sectores.js';
+import { mapFiles } from '../portada/carga.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { createLanes } from './lanes.js';
@@ -20,6 +23,8 @@ let FILM = globalThis.FILM; // FILM: slower, finer settings for rendered video
 // staged: the big buildings and small ground images first, so that the city shows sooner. The rest comes with step(), see stages.py
 // lite: for phones, which have far less graphics memory. Ground images at half size, terrain with half the points, smaller shadow and reflection maps
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false, staged = false } = {}) {
+  // Direct still and video renders need a deterministic scene without asynchronous trim.
+  const towers = staged && detailsEnabled ? [] : null;
   const sizes = await (await fetch(D + 'index.json')).json(),
     images = ['near', 'near_ne', 'near_nn', 'far', 'far_ne', 'far_nn', 'city', 'roads'];
   // Data downloaded before the stages has no files for them
@@ -34,21 +39,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   // A mural, painted on a tower (campvs.py). Data downloaded before it has no files
   const muralFiles = sizes['mural.json'] && sizes['mural.avif'] ? ['mural.json', 'mural.avif'] : [];
   files.push(...muralFiles);
-  const total = files.reduce((a, n) => a + sizes[n], 0),
-    got = {};
-  const get = async n => {
-    const q = await fetch(D + n);
-    if (!q.ok) throw Error(`${n}: ${q.status}`);
-    const P = [];
-    for (const rd = q.body.getReader(); ; ) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      P.push(value);
-      got[n] = Math.min((got[n] || 0) + value.length, sizes[n]);
-      progress(Object.values(got).reduce((a, b) => a + b) / total);
-    }
-    return new Blob(P);
-  };
+  const get = await mapFiles(D, files, progress, sizes);
   const file = async n => unpack(await get(n)),
     free = function () {
       this.array = null;
@@ -494,11 +485,19 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       o.position.set(ox, 400, oz);
     };
     const jobs = outlines(plan).sort((a, b) => b.x.length - a.x.length),
+      count = jobs.length,
       crew = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
+    let built = 0;
     await Promise.all(
       Array.from({ length: crew }, async () => {
         const w = builder();
-        for (let j; (j = jobs.shift()); ) place(await w.build(j), j.at);
+        for (let j; (j = jobs.shift()); ) {
+          j.detail = !!towers;
+          const result = await w.build(j);
+          place(result, j.at);
+          if (towers) towers.push(...result.towers);
+          progress(0.6 + 0.35 * (++built / count), 'Construyendo la ciudad…');
+        }
         w.end();
       }),
     );
@@ -737,19 +736,40 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     U.uEnvOn.value = 1;
     lit.x = 1e9;
   };
+  progress(0.97, 'Preparando los reflejos…');
   capture();
+  // Thin fins receive light, but don't refresh the large city shadow map for every tile.
+  // Worker completion order varies. Keep the reference height of each detail tile stable.
+  towers?.sort((a, b) => a.points[0][0] - b.points[0][0] || a.points[0][1] - b.points[0][1]);
+  const detail = towers
+    ? sectors({
+        T,
+        S,
+        cam,
+        lite,
+        houses: towers,
+        workerURL: new URL('./detail.worker.js', import.meta.url),
+        material: patch(new T.MeshLambertMaterial()),
+        limit: (lite ? 6 : 16) * 1e6,
+        batchSize: 3,
+        cell: 150,
+        castShadow: false,
+        invalidate: () => {},
+      })
+    : null;
   const setSun = (a, e) => {
     aim(a, e);
     capture();
   };
   const spot = new T.Vector3(); // what the camera looks at
-  const shot = (p, t, fov) => {
+  const shot = (p, t, fov, target) => {
     cam.position.set(...p);
     cam.fov = fov;
     cam.updateProjectionMatrix();
     cam.lookAt(...t);
     spot.set(...t);
     cam.updateMatrixWorld();
+    detail?.update(target);
     sky.position.copy(cam.position);
     const d = Math.hypot(t[0] - p[0], t[2] - p[2]),
       k = Math.min(d, 2600) / (d || 1);
@@ -943,6 +963,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     land,
     lanes,
     step,
+    detail,
     get done() {
       return done;
     },

@@ -1,8 +1,11 @@
 // Turns building outlines into walls and roofs, one map tile at a time. Units are 5 cm; the scene scales them back.
+import { tower } from './torres.js';
 import earcut from '../node_modules/three/src/extras/lib/earcut.js';
 const KIND = [128, 191, 255];
 // cut, on phones: [area in m², distance in m, tile origin x, z]. Buildings smaller than that area and farther than that from Costanera are left out
-onmessage = ({ data: { id, b, rings, x, z, cut, at } }) => {
+onmessage = ({ data }) => {
+  const { id, b, rings, x, z, cut, at } = data;
+  const towers = data.detail ? [] : null;
   const np = x.length,
     nb = b.n.length,
     nv = np * 5,
@@ -89,6 +92,7 @@ onmessage = ({ data: { id, b, rings, x, z, cut, at } }) => {
       for (let k = 0; k < b.n[i]; k++) p += rings[r++];
       continue;
     }
+    if (towers) tower(towers, data, i, p, r);
     const p0 = p,
       flat = [],
       holes = [],
@@ -151,5 +155,11 @@ onmessage = ({ data: { id, b, rings, x, z, cut, at } }) => {
   I = I.slice(0, m);
   const [P1, N1, U1, C1] =
     v < nv ? [P.slice(0, v * 4), N.slice(0, v * 4), U.slice(0, v * 2), C.slice(0, v * 4)] : [P, N, U, C];
-  postMessage({ id, P: P1, N: N1, U: U1, C: C1, I, lo, hi }, [P1.buffer, N1.buffer, U1.buffer, C1.buffer, I.buffer]);
+  postMessage({ id, towers, P: P1, N: N1, U: U1, C: C1, I, lo, hi }, [
+    P1.buffer,
+    N1.buffer,
+    U1.buffer,
+    C1.buffer,
+    I.buffer,
+  ]);
 };

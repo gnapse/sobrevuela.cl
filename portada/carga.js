@@ -24,11 +24,13 @@ export function loading() {
 }
 
 // Flights with a byte manifest reserve the last 40% for geometry and the first view.
-export async function mapFiles(dir, files, progress) {
+export async function mapFiles(dir, files, progress, sizes) {
   progress(0, 'Descargando el mapa…');
-  const index = await fetch(dir + 'index.json');
-  if (!index.ok) throw Error('index.json: ' + index.status);
-  const sizes = await index.json();
+  if (!sizes) {
+    const index = await fetch(dir + 'index.json');
+    if (!index.ok) throw Error('index.json: ' + index.status);
+    sizes = await index.json();
+  }
   const total = files.reduce((sum, name) => sum + sizes[name], 0);
   let received = 0;
   return async name => {

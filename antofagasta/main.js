@@ -1,4 +1,5 @@
 // Antofagasta: an opening flight, and then a scene to move around, with a menu of places. ?v=<id> opens one, ?movil the light scene for phones
+import { loading } from '../portada/carga.js';
 import { createScene } from './scene.js';
 import { explorer } from '../portada/lugares.js';
 import { navigation } from '../portada/enlace.js';
@@ -18,16 +19,10 @@ const $ = i => document.getElementById(i),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
 const { first, select } = navigation(PLACES, lite);
 guard(c);
+const loadScreen = loading();
 let s;
 try {
-  s = await createScene(
-    c,
-    ...size(),
-    v => {
-      $('load').textContent = v < 1 ? `Cargando Antofagasta… ${Math.floor(v * 100)}%` : 'Levantando la ciudad…';
-    },
-    { lite },
-  );
+  s = await createScene(c, ...size(), loadScreen.update, { lite });
 } catch (e) {
   fail(e);
   throw e;
@@ -252,7 +247,7 @@ $('lab').onclick = () => {
   dirty = true;
 };
 for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
-$('load').className = 'off';
+loadScreen.finish();
 if (first) arrive(first);
 window.view = {
   scene: s,
@@ -429,7 +424,12 @@ let was = null, // where the camera was in the last frame, unless that was part 
       draw(now);
     } else {
       now = seenFrom(v, s.ground, 30000);
-      s.shot(v.p, [v.p[0] - Math.sin(v.a) * 1000, v.p[1] - Math.tan(v.dip) * 1000, v.p[2] - Math.cos(v.a) * 1000], v.f);
+      s.shot(
+        v.p,
+        [v.p[0] - Math.sin(v.a) * 1000, v.p[1] - Math.tan(v.dip) * 1000, v.p[2] - Math.cos(v.a) * 1000],
+        v.f,
+        eye(trip.b),
+      );
       labels();
     }
     dirty = true;

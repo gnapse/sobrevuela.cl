@@ -54,22 +54,25 @@ await inBrowser(async (browser, baseURL) => {
     await page.goto('/chiloe/?v=plaza-chonchi&detalle=0');
     await page.waitForFunction(() => window.view && !view.busy);
     assert.equal(await page.evaluate(() => !!view.s.detail), false);
-    for (const [city, far] of [
+    for (const [city, far, near = 'plaza'] of [
       ['valdivia', 'valdivia'],
       ['concepcion', 'biobio'],
+      ['antofagasta', 'portada'],
+      ['santiago', 'city', 'sanhattan'],
     ]) {
-      const url = '/' + city + '/?v=plaza';
+      const url = '/' + city + '/?v=' + near;
       await page.goto(url);
       await ready();
       await checkLoading();
-      const stats = await page.evaluate(() => view.scene.detail.stats);
+      if (city === 'santiago') await page.waitForFunction(() => view.done && !view.busy, undefined, { timeout: 90000 });
+      const stats = await page.evaluate(() => (view.scene ?? view).detail.stats);
       assert(!stats.failed && stats.used > 0 && stats.peak <= stats.limit);
       await page.click('#go summary');
       await page.locator('#places button[data-id=' + far + ']').press('Enter');
-      await page.waitForFunction(() => !view.busy && view.scene.detail.stats.used === 0);
+      await page.waitForFunction(() => !view.busy && (view.scene ?? view).detail.stats.used === 0);
       await page.goto(url + '&detalle=0');
       await ready();
-      assert.equal(await page.evaluate(() => !!view.scene.detail), false);
+      assert.equal(await page.evaluate(() => !!(view.scene ?? view).detail), false);
       assert.equal(
         await page.evaluate(() =>
           performance.getEntriesByType('resource').some(r => r.name.endsWith('detail.worker.js')),
