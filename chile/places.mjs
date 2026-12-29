@@ -473,7 +473,7 @@ export const MARKS = [
   { name: 'Base González Videla', note: 'solo en verano', lat: -64.824, lon: -62.857, base: true, rank: 1, far: 500 },
   { name: 'Base Yelcho', note: 'solo en verano', lat: -64.8759, lon: -63.5837, base: true, rank: 1, far: 300 },
   { name: 'Isla Rey Jorge', lat: -62.03, lon: -58.35, rank: 1, far: 700 },
-  { name: 'Isla Livingston', lat: -62.62, lon: -60.4, rank: 2, far: 600 },
+  { name: 'Isla Livingston', lat: -62.6, lon: -60.5, rank: 2, far: 600 },
   { name: 'Isla Decepción', lat: -62.96, lon: -60.64, rank: 1, far: 700 },
   { name: 'Isla Elefante', lat: -61.13, lon: -55.1, rank: 2, far: 700 },
   { name: 'Estrecho Bransfield', lat: -63.0, lon: -59.0, rank: 2, far: 700 },
