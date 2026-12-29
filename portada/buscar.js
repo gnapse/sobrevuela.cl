@@ -1,3 +1,5 @@
+const types = { ciudades: 'Ciudad', terremotos: 'Terremoto', parques: 'Parque nacional', islas: 'Isla' };
+
 const normalize = s =>
   s
     .toLowerCase()
@@ -58,9 +60,9 @@ export function finder(entries, current, lite) {
         (e.local ? 3 : 0) +
         (e.id ? 0 : 1.25) +
         (e.nameKey === query ? 4 : e.nameKey.startsWith(query) ? 1 : 0);
-      hits.push({ e, score });
+      hits.push({ e, score, city: e.category === 'ciudades' });
     }
-    return hits.sort((a, b) => b.score - a.score).map(hit => hit.e);
+    return hits.sort((a, b) => b.score - a.score || b.city - a.city).map(hit => hit.e);
   }
   return value => {
     const query = normalize(value);
@@ -148,7 +150,8 @@ export function search(places, go) {
         row.innerHTML =
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s-7-7-7-12a7 7 0 1 1 14 0c0 5-7 12-7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
       }
-      detail.textContent = e.id ? e.title : 'Sobrevuelo';
+      const type = types[e.category];
+      detail.textContent = type ? type + ' · ' + e.title : e.id ? e.title : 'Sobrevuelo';
       label.append(e.name, detail);
       row.append(label);
       row.onclick = event => {

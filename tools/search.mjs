@@ -31,6 +31,7 @@ export async function catalog() {
       entries.push({
         page,
         id: p.id,
+        category: page === 'chile' ? p.cat : undefined,
         slug: v === p.id ? undefined : v,
         name: p.searchName ?? p.name,
         terms: [...new Set(terms)].join(' '),

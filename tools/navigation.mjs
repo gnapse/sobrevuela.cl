@@ -94,6 +94,17 @@ assert.deepEqual(
   entries.filter(e => !e.id).map(e => e.page),
   flyovers,
 );
+const findChile = finder(entries, 'chile');
+for (const query of ['iqui', 'Iquique']) {
+  const results = findChile(query);
+  assert.equal(results[0].id, 'iquique');
+  assert.deepEqual(
+    results.filter(e => e.page === 'chile').map(e => e.id),
+    ['iquique', 'te-iquique1877', 'te-iquique2014'],
+  );
+}
+assert.equal(findChile('iquique 2014')[0].id, 'te-iquique2014');
+assert.equal(findChile('terremoto iqui')[0].id, 'te-iquique1877');
 assert.equal(find('isla de pascua')[0].page, 'rapa-nui');
 assert.equal(find('costnaera center')[0].id, 'costanera');
 assert.equal(find('plaza santiago')[0].page, 'santiago');
@@ -289,6 +300,12 @@ async function search(page, mobile) {
   await first.waitFor();
   assert.equal(requests, 1);
   assert(await input.evaluate(el => el === document.activeElement));
+  await input.fill('iqui');
+  assert.equal(await page.locator('#matches a[href="chile/?v=iquique"] small').textContent(), 'Ciudad · Todo Chile');
+  assert.equal(
+    await page.locator('#matches a[href="chile/?v=te-iquique2014"] small').textContent(),
+    'Terremoto · Todo Chile',
+  );
   await input.fill('zzzzzzz');
   assert.equal(await page.locator('#matches a').count(), 0);
   await input.fill('santa lucia');
