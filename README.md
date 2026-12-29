@@ -30,7 +30,7 @@ Needs Node.js 22 or newer and pnpm.
 
 ```sh
 pnpm install
-pnpm data:get   # download the files the pages load, about 650 MB
+pnpm data:get   # download the files the pages load, about 700 MB
 pnpm run view   # open http://localhost:5180
 ```
 
@@ -76,7 +76,7 @@ The raw sources are public: Copernicus DEM, Sentinel-2, ESA WorldCover, Overture
 
 `pnpm data:get` needs `tar` and about 1.4 GB of free space. It downloads the archive to a temporary directory, checks its SHA-256 against the pinned release and extracts it there. A mirror set with `DATA_URL` must serve the same bytes. The installer replaces each entire `data/web` directory, removing obsolete files. It preserves raw data and rolls back failed replacements. It writes the tag and digest to `data/version.json` last. Run `node --test tools/data.test.mjs` to test interrupted downloads and rollback offline.
 
-**While preparing the Punta Arenas release**, the default download still gets `data-2026-12-28-c`. That archive predates the city page. This branch checks the candidate `data-2026-12-28-e`. Install it with `pnpm data:get --local dist-data/punta-arenas/flight/data-web.tar.gz` before running the checks. Without a path, `--local` reads `dist-data/data-web.tar.gz`.
+To install a local copy of the pinned archive, run `pnpm data:get --local /path/to/data-web.tar.gz`. Without a path, `--local` reads `dist-data/data-web.tar.gz`.
 
 After a rebuild, run `pnpm data:pack` (Python 3.11 or later). It writes `dist-data/data-web.tar.gz` with fixed metadata and sorted paths, plus `dist-data/manifest.json` with the archive digest and the size and digest of each file. Use the same Python and zlib versions for byte-for-byte reproduction. Review the changes, set the new tag and SHA-256 in `release` in `tools/data.mjs`, install with `pnpm data:get --local` and verify before publishing. Switch the default download only after the release is available.
 

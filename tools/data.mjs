@@ -10,11 +10,7 @@ export const release = {
   tag: 'data-2026-12-28-e',
   sha256: '0dacaf41fbc56d71ad8f1003e34fbb54c9f7797b09fa9f16e56f7204bd12d3b4',
 };
-// Until the candidate is published, keep the default download on the last available release.
-export const published = {
-  tag: 'data-2026-12-28-c',
-  sha256: '48e8f8cc89b26d5e44065d555396a042aba35a247cf0df2427861f8214ff8e9a',
-};
+export const published = release;
 const root = path.join(import.meta.dirname, '..');
 const folders = () => [...pages(), 'portada'].map(p => p + '/data/web');
 const archive = 'dist-data/data-web.tar.gz';
@@ -100,17 +96,8 @@ if (process.argv[1] === path.join(import.meta.dirname, 'data.mjs')) {
     const cancel = new AbortController();
     // Abort downloads cleanly. The synchronous swap finishes before signal handlers run.
     for (const event of ['SIGINT', 'SIGTERM']) process.once(event, () => cancel.abort());
-    // Only the candidate contains a separate Punta Arenas folder.
-    const paths =
-      expected.tag === 'data-2026-12-28-c' ? folders().filter(p => p !== 'punta-arenas/data/web') : folders();
-    await install(root, paths, source, expected, cancel.signal);
+    await install(root, folders(), source, expected, cancel.signal);
     console.log('Installed', expected.tag);
-    if (expected.tag !== release.tag)
-      console.warn(
-        'This checkout expects',
-        release.tag,
-        'for pnpm check. Install the candidate with pnpm data:get --local.',
-      );
   } else if (cmd === 'pack') {
     const out = path.join(root, 'dist-data');
     fs.mkdirSync(out, { recursive: true });
