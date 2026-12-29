@@ -124,7 +124,7 @@ const CARDS = {
     text: 'Desde la playa de Penco se puede salir en kayak a recorrer la bahía. En esta misma orilla se fundó Concepción. Por eso a los habitantes de esa ciudad aún se les dice penquistas.',
     link: [
       'Ruta de los humedales del Biobío',
-      'https://gefhumedales.mma.gob.cl/wp-content/uploads/2025/03/Ruta-Patrimonial-Humedales-Urbanos-del-Biobio.pdf#page=29',
+      'https://gef.mma.gob.cl/humedales/wp-content/uploads/2025/03/Ruta-Patrimonial-Humedales-Urbanos-del-Biobio.pdf#page=29',
     ],
   },
 };
