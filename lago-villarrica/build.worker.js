@@ -1,3 +1,4 @@
+import { eaves } from '../portada/aleros.js';
 // Turns outlines into houses, one map tile at a time. Units are 5 cm; the scene scales them back.
 // Attributes: position; normal; f = metres along the wall and metres above the main floor (2 cm steps, 100 m below is zero); c = colour and what it is
 import earcut from '../node_modules/three/src/extras/lib/earcut.js';
@@ -7,7 +8,8 @@ const ROOF = 0, // sheets of metal
   HOUSE = 150,
   SHOPS = 200, // fronts of the centre, six ways: + 0 to 5
   TOWER = 220;
-onmessage = ({ data: { id, b, n, x, z, cut } }) => {
+onmessage = ({ data: { id, b, n, x, z, cut, trim } }) => {
+  const houses = [];
   const nb = b.n.length;
   let nv = 0,
     ni = 0;
@@ -87,6 +89,15 @@ onmessage = ({ data: { id, b, n, x, z, cut } }) => {
       // It rains a lot here: steep roofs. The wide sheds are lower
       pitch = w1 > 16 ? 0.12 : 0.3 + (b.s[i] % 16) / 60,
       rise = kind === 3 ? w1 * pitch * 0.62 * 20 : kind ? (w1 / 2) * (pitch + (w1 > 16 ? 0.05 : 0.1)) * 20 : 0;
+    if (trim && kind !== 3 && k <= 12 && b.h[i] >= 55 && b.h[i] <= 400 && !shop) {
+      const [ox, oy, oz] = id,
+        X = ox + x[q] / 20,
+        Z = oz + z[q] / 20;
+      if (Math.hypot(X + 2770, Z + 16620) < 340 || Math.hypot(X + 24520, Z + 16920) < 320) {
+        const corners = Array.from({ length: k }, (_, j) => [ox + x[q + j] / 20, oz + z[q + j] / 20]);
+        eaves(houses, corners, oy + y1 / 20, b.h[i] / 20, kind === 1 ? rise / 20 : 0, 'metal', 1.7);
+      }
+    }
     for (let j = 0; j < k; j++) {
       const A = q + j,
         B = q + ((j + 1) % k),
@@ -209,6 +220,7 @@ onmessage = ({ data: { id, b, n, x, z, cut } }) => {
     }
   }
   const o = {
+    houses,
     id,
     P: P.slice(0, v * 4),
     N: N.slice(0, v * 4),

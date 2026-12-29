@@ -80,3 +80,7 @@ Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`, `pue
 - The two dates for the last eruption. [Sernageomin](https://rnvv.sernageomin.cl/volcanes/osorno), [Smithsonian](https://volcano.si.edu/volcano.cfm?vn=358010).
 - The date of the national park. [Marca Chile](https://www.marcachile.cl/en/cien-anos-de-parques-nacionales-en-chile-la-evolucion-de-un-sistema-para-proteger-la-naturaleza/).
 - The lava at the falls and the sand in the river. [Chile Travel](https://chile.travel/blog/parques-nacionales-de-chile-5-senderos-y-cascadas-imperdibles/), [Wikipedia](https://en.wikipedia.org/wiki/Petrohu%C3%A9_Waterfalls).
+
+## Optional roof details
+
+Near Puerto Varas and Frutillar the generic houses use the slope and orientation of the instanced roofs. The two detailed squares are excluded. Forests share crown geometry with Villarrica and keep their local profile. Colours, trim and fixtures are illustrative. They use the existing building data. Compare `?v=iglesia`, `?v=teatro` with the same links plus `&detalle=0`. The shared cache limits instance buffers to 4 MB on mobile and 10 MB on desktop.

@@ -79,3 +79,7 @@ describes the original residence of José Menéndez and its use by the Army.
 
 Run `node punta-arenas/check.mjs` to check the menu, search, label spacing,
 images and links between flights in desktop Chrome and a simulated touch viewport.
+
+## Optional roof details
+
+The roof edges around the square and the waterfront follow the same ridge vertices as the base mesh. Existing chimneys and custom landmarks keep their own geometry. Colours, trim and fixtures are illustrative. They use the existing building data. Compare `?v=plaza`, `?v=muelle-prat` with the same links plus `&detalle=0`. The shared cache limits instance buffers to 4 MB on mobile and 10 MB on desktop.

@@ -1,3 +1,4 @@
+import { loading } from '../portada/carga.js';
 // ?v=<id> opens a view, ?noche the night, which is another scene, ?movil the light scene for phones
 import { createScene } from './scene.js';
 import { explorer } from '../portada/lugares.js';
@@ -20,18 +21,11 @@ const $ = i => document.getElementById(i),
   night = !!first?.night,
   // Phones do not load the night
   VIEWS = PLACES.filter(p => !p.night || !lite);
+const loader = loading();
 guard(c);
 let s;
 try {
-  s = await createScene(
-    c,
-    ...size(),
-    v => {
-      $('load').textContent =
-        v < 1 ? `Cargando el valle del Elqui… ${Math.floor(v * 100)}%` : 'Construyendo los pueblos…';
-    },
-    { lite, night },
-  );
+  s = await createScene(c, ...size(), loader.update, { lite, night });
 } catch (e) {
   fail(e);
   throw e;
@@ -242,7 +236,7 @@ $('lab').onclick = () => {
 for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
 // The night has no flight
 if (night) $('play').hidden = true;
-$('load').className = 'off';
+loader.finish();
 if (first) arrive(first);
 window.view = {
   scene: s,
@@ -253,7 +247,7 @@ window.view = {
     return now;
   },
   get busy() {
-    return !!trip || intro.playing;
+    return !!trip || intro.playing || !!s.detail?.pending;
   },
   // For the pictures: a fixed camera, and a fixed moment for the waves
   look(o, ms) {
@@ -352,7 +346,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
   if (intro.active || trip) was = null;
   if (intro.active) {
     const u = intro.frame(t);
-    if (intro.playing || MOVE || dirty) s.shot(...path(u, tall()));
+    if (intro.playing || MOVE || dirty || s.detail?.pending) s.shot(...path(u, tall()));
     labels();
     if (u >= 1) {
       free();
@@ -384,7 +378,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
     now.y = Math.max(now.y, over(ex, ez, clamp(way * 0.15, 6, 400)) + 6);
     was = [ex, ez];
     // The water moves: 30 pictures a second are enough when nothing else does
-    if (hands.fresh() || m > 0.02 || dirty || (MOVE && !night && n % 2)) {
+    if (hands.fresh() || m > 0.02 || dirty || s.detail?.pending || (MOVE && !night && n % 2)) {
       draw(now);
       dirty = false;
     }

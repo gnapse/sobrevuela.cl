@@ -3,7 +3,7 @@ import { random } from '../portada/color.js';
 
 // Each ring is followed by its triangulated roof. Five vertices per edge
 // keep normals and local façade coordinates separate at corners.
-export function city(buffer, ground, lite) {
+export function city(buffer, ground, lite, houses) {
   const data = new Int16Array(buffer);
   if (!data.length) throw Error('Empty building file');
   let edges = 0,
@@ -70,6 +70,15 @@ export function city(buffer, ground, lite) {
     ) {
       i += 2 * n + m;
       continue;
+    }
+    if (
+      houses &&
+      h >= 3 &&
+      h <= 18 &&
+      n <= 16 &&
+      ((Math.abs(east + 350) < 235 && Math.abs(south + 2290) < 550) || Math.hypot(east - 4811, south - 3437) < 210)
+    ) {
+      houses.push({ points: Array.from({ length: n }, (_, j) => [x(j), z(j), y + h]), base: y, h, style: 'dry' });
     }
     const tower = h > 23,
       floors = Math.round(h / 3);

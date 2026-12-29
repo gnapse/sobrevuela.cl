@@ -73,3 +73,7 @@ See [CREDITS.md](CREDITS.md) for sources and licences.
 - The name of Pisco Elqui and the areas allowed to produce pisco. [Law 5798](https://www.bcn.cl/leychile/Navegar?idNorma=269333&idVersion=1936-02-01), [Decree 181](https://www.bcn.cl/leychile/navegar?idNorma=1040923).
 - Opening of Mamalluca, the Blanco mirror and the dark sky sanctuary. [Turismo de Estrellas](https://turismodeestrellas.com/observatorio-mamalluca), [Blanco](https://noirlab.edu/public/blog/anniversary-ctio), [NOIRLab](https://noirlab.edu/public/news/noao1504).
 - The observatory and museum in Vicuña, and the distilleries of Pisco Elqui. [Vicuña](https://chile.travel/atractivos/vicuna/), [Pisco Elqui](https://chile.travel/atractivos/pisco-elqui/), [Distillery by the square](https://chile.travel/blog/lugares-origen-pisco-chileno/).
+
+## Optional roof details
+
+The daytime coastal stops use cornices on flat roofs and metal trim on sloped roofs. The night sky and the inland stops do not use these details. Colours, trim and fixtures are illustrative. They use the existing building data. Compare `?v=faro`, `?v=cruz` with the same links plus `&detalle=0`. The shared cache limits instance buffers to 4 MB on mobile and 10 MB on desktop.

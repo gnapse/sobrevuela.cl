@@ -1,10 +1,15 @@
+import { trimLayer } from '../portada/bordes.js';
+import { detailsEnabled } from '../portada/detalle.js';
 import { highway } from './highway.js';
 import { names } from './names.mjs';
 import { city } from './city.js';
 import { heritage } from './heritage.js';
 import * as T from 'three';
 
-export async function createScene(canvas, lite) {
+export async function createScene(canvas, lite, progress = () => {}) {
+  const houses = detailsEnabled ? [] : null;
+  let received = 0;
+  progress(0, 'Descargando el mapa…');
   const R = new T.WebGLRenderer({ canvas, antialias: !lite, preserveDrawingBuffer: !!window.KEEP });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(44, 1, 5, 45000);
@@ -14,28 +19,35 @@ export async function createScene(canvas, lite) {
     camera.aspect = innerWidth / innerHeight;
   };
   resize();
-  const [map, heights, coast, buildings, roads, route, markings, pampa, waterfront, rocks] = await Promise.all([
-    new T.TextureLoader().loadAsync('data/web/' + (lite ? 'lite' : 'ground') + '.webp'),
-    fetch('data/web/height.bin').then(async r => {
-      const a = new Int16Array(await r.arrayBuffer());
-      if (a.length !== 1200000) throw Error('Incomplete terrain');
-      return a;
+  const [map, heights, coast, buildings, roads, route, markings, pampa, waterfront, rocks] = await Promise.all(
+    [
+      new T.TextureLoader().loadAsync('data/web/' + (lite ? 'lite' : 'ground') + '.webp'),
+      fetch('data/web/height.bin').then(async r => {
+        const a = new Int16Array(await r.arrayBuffer());
+        if (a.length !== 1200000) throw Error('Incomplete terrain');
+        return a;
+      }),
+      new T.TextureLoader().loadAsync('data/web/' + (lite ? 'shore' : 'coast') + '.webp'),
+      fetch('data/web/' + (lite ? 'town' : 'city') + '.bin').then(r => {
+        if (!r.ok) throw Error('Missing buildings');
+        return r.arrayBuffer();
+      }),
+      new T.TextureLoader().loadAsync('data/web/roads.png'),
+      fetch('data/web/route.json').then(r => r.json()),
+      fetch('data/web/markings.bin').then(async r => {
+        if (!r.ok) throw Error('Missing road markings');
+        return new Float32Array(await r.arrayBuffer());
+      }),
+      new T.TextureLoader().loadAsync('data/web/' + (lite ? 'pampa-lite' : 'pampa') + '.webp'),
+      new T.TextureLoader().loadAsync('data/web/' + (lite ? 'waterfront-lite' : 'waterfront') + '.webp'),
+      fetch('data/web/rock.json').then(r => r.json()),
+    ].map(async (task, _, all) => {
+      const result = await task;
+      progress((0.7 * ++received) / all.length);
+      return result;
     }),
-    new T.TextureLoader().loadAsync('data/web/' + (lite ? 'shore' : 'coast') + '.webp'),
-    fetch('data/web/' + (lite ? 'town' : 'city') + '.bin').then(r => {
-      if (!r.ok) throw Error('Missing buildings');
-      return r.arrayBuffer();
-    }),
-    new T.TextureLoader().loadAsync('data/web/roads.png'),
-    fetch('data/web/route.json').then(r => r.json()),
-    fetch('data/web/markings.bin').then(async r => {
-      if (!r.ok) throw Error('Missing road markings');
-      return new Float32Array(await r.arrayBuffer());
-    }),
-    new T.TextureLoader().loadAsync('data/web/' + (lite ? 'pampa-lite' : 'pampa') + '.webp'),
-    new T.TextureLoader().loadAsync('data/web/' + (lite ? 'waterfront-lite' : 'waterfront') + '.webp'),
-    fetch('data/web/rock.json').then(r => r.json()),
-  ]);
+  );
+  progress(0.72, 'Preparando la ciudad…');
   waterfront.colorSpace = T.SRGBColorSpace;
   waterfront.anisotropy = lite ? 2 : 8;
   pampa.colorSpace = T.SRGBColorSpace;
@@ -107,7 +119,9 @@ export async function createScene(canvas, lite) {
   ocean.rotateX(-Math.PI / 2);
   ocean.position.y = -2;
   scene.add(ocean);
-  const buildingsMesh = city(buildings, ground, lite);
+  const buildingsMesh = city(buildings, ground, lite, houses);
+  const detail = trimLayer(scene, camera, houses, lite, new URL('./detail.worker.js', import.meta.url));
+
   buildingsMesh.castShadow = buildingsMesh.receiveShadow = true;
   scene.add(buildingsMesh, heritage(ground, lite, rocks));
   R.shadowMap.enabled = true;
@@ -165,6 +179,8 @@ export async function createScene(canvas, lite) {
     camera.updateProjectionMatrix();
     camera.position.set(...eye);
     camera.lookAt(...target);
+    camera.updateMatrixWorld();
+    detail?.update();
     R.render(scene, camera);
   }
   function labels(places, go) {
@@ -228,5 +244,6 @@ export async function createScene(canvas, lite) {
       }
     };
   }
-  return { R, resize, ground, shot, labels };
+  progress(0.95, 'Preparando la primera vista…');
+  return { detail, R, resize, ground, shot, labels };
 }

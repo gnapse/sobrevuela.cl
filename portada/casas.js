@@ -27,7 +27,7 @@ const WALLS = [
     '#3f4245',
     '#6a5148',
   ];
-export function createTowns({ S, T, patch, height, lite, inside }, { head, r }) {
+export function createTowns({ S, T, patch, height, lite, inside }, { head, r }, onHouse) {
   const n = head.tiles.reduce((a, t) => a + t[0], 0),
     [X, Y, L, W] = [0, 1, 2, 3].map(() => r.raw(n, 2)),
     [A, H, C] = [0, 1, 2].map(() => r.raw(n, 1));
@@ -89,6 +89,7 @@ export function createTowns({ S, T, patch, height, lite, inside }, { head, r }) 
         [l, b, H[q] / 5, b > 16 ? 0.6 : b * (0.28 + (C[q] % 5) * 0.05)].map(v => v * out),
         i * 4,
       );
+      if (onHouse && out === 1) onHouse(x, y, z, aP[i * 4 + 3], l, b, H[q] / 5, aS[i * 4 + 3]);
       w[C[q] % 12].toArray(cw, i * 3);
       o[(C[q] >> 4) % 12].toArray(cr, i * 3);
       box.expandByPoint(v.set(x, y, z));

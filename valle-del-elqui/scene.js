@@ -1,3 +1,6 @@
+import { startMap } from '../portada/mapas.js';
+import { trimLayer } from '../portada/bordes.js';
+import { detailsEnabled } from '../portada/detalle.js';
 // Scene of the Elqui valley. Metres from a point near the Puclaro dam: x east, y altitude above sea level, z south.
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
@@ -18,6 +21,7 @@ const UP = { rubin: 'pachon', gemini: 'pachon', cumbre: 'tololo', faro: 'costa',
   };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false, night = false } = {}) {
+  const houses = detailsEnabled && !night ? [] : null;
   const sfx = lite ? '-m' : '',
     files = [
       'terrain' + sfx + '.bin',
@@ -28,21 +32,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       ...(night ? ['stars.bin', 'milky.avif'] : []),
     ],
     sizes = await (await fetch(D + 'index.json')).json(),
-    total = files.reduce((a, n) => a + sizes[n], 0),
-    got = {};
-  const get = async n => {
-    const q = await fetch(D + n);
-    if (!q.ok) throw Error(`${n}: ${q.status}`);
-    const P = [];
-    for (const rd = q.body.getReader(); ; ) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      P.push(value);
-      got[n] = Math.min((got[n] || 0) + value.length, sizes[n]);
-      progress(Object.values(got).reduce((a, b) => a + b) / total);
-    }
-    return new Blob(P);
-  };
+    get = await startMap(D, files, progress, sizes);
   const free = function () {
     this.array = null;
   };
@@ -482,7 +472,14 @@ diffuseColor.rgb=cc;`,
     const jobs = BT.map(([n, p, ox, oz, low]) => {
       const b = {};
       for (const k in B) b[k] = B[k].slice(b0, b0 + n);
-      const j = { id: [ox, oz, low], b, x: X.slice(p0, p0 + p), z: Y.slice(p0, p0 + p), cut: lite ? 45 : 0 };
+      const j = {
+        trim: !!houses,
+        id: [ox, oz, low],
+        b,
+        x: X.slice(p0, p0 + p),
+        z: Y.slice(p0, p0 + p),
+        cut: lite ? 45 : 0,
+      };
       b0 += n;
       p0 += p;
       return j;
@@ -497,6 +494,7 @@ diffuseColor.rgb=cc;`,
             w.onerror = e => fail(Error('building worker: ' + e.message));
             w.postMessage(j, [j.x.buffer, j.z.buffer]);
           });
+          if (d.houses?.length) houses.push(...d.houses);
           if (!d.I.length) continue;
           const g = new T.BufferGeometry(),
             at = (n, A, k, z) => g.setAttribute(n, new T.BufferAttribute(A, k, z).onUpload(free));
@@ -645,6 +643,9 @@ diffuseColor.rgb=cc;`,
   createModels(S, patch, height, night);
   const heaven = night && (await Promise.all([get('stars.bin').then(unpack), tex('milky', false)]));
   await Promise.all([buildings(), trees(), rocks()]);
+  progress(0.84, 'Preparando la primera vista…');
+  const detail = trimLayer(S, cam, houses, lite, new URL('./detail.worker.js', import.meta.url));
+
   // --- The sky of the night. Milky Way: in 0 to 1, square root of the light, right ascension to the left from the middle
   let stars = null;
   const heavens = () => {
@@ -759,6 +760,7 @@ gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.54
       o.geometry = o.balls[+near(o, lite ? 150 : 400)];
     }
     for (const o of scree) o.visible = near(o, 1800);
+    detail?.update();
     R.render(S, cam);
   };
   const resize = (w, h) => {
@@ -776,6 +778,7 @@ gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.54
     return true;
   };
   return {
+    detail,
     R,
     S,
     height,

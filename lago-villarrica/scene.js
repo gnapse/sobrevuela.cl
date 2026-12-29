@@ -1,3 +1,6 @@
+import { startMap } from '../portada/mapas.js';
+import { trimLayer } from '../portada/bordes.js';
+import { detailsEnabled } from '../portada/detalle.js';
 // Scene of lake Villarrica. Metres from the crater of the volcano: x east, y altitude above sea level, z south.
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
@@ -13,6 +16,7 @@ const LV = ['crater', 'villa', 'pucon', 'cone', 'mid', 'far'],
   IN = { cone: ['crater'], mid: ['villa', 'pucon', 'cone'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  const houses = detailsEnabled ? [] : null;
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(['crater', ...TOWNS, 'mid', 'far', ...TOWNS.map(k => k + '-r')].map(n => [n, n + sfx])),
     files = [
@@ -24,22 +28,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       ...Object.values(IMG).map(n => n + '.avif'),
     ],
     sizes = await (await fetch(D + 'index.json')).json(),
-    total = files.reduce((a, n) => a + sizes[n], 0),
-    got = {};
-  const get = async n => {
-    const q = await fetch(D + n);
-    if (!q.ok) throw Error(`${n}: ${q.status}`);
-    const P = [];
-    for (const rd = q.body.getReader(); ; ) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      P.push(value);
-      got[n] = Math.min((got[n] || 0) + value.length, sizes[n]);
-      progress(Object.values(got).reduce((a, b) => a + b) / total);
-    }
-    return new Blob(P);
-  };
-
+    get = await startMap(D, files, progress, sizes);
   const free = function () {
     this.array = null;
   };
@@ -570,7 +559,14 @@ diffuseColor.rgb=cc;`,
     const jobs = BT.map(([n, p, ox, oz, y0]) => {
       const b = {};
       for (const k in B) b[k] = B[k].slice(b0, b0 + n);
-      const j = { id: [ox, y0, oz], b, x: X.slice(p0, p0 + p), z: Y.slice(p0, p0 + p), cut: lite ? 45 : 0 };
+      const j = {
+        trim: !!houses,
+        id: [ox, y0, oz],
+        b,
+        x: X.slice(p0, p0 + p),
+        z: Y.slice(p0, p0 + p),
+        cut: lite ? 45 : 0,
+      };
       for (let i = 0, q = 0; i < n; i++) {
         const y = y0 + (b.z[i] + b.d[i] + b.h[i]) / 20;
         for (let e = q + b.n[i]; q < e; q++) mark(ox + j.x[q] / 20, oz + j.z[q] / 20, y);
@@ -589,6 +585,7 @@ diffuseColor.rgb=cc;`,
             w.onerror = e => fail(Error('building worker: ' + e.message));
             w.postMessage(j, [j.x.buffer, j.z.buffer]);
           });
+          if (d.houses?.length) houses.push(...d.houses);
           if (!d.I.length) continue;
           const g = new T.BufferGeometry(),
             at = (n, A, k, z) => g.setAttribute(n, new T.BufferAttribute(A, k, z).onUpload(free));
@@ -611,6 +608,9 @@ diffuseColor.rgb=cc;`,
     );
   };
   await buildings();
+  progress(0.84, 'Preparando la primera vista…');
+  const detail = trimLayer(S, cam, houses, lite, new URL('./detail.worker.js', import.meta.url));
+
   const tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
     plant = createWoods(tools, wood, own, ex),
     build = works({ patch }),
@@ -671,6 +671,7 @@ diffuseColor.rgb=cc;`,
     shores.step(cam.position, px);
     const fresh = plant(cam.position, fov);
     light(t[0], t[1], t[2], d, fresh);
+    detail?.update();
     R.render(S, cam);
   };
   const resize = (w, h) => {
@@ -692,6 +693,7 @@ diffuseColor.rgb=cc;`,
     return true;
   };
   return {
+    detail,
     R,
     S,
     height,
@@ -704,7 +706,7 @@ diffuseColor.rgb=cc;`,
     resize,
     T,
     get busy() {
-      return plant.busy;
+      return plant.busy || !!detail?.pending;
     },
     time: t => (U.uT.value = t),
   };

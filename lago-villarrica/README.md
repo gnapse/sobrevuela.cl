@@ -92,3 +92,7 @@ The horizon names Lanín, Llaima, Lonquimay, Sollipulli, Mocho-Choshuenco and Pu
 ## Border with Argentina
 
 From the repository root, run `python tools/borders.py lago-villarrica` after exporting the terrain. It uses the shared OpenStreetMap ways in `chile/data/raw/frontera.json` from `chile/lineas.py`. The line follows the terrain and has its own switch in Vista.
+
+## Optional roof details
+
+The building worker passes selected outlines near Pucón and the Toltén outlet to the detail layer. The range is 1.7 times the city range to suit the higher camera. Shop parapets and shed roofs are excluded. Colours, trim and fixtures are illustrative. They use the existing building data. Compare `?v=pucon`, `?v=tolten` with the same links plus `&detalle=0`. The shared cache limits instance buffers to 4 MB on mobile and 10 MB on desktop.

@@ -1,3 +1,4 @@
+import { loading } from '../portada/carga.js';
 import { streetClearance } from './baquedano.js';
 import { path } from './path.mjs';
 import { lite, guard, fail } from '../portada/lite.js';
@@ -13,8 +14,9 @@ const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 const { first, select } = navigation(PLACES, lite);
+const loader = loading();
 guard($('c'));
-const s = await createScene($('c'), lite).catch(e => {
+const s = await createScene($('c'), lite, loader.update).catch(e => {
   fail(e);
   throw e;
 });
@@ -202,7 +204,7 @@ $('lab').onclick = () => {
   dirty = true;
 };
 for (const id of ['ui', 'mini', 'cr', 'go']) $(id).hidden = false;
-$('load').className = 'off';
+loader.finish();
 if (first) arrive(first);
 addEventListener('resize', () => {
   s.resize();
@@ -212,7 +214,7 @@ addEventListener('resize', () => {
 window.view = {
   scene: s,
   get busy() {
-    return intro.playing || !!trip;
+    return intro.playing || !!trip || !!s.detail?.pending;
   },
   get now() {
     return now;
@@ -234,7 +236,7 @@ function loop(t) {
   requestAnimationFrame(loop);
   const dt = clamp(t - last, 1, 90);
   last = t;
-  let draw = hands.fresh() || dirty;
+  let draw = hands.fresh() || dirty || s.detail?.pending;
   if (intro.active) {
     const u = intro.frame(t);
     now = flight(u);

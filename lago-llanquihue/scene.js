@@ -1,3 +1,7 @@
+import { startMap } from '../portada/mapas.js';
+import { eaves } from '../portada/aleros.js';
+import { trimLayer } from '../portada/bordes.js';
+import { detailsEnabled } from '../portada/detalle.js';
 // Scene of lake Llanquihue and the Osorno. Metres from the summit of the volcano: x east, y altitude above sea level, z south.
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
@@ -17,6 +21,7 @@ const TOWNS = ['iglesia', 'teatro'],
   IN = { mid: ['saltos', ...TOWNS, 'cone'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  const houses = detailsEnabled ? [] : null;
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(['saltos', ...TOWNS, 'mid', 'far'].map(n => [n, n + sfx])),
     files = [
@@ -26,22 +31,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       ...Object.values(IMG).map(n => n + '.avif'),
     ],
     sizes = await (await fetch(D + 'index.json')).json(),
-    total = files.reduce((a, n) => a + sizes[n], 0),
-    got = {};
-  const get = async n => {
-    const q = await fetch(D + n);
-    if (!q.ok) throw Error(`${n}: ${q.status}`);
-    const P = [];
-    for (const rd = q.body.getReader(); ; ) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      P.push(value);
-      got[n] = Math.min((got[n] || 0) + value.length, sizes[n]);
-      progress(Object.values(got).reduce((a, b) => a + b) / total);
-    }
-    return new Blob(P);
-  };
-
+    get = await startMap(D, files, progress, sizes);
   const free = function () {
     this.array = null;
   };
@@ -540,7 +530,10 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
     tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
     water = createFalls(tools, falls),
     plant = createWoods(tools, wood, ex),
-    towns = createTowns(tools, house);
+    towns = createTowns(tools, house, houses ? lakeside(houses) : null);
+  progress(0.84, 'Preparando la primera vista…');
+  const detail = trimLayer(S, cam, houses, lite, new URL('./detail.worker.js', import.meta.url));
+
   // The trees around the falls, each in its place, in squares of 90 m
   {
     const { x, z, h, t } = water.trees,
@@ -625,6 +618,7 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
     }
     const fresh = [plant(cam.position, fov), water.step(cam.position, px), towns(cam.position, px)].some(v => v);
     light(t[0], t[1], t[2], d, aim(p[0]) || fresh);
+    detail?.update();
     R.render(S, cam);
   };
   const resize = (w, h) => {
@@ -660,6 +654,7 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
   };
   await Promise.all(shadows);
   return {
+    detail,
     R,
     S,
     height,
@@ -671,8 +666,23 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
     resize,
     T,
     get busy() {
-      return plant.busy;
+      return plant.busy || !!detail?.pending;
     },
     time: t => (U.uT.value = t),
+  };
+}
+
+function lakeside(houses) {
+  return (x, y, z, a, l, b, h, rise) => {
+    if (Math.hypot(x + 41644, z - 22912) > 375 && Math.hypot(x + 44476, z - 2685) > 375) return;
+    const c = Math.cos(a),
+      s = Math.sin(a);
+    const corners = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ].map(([u, v]) => [x + (u * l * c - v * b * s) / 2, z + (u * l * s + v * b * c) / 2]);
+    eaves(houses, corners, y, h, rise, 'metal');
   };
 }

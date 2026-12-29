@@ -72,3 +72,7 @@ The models in `coastal.js` use the local Overture outlines and the existing labe
 - [Gobierno Regional](https://www.soychile.cl/iquique/sociedad/2025/05/23/906989/gobierno-regional-dia-patrimonios.html). Four storeys, continuous white bands, a projecting stair tower and flag facing the street.
 - [Casino de Iquique](https://www.soychile.cl/Iquique/Sociedad/2015/09/09/345312/). The recessed glazed entrance, pediment and arcades follow photographs of the existing building. The model uses the footprint by the beach.
 - [Caleta Riquelme, aerial photograph](https://www.soychile.cl/Iquique/Sociedad/2022/12/04/788937/dragado-caleta-riquelme-iquique.html). The patterned roof, three diagonal strips, apron and pier follow this view. The fishing boats are illustrative, with fixed positions for repeatable views.
+
+## Optional roof details
+
+Low buildings near Plaza Prat, Baquedano and Plaza de Armas in Alto Hospicio use cornices and set-back roof fixtures. Towers keep their existing balconies. Colours, trim and fixtures are illustrative. They use the existing building data. Compare `?v=plaza-prat`, `?v=baquedano`, `?v=plaza-hospicio` with the same links plus `&detalle=0`. The shared cache limits instance buffers to 4 MB on mobile and 10 MB on desktop.

@@ -7,7 +7,7 @@ import { random } from '../portada/color.js';
 const colors = s => s.split(' ').map(c => new T.Color('#' + c).toArray());
 const walls = colors('ddd5c6 c6c3b1 97a8a1 bf8e68 cfb58a 92a8b7 bbafa0 b07863 f0e2c6 87908d b8ab94');
 const roofs = colors('647579 8c949a 8f9997 708187 4b5a5a 778788 854137 994838 813931 2f6274 516c83 386067');
-export function blocks({ S, ground, patch, lite }, data) {
+export function blocks({ S, ground, patch, lite }, data, houses) {
   const rand = random(1881),
     bins = new Map(),
     fixtures = new Kit(),
@@ -172,6 +172,16 @@ export function blocks({ S, ground, patch, lite }, data) {
         }
       }
       if (P.length / 3 === start) continue;
+      if (
+        houses &&
+        !holes.length &&
+        n <= 16 &&
+        h >= 3 &&
+        h <= 20 &&
+        (Math.hypot(x - 39592, z + 26250) < 440 || Math.hypot(x - 40328, z + 26129) < 310)
+      ) {
+        houses.push({ points: ring.map(([v, y]) => [v.x, v.y, y]), base: y, h, style: 'patagonia' });
+      }
       for (const hole of holes)
         for (let j = 0; j < hole.length; j++) {
           const u = hole[j],

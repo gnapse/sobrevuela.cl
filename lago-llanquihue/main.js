@@ -1,3 +1,4 @@
+import { loading } from '../portada/carga.js';
 // Lake Llanquihue and the Osorno: an opening flight, and then a scene to move around, with a menu of places. ?v=<id> opens one, ?movil the light scene for phones
 import { createScene } from './scene.js';
 import { explorer } from '../portada/lugares.js';
@@ -15,17 +16,11 @@ const $ = i => document.getElementById(i),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
 const { first, select } = navigation(PLACES, lite);
+const loader = loading();
 guard(c);
 let s;
 try {
-  s = await createScene(
-    c,
-    ...size(),
-    v => {
-      $('load').textContent = v < 1 ? `Cargando el lago Llanquihue… ${Math.floor(v * 100)}%` : 'Plantando el bosque…';
-    },
-    { lite },
-  );
+  s = await createScene(c, ...size(), loader.update, { lite });
 } catch (e) {
   fail(e);
   throw e;
@@ -237,7 +232,7 @@ $('lab').onclick = () => {
   dirty = true;
 };
 for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
-$('load').className = 'off';
+loader.finish();
 if (initial) arrive(initial);
 window.view = {
   scene: s,

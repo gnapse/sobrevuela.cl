@@ -1,3 +1,5 @@
+import { trimLayer } from '../portada/bordes.js';
+import { detailsEnabled } from '../portada/detalle.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { landmarks } from './plaza.js';
@@ -18,7 +20,10 @@ async function binary(name) {
   const b = await r.blob();
   return new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
-export async function createScene(canvas, lite) {
+export async function createScene(canvas, lite, progress = () => {}) {
+  const houses = detailsEnabled ? [] : null;
+  let received = 0;
+  progress(0, 'Descargando el mapa…');
   const R = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!globalThis.KEEP }),
     S = new T.Scene(),
     cam = new T.PerspectiveCamera(40, 1, 1, 95000);
@@ -49,21 +54,28 @@ export async function createScene(canvas, lite) {
       return fallback;
     }
   };
-  const [h, far, buildings, props, photo, region, streets, area, core, waterfront] = await Promise.all([
-    binary('arenas'),
-    binary('mid'),
-    binary('edificios'),
-    optional(
-      binary('entorno').then(buffer => JSON.parse(new TextDecoder().decode(buffer))),
-      [],
-    ),
-    tex(base + 'arenas' + suffix + '.avif'),
-    tex(base + 'mid-m.avif'),
-    tex(web + 'calles' + suffix + '.webp'),
-    optional(tex(web + 'barrio' + suffix + '.webp')),
-    optional(tex(web + 'plaza' + suffix + '.webp')),
-    optional(tex(web + 'costa' + suffix + '.webp')),
-  ]);
+  const [h, far, buildings, props, photo, region, streets, area, core, waterfront] = await Promise.all(
+    [
+      binary('arenas'),
+      binary('mid'),
+      binary('edificios'),
+      optional(
+        binary('entorno').then(buffer => JSON.parse(new TextDecoder().decode(buffer))),
+        [],
+      ),
+      tex(base + 'arenas' + suffix + '.avif'),
+      tex(base + 'mid-m.avif'),
+      tex(web + 'calles' + suffix + '.webp'),
+      optional(tex(web + 'barrio' + suffix + '.webp')),
+      optional(tex(web + 'plaza' + suffix + '.webp')),
+      optional(tex(web + 'costa' + suffix + '.webp')),
+    ].map(async (task, _, all) => {
+      const result = await task;
+      progress((0.7 * ++received) / all.length);
+      return result;
+    }),
+  );
+  progress(0.72, 'Preparando la ciudad…');
   const heights = new Int16Array(h),
     horizon = new Int16Array(far);
   // Remove low shore returns from the DEM over the water under both decks.
@@ -274,7 +286,7 @@ export async function createScene(canvas, lite) {
   sky.renderOrder = -1;
   S.add(sky);
   const ctx = { S, ground, patch, lite };
-  const { update, roof } = blocks(ctx, new DataView(buildings)),
+  const { update, roof } = blocks(ctx, new DataView(buildings), houses),
     details = districts(ctx, props);
   const architecture = architectureMaterial(patch);
   S.add(
@@ -286,6 +298,7 @@ export async function createScene(canvas, lite) {
     ...centre(ctx, architecture),
     ...sports(ctx),
   );
+  const detail = trimLayer(S, cam, houses, lite, new URL('./detail.worker.js', import.meta.url));
   let previous;
   function shot(p, t, fov, ms) {
     cam.position.set(...p);
@@ -309,11 +322,13 @@ export async function createScene(canvas, lite) {
       sun.position.copy(sun.target.position).add(new T.Vector3(8900, 6800, -4500));
       R.shadowMap.needsUpdate = true;
     }
+    detail?.update();
     mirror.render(cam);
     const strength = mirror.uniforms.uStrength.value;
     S.fog.density = 0.000047 - 0.000025 * strength;
     S.fog.color.lerpColors(haze, marineHaze, strength);
     R.render(S, cam);
   }
-  return { S, R, ground, roof, cam, resize, shot, T };
+  progress(0.95, 'Preparando la primera vista…');
+  return { detail, S, R, ground, roof, cam, resize, shot, T };
 }

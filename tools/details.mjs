@@ -55,6 +55,11 @@ await inBrowser(async (browser, baseURL) => {
     await page.waitForFunction(() => window.view && !view.busy);
     assert.equal(await page.evaluate(() => !!view.s.detail), false);
     for (const [city, far, near = 'plaza'] of [
+      ['iquique', 'cerro-dragon', 'plaza-prat'],
+      ['punta-arenas', 'aeropuerto'],
+      ['lago-llanquihue', 'lago', 'iglesia'],
+      ['lago-villarrica', 'crater', 'pucon'],
+      ['valle-del-elqui', 'vicuna', 'cruz'],
       ['valdivia', 'valdivia'],
       ['concepcion', 'biobio'],
       ['antofagasta', 'portada'],

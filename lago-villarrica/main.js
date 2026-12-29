@@ -1,3 +1,4 @@
+import { loading } from '../portada/carga.js';
 // Lake Villarrica: an opening flight, and then a scene to move around, with a menu of places. ?v=<id> opens one, ?movil the light scene for phones
 import { borderControl } from '../portada/frontera.js';
 import { createScene } from './scene.js';
@@ -19,18 +20,11 @@ const $ = i => document.getElementById(i),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
 const { first, select } = navigation(PLACES, lite);
+const loader = loading();
 guard(c);
 let s;
 try {
-  s = await createScene(
-    c,
-    ...size(),
-    v => {
-      $('load').textContent =
-        v < 1 ? `Cargando el lago Villarrica… ${Math.floor(v * 100)}%` : 'Levantando los pueblos…';
-    },
-    { lite },
-  );
+  s = await createScene(c, ...size(), loader.update, { lite });
 } catch (e) {
   fail(e);
   throw e;
@@ -259,7 +253,7 @@ $('lab').onclick = () => {
 };
 borderControl(s, dpr, $('border'), () => (dirty = true));
 for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
-$('load').className = 'off';
+loader.finish();
 if (initial) arrive(initial);
 window.view = {
   scene: s,
