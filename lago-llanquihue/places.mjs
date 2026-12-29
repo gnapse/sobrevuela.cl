@@ -50,7 +50,7 @@ const CARDS = {
     text: 'Conserva casas de hace más de cien años, de madera nativa y tejuela de alerce. En ellas se juntan la influencia alemana, el oficio de los carpinteros chilotes y la herencia huilliche.',
     link: [
       'Turismo Puerto Varas',
-      'https://turismo.ptovaras.cl/recursos/tou_informationdigitals/gYcI0VQWS6tTaw7yl1GGXjrbD1570K2gOig69qFi.pdf',
+      'https://turismo.ptovaras.cl/recursos/tou_informationdigitals/gYcI0VQWS6tTaw7yl1GGXjrbD1570K2gOig69qFi.pdf#page=2',
     ],
   },
   iglesia: {
@@ -63,7 +63,7 @@ const CARDS = {
     text: 'La iglesia se inspira en la Marienkirche, en la Selva Negra alemana. Bajo las planchas de fierro que la recubren, la estructura es de ulmo y roble.',
     link: [
       'Turismo Puerto Varas',
-      'https://turismo.ptovaras.cl/recursos/tou_informationdigitals/s3OZ7UZsjKZ0pCVrDj19RCfgWCmaXVNrFGvNbb92.pdf',
+      'https://turismo.ptovaras.cl/recursos/tou_informationdigitals/s3OZ7UZsjKZ0pCVrDj19RCfgWCmaXVNrFGvNbb92.pdf#page=11',
     ],
   },
   teatro: {

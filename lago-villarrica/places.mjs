@@ -57,7 +57,7 @@ const CARDS = {
     ],
     text: 'En el fondo aparece y desaparece un lago de lava. El cráter amplifica un sonido tan grave que las personas no lo oyen, pero que permite a los científicos seguir los cambios en el nivel de la lava.',
     note: 'La vista muestra el fondo sin lava.',
-    link: ['El plano: Rosenblatt y otros, 2022', 'https://doi.org/10.1007/s00445-022-01607-y'],
+    link: ['El plano: Rosenblatt y otros, 2022', 'https://www.osti.gov/servlets/purl/2203638#page=8'],
   },
   volcan: {
     name: 'Volcán Villarrica',
@@ -68,8 +68,8 @@ const CARDS = {
     ],
     text: 'Está cubierto de hielo. Cuando hace erupción, la lava derrite parte del glaciar y bajan ríos de barro y rocas, los lahares. En diciembre de 1971 corrieron por varios ríos a la vez, hacia los dos lagos.',
     link: [
-      'Naranjo y Moreno, 2004',
-      'https://biblat.unam.mx/en/revista/boletin-servicio-nacional-de-geologia-y-mineria/articulo/laharic-debris-flows-from-villarrica-volcano',
+      'Henríquez y otros, 2017',
+      'https://tesis.ucsc.cl/bitstreams/41611449-6fa2-4597-842e-604e436aceaa/download#page=3',
     ],
   },
   linea: {

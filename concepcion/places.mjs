@@ -88,10 +88,7 @@ const CARDS = {
       ['Al este', 'bahía de Concepción'],
     ],
     text: 'Talcahuano es puerto y base naval. Entre las dos bahías apenas hay dos kilómetros de tierra, y en esa franja está el centro de la ciudad. Hacia el norte se extiende la península de Tumbes.',
-    link: [
-      'Armada de Chile',
-      'https://www.armada.cl/dos-mil-deportistas-de-diversos-lugares-del-pais-participaron-en-la',
-    ],
+    link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-92963.html'],
   },
   huascar: {
     name: 'El Huáscar',
