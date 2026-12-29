@@ -3,7 +3,7 @@ import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpackraw.js';
 import { cutEstero, onEstero } from './marga.js';
-import { banks, collectHouse, neighbourhood } from './gervasoni.js';
+import { banks, collectHouse, district } from './gervasoni.js';
 import { pieces } from './pieces.js';
 const D = 'data/web/';
 // Grids of heights: the two samples at 4 m, the bay at 8 m, and the horizon with the Andes. IN: which ones cut a hole in each
@@ -569,7 +569,7 @@ diffuseColor.rgb=cc;`,
       for (const k in B) b[k] = B[k].slice(b0, b0 + n);
       const j = { id: [ox, oz], b, x: X.slice(p0, p0 + p), z: Y.slice(p0, p0 + p), cut: lite ? 45 : 0 };
       for (let i = 0, q = 0; i < n; i++) {
-        if (Math.abs(ox + j.x[q] / 20 + 3261) < 58 && Math.abs(oz + j.z[q] / 20 - 1432) < 44)
+        if (Math.abs(ox + j.x[q] / 20 + 3220) < 140 && Math.abs(oz + j.z[q] / 20 - 1510) < 120)
           collectHouse(houses, j, i, q);
         const y = (b.z[i] + b.d[i] + b.h[i]) / 20;
         for (let e = q + b.n[i]; q < e; q++) {
@@ -744,26 +744,25 @@ diffuseColor.rgb=cc;`,
     }
   };
   await Promise.all([buildings(), trees(), rocks()]);
-  pieces({ T, S, patch, height, lite, data: await (await fetch(D + 'pieces.json')).json() });
-  // Build one house per frame in flight. A fresh link needs the complete block on its first frame.
-  let detail, construction;
-  const prepareGervasoni = (finish = false) => {
-    if (detail) return;
-    construction ??= neighbourhood(T, patch, houses, lite, height);
-    let step = construction.next();
-    while (finish && !step.done) step = construction.next();
-    if (!step.done) return;
-    construction = null;
-    detail = new T.Group();
-    detail.add(step.value, makeBanks());
-    detail.visible = false;
-    S.add(detail);
-  };
+  const station = pieces({ T, S, patch, height, lite, data: await (await fetch(D + 'pieces.json')).json() });
+  const barrio = district({
+    T,
+    S,
+    patch,
+    houses,
+    height,
+    lite,
+    makeBanks,
+    station,
+    invalidate: () => {
+      half = 0;
+    },
+  });
   const setSun = (a, e) => {
     aim(a, e);
     half = 0;
   };
-  const shot = (p, t, fov) => {
+  const shot = (p, t, fov, target, refreshShadow = false) => {
     cam.position.set(...p);
     cam.fov = fov;
     const alt = Math.max(4, p[1] - ground(p[0], p[2]));
@@ -774,15 +773,10 @@ diffuseColor.rgb=cc;`,
     sky.position.copy(cam.position);
     water.position.set(p[0], 0, p[2]);
     near(p, fov);
-    const distance = Math.hypot(p[0] + 3261, p[1] - 49, p[2] - 1432);
-    const show = distance < 420;
-    if (distance < 550) prepareGervasoni(show);
-    if (detail && detail.visible !== show) {
-      detail.visible = show;
-      half = 0;
-    }
+    barrio.update(p, target);
     const d = Math.hypot(t[0] - p[0], t[1] - p[1], t[2] - p[2]);
-    light(t[0], t[1], t[2], d);
+    // Anchor comparison shadows at the stop, independently of the approach.
+    light(t[0], t[1], t[2], d, refreshShadow);
     // Points about two pixels apart on the screen are enough
     const px = (2 * Math.tan((fov * Math.PI) / 360)) / R.domElement.height;
     for (const o of tiles) {
@@ -812,7 +806,7 @@ diffuseColor.rgb=cc;`,
     seen,
     cam,
     shot,
-    prepareGervasoni,
+    barrio,
     resize,
     ground,
     setSun,

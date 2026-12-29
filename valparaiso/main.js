@@ -14,7 +14,14 @@ const $ = i => document.getElementById(i),
   c = $('c'),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
-const { first, select } = navigation(PLACES, lite);
+const compare = new URLSearchParams(location.search).has('comparar');
+const stops = [
+  { id: 'barrio', name: 'Cerro Concepción', x: -3225, z: 1510, h: 12, a: 134, d: 193, y: 178, f: 45, near: 30 },
+  PLACES.find(p => p.id === 'ascensor'),
+  { id: 'atkinson', name: 'Paseo Atkinson', x: -3180, z: 1542, h: 12, a: 99, d: 97, y: 105, f: 45, near: 25 },
+  { id: 'luterana', name: 'Iglesia Luterana', x: -3243, z: 1579, h: 12, a: 335, d: 94, y: 112, f: 45, near: 25 },
+];
+const { first, select } = navigation(compare ? [...PLACES, ...stops.filter(p => !PLACES.includes(p))] : PLACES, lite);
 guard(c);
 let s;
 try {
@@ -48,7 +55,7 @@ let now = at(first ?? PLACES[0]),
 // The bay is for wide views: from nearer than this the houses look like repeated boxes. A few places of the menu (near) go closer; the distance grows back as somebody moves away from them
 const GAP = 150;
 let gap = GAP,
-  close = null;
+  close = compare && first?.near ? first : null;
 const NEAREST = 90,
   lim = o => {
     o.x = clamp(o.x, -9300, 13800);
@@ -83,7 +90,11 @@ const free = () => {
   mark();
 };
 const card = placeCard(() => (dirty = true));
-const mark = explorer(PLACES, p => go(p), CATS);
+const markMenu = explorer(PLACES, p => go(p), CATS);
+const mark = id => {
+  markMenu(id);
+  if (compare) $('sector').value = stops.find(p => p.id === id)?.id ?? '';
+};
 const go = p => {
   select(p);
   free();
@@ -234,9 +245,24 @@ $('lab').onclick = () => {
 };
 for (const i of ['ui', 'cr', 'go', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
+if (compare) {
+  document.body.append($('comparison').content);
+  const picker = $('sector'),
+    toggle = $('detalle');
+  for (const stop of stops) picker.add(new Option(stop.name, stop.id));
+  picker.onchange = () => go(stops.find(p => p.id === picker.value));
+  toggle.onclick = () => {
+    const enabled = toggle.getAttribute('aria-pressed') !== 'true';
+    toggle.setAttribute('aria-pressed', String(enabled));
+    toggle.textContent = enabled ? 'Con detalle' : 'Sin detalle';
+    s.barrio.setEnabled(enabled);
+    dirty = true;
+  };
+  $('lab').click();
+}
 if (first) {
   mark(first.id);
-  card.arrive(first);
+  if (!compare || !stops.includes(first)) card.arrive(first);
 }
 window.view = {
   scene: s,
@@ -246,7 +272,7 @@ window.view = {
     return now;
   },
   get busy() {
-    return !!trip || intro.playing;
+    return !!trip || intro.playing || s.barrio.pending;
   },
   // For the pictures: a fixed camera, and a fixed moment for the waves
   look(o, ms) {
@@ -352,7 +378,6 @@ let was = null, // where the camera was in the last frame, unless that was part 
     if (u >= 1) free();
     dirty = u >= 1;
   } else if (trip) {
-    if (trip.p.id === 'ascensor') s.prepareGervasoni();
     const u = clamp((t - trip.t) / trip.ms, 0, 1),
       e = u * u * u * (u * (6 * u - 15) + 10),
       { a, b } = trip;
@@ -362,12 +387,12 @@ let was = null, // where the camera was in the last frame, unless that was part 
     if (u < 1) now.y = Math.max(now.y, over(ex, ez) + 14);
     const g1 = s.ground(b.x, b.z) + b.h,
       g0 = s.ground(a.x, a.z) + a.h;
-    s.shot(eye(now), [now.x, g0 + (g1 - g0) * e, now.z], now.f);
+    s.shot(eye(now), [now.x, g0 + (g1 - g0) * e, now.z], now.f, eye(b), compare && u >= 1);
     labels();
     if (u >= 1) {
       goal = { ...b };
       now = { ...b };
-      card.arrive(trip.p);
+      if (!compare || !stops.includes(trip.p)) card.arrive(trip.p);
       trip = null;
       dirty = true;
     }
@@ -380,7 +405,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
       way = was ? Math.hypot(ex - was[0], ez - was[1]) : 0;
     now.y = Math.max(now.y, over(ex, ez, clamp(way * 0.15, 6, 100)) + 8);
     was = [ex, ez];
-    if (hands.fresh() || m > 0.02 || dirty || MOVE) {
+    if (hands.fresh() || m > 0.02 || dirty || MOVE || s.barrio.pending) {
       draw(now);
       dirty = false;
     }

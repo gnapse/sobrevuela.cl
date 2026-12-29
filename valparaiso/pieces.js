@@ -78,16 +78,17 @@ export const masonry = (T, patch) => {
     quad(...q.map(v => at(b, ...v)), col);
     quad(...q.map(v => at(a, ...v)).reverse(), col);
   };
-  const mesh = () => {
+  const mesh = material => {
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
     g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
     g.setAttribute('color', new T.Float32BufferAttribute(C, 3));
     const o = new T.Mesh(
       g,
-      patch(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, shadowSide: T.BackSide }), {
-        col: 'diffuseColor.rgb*=.86+.28*texture2D(uN,vW.xz/23.+vW.y/31.).r;',
-      }),
+      material ??
+        patch(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, shadowSide: T.BackSide }), {
+          col: 'diffuseColor.rgb*=.86+.28*texture2D(uN,vW.xz/23.+vW.y/31.).r;',
+        }),
     );
     o.castShadow = o.receiveShadow = true;
     return o;
@@ -107,7 +108,7 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
     'Ascensor Barón': [0xe6ded0, 0x9c3f34, 0xc9a35c],
     'Ascensor Espíritu Santo': [0xe9e4da, 0x2f6b8f, 0xc26a45],
   };
-  for (const f of data.funiculars) {
+  const funicular = (f, { box, beam }, concepcion = false) => {
     const { a, b } = f,
       [body, stripe, house] = LOOK[f.name] ?? [0xd9d0bd, 0x7c4a35, 0xb99a6a],
       dx = b[0] - a[0],
@@ -118,7 +119,7 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
       [sx, sz] = [-uz, ux],
       up = (b[1] - a[1]) / l,
       at = (s, o, h) => [a[0] + ux * s + sx * o, a[1] + up * s + h, a[2] + uz * s + sz * o];
-    const concepcion = f.name === 'Ascensor Concepción';
+
     if (concepcion) {
       for (const o of [-2.1, 2.1]) {
         beam(at(0, o, 0.07), at(l, o, 0.07), 0.13, 0xe2ae42);
@@ -173,7 +174,7 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
     // stations: the upper one stands on posts over the slope
     const u = at(l + 3, 0, 0);
     box(u[0], b[1] - 5, u[2], 8, 5.2, 9.4, dir, 0x8d7f6b);
-    box(u[0], b[1] + 0.2, u[2], 7.4, 4, 9, dir, house);
+    box(u[0], b[1] + 0.2, u[2], 7.4, 4, 9, dir, f.name === 'Ascensor Concepción' && !concepcion ? 0xd9a93c : house);
     box(u[0] - ux * 3.8, b[1] + 1.1, u[2] - uz * 3.8, 0.3, 2, 7.4, dir, 0x27323a);
     if (concepcion) {
       for (const o of [-3.7, 0, 3.7]) box(...at(l - 0.93, o, -6), 0.44, 9.7, 0.34, dir, 0x553929);
@@ -185,6 +186,20 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
     const d = at(-3.5, 0, 0);
     box(d[0], a[1] - 2, d[2], 7, 6.4, 9.6, dir, 0xcfc2a6);
     box(d[0], a[1] + 4.4, d[2], 7.8, 0.5, 10.4, dir, 0x8b4736);
+  };
+
+  const stations = [];
+  for (const f of data.funiculars) {
+    if (f.name !== 'Ascensor Concepción') funicular(f, { box, beam });
+    else
+      for (const enhanced of [false, true]) {
+        const kit = masonry(T, patch);
+        funicular(f, kit, enhanced);
+        const station = kit.mesh();
+        station.visible = enhanced;
+        stations.push(station);
+        S.add(station);
+      }
   }
 
   // --- Port. The cranes and the piles are where the image of November 2025 shows them, more or less; the colours are made up
@@ -873,4 +888,5 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
   const o = mesh();
   o.frustumCulled = false;
   S.add(o);
+  return enabled => stations.forEach((station, i) => (station.visible = Boolean(i) === enabled));
 };

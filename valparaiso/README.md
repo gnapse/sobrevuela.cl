@@ -80,4 +80,10 @@ Open `?v=ascensor` or choose Ascensor Concepción. The camera and public ID are 
 
 `gervasoni.js` uses the existing packed footprints, heights and roof slopes of nearby rectangular buildings. It adds estimated street fronts, ironwork, retaining walls, seams and chimneys. The railing follows the edge of the rendered street, sampled against the terrain. These are illustrative details, not a survey of individual façades.
 
-The flight starts building the block incrementally. Free flight starts preparation within 550 m of the upper station. Inside 420 m the scene finishes any pending geometry before drawing, including on direct entry. It reuses the same group on later visits. There is no extra model download. The light scene uses fewer shrubs, roof seams and railings.
+## Cerro Concepción comparison
+
+Open `?comparar&v=barrio` and select Cerro Concepción, Ascensor Concepción, Paseo Atkinson or Iglesia Luterana. The switch hides the additional building detail, walks and shrubs and restores the simpler station without changing the camera. The track clearance stays in both versions. Labels start off in this mode. The extra viewpoints are local review stops. Ordinary links and the photo menu keep their original destinations.
+
+In the 280 × 240 m test area centred on (-3220, 1510), 74 of 128 first corners in the packed extract qualify. The generator handles four-corner plans with flat, gabled or single-slope roofs up to 15 m at the eaves. It estimates cladding, shutters, balconies and street fronts. The church openings use the existing church model. Overture pedestrian and step lines from the local roads extract locate the Atkinson railing, steps and Escalera Piano. Railing offsets, tread spacing, keys, benches, lamps, plantings and colours are estimates. The terrain smooths the actual grade.
+
+The flight prepares 85 m tiles for the camera and destination using the existing building data. Near detail starts at 320 m (250 m in the light scene), simplified fronts at 540 m. A 22 m margin avoids repeated changes near a boundary. Beyond 730 m from both cameras the tile geometry is released. Street furniture and plants form a separate group within 460 m. No model download is needed.
