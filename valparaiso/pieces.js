@@ -2,7 +2,7 @@ import { promenade } from './promenade.js';
 import { estero } from './marga.js';
 import { landmarks } from './landmarks.js';
 // Pieces modelled by hand: the funiculars, the port, the piers, the stadiums, some towers and two beds of flowers. Metres; boxes and beams with one colour each
-export const pieces = ({ T, S, patch, height, data, lite }) => {
+export const masonry = (T, patch) => {
   const P = [],
     N = [],
     C = [],
@@ -78,11 +78,29 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
     quad(...q.map(v => at(b, ...v)), col);
     quad(...q.map(v => at(a, ...v)).reverse(), col);
   };
+  const mesh = () => {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(C, 3));
+    const o = new T.Mesh(
+      g,
+      patch(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, shadowSide: T.BackSide }), {
+        col: 'diffuseColor.rgb*=.86+.28*texture2D(uN,vW.xz/23.+vW.y/31.).r;',
+      }),
+    );
+    o.castShadow = o.receiveShadow = true;
+    return o;
+  };
+  return { box, beam, quad, tri, mesh };
+};
+export const pieces = ({ T, S, patch, height, data, lite }) => {
+  const { box, beam, quad, tri, mesh } = masonry(T, patch);
   const mixv = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
   // --- Funiculars. a: lower station, b: upper station
   const LOOK = {
-    'Ascensor Concepción': [0xe9e4da, 0xa93a35, 0xd9a93c],
+    'Ascensor Concepción': [0xe9e4da, 0xa93a35, 0xa44437],
     'Ascensor el Peral': [0xe4d9bd, 0xa23c30, 0xc9803a],
     'Ascensor Reina Victoria': [0xd8a83e, 0x8f2f28, 0xb7483a],
     'Ascensor Artillería': [0xdfae2a, 0xd9a523, 0x9aa3ae],
@@ -100,6 +118,21 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
       [sx, sz] = [-uz, ux],
       up = (b[1] - a[1]) / l,
       at = (s, o, h) => [a[0] + ux * s + sx * o, a[1] + up * s + h, a[2] + uz * s + sz * o];
+    const concepcion = f.name === 'Ascensor Concepción';
+    if (concepcion) {
+      for (const o of [-2.1, 2.1]) {
+        beam(at(0, o, 0.07), at(l, o, 0.07), 0.13, 0xe2ae42);
+        for (let s = 0; s < l; s += 1.4) beam(at(s, o - 1.85, -0.32), at(s, o + 1.85, -0.32), 0.15, 0x4e4238);
+      }
+      for (const o of [-4.5, 4.5]) {
+        for (let s = 0; s < l; s += 2) {
+          const p = at(s, o, 0.6);
+          box(...p, 0.09, 1, 0.09, dir, 0x343c39);
+        }
+        beam(at(0, o, 1.6), at(l, o, 1.6), 0.065, 0x404945);
+        beam(at(0, o, 0.55), at(l, o, 0.55), 0.42, 0x8c8272);
+      }
+    }
     // bed of stone, sleepers, rails and side walls
     for (const o of [-2.1, 2.1]) {
       for (const r of [-0.8, 0.8]) beam(at(0, o + r, 0), at(l, o + r, 0), 0.09, 0x54504a);
@@ -120,6 +153,15 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
       beam(at(s - 1.7, o + 0.8, 0.3), [...at(s - 1.7, o + 0.8, 0.3 + y + up * 1.7)], 0.1, 0x33302c);
       beam(at(s - 1.7, o - 0.8, 0.2), at(s + 1.7, o - 0.8, 0.2), 0.12, 0x33302c);
       beam(at(s - 1.7, o + 0.8, 0.2), at(s + 1.7, o + 0.8, 0.2), 0.12, 0x33302c);
+      if (concepcion) {
+        const front = (v, h) => [p[0] - ux * 1.76 + sx * v, p[1] + h, p[2] - uz * 1.76 + sz * v];
+        for (const sign of [-1, 1]) {
+          beam(front(1.1 * sign, 0), front(-1.1 * sign, -2.8), 0.085, 0xbab6ad);
+          beam(front(1.1 * sign, 0), front(1.1 * sign, -2.8), 0.11, 0x373836);
+        }
+        beam(front(0, 0.88), front(0, 2.1), 0.055, body);
+        beam(front(-1.22, 0.9), front(1.22, 0.9), 0.08, body);
+      }
       box(p[0], p[1], p[2], 3.5, 0.95, 2.5, dir, stripe);
       box(p[0], p[1] + 0.95, p[2], 3.4, 0.95, 2.4, dir, 0x27323a);
       for (const u of [-1.65, -0.55, 0.55, 1.65])
@@ -133,7 +175,13 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
     box(u[0], b[1] - 5, u[2], 8, 5.2, 9.4, dir, 0x8d7f6b);
     box(u[0], b[1] + 0.2, u[2], 7.4, 4, 9, dir, house);
     box(u[0] - ux * 3.8, b[1] + 1.1, u[2] - uz * 3.8, 0.3, 2, 7.4, dir, 0x27323a);
-    box(u[0], b[1] + 4.2, u[2], 8.8, 1.9, 10.4, dir, 0x8b4736, 0.25);
+    if (concepcion) {
+      for (const o of [-3.7, 0, 3.7]) box(...at(l - 0.93, o, -6), 0.44, 9.7, 0.34, dir, 0x553929);
+      for (const h of [1, 3.2, 4]) box(...at(l - 0.9, 0, h), 0.45, 0.18, 9.35, dir, 0xd3b48b);
+      for (let i = -4; i <= 4; i++) box(...at(l - 0.95, i * 0.83, 3.32), 0.15, 0.55, 0.64, dir, 0x313d42);
+      box(u[0], b[1] + 4.2, u[2], 8.6, 0.28, 10.1, dir, 0x62605b);
+      for (let i = -6; i <= 6; i++) box(...at(l + 3, i * 0.77, 4.48), 8.6, 0.065, 0.07, dir, 0x939088);
+    } else box(u[0], b[1] + 4.2, u[2], 8.8, 1.9, 10.4, dir, 0x8b4736, 0.25);
     const d = at(-3.5, 0, 0);
     box(d[0], a[1] - 2, d[2], 7, 6.4, 9.6, dir, 0xcfc2a6);
     box(d[0], a[1] + 4.4, d[2], 7.8, 0.5, 10.4, dir, 0x8b4736);
@@ -822,18 +870,7 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
     words(c, 'VIÑA DEL MAR', 16.8, 25, 4.8, '#ff7d92');
   });
 
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-  g.setAttribute('normal', new T.Float32BufferAttribute(N, 3));
-  g.setAttribute('color', new T.Float32BufferAttribute(C, 3));
-  const o = new T.Mesh(
-    g,
-    patch(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, shadowSide: T.BackSide }), {
-      col: 'diffuseColor.rgb*=.86+.28*texture2D(uN,vW.xz/23.+vW.y/31.).r;',
-    }),
-  );
-  o.castShadow = o.receiveShadow = true;
+  const o = mesh();
   o.frustumCulled = false;
   S.add(o);
-  return P.length / 9;
 };

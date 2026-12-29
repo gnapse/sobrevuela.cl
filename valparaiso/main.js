@@ -352,6 +352,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
     if (u >= 1) free();
     dirty = u >= 1;
   } else if (trip) {
+    if (trip.p.id === 'ascensor') s.prepareGervasoni();
     const u = clamp((t - trip.t) / trip.ms, 0, 1),
       e = u * u * u * (u * (6 * u - 15) + 10),
       { a, b } = trip;

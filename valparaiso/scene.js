@@ -3,6 +3,7 @@ import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpackraw.js';
 import { cutEstero, onEstero } from './marga.js';
+import { banks, collectHouse, neighbourhood } from './gervasoni.js';
 import { pieces } from './pieces.js';
 const D = 'data/web/';
 // Grids of heights: the two samples at 4 m, the bay at 8 m, and the horizon with the Andes. IN: which ones cut a hole in each
@@ -550,7 +551,8 @@ diffuseColor.rgb=cc;`,
       }
     return y;
   };
-  const blocks = [];
+  const blocks = [],
+    houses = [];
   const buildings = async () => {
     const { head, r } = await plan,
       BT = head.tiles,
@@ -567,6 +569,8 @@ diffuseColor.rgb=cc;`,
       for (const k in B) b[k] = B[k].slice(b0, b0 + n);
       const j = { id: [ox, oz], b, x: X.slice(p0, p0 + p), z: Y.slice(p0, p0 + p), cut: lite ? 45 : 0 };
       for (let i = 0, q = 0; i < n; i++) {
+        if (Math.abs(ox + j.x[q] / 20 + 3261) < 58 && Math.abs(oz + j.z[q] / 20 - 1432) < 44)
+          collectHouse(houses, j, i, q);
         const y = (b.z[i] + b.d[i] + b.h[i]) / 20;
         for (let e = q + b.n[i]; q < e; q++) {
           const a = Math.floor((ox + j.x[q] / 20 - RF.x0) / 20) + RF.w * Math.floor((oz + j.z[q] / 20 - RF.z0) / 20);
@@ -610,6 +614,7 @@ diffuseColor.rgb=cc;`,
   };
   // --- Trees: only the squares near the camera are drawn
   const groves = [];
+  let makeBanks;
   const trees = async () => {
     const { head, r } = await wood,
       n = head.tiles.reduce((a, t) => a + t[0], 0),
@@ -638,6 +643,7 @@ diffuseColor.rgb=cc;`,
       M = new T.Matrix4(),
       C = new T.Color(),
       v = new T.Vector3();
+    makeBanks = () => banks(T, lite ? rough : fine, m, height, lite);
     let e = 0;
     for (const [k, ox, oz] of head.tiles) {
       const o = new T.InstancedMesh(rough, m, Math.ceil(k / step)),
@@ -648,6 +654,14 @@ diffuseColor.rgb=cc;`,
           z = oz + tz[i] / 4,
           s = ((ts[i] / 20) * (lite ? 1.35 : 1)) / 2,
           a = Math.sin(i * 91.7) * 0.5 + 0.5;
+        // Keep crowns off the two tracks between Prat and Gervasoni.
+        if (
+          Math.abs(x + 3270) < 22 &&
+          z > 1391 &&
+          z < 1434 &&
+          Math.abs(0.917 * (x + 3278) - 0.398 * (z - 1392.3)) < 4.6 + s
+        )
+          continue;
         if (onEstero(x, z) || (Math.abs(x - 3684) < 12 && Math.hypot(x - 3684, z + 2585) < 12)) continue;
         M.makeRotationY(i);
         M.scale(v.set(s * (0.9 + a * 0.3), s * (0.85 + 0.35 * Math.sin(i * 17.9)), s * 1.05));
@@ -731,6 +745,20 @@ diffuseColor.rgb=cc;`,
   };
   await Promise.all([buildings(), trees(), rocks()]);
   pieces({ T, S, patch, height, lite, data: await (await fetch(D + 'pieces.json')).json() });
+  // Build one house per frame in flight. A fresh link needs the complete block on its first frame.
+  let detail, construction;
+  const prepareGervasoni = (finish = false) => {
+    if (detail) return;
+    construction ??= neighbourhood(T, patch, houses, lite, height);
+    let step = construction.next();
+    while (finish && !step.done) step = construction.next();
+    if (!step.done) return;
+    construction = null;
+    detail = new T.Group();
+    detail.add(step.value, makeBanks());
+    detail.visible = false;
+    S.add(detail);
+  };
   const setSun = (a, e) => {
     aim(a, e);
     half = 0;
@@ -746,6 +774,13 @@ diffuseColor.rgb=cc;`,
     sky.position.copy(cam.position);
     water.position.set(p[0], 0, p[2]);
     near(p, fov);
+    const distance = Math.hypot(p[0] + 3261, p[1] - 49, p[2] - 1432);
+    const show = distance < 420;
+    if (distance < 550) prepareGervasoni(show);
+    if (detail && detail.visible !== show) {
+      detail.visible = show;
+      half = 0;
+    }
     const d = Math.hypot(t[0] - p[0], t[1] - p[1], t[2] - p[2]);
     light(t[0], t[1], t[2], d);
     // Points about two pixels apart on the screen are enough
@@ -777,6 +812,7 @@ diffuseColor.rgb=cc;`,
     seen,
     cam,
     shot,
+    prepareGervasoni,
     resize,
     ground,
     setSun,
