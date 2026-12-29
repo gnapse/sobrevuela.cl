@@ -1,6 +1,8 @@
 // The landscape around Castro: 50 by 46 km of the island and its channels, and the horizon. Made by land.py.
 // Ground in tiles with levels of detail, trees only near the camera, and every house as a copy of one shape.
 import * as T from 'three';
+import { rainforest } from '../portada/paisaje.js';
+import { detailsEnabled } from '../portada/detalle.js';
 import { col, random } from '../portada/color.js';
 import { Kit } from '../portada/kit.js';
 const N = 64; // cells on a side of a tile
@@ -282,12 +284,17 @@ export function woods(S, L, { head: g, r }, U, height, castro, lite, bare) {
     return q;
   };
   const shapes = [
-      crown(8, [
-        [0.12, 0.62],
-        [0.34, 1],
-        [0.6, 0.92],
-        [0.84, 0.52],
-      ]),
+      crown(
+        8,
+        detailsEnabled
+          ? rainforest.rings
+          : [
+              [0.12, 0.62],
+              [0.34, 1],
+              [0.6, 0.92],
+              [0.84, 0.52],
+            ],
+      ),
       crown(5, [
         [0.1, 0.8],
         [0.55, 0.95],
@@ -343,7 +350,12 @@ export function woods(S, L, { head: g, r }, U, height, castro, lite, bare) {
         const f = hs(i + 77, j + 31),
           h = k === 3 ? 9 + 9 * f : k === 2 ? 5 + 6 * f : 5 + 5 * f;
         P.push(x, height(x, z) - 0.6, z);
-        A.push(k === 3 ? 4.6 + 2.4 * e : 2.6 + h * 0.2 + e, h, hs(i + 3, j + 91));
+        const radius = k === 3 ? 4.6 + 2.4 * e : 2.6 + h * 0.2 + e,
+          seed = hs(i + 3, j + 91);
+        if (detailsEnabled && k === 3) {
+          const [r, y] = rainforest.broadleaf(radius, h, seed);
+          A.push(r, y, seed);
+        } else A.push(radius, h, seed);
       }
     return P.length ? [new Float32Array(P), new Float32Array(A)] : null;
   };

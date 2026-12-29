@@ -3,7 +3,8 @@ import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpackraw.js';
 import { cutEstero, onEstero } from './marga.js';
-import { banks, collectHouse, district } from './gervasoni.js';
+import { banks } from './gervasoni.js';
+import { collectHouse, district } from './barrios.js';
 import { pieces } from './pieces.js';
 const D = 'data/web/';
 // Grids of heights: the two samples at 4 m, the bay at 8 m, and the horizon with the Andes. IN: which ones cut a hole in each
@@ -569,8 +570,7 @@ diffuseColor.rgb=cc;`,
       for (const k in B) b[k] = B[k].slice(b0, b0 + n);
       const j = { id: [ox, oz], b, x: X.slice(p0, p0 + p), z: Y.slice(p0, p0 + p), cut: lite ? 45 : 0 };
       for (let i = 0, q = 0; i < n; i++) {
-        if (Math.abs(ox + j.x[q] / 20 + 3220) < 140 && Math.abs(oz + j.z[q] / 20 - 1510) < 120)
-          collectHouse(houses, j, i, q);
+        collectHouse(houses, j, i, q);
         const y = (b.z[i] + b.d[i] + b.h[i]) / 20;
         for (let e = q + b.n[i]; q < e; q++) {
           const a = Math.floor((ox + j.x[q] / 20 - RF.x0) / 20) + RF.w * Math.floor((oz + j.z[q] / 20 - RF.z0) / 20);
@@ -746,6 +746,7 @@ diffuseColor.rgb=cc;`,
   await Promise.all([buildings(), trees(), rocks()]);
   const station = pieces({ T, S, patch, height, lite, data: await (await fetch(D + 'pieces.json')).json() });
   const barrio = district({
+    cam,
     T,
     S,
     patch,

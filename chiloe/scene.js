@@ -1,5 +1,8 @@
 // Castro, a sample for the flyover of Chiloé: the church of San Francisco, the palafitos of Gamboa and what is around. Metres from a point beside the church: x east, y altitude above the high tide, z south.
 import * as T from 'three';
+import { sectors } from '../portada/sectores.js';
+import { timberHouse } from '../portada/paisaje.js';
+import { detailsEnabled } from '../portada/detalle.js';
 import { sunShadow } from '../portada/sombra.js';
 import { Kit } from '../portada/kit.js';
 import { look } from '../portada/look.js';
@@ -456,6 +459,10 @@ diffuseColor.rgb=gc;`,
     [[K2.p], height, [-662, -4, 0], [76, 16, 320], 0.7, 0.06],
   ]);
   await progress(0.75);
+  const timber = [];
+  function trim(h) {
+    if (detailsEnabled && h[3] < 40 && h[3] * h[4] < 420 && Math.min(h[3], h[4]) >= 4) timber.push(timberHouse(h));
+  }
   // The town, in squares, so that what is not seen is not drawn
   {
     const by = {};
@@ -488,6 +495,7 @@ diffuseColor.rgb=gc;`,
     for (const h of plan.houses) {
       if (done(h[0], h[1])) continue;
       const n = Math.hypot(h[0] - 65, h[1]) < 150 || (h[0] > -760 && h[0] < -590 && h[1] > -330 && h[1] < 70);
+      if (n) trim(h);
       (by[
         n
           ? 'n' + Math.round(h[0] / 200) + ',' + Math.round(h[1] / 200)
@@ -524,7 +532,9 @@ diffuseColor.rgb=gc;`,
       // The image, one point every 10 m, mixes the colours of the roofs with the ground
       const g = (h[7] + h[8] + h[9]) / 3;
       for (const i of [7, 8, 9]) h[i] = g + (h[i] - g) * 0.5;
-      home(k, random(Math.round(x * 31 + y * 17)), h, l * w < 420, M.known(x, y)?.slice(3), 0.55);
+      const known = M.known(x, y);
+      if (!known) trim(h);
+      home(k, random(Math.round(x * 31 + y * 17)), h, l * w < 420, known?.slice(3), 0.55);
       built(x, -y, l, w, a, e + 3, ...t);
       return true;
     });
@@ -718,6 +728,21 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
   R.setRenderTarget(RT);
   await R.compileAsync(S, cam);
   R.setRenderTarget(null);
+  const detail = detailsEnabled
+    ? sectors({
+        T,
+        S,
+        cam,
+        material: new T.MeshLambertMaterial(),
+        houses: timber,
+        lite,
+        workerURL: new URL('./detail.worker.js', import.meta.url),
+        limit: (lite ? 4 : 10) * 1e6,
+        invalidate: () => {
+          fresh = true;
+        },
+      })
+    : null;
   const dim = [...(await castro), ...(await islands)];
   await progress(1);
   return {
@@ -728,6 +753,7 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
     height,
     R,
     scene: S,
+    detail,
     time(t) {
       L.U.uT.value = t;
     },
@@ -738,7 +764,7 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
     },
     // Are there trees still to plant?
     get busy() {
-      return plant.busy;
+      return plant.busy || !!detail?.pending;
     },
     get shadowDue() {
       return fresh && performance.now() - drawn > 300;
@@ -757,6 +783,7 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
       const town = e.x > 16000 ? 1 : e.z < -7000 && e.x > 5000 ? 2 : e.z > 9000 ? 3 : 0;
       use(0, dim[[0, 0, 3, 5][town]]);
       use(1, dim[[1, 2, 4, 6][town]]);
+      detail?.update();
       lod(e);
       isle.lod(e, px);
       // New trees bring their shadows, not more than three times a second

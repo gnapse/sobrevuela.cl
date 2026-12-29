@@ -103,3 +103,7 @@ No open drone image was found for Castro (OpenAerialMap), and no CBERS image of 
 
 - Clothes and carvings in the church, the waterfront in Castro and the food stalls in Dalcahue. [Church route](https://www.rutaiglesiaschiloe.cl/iglesias/dalcahue), [Castro](https://chile.travel/itinerarios/imperdibles-de-chiloe-que-ver-y-hacer-durante-tres-dias/), [Dalcahue](https://chile.travel/blog/recorre-chiloe-en-3-dias-conoce-lo-mejor-de-la-magica-isla-chilena-2/).
 - Foundation of Castro. [Consejo de Monumentos](https://www.uchile.cl/cultura/chiloe/articulos/Postulaciones%20de%20las%20iglesias%20de%20Chiloe.pdf).
+
+## Optional close detail
+
+Compare `?v=plaza-chonchi` with `?v=plaza-chonchi&detalle=0`. The same switch works on fresh links to Castro and Gamboa. The shared timber style adds estimated trim to 341 eligible generic houses in the current extract. The hand-built landmarks retain their materials. The forest profile varies crown dimensions on the existing vegetation mask. These are illustrative choices based on local scene data. No extra map or model is downloaded. The instance cache holds up to 4 MB on mobile or 10 MB on desktop. Inspect `view.s.detail.stats` when enabled.

@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { inBrowser } from './browser.mjs';
+
+await inBrowser(async (browser, baseURL) => {
+  for (const mobile of [true, false]) {
+    const page = await browser.newPage({
+      baseURL,
+      isMobile: mobile,
+      hasTouch: mobile,
+      reducedMotion: 'reduce',
+      viewport: mobile ? { width: 390, height: 844 } : { width: 1120, height: 700 },
+    });
+    const ready = () => page.waitForFunction(() => window.view && !view.busy && document.querySelector('#load.off'));
+    const stats = () => page.evaluate(() => view.scene.barrio.stats);
+    await page.goto('/valparaiso/?comparar&v=barrio');
+    await ready();
+    const camera = await page.evaluate(() => view.now);
+    assert((await stats()).used > 0);
+    await page.click('#detalle');
+    assert.equal((await stats()).used, 0);
+    assert.deepEqual(await page.evaluate(() => view.now), camera);
+    await page.reload();
+    await ready();
+    assert.equal((await stats()).used, 0);
+    await page.click('#detalle');
+    for (const stop of ['atkinson', 'plaza', 'casino', 'playa', 'barrio']) {
+      await page.selectOption('#sector', stop);
+      await page.waitForFunction(() => !view.busy && view.scene.barrio.stats.used > 0);
+      const s = await stats();
+      assert(!s.failed && s.peak <= s.limit && s.used + s.extra <= s.budget);
+    }
+    await page.click('#go summary');
+    await page.locator('#places button[data-id=todo]').press('Enter');
+    await page.waitForFunction(() => !view.busy && view.scene.barrio.stats.used === 0);
+    assert.equal((await stats()).extra, 0);
+
+    await page.route('**/valparaiso/detail.worker.js', route => route.abort());
+    await page.goto('/valparaiso/?v=ascensor');
+    await page.waitForFunction(() => window.view && view.scene.barrio.stats.failed && !view.busy);
+    assert.equal((await stats()).used, 0);
+    assert.equal(await page.locator('video').count(), 0);
+
+    await page.goto('/chiloe/?v=plaza-chonchi');
+    await page.waitForFunction(() => window.view && !view.busy && view.s.detail.stats.used > 0);
+    const wood = await page.evaluate(() => view.s.detail.stats);
+    assert(!wood.failed && wood.peak <= wood.limit);
+    await page.goto('/chiloe/?v=plaza-chonchi&detalle=0');
+    await page.waitForFunction(() => window.view && !view.busy);
+    assert.equal(await page.evaluate(() => !!view.s.detail), false);
+    await page.close();
+    console.log('Optional detail, eviction and fallback OK', mobile ? 'mobile' : 'desktop');
+  }
+});

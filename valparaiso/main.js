@@ -1,3 +1,4 @@
+import { detailsAllowed } from '../portada/detalle.js';
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { placeCard, underCard } from '../portada/ficha.js';
@@ -15,11 +16,23 @@ const $ = i => document.getElementById(i),
   dpr = Math.min(devicePixelRatio || 1, 1.5),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
 const compare = new URLSearchParams(location.search).has('comparar');
+const review = (id, name, x, z, a, d, y, h = 12) => ({ id, name, x, z, a, d, y, h, f: 45, near: 35 });
 const stops = [
   { id: 'barrio', name: 'Cerro Concepción', x: -3225, z: 1510, h: 12, a: 134, d: 193, y: 178, f: 45, near: 30 },
   PLACES.find(p => p.id === 'ascensor'),
   { id: 'atkinson', name: 'Paseo Atkinson', x: -3180, z: 1542, h: 12, a: 99, d: 97, y: 105, f: 45, near: 25 },
   { id: 'luterana', name: 'Iglesia Luterana', x: -3243, z: 1579, h: 12, a: 335, d: 94, y: 112, f: 45, near: 25 },
+  review('alegre', 'Cerro Alegre', -3500, 1400, 153, 195, 176),
+  review('plaza', 'Plaza Sotomayor', -3535, 1150, 125, 210, 138),
+  review('mirador', 'Cerro Artillería', -3690, 407, 95, 187, 162),
+  review('neruda', 'La Sebastiana', -2911, 2799, 182, 185, 290),
+  review('campus', 'Santa María', -436, 667, 214, 272, 176),
+  review('flores', 'Reloj de Flores', 2215, -703, 303, 189, 121),
+  review('castillo', 'Castillo Wulff', 2422, -1160, 289, 220, 132),
+  review('casino', 'Casino', 2856, -1203, 280, 270, 175),
+  review('muelle', 'Muelle Vergara', 3270, -1960, 295, 337, 186),
+  review('vergara', 'Quinta Vergara', 3490, -198, 283, 224, 155),
+  review('playa', 'Reñaca', 4280, -6600, 263, 311, 190),
 ];
 const { first, select } = navigation(compare ? [...PLACES, ...stops.filter(p => !PLACES.includes(p))] : PLACES, lite);
 guard(c);
@@ -249,13 +262,23 @@ if (compare) {
   document.body.append($('comparison').content);
   const picker = $('sector'),
     toggle = $('detalle');
+  toggle.disabled = !detailsAllowed;
   for (const stop of stops) picker.add(new Option(stop.name, stop.id));
   picker.onchange = () => go(stops.find(p => p.id === picker.value));
-  toggle.onclick = () => {
-    const enabled = toggle.getAttribute('aria-pressed') !== 'true';
+  function reflect() {
+    const enabled = s.barrio.enabled;
     toggle.setAttribute('aria-pressed', String(enabled));
     toggle.textContent = enabled ? 'Con detalle' : 'Sin detalle';
+  }
+  reflect();
+  toggle.onclick = () => {
+    const enabled = toggle.getAttribute('aria-pressed') !== 'true';
     s.barrio.setEnabled(enabled);
+    reflect();
+    const url = new URL(location.href);
+    if (enabled) url.searchParams.delete('detalle');
+    else url.searchParams.set('detalle', '0');
+    history.replaceState(history.state, '', url);
     dirty = true;
   };
   $('lab').click();
@@ -373,7 +396,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
   if (intro.active || trip) was = null;
   if (intro.active) {
     const u = intro.frame(t);
-    if (intro.playing || MOVE || dirty) s.shot(...path(u, tall()));
+    if (intro.playing || MOVE || dirty || s.barrio.pending) s.shot(...path(u, tall()));
     labels();
     if (u >= 1) free();
     dirty = u >= 1;

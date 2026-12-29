@@ -78,6 +78,14 @@ Mouse, touch, keyboard, the buttons and the help of the first visit are shared: 
 
 `plane` is for views `{ x, z, h, a, d, y, f }` on flat ground, as in Santiago and Rapa Nui. `rapa-nui/main.js` is the shortest example. For another kind of view, `chile/agarre.js` shows what `holder` needs. `tools/view.mjs` serves every `.js` and `.css` in `portada/`, and `pnpm build` puts the styles inside the page, so there is nothing to add there.
 
+## Optional close detail
+
+Start with a few areas near existing destinations. Adapt mapped footprints to metres in scene coordinates (x east, z south, y up). Exclude hand-built landmarks. Pick painted, civic, glass, apartment or warehouse fronts from `portada/arquitectura.js`, timber trim from `portada/madera.js`, or scrub and rainforest profiles from `portada/paisaje.js`. Verify wall normals and roof heights before extending an area.
+
+Use a page-local `detail.worker.js` to transfer matrices and colours from `portada/instancias.js`. Update `portada/sectores.js` after updating the camera matrix, pass the landing position during trips, and keep drawing while pending, including with reduced motion. Choose separate mobile and desktop byte limits. Count additional meshes separately. Leave the base scene usable if the worker fails.
+
+Use `portada/detalle.js` for the shared iPhone Safari switch and the per-link override `detalle=0`. Run `node tools/details.mjs` for the bay and Chiloé. Compare repeated flights on a physical iPhone with both settings, including rotation and backgrounding. Check for sudden detail changes, dropped frames, reloads and video fallback.
+
 ## Review a flyover
 
 Run the [local checks](README.md#local-checks). For a new page, review the first stable views before saving its visual references. Compare the existing pages against their earlier references. Inspect the controls and labels separately because the scene screenshots hide them.
