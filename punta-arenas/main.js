@@ -123,7 +123,7 @@ const hands = controls({
   },
   heading: () => now.a / rad,
 });
-const markPhoto = explorer(PLACES, go, CATS);
+const markPhoto = explorer(PLACES, go, CATS, places);
 function mark(p) {
   markPhoto(p?.id);
   if (p?.group) $('where').textContent = p.name;

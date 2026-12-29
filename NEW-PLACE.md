@@ -51,7 +51,7 @@ Read the [editorial guide](EDITORIAL.md) before writing names, cards and descrip
 
 Mouse, touch, keyboard, the buttons and the help of the first visit are shared: see "Controls" in the main README. A page copied from another already has them. To connect a page by hand:
 
-1. In `index.html`, load `../portada/controles.css` after `lugares.css`. Load `../portada/pagina.css` next, then the page’s own styles. Chiloé keeps its different layout in the page. Put `#go`, `#layers` (if any) and `#cr` inside `<div id=top>`. The first heading of `#panel` must be «Cómo usarlo», with its paragraph after it, and an English version in `div[lang=en]`. The heading of the credits needs `id=credits`. Add `<button id=src>© …</button>` with the main sources.
+1. In `index.html`, load `../portada/controles.css` after `lugares.css`. Load `../portada/pagina.css` next, then the page’s own styles. Chiloé keeps its different layout in the page. Put `#go`, `#layers` (if any) and `#cr` inside `<div id=top>`. The shared controls move `#cr` next to `#lab` in `#ui`. The explorer adds search beside Home. If the page has extra destinations outside the photo menu, include them in `tools/search.mjs` and pass the full list as the fourth argument to `explorer`. The first heading of `#panel` must be «Cómo usarlo», with its paragraph after it, and an English version in `div[lang=en]`. The heading of the credits needs `id=credits`. Add `<button id=src>© …</button>` with the main sources.
 2. In `main.js`, remove `touchHelp`, `playing` and all the code for pointers, wheel, keys and closing menus. Keep `free`, `move`, `turn` and `zoom`:
 
    ```js

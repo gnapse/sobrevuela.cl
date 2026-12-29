@@ -105,6 +105,7 @@ export const guide = () => {
     card.replaceChildren(l, b);
     card.hidden = false;
   };
+  $('lab').after($('cr'));
   const credit = $('src');
   const shrink = () => credit?.classList.add('off');
   if (credit)

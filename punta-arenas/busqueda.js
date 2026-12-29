@@ -28,6 +28,8 @@ const categories = {
   'Industria y energía': 'economía económicos',
   Deportes: 'centros deportivos',
 };
+export const relatedTerms = (p, group) => [categories[group], related[p.id]].join(' ').trim();
+
 export function search(places, cats, go) {
   const $ = id => document.getElementById(id);
   const input = document.createElement('input'),
@@ -45,7 +47,7 @@ export function search(places, cats, go) {
       p,
       group,
       name: normalize(p.name),
-      terms: normalize([p.name, group, categories[group], related[p.id]].join(' ')).split(' '),
+      terms: normalize([p.name, group, relatedTerms(p, group)].join(' ')).split(' '),
     };
   });
   function update() {

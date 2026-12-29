@@ -4,6 +4,7 @@ import http from 'node:http';
 import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
+import { catalog } from './search.mjs';
 import { pages } from './pages.mjs';
 const root = path.join(import.meta.dirname, '..'),
   ty = {
@@ -41,6 +42,20 @@ export const viewer = () =>
     if (pages({ local: true }).includes(u.slice(1))) {
       r.writeHead(302, { location: u + '/' + new URL(q.url, 'http://localhost').search });
       return r.end();
+    }
+    if (u === '/portada/lugares.json') {
+      catalog().then(
+        entries => {
+          r.writeHead(200, { 'content-type': ty['.json'], 'cache-control': 'no-cache' });
+          r.end(JSON.stringify(entries));
+        },
+        error => {
+          console.error(error);
+          r.writeHead(500);
+          r.end();
+        },
+      );
+      return;
     }
     const f = path.join(root, u.endsWith('/') ? u + 'index.html' : u);
     if (!allowed(f) || !fs.existsSync(f) || !fs.statSync(f).isFile()) {

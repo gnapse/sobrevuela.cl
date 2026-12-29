@@ -1,4 +1,5 @@
 // Phones and tablets: a recorded flight in the place of the 3D scene, inside the same page. Made by movil.sh
+import { search } from './buscar.js';
 const $ = i => document.getElementById(i),
   page = document.querySelector('script[data-page]').dataset.page,
   src = new URL(`data/web/movil-${page}`, import.meta.url).href;
@@ -21,6 +22,8 @@ v.muted = v.playsInline = true;
 v.setAttribute('playsinline', '');
 v.setAttribute('aria-label', 'Vuelo grabado');
 $('c').after(v);
+$('top').append($('cr'));
+if (!$('search')) search();
 const tip = document.createElement('div');
 tip.id = 'tip';
 tip.hidden = true;

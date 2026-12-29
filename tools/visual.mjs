@@ -26,9 +26,12 @@ function picture(file, png) {
 async function styles(page, key) {
   const file = dir + '/' + key + '.json';
   if (save) {
-    const css = await page.evaluate(() =>
-      Array.from(document.styleSheets, s => Array.from(s.cssRules, r => r.cssText).join('\n')),
-    );
+    const css = await page.evaluate(() => {
+      // Freeze imported rules too. Replaying an @import would fetch today's CSS asynchronously.
+      const rules = sheet =>
+        Array.from(sheet.cssRules, r => (r instanceof CSSImportRule ? rules(r.styleSheet) : r.cssText)).join('\n');
+      return Array.from(document.styleSheets, rules);
+    });
     fs.writeFileSync(file, JSON.stringify(css));
     return;
   }
@@ -109,6 +112,12 @@ await inBrowser(async (browser, baseURL) => {
           new Set(panels.map(n => n + '/')),
         );
         assert.equal(await page.locator('main a').count(), count);
+        const search = await page.locator('#search').boundingBox();
+        const chile = await page.locator('main .ch').boundingBox();
+        assert(search.x >= chile.x && search.x + search.width <= chile.x + chile.width);
+        assert(search.y >= chile.y && search.y + search.height <= chile.y + chile.height);
+        const right = chile.x + chile.width - search.x - search.width;
+        assert(Math.abs(right - (search.y - chile.y)) < 1 && right <= 20, 'Search in the top right of Todo Chile');
         if (mobile) {
           // The full-page screenshot needs the photos below the fold too.
           assert.equal(photos.length, 6);
@@ -130,6 +139,8 @@ await inBrowser(async (browser, baseURL) => {
           });
           await page.waitForTimeout(300);
           assert.equal(videos.length, 0);
+          await page.keyboard.press('Tab');
+          assert(await page.locator('#search:focus').count());
           await page.keyboard.press('Tab');
           await page.waitForFunction(() => document.activeElement.querySelector('video')?.currentTime > 0);
           assert.equal(videos.length, 1);

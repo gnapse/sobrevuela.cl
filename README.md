@@ -55,7 +55,7 @@ The browser checks start a temporary local server and a clean Chrome profile. Se
 1. Before editing, run `pnpm check:visual --save` to save pictures and styles in the ignored `reference/visual/` directory.
 2. After editing, run `pnpm check:visual` on the same machine with the same browser and GPU. It compares the home page and three fixed views per scene at 1120 × 700 and 390 × 844. The scene pictures exclude moving labels and controls. The check compares computed styles on the same elements with the current and saved CSS. It then forces WebGL loss and checks the desktop prompt or mobile video. A different PNG gets an `.actual.png` copy. Append page names to either command to limit the run, for example `pnpm check:visual valdivia chiloe`.
 3. Run `pnpm check:recovery` to interrupt downloads, lose WebGL and test the fallback. Emulation cannot reproduce an iPhone memory limit. Check Safari on the device too.
-4. Run `pnpm check:navigation` for the links from Chile, return maps, both screen sizes, history, keyboard, reduced motion, video and special destinations. Append `desktop`, `phone`, `still` or `special` to run a subset. Use `pnpm check:navigation links` to verify the route matrix and a sample destination for every published page without Chrome.
+4. Run `pnpm check:navigation` for the links from Chile, return maps, both screen sizes, history, keyboard, reduced motion, video and special destinations. Append `desktop`, `phone`, `still`, `search` or `special` to run a subset. Use `pnpm check:navigation links` to verify the route matrix and a sample destination for every published page without Chrome.
 
 ## Links to places
 
@@ -83,6 +83,12 @@ After a rebuild, run `pnpm data:pack` (Python 3.11 or later). It writes `dist-da
 ## Add a flyover
 
 See [NEW-PLACE.md](NEW-PLACE.md) for how to add another city or place, data included. The short version for the web side: create a folder with `index.html`, `main.js` and any `*.worker.js`. Put the files the page loads in `data/web/` inside it. Use relative addresses, so that the page works under any path or subdomain. `tools/view.mjs` and `tools/build.mjs` find the folder by its `index.html`. Add the home button (`#home`, a link to `../`) as in the other pages.
+
+## Search
+
+Open the magnifying glass on the home page or beside «Inicio» in a flyover. Command K and Ctrl K also work. Use the arrows and Enter to choose a result, or Escape to close. Try «plaza» in Santiago, «faro» in the Strait or «iglesias Chiloé» from anywhere. Search ignores accents and gives more weight to the current flyover. If there are no matches, it tries one typing error in words of five letters or more.
+
+`tools/search.mjs` builds `portada/lugares.json` for the viewer and the static site. It uses the public pages, their menu entries, linked map names and the extra points in Punta Arenas. The five old Strait links still work. Search lists their detailed city destinations once. The browser loads the index on first use. On the same page, search uses the menu's camera action. Other results open the public link. The light scene omits the night sky in Elqui, as its menu does.
 
 ## Menu of places
 
@@ -114,7 +120,7 @@ With reduced motion the camera starts at the end of the flight. Press play to fl
 
 **First visit:** a line during the first flight says that this is not a video. When the flight stops, a card shows the gestures. Both are gone for good, in every flyover, once somebody uses the controls or closes the card (`controles` in `localStorage`). Add `?ayuda` to the address to see them again, or open the card from the help panel. Scripts never see them (`navigator.webdriver`), unless they add `?ayuda`.
 
-**Credits:** the full text is in the help, in the menu bar. The [attribution guidelines of OpenStreetMap](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) allow that only if the credit is in sight first. So each page has a short line at the bottom right (`#src`), which goes with the first move.
+**Credits:** the full text is in «Ayuda y créditos» at the bottom of each flyover. The [attribution guidelines of OpenStreetMap](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) allow that only if the credit is in sight first. So each page has a short line at the bottom right (`#src`), which goes with the first move.
 
 ## Home page
 

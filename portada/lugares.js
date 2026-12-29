@@ -1,7 +1,10 @@
 // The explorer of places, shared by the flyovers: a grid of pictures inside #go, with a filter by group if the page has groups (cats). A place can be in a second group (also). Places with a zone get a heading per zone when their group is chosen. A place with fly also has a flyover of its own, and its card says so. Its styles are in lugares.css.
 // The pictures come from tools/thumbs.mjs and load when the menu opens. Returns mark(id): shows which place the camera is at, or none
+import { search } from './buscar.js';
+
 const $ = i => document.getElementById(i);
-export const explorer = (places, go, cats) => {
+export const explorer = (places, go, cats, searchable = places) => {
+  search(searchable, go);
   const menu = document.createElement('div'),
     bar = cats && document.createElement('div'),
     grid = document.createElement('nav');

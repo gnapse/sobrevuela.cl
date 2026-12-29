@@ -1,4 +1,5 @@
 /* The menu bar, the help, the buttons and the card of the first visit, shared by the flyovers. See controles.js and ayuda.js. pnpm build puts it inside each page */
+@import url('../portada/buscar.css');
 #top {
   position: fixed;
   z-index: 2;
@@ -14,21 +15,39 @@
   left: auto;
 }
 #where {
-  max-width: 260px;
+  max-width: min(260px, 100vw - 420px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#cr summary:after {
+#search:after {
+  content: attr(aria-label) '   ' attr(data-shortcut);
   bottom: auto;
   top: calc(100% + 8px);
 }
+#ui #cr {
+  position: relative;
+}
+#ui:has(#cr[open]) {
+  z-index: 3;
+}
+#v ~ #top #cr {
+  position: fixed;
+  left: auto;
+  right: 20px;
+  top: auto;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+}
+#v ~ #top #panel {
+  left: auto;
+  right: 20px;
+}
 #panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
+  position: fixed;
+  bottom: calc(64px + env(safe-area-inset-bottom));
+  left: 20px;
   width: min(430px, calc(100vw - 40px));
-  max-height: calc(100vh - 150px);
+  max-height: calc(100dvh - 132px - env(safe-area-inset-bottom));
   overflow: auto;
   overscroll-behavior: contain;
   box-sizing: border-box;
@@ -337,19 +356,31 @@
     gap: 6px;
   }
   #where {
-    max-width: calc(100vw - 249px);
+    max-width: calc(100vw - 292px);
   }
-  #cr summary:after {
-    left: auto;
-    right: 0;
-  }
-  #panel {
-    position: fixed;
-    top: 62px;
+  #panel,
+  #v ~ #top #panel {
     left: 10px;
     right: 10px;
     width: auto;
-    max-height: calc(100dvh - 140px);
+  }
+}
+@media (max-width: 365px) {
+  #where {
+    max-width: calc(100vw - 266px);
+  }
+  #go summary > svg:first-child {
+    display: none;
+  }
+}
+@media (max-width: 430px), (hover: hover) and (max-width: 530px) {
+  #ui #viajes span span {
+    display: none;
+  }
+}
+@media (hover: hover) and (max-width: 430px) {
+  #ui #viajes > span {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

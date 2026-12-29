@@ -36,7 +36,7 @@
 #menu {
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
+  left: -46px;
   width: min(640px, calc(100vw - 86px));
   max-height: min(720px, calc(100vh - 150px));
   display: flex;

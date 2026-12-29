@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { inBrowser } from './browser.mjs';
 import { pages } from './pages.mjs';
+import { catalog } from './search.mjs';
+import { finder } from '../portada/buscar.js';
 import { checkLinks } from './links.mjs';
 import { destinations, slug } from '../portada/enlace.js';
 import { PLACES, flyover } from '../chile/places.mjs';
@@ -82,10 +84,26 @@ const samples = {
   valparaiso: 'cerros',
 };
 const cases = process.argv.slice(2);
-for (const arg of cases) assert(['links', 'desktop', 'phone', 'still', 'special'].includes(arg), arg);
+for (const arg of cases) assert(['links', 'desktop', 'phone', 'still', 'special', 'search'].includes(arg), arg);
 const flyovers = pages();
+const entries = await catalog();
+const find = finder(entries);
+assert.deepEqual(
+  entries.filter(e => !e.id).map(e => e.page),
+  flyovers,
+);
+assert.equal(find('isla de pascua')[0].page, 'rapa-nui');
+assert.equal(find('costnaera center')[0].id, 'costanera');
+assert.equal(find('plaza santiago')[0].page, 'santiago');
+assert.equal(find('puq')[0].id, 'aeropuerto');
+assert.equal(find('noche')[0].id, 'noche');
+assert(!finder(entries, 'valle-del-elqui', true)('noche').some(e => e.night));
 for (const name of flyovers) {
   const { PLACES } = await import('../' + name + '/places.mjs');
+  for (const p of PLACES) {
+    const match = find(p.name).find(e => e.page === name && e.id === p.id);
+    assert.equal(match?.slug ?? match?.id, slug(name, p.id), name + '/' + p.id);
+  }
   assert(
     PLACES.some(p => p.id === samples[name]),
     'Add a valid navigation sample for ' + name,
@@ -190,8 +208,10 @@ async function sample(page, name, mobile) {
 }
 await inBrowser(async (browser, baseURL) => {
   const failures = [];
-  for (const mode of cases.length ? cases : ['desktop', 'phone', 'still', 'special']) {
+  for (const mode of cases.length ? cases : ['desktop', 'phone', 'still', 'special', 'search']) {
     if (mode === 'special') await special(browser, baseURL);
+    else if (mode === 'search')
+      for (const mobile of [false, true]) await withPage(browser, baseURL, mobile, page => search(page, mobile));
     else if (mode !== 'links')
       for (const name of flyovers) {
         console.log(mode, name);
@@ -250,6 +270,84 @@ async function choose(page, id) {
   await page.click('#go summary');
   await page.locator('#places button[data-id="' + id + '"]').press('Enter');
   await ready(page);
+}
+
+async function search(page, mobile) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  let requests = 0;
+  page.on('request', r => {
+    if (r.url().endsWith('/portada/lugares.json')) requests++;
+  });
+  const input = page.locator('#finder input'),
+    first = page.locator('#matches a').first(),
+    open = () => (mobile ? page.tap('#search') : page.keyboard.press('Meta+k'));
+  await page.goto('/');
+  assert.equal(requests, 0);
+  await open();
+  await first.waitFor();
+  assert.equal(requests, 1);
+  assert(await input.evaluate(el => el === document.activeElement));
+  await input.fill('zzzzzzz');
+  assert.equal(await page.locator('#matches a').count(), 0);
+  await input.fill('santa lucia');
+  assert.equal(await first.getAttribute('href'), 'santiago/?v=lucia');
+  if (mobile) await first.tap();
+  else await page.keyboard.press('Enter');
+  await page.waitForURL('**/santiago/?v=lucia');
+  await ready(page);
+  await address(page, '/santiago/?v=lucia');
+  await layout(page);
+  const before = await page.evaluate(() => view.now);
+  await open();
+  await input.pressSequentially('plaza');
+  await first.waitFor();
+  assert.equal(await first.getAttribute('href'), '../santiago/?v=armas');
+  assert(await page.locator('#matches a[href*="punta-arenas"]').count());
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.locator('#matches [aria-selected=true]').getAttribute('href'), '../santiago/?v=baquedano');
+  await page.keyboard.press('Escape');
+  assert(await page.locator('#finder').isHidden());
+  assert.deepEqual(await page.evaluate(() => view.now), before);
+  await page.click('#search');
+  await input.fill('estacion mapocho');
+  await page.keyboard.press('Enter');
+  await ready(page);
+  await address(page, '/santiago/?v=estacion-mapocho');
+  assert.equal(requests, 2);
+  await page.click('#cr summary');
+  assert(
+    await page.locator('#panel').evaluate(panel => {
+      const r = panel.getBoundingClientRect();
+      return panel.contains(document.elementFromPoint(r.left + 10, r.bottom - 10));
+    }),
+  );
+  await page.keyboard.press('Escape');
+  await open();
+  await input.fill('faro san isidro');
+  await first.click();
+  await page.waitForURL('**/estrecho-magallanes/?v=faro-isidro');
+  await ready(page);
+  await address(page, '/estrecho-magallanes/?v=faro-isidro');
+  await card(page);
+  await open();
+  await input.fill('punta arenas');
+  await first.waitFor();
+  assert.equal(await first.getAttribute('href'), '../estrecho-magallanes/?v=arenas');
+  await input.fill('terminal bus sur');
+  await first.click();
+  await page.waitForURL('**/punta-arenas/?v=terminal-bus-sur');
+  await ready(page);
+  await address(page, '/punta-arenas/?v=terminal-bus-sur');
+  await page.click('#go summary');
+  await page.fill('#menu input', 'puq');
+  await open();
+  await first.waitFor();
+  await input.fill('umag');
+  await page.locator('#matches a[href$="?v=universidad-de-magallanes"]').click();
+  await ready(page);
+  await address(page, '/punta-arenas/?v=universidad-de-magallanes');
+  assert.equal(requests, 4);
+  console.log('Search, keyboard, help and deep links', mobile ? 'phone' : 'desktop');
 }
 
 async function special(browser, baseURL) {

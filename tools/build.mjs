@@ -3,6 +3,7 @@ import { checkLinks } from './links.mjs';
 import { bundle } from './bundle.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { catalog } from './search.mjs';
 import { pages } from './pages.mjs';
 // The shared styles go inside each page
 const css = (_, f) => `<style>${fs.readFileSync('portada/' + f, 'utf8').replace(/^\/\*.*?\*\/\n/, '')}</style>\n`;
@@ -62,7 +63,8 @@ fs.writeFileSync(
 );
 fs.writeFileSync('dist/robots.txt', `Sitemap: ${origin}sitemap.xml\n`);
 for (const f of ['favicon.svg', 'apple-touch-icon.png']) fs.cpSync(f, 'dist/' + f);
-fs.cpSync('portada/movil.js', 'dist/portada/movil.js');
+for (const file of ['movil.js', 'buscar.js', 'buscar.css']) fs.cpSync('portada/' + file, 'dist/portada/' + file);
+fs.writeFileSync('dist/portada/lugares.json', JSON.stringify(await catalog()));
 fs.cpSync('portada/data/web', 'dist/portada/data/web', {
   recursive: true,
   filter: f => !path.basename(f).startsWith('.'),
