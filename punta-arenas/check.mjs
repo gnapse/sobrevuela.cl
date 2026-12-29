@@ -10,7 +10,7 @@ assert.equal(new Set([...PLACES, ...points].map(p => p.id)).size, PLACES.length 
 for (const p of points) {
   assert.match(p.id, /^[a-z0-9-]+$/);
   assert.match(p.data.link[1], /^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/);
-  assert(p.x >= 36000 && p.x <= 45000 && p.z >= -44700 && p.z <= -22200, p.name);
+  assert(p.x >= 32400 && p.x <= 45000 && p.z >= -44700 && p.z <= -22200, p.name);
   assert(Math.hypot(p.tall.d, p.tall.y) < p.far, p.name);
 }
 await inBrowser(async (browser, base) => {
@@ -120,6 +120,53 @@ await inBrowser(async (browser, base) => {
         }
       }
     }
+    await page.keyboard.press('Escape');
+    const look = async (a, y) => {
+      await page.evaluate(
+        ({ a, y }) =>
+          view.look({ x: 39592, z: -26250, d: 455, h: 1, a, y: view.scene.ground(39592, -26250) + y, f: 43 }, 0),
+        { a, y },
+      );
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+    };
+    for (const [a, letter] of [
+      [0, 'N'],
+      [-90, 'E'],
+      [180, 'S'],
+      [90, 'O'],
+    ]) {
+      await look(a, 165);
+      assert.deepEqual(await page.locator('#labels .sign:visible').allTextContents(), [letter]);
+    }
+    await look(0, 328);
+    const street = page.locator('#labels .street:not(.river):visible');
+    const river = page.locator('#labels .river:visible');
+    assert(await street.count());
+    assert.equal(await river.textContent(), 'Río de las Minas');
+    await page.click('#layers summary');
+    await page.click('#streets');
+    await street.first().waitFor({ state: 'hidden' });
+    assert(await river.count());
+    await page.click('#water');
+    await river.waitFor({ state: 'hidden' });
+    assert(await page.locator('#labels .go:visible').count());
+    await page.click('#sites');
+    await page.locator('#labels .go:visible').first().waitFor({ state: 'hidden' });
+    await page.click('#lab');
+    await page.click('#lab');
+    assert.equal(await page.locator('#labels .street:visible').count(), 0);
+    await page.click('#layers summary');
+    await page.click('#water');
+    await river.waitFor();
+    assert.equal(await street.count(), 0);
+    await page.click('#go summary');
+    await search.fill('laguna lynch');
+    await page.click('#results [data-id="laguna-lynch"]');
+    await page.waitForFunction('!view.busy');
+    assert.equal(await page.textContent('#labels .current'), 'Laguna Lynch');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => view.look({ x: 39592, z: -26250, d: 5300, h: 1, a: 90, y: 3800, f: 43 }, 0));
+    await page.locator('#labels .go').filter({ hasText: 'Laguna Lynch' }).waitFor({ timeout: 4000 });
     await page.goto(base + '/chile/?v=magallanes');
     await page.waitForFunction('window.view && !view.busy');
     assert.equal(await page.getAttribute('#card .enter', 'href'), '../estrecho-magallanes/');

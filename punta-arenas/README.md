@@ -27,9 +27,15 @@ The Goleta Ancud card also links to the 1843 voyage.
 The places menu searches the featured views and the additional points in
 `puntos.mjs`. Each point links to its source on [OpenStreetMap](https://www.openstreetmap.org/copyright)
 (© OpenStreetMap contributors, ODbL). Coordinates use the same grid as the
-Strait. Heights are label offsets above the ground. The five scales set camera
+Strait. Heights are label offsets above the ground. The six scales set camera
 distance and label range. Labels share a screen space budget and avoid the
 controls and open card. Search works even when labels are off.
+
+«Vista» filters street names, water names and places independently. Run
+`.venv/bin/python punta-arenas/calles.py` after updating the cached street
+map to regenerate `trazados.mjs`. Punta Arenas uses the same perspective
+and collision checks as Santiago for these names. Laguna Lynch lies west of
+the detailed tiles, so its view uses the regional terrain and limits zoom.
 
 The flight reuses the Strait terrain and satellite imagery. The build retains the outlines of buildings within 1,560 m of the plaza,
 large buildings and buildings with courtyards. The remaining buildings use fitted

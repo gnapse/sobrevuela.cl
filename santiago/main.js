@@ -1,3 +1,4 @@
+import { streetNames, streetPoints } from '../portada/calles.js';
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { placeCard, underCard } from '../portada/ficha.js';
@@ -247,14 +248,9 @@ for (const p of SPOTS) {
 const COMUNAS = SPOTS.filter(p => p.kind === 'comuna'),
   NEAR = SPOTS.filter(p => p.kind !== 'comuna');
 const STREETS = ways.map(([name, rank, a]) => {
-  const pts = [];
-  for (let i = 0; i < a.length; i += 3) {
-    const t = a[i + 2] * RAD;
-    pts.push({ x: a[i], y: s.ground(a[i], a[i + 1]) + 3, z: a[i + 1], dx: Math.cos(t) * 60, dz: Math.sin(t) * 60 });
-  }
   return {
     rank,
-    pts,
+    pts: streetPoints(s, a),
     far: [0, 4500, 2400, 1000][rank],
     tags: Array.from({ length: rank < 2 ? 2 : 1 }, () => ({ el: tag('street', name) })),
   };
@@ -631,73 +627,7 @@ const close = (boxes, free, bord) => {
       p.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
     }
   }
-  let room = small ? 6 : 16;
-  for (const w of STREETS) {
-    let C = null;
-    for (const t of w.tags) {
-      let ok = null;
-      if (room > 0) {
-        C ??= w.pts
-          .map(p => [p, Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z)])
-          .filter(c => c[1] < Math.min(w.far, near));
-        const other = t !== w.tags[0] && w.tags[0].now,
-          l = [];
-        for (const [p, d] of C) {
-          if (other && Math.hypot(p.x - other.x, p.z - other.z) < 1200) continue;
-          q.set(p.x, p.y, p.z).project(s.cam);
-          if (q.z > 1 || Math.abs(q.x) > 1 || Math.abs(q.y) > 1) continue;
-          const [x, y] = px(q);
-          if (other && Math.hypot(x - w.at[0], y - w.at[1]) < 350) continue;
-          q.set(p.x - p.dx, p.y, p.z - p.dz).project(s.cam);
-          if (q.z > 1) continue;
-          const a = px(q);
-          q.set(p.x + p.dx, p.y, p.z + p.dz).project(s.cam);
-          if (q.z > 1) continue;
-          const b = px(q);
-          let X = b[0] - a[0],
-            Y = b[1] - a[1];
-          const n = Math.hypot(X, Y);
-          // Too small on screen: 120 m of street must be a fair part of the length of the name
-          if (n < t.w / (w.rank < 2 ? 7 : 4)) continue;
-          if (X < 0 || (X < 1e-3 && Y > 0)) {
-            X = -X;
-            Y = -Y;
-          }
-          l.push({
-            p,
-            x,
-            y,
-            X: X / n,
-            Y: Y / n,
-            k: d * (t.now === p ? 0.5 : 1) * (1 + Math.abs(Y / n) * 0.8) * (1 + Math.hypot(x / W - 0.5, y / H - 0.5)),
-          });
-        }
-        l.sort((a, b) => a.k - b.k);
-        let tries = 6;
-        for (const c of l) {
-          const n = Math.max(1, Math.round(t.w / 22)),
-            B = [];
-          for (let i = 0; i <= n; i++) {
-            const o = (i / n - 0.5) * t.w;
-            B.push([c.x + c.X * o, c.y + c.Y * o + 10, 22, 24]);
-          }
-          if (!B.every(b => free(...b) && !hit(...b))) continue;
-          if (!tries--) break;
-          if (!clear(c.p.x, c.p.y, c.p.z, 28)) continue;
-          ok = c;
-          boxes.push(...B);
-          break;
-        }
-      }
-      t.now = ok?.p;
-      show(t, !!ok, ok?.x, ok?.y);
-      if (ok) {
-        if (t === w.tags[0]) w.at = [ok.x, ok.y];
-        room--;
-        t.el.style.transform = `translate(${ok.x}px,${ok.y}px) translate(-50%,-50%) rotate(${Math.atan2(ok.Y, ok.X)}rad)`;
-      }
-    }
-  }
+  streetNames(s, STREETS, { boxes, free, hit, clear, show, near, room: small ? 6 : 16 });
 };
 const draw = o => {
   const g = s.ground(o.x, o.z) + o.h;

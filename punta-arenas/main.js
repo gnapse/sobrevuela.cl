@@ -51,7 +51,7 @@ const floor = o => {
   return s.ground(x, z) + Math.max(tower, hotel, 15 - d * 0.71, Math.min(190, Math.max(low, o.d * 0.067)));
 };
 const lim = o => {
-  o.x = clamp(o.x, 36000, 45000);
+  o.x = clamp(o.x, 32400, 45000);
   o.z = clamp(o.z, -44700, -22200);
   let closest = 260;
   for (const p of places) {
@@ -61,8 +61,8 @@ const lim = o => {
     closest = Math.min(closest, Math.max(38, (Math.hypot(dx, dz) - 55) * 1.2));
   }
   const pier = distanceToPier(o.x, o.z);
-  // Beyond the detailed city tiles the airport and coastline are seen at map scale.
-  const cityLimit = Math.max(0, -o.z - 32220) * 0.31;
+  // Beyond the detailed city tiles the airport and Laguna Lynch are seen at map scale.
+  const cityLimit = Math.max(0, -o.z - 32220, 36000 - o.x) * 0.31;
   const near = Math.min(closest, 14 + ancudDistance(o.x, o.z) * 0.67, 6 + Math.max(0, pier - 6) * 1.5);
   o.d = clamp(o.d, Math.max(near, cityLimit), 6400);
   o.y = clamp(o.y, floor(o), s.ground(o.x, o.z) + o.d * 2.8);
@@ -202,14 +202,25 @@ const flight = u => {
   }
   return o;
 };
-const names = labels(s, places, go, hands);
+const layers = {};
+for (const button of document.querySelectorAll('#opts .opt')) {
+  const key = button.id;
+  layers[key] = button.getAttribute('aria-pressed') === 'true';
+  button.onclick = () => {
+    layers[key] = !layers[key];
+    button.setAttribute('aria-pressed', layers[key]);
+    if (layers[key] && $('labels').hidden) $('lab').click();
+    dirty = true;
+  };
+}
+const names = labels(s, places, go, hands, layers);
 $('lab').onclick = () => {
   const hidden = !$('labels').hidden;
   $('lab').setAttribute('aria-pressed', !hidden);
   $('labels').hidden = $('mini').hidden = hidden;
   dirty = true;
 };
-for (const id of ['ui', 'mini', 'cr', 'go']) $(id).hidden = false;
+for (const id of ['ui', 'mini', 'cr', 'go', 'layers']) $(id).hidden = false;
 $('load').className = 'off';
 if (first) arrive(first);
 addEventListener('resize', () => {

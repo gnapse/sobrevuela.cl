@@ -12,6 +12,16 @@ export function blocks({ S, ground, patch, lite }, data) {
     bins = new Map(),
     fixtures = new Kit(),
     detail = random(23);
+  // A coarse roof map for sight lines to street names. Keep the footprints
+  // even when a custom model replaces the building.
+  const roofsAboveGround = new Uint8Array(1000 * 1500);
+  const column = x => Math.floor((x - 35500) / 8);
+  const row = z => Math.floor((z + 33000) / 8);
+  function roof(x, z) {
+    const i = column(x),
+      j = row(z);
+    return i >= 0 && i < 1000 && j >= 0 && j < 1500 ? roofsAboveGround[j * 1000 + i] : 0;
+  }
   for (let i = 0; i < data.byteLength; ) {
     const n = data.getUint8(i++),
       h = data.getUint8(i++) / 5,
@@ -29,11 +39,24 @@ export function blocks({ S, ground, patch, lite }, data) {
     const p = read(n),
       holes = Array.from({ length: flags >> 2 }, () => read(data.getUint8(i++)));
     let x = 0,
-      z = 0;
+      z = 0,
+      left = 1000,
+      right = -1,
+      north = 1500,
+      south = -1;
     for (const v of p) {
       x += v.x / n;
       z += v.y / n;
+      left = Math.min(left, column(v.x));
+      right = Math.max(right, column(v.x));
+      north = Math.min(north, row(v.y));
+      south = Math.max(south, row(v.y));
     }
+    for (let j = Math.max(0, north); j <= Math.min(1499, south); j++)
+      for (let i = Math.max(0, left); i <= Math.min(999, right); i++) {
+        const k = j * 1000 + i;
+        roofsAboveGround[k] = Math.max(roofsAboveGround[k], Math.ceil(h));
+      }
     const key = Math.floor(x / 480) * 100 + Math.floor(-z / 480);
     if (!bins.has(key)) bins.set(key, []);
     bins.get(key).push({ p, holes, h, tone, a, x, z });
@@ -199,7 +222,7 @@ export function blocks({ S, ground, patch, lite }, data) {
   }
   const equipment = fixtures.mesh(new T.MeshLambertMaterial({ vertexColors: true }));
   S.add(equipment);
-  return p => {
+  const update = p => {
     let changed = false;
     equipment.visible = p.y < 580;
     for (const m of tiles) {
@@ -214,4 +237,5 @@ export function blocks({ S, ground, patch, lite }, data) {
     }
     return changed;
   };
+  return { update, roof };
 }

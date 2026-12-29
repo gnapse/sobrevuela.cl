@@ -156,6 +156,12 @@ export const groups = {
     ['Parque Centenario', 39807, -27415, 5, 2, 'way/134442720'],
     ['Motocross Ex Chipera', 42926, -29649, 5, 2, 'way/134157375'],
   ],
+  'Ríos y lagunas': [
+    ['Laguna Lynch', 32908, -24836, 4, 5, 'way/141772187'],
+    ['Río de las Minas', 39756, -26601, 3, 3, 'way/640480617'],
+    ['Río de los Ciervos', 36782, -22513, 3, 3, 'way/122276821'],
+    ['Estero Llau Llau', 41278, -30007, 3, 3, 'way/122912246'],
+  ],
   'Parques y paseos': [
     ['Parque María Behety', 38169, -24442, 5, 4, 'way/122275064'],
     ['Humedal Tres Puentes', 41489, -31235, 3, 4, 'way/831605422'],
@@ -216,6 +222,7 @@ const scales = [
   [180, 920],
   [315, 1750],
   [520, 3600],
+  [1650, 15500],
 ];
 export const normalize = text =>
   text

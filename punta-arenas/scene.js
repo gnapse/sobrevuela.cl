@@ -63,7 +63,7 @@ export async function createScene(canvas, lite) {
       heights[i] = 0;
   }
   function ground(x, z) {
-    if (z < -33500) {
+    if (z < -33500 || x < 33500) {
       const u = (x + 20000) / 400,
         v = (z + 86000) / 400;
       const i = Math.floor(u),
@@ -260,7 +260,7 @@ export async function createScene(canvas, lite) {
   sky.renderOrder = -1;
   S.add(sky);
   const ctx = { S, ground, patch, lite };
-  const update = blocks(ctx, new DataView(buildings)),
+  const { update, roof } = blocks(ctx, new DataView(buildings)),
     details = districts(ctx, JSON.parse(new TextDecoder().decode(props)));
   const architecture = architectureMaterial(patch);
   S.add(
@@ -301,5 +301,5 @@ export async function createScene(canvas, lite) {
     S.fog.color.lerpColors(haze, marineHaze, strength);
     R.render(S, cam);
   }
-  return { S, R, ground, cam, resize, shot, T };
+  return { S, R, ground, roof, cam, resize, shot, T };
 }
