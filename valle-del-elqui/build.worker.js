@@ -85,7 +85,7 @@ onmessage = ({ data: { id, b, n, x, z, cut, trim } }) => {
       pitch = 0.2 + (b.s[i] % 16) / 80,
       rise = kind === 3 ? w1 * pitch * 0.62 * 20 : kind ? (w1 / 2) * (pitch + 0.12) * 20 : 0;
     if (trim && kind !== 3 && k <= 12 && b.h[i] >= 55 && b.h[i] <= 400 && skin !== STONE) {
-      const [ox, oz, oy] = id,
+      const [ox, oy, oz] = id,
         X = ox + x[q] / 20,
         Z = oz + z[q] / 20;
       if (Math.hypot(X + 39588, Z + 17506) < 350 || Math.hypot(X + 46549, Z + 12194) < 300) {

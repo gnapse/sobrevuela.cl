@@ -1,4 +1,6 @@
-import { startMap } from '../portada/mapas.js';
+import { cityBlocks } from '../portada/manzanas.js';
+import { buildingFile, background } from '../portada/progreso.js';
+import { mapSizes, startMap } from '../portada/mapas.js';
 import { trimLayer } from '../portada/bordes.js';
 import { detailsEnabled } from '../portada/detalle.js';
 // Scene of the Elqui valley. Metres from a point near the Puclaro dam: x east, y altitude above sea level, z south.
@@ -22,16 +24,19 @@ const UP = { rubin: 'pachon', gemini: 'pachon', cumbre: 'tololo', faro: 'costa',
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false, night = false } = {}) {
   const houses = detailsEnabled && !night ? [] : null;
+  const tasks = [],
+    sizes = await mapSizes(D),
+    file = night ? 'buildings.bin' : buildingFile(sizes, lite);
   const sfx = lite ? '-m' : '',
     files = [
       'terrain' + sfx + '.bin',
-      'buildings.bin',
+      file,
       'trees.bin',
       'rocks.bin',
       ...[...NEAR.map(n => n + sfx), 'mid' + sfx, 'far' + sfx].map(n => n + '.avif'),
       ...(night ? ['stars.bin', 'milky.avif'] : []),
     ],
-    get = await startMap(D, files, progress);
+    get = await startMap(D, files, progress, sizes);
   const free = function () {
     this.array = null;
   };
@@ -457,63 +462,20 @@ else{
 diffuseColor.rgb=cc;`,
     em: `if(win>.01){vec3 V=normalize(cameraPosition-vW),n=normalize(vN2),r=reflect(-V,n);r.y=max(r.y,.03);float F=.07+.6*pow(1.-max(dot(V,n),0.),4.);outgoingLight+=win*F*min(skyc(normalize(r)),vec3(1.4))*.7;}`,
   });
-  const buildings = async () => {
-    const { head, r } = await unpack(await get('buildings.bin')),
-      BT = head.tiles,
-      nb = BT.reduce((a, t) => a + t[0], 0),
-      np = BT.reduce((a, t) => a + t[1], 0),
-      B = { n: r.raw(nb, 1), z: r.diff(nb, 2), d: r.raw(nb, 2), h: r.raw(nb, 2) };
-    for (const k of ['k', 'wr', 'wg', 'wb', 'tr', 'tg', 'tb', 's']) B[k] = Uint8Array.from(r.raw(nb, 1));
-    const X = r.diff(np, 2),
-      Y = r.diff(np, 2);
-    let b0 = 0,
-      p0 = 0;
-    const jobs = BT.map(([n, p, ox, oz, low]) => {
-      const b = {};
-      for (const k in B) b[k] = B[k].slice(b0, b0 + n);
-      const j = {
-        trim: !!houses,
-        id: [ox, oz, low],
-        b,
-        x: X.slice(p0, p0 + p),
-        z: Y.slice(p0, p0 + p),
-        cut: lite ? 45 : 0,
-      };
-      b0 += n;
-      p0 += p;
-      return j;
-    }).sort((a, b) => b.x.length - a.x.length);
-    const crew = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
-    await Promise.all(
-      Array.from({ length: crew }, async () => {
-        const w = new Worker(new URL('./build.worker.js', import.meta.url), { type: 'module' });
-        for (let j; (j = jobs.shift()); ) {
-          const d = await new Promise((done, fail) => {
-            w.onmessage = e => done(e.data);
-            w.onerror = e => fail(Error('building worker: ' + e.message));
-            w.postMessage(j, [j.x.buffer, j.z.buffer]);
-          });
-          if (d.houses?.length) houses.push(...d.houses);
-          if (!d.I.length) continue;
-          const g = new T.BufferGeometry(),
-            at = (n, A, k, z) => g.setAttribute(n, new T.BufferAttribute(A, k, z).onUpload(free));
-          at('position', d.P, 4);
-          at('normal', d.N, 4, true);
-          at('fuv', d.F, 2);
-          at('bc', d.C, 4, true);
-          g.setIndex(new T.BufferAttribute(d.I, 1).onUpload(free));
-          const c = new T.Vector3((d.lo[0] + d.hi[0]) / 2, (d.lo[1] + d.hi[1]) / 2, (d.lo[2] + d.hi[2]) / 2);
-          g.boundingSphere = new T.Sphere(c, Math.hypot(...d.hi.map((v, i) => v - d.lo[i])) / 2);
-          const o = new T.Mesh(g, facade);
-          o.castShadow = o.receiveShadow = true;
-          o.scale.setScalar(0.05);
-          o.position.set(d.id[0], d.id[2], d.id[1]);
-          S.add(o);
-        }
-        w.terminate();
-      }),
-    );
-  };
+  const buildings = async () =>
+    cityBlocks({
+      T,
+      S,
+      cam,
+      patch,
+      lite,
+      plan: await unpack(await get(file)),
+      facade,
+      free,
+      tasks,
+      houses,
+      buildURL: new URL('./build.worker.js', import.meta.url),
+    });
   // --- Trees: only the squares near the camera are drawn. From valparaiso/
   const groves = [];
   const trees = async () => {
@@ -777,6 +739,7 @@ gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.54
     return true;
   };
   return {
+    background: background(tasks, lite, cam, R),
     detail,
     R,
     S,

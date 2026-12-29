@@ -1,6 +1,8 @@
+import { buildingFile, background } from '../portada/progreso.js';
+import { zones } from './zones.js';
 // Scene of Antofagasta. Metres from the plaza Colón: x east, y altitude above the sea, z south.
 import { cityBlocks } from '../portada/manzanas.js';
-import { startMap } from '../portada/mapas.js';
+import { mapSizes, startMap } from '../portada/mapas.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpack.js';
@@ -16,6 +18,9 @@ const LV = ['city', 'mid', 'far'],
   IN = { mid: ['city'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  const tasks = [],
+    sizes = await mapSizes(D),
+    file = buildingFile(sizes, lite);
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(['city', 'mid', 'far', 'city-r'].map(n => [n, n + sfx])),
     files = [
@@ -24,10 +29,10 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       'muro' + sfx + '.bin',
       'trees.bin',
       'palms.bin',
-      'buildings.bin',
+      file,
       ...Object.values(IMG).map(n => n + '.avif'),
     ],
-    get = await startMap(D, files, progress);
+    get = await startMap(D, files, progress, sizes);
   const free = function () {
     this.array = null;
   };
@@ -192,7 +197,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
 
   const maps = Promise.all(Object.entries(IMG).map(([k, n]) => tex(n, !k.endsWith('-r')))),
     pack = n => get(n + '.bin').then(unpack),
-    later = [pack('arco' + sfx), pack('muro' + sfx), pack('trees'), pack('palms'), pack('buildings')],
+    later = [pack('arco' + sfx), pack('muro' + sfx), pack('trees'), pack('palms'), get(file).then(unpack)],
     terrain = await pack('terrain' + sfx),
     G = terrain.head,
     Z = {};
@@ -488,6 +493,8 @@ diffuseColor.rgb=cc;`,
     patch,
     lite,
     plan,
+    tasks,
+    grids: RF,
     facade,
     mark,
     free,
@@ -499,11 +506,7 @@ diffuseColor.rgb=cc;`,
     },
     // Class 3 is bespoke stone here. Only decorate generic flat roofs.
     profile: (_zone, skin, roof) => (roof ? null : skin === 1 ? 'desert' : skin === 2 ? 'coast' : null),
-    zones: [
-      { x: -25, z: -65, dx: 295, dz: 390 }, // Plaza Colón and the historic pier
-      { x: -1000, z: 2600, dx: 290, dz: 420 }, // waterfront
-      { x: -1420, z: 4400, dx: 270, dz: 270 }, // Huanchaca
-    ],
+    zones,
   });
   const tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
     // No woods here, only the trees of the map
@@ -594,6 +597,7 @@ diffuseColor.rgb=cc;`,
     return true;
   };
   return {
+    background: background(tasks, lite, cam, R),
     R,
     S,
     height,

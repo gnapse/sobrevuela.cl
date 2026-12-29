@@ -96,3 +96,7 @@ From the repository root, run `python tools/borders.py lago-villarrica` after ex
 ## Optional roof details
 
 The building worker passes selected outlines near Pucón and the Toltén outlet to the detail layer. The range is 1.7 times the city range to suit the higher camera. Shop parapets and shed roofs are excluded. Colours, trim and fixtures are illustrative. They use the existing building data. Compare `?v=pucon`, `?v=tolten` with the same links plus `&detalle=0`. The shared cache limits instance buffers to 4 MB on mobile and 10 MB on desktop.
+
+## Staged loading
+
+Keep the Villarrica and Pucón roof grids and both eaves areas in the first download. Group the remaining tiles by location so a flight across the lake can change their priority. Use `?etapas=0` to compare with a single load.

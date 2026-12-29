@@ -122,3 +122,7 @@ Left out: heights of the towers (the sources do not agree), the neighbourhoods M
 Compare `?v=plaza`, `?v=muelle`, `?v=costanera` and `?v=huanchaca` with the same link plus `&detalle=0`. The loader reuses the La Portada thumbnail. The shared city renderer reads the existing packed outlines and heights. The local profile covers 573 flat-roof buildings in the current extract around Plaza Colón, the historic pier, the waterfront and Huanchaca. It skips walls without windows, stone landmarks and pitched roofs. The arch, ruins and hand-built centre keep their original models.
 
 The shades on north and west walls, roof fittings and balconies on west-facing tower walls are estimates. Coastal towers have twice the ordinary detail range. The retained instance data in `view.scene.detail.stats` is capped at 6 MB on mobile or 16 MB on desktop. The La Portada overview releases the city detail.
+
+## Staged loading
+
+Keep the high-rise skyline and the areas in `zones.js` in the first download. The rest of the coast loads in groups near the camera or its destination. Use `?etapas=0` to compare with a single load.

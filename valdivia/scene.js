@@ -1,6 +1,8 @@
+import { buildingFile, background } from '../portada/progreso.js';
+import { zones } from './zones.js';
 // Scene of Valdivia. Metres from the middle of the city, by the square: x east, y altitude above the water of the rivers, z south.
 import { cityBlocks } from '../portada/manzanas.js';
-import { startMap } from '../portada/mapas.js';
+import { mapSizes, startMap } from '../portada/mapas.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { AO } from '../portada/look.js';
@@ -16,6 +18,9 @@ const LV = ['centro', 'niebla', 'corral', 'city', 'bay', 'mid', 'far'],
   IN = { city: ['centro'], bay: ['niebla', 'corral'], mid: ['city', 'bay'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  const tasks = [],
+    sizes = await mapSizes(D),
+    file = buildingFile(sizes, lite);
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(
       ['centro', 'niebla', 'corral', 'city', 'bay', 'mid', 'far', 'city-r', 'bay-r'].map(n => [n, n + sfx]),
@@ -27,10 +32,10 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       'corral' + sfx + '.bin',
       'woods.bin',
       'trees.bin',
-      'buildings.bin',
+      file,
       ...Object.values(IMG).map(n => n + '.avif'),
     ],
-    get = await startMap(D, files, progress);
+    get = await startMap(D, files, progress, sizes);
   const free = function () {
     this.array = null;
   };
@@ -195,7 +200,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
 
   const maps = Promise.all(Object.entries(IMG).map(([k, n]) => tex(n, k.endsWith('-r') ? T.RGFormat : T.RGBAFormat))),
     pack = n => get(n + '.bin').then(unpack),
-    later = [pack('woods'), pack('trees'), pack('buildings')],
+    later = [pack('woods'), pack('trees'), get(file).then(unpack)],
     [terrain, centre, ...fort] = await Promise.all(['terrain', 'centro', 'niebla', 'corral'].map(n => pack(n + sfx))),
     G = { ...terrain.head, centro: centre.head.ground, niebla: fort[0].head.ground, corral: fort[1].head.ground },
     Z = {};
@@ -545,6 +550,8 @@ diffuseColor.rgb=cc;`,
     patch,
     lite,
     plan,
+    tasks,
+    grids: RF,
     facade,
     mark,
     free,
@@ -555,11 +562,7 @@ diffuseColor.rgb=cc;`,
       half = 0;
     },
 
-    zones: [
-      { x: 80, z: 85, dx: 300, dz: 340, shops: 'awning' }, // plaza, market and waterfront
-      { x: -13362, z: 6058, dx: 270, dz: 250 }, // Niebla
-      { x: -15418, z: 8062, dx: 245, dz: 230 }, // Corral
-    ],
+    zones,
   });
   const tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
     plant = createWoods(tools, wood, own, ex),
@@ -640,6 +643,7 @@ diffuseColor.rgb=cc;`,
     return true;
   };
   return {
+    background: background(tasks, lite, cam, R),
     R,
     S,
     height,

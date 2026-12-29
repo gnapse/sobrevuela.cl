@@ -1,6 +1,8 @@
+import { buildingFile, background } from '../portada/progreso.js';
+import { zones, cutoff } from './zones.js';
 // Scene of Concepción and Talcahuano. Metres from the plaza de la Independencia: x east, y altitude above the sea, z south.
 import { cityBlocks } from '../portada/manzanas.js';
-import { startMap } from '../portada/mapas.js';
+import { mapSizes, startMap } from '../portada/mapas.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { works } from '../portada/obra.js';
@@ -18,16 +20,13 @@ const LV = ['city', 'mid', 'far'],
   IN = { mid: ['city'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  const tasks = [],
+    sizes = await mapSizes(D),
+    file = buildingFile(sizes, lite);
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(['city', 'mid', 'far', 'city-r'].map(n => [n, n + sfx])),
-    files = [
-      'terrain' + sfx + '.bin',
-      'woods.bin',
-      'trees.bin',
-      'buildings.bin',
-      ...Object.values(IMG).map(n => n + '.avif'),
-    ],
-    get = await startMap(D, files, progress);
+    files = ['terrain' + sfx + '.bin', 'woods.bin', 'trees.bin', file, ...Object.values(IMG).map(n => n + '.avif')],
+    get = await startMap(D, files, progress, sizes);
   const free = function () {
     this.array = null;
   };
@@ -193,7 +192,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
 
   const maps = Promise.all(Object.entries(IMG).map(([k, n]) => tex(n, !k.endsWith('-r')))),
     pack = n => get(n + '.bin').then(unpack),
-    later = [pack('woods'), pack('trees'), pack('buildings')],
+    later = [pack('woods'), pack('trees'), get(file).then(unpack)],
     terrain = await pack('terrain' + sfx),
     G = terrain.head,
     Z = {};
@@ -497,6 +496,8 @@ diffuseColor.rgb=cc;`,
     patch,
     lite,
     plan,
+    tasks,
+    grids: RF,
     facade,
     mark,
     free,
@@ -506,13 +507,8 @@ diffuseColor.rgb=cc;`,
     invalidate: () => {
       half = 0;
     },
-    cutoff: (ox, oz) => (Math.hypot(ox - 100, oz) < 2600 ? 45 : 75),
-    zones: [
-      { x: 25, z: 95, dx: 300, dz: 270, shops: 'arcade' }, // centre
-      { x: 1190, z: 170, dx: 330, dz: 290, shops: 'arcade' }, // university
-      { x: -1270, z: 690, dx: 300, dz: 245 }, // theatre
-      { x: -5120, z: -13544, dx: 270, dz: 235 }, // Talcahuano
-    ],
+    cutoff,
+    zones,
   });
   const tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
     plant = createWoods(tools, wood, own, ex),
@@ -615,6 +611,7 @@ diffuseColor.rgb=cc;`,
     return true;
   };
   return {
+    background: background(tasks, lite, cam, R),
     R,
     S,
     height,

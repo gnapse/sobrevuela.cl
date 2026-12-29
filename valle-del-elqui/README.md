@@ -77,3 +77,7 @@ See [CREDITS.md](CREDITS.md) for sources and licences.
 ## Optional roof details
 
 The daytime coastal stops use cornices on flat roofs and metal trim on sloped roofs. The night sky and the inland stops do not use these details. Colours, trim and fixtures are illustrative. They use the existing building data. Compare `?v=faro`, `?v=cruz` with the same links plus `&detalle=0`. The shared cache limits instance buffers to 4 MB on mobile and 10 MB on desktop.
+
+## Staged loading
+
+In daylight the first download includes both eaves areas and buildings around the stops. The rest of the valley loads in groups. Night mode keeps the original file. Use `?etapas=0` to compare with a single load.

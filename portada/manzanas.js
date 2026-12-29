@@ -1,3 +1,4 @@
+import { unpack } from './unpack.js';
 import { detailsEnabled } from './detalle.js';
 import { sectors } from './sectores.js';
 
@@ -85,6 +86,9 @@ export async function cityBlocks({
   patch,
   lite,
   plan,
+  tasks,
+  grids = [],
+  houses,
   facade,
   mark,
   free,
@@ -96,67 +100,125 @@ export async function cityBlocks({
   cutoff = () => 45,
   invalidate,
 }) {
-  const neighbourhood = neighbourhoods(zones, profile);
+  const neighbourhood = zones && neighbourhoods(zones, profile);
   const blocks = [];
 
-  const { head, r } = plan,
-    BT = head.tiles,
-    nb = BT.reduce((a, t) => a + t[0], 0),
-    np = BT.reduce((a, t) => a + t[1], 0),
-    B = { n: r.raw(nb, 1), z: r.diff(nb, 2), d: r.raw(nb, 2), h: r.raw(nb, 2) };
-  for (const k of ['k', 'wr', 'wg', 'wb', 'tr', 'tg', 'tb', 's']) B[k] = Uint8Array.from(r.raw(nb, 1));
-  const X = r.diff(np, 2),
-    Y = r.diff(np, 2);
-  let b0 = 0,
-    p0 = 0;
-  const jobs = BT.map(([n, p, ox, oz, y0]) => {
-    const b = {};
-    for (const k in B) b[k] = B[k].slice(b0, b0 + n);
-    const j = { id: [ox, y0, oz], b, x: X.slice(p0, p0 + p), z: Y.slice(p0, p0 + p), cut: lite ? cutoff(ox, oz) : 0 };
-    for (let i = 0, q = 0; i < n; i++) {
-      neighbourhood?.collect(j, i, q);
-      const y = y0 + (b.z[i] + b.d[i] + b.h[i]) / 20;
-      for (let e = q + b.n[i]; q < e; q++) mark(ox + j.x[q] / 20, oz + j.z[q] / 20, y);
-    }
-    b0 += n;
-    p0 += p;
-    return j;
-  }).sort((a, b) => b.x.length - a.x.length);
-  const count = jobs.length;
-  let built = 0;
-  const crew = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
-  await Promise.all(
-    Array.from({ length: crew }, async () => {
-      const w = new Worker(buildURL, { type: 'module' });
+  function outlines({ head, r }, first) {
+    const BT = head.tiles,
+      nb = BT.reduce((a, t) => a + t[0], 0),
+      np = BT.reduce((a, t) => a + t[1], 0),
+      B = { n: r.raw(nb, 1), z: r.diff(nb, 2), d: r.raw(nb, 2), h: r.raw(nb, 2) };
+    for (const k of ['k', 'wr', 'wg', 'wb', 'tr', 'tg', 'tb', 's']) B[k] = Uint8Array.from(r.raw(nb, 1));
+    const X = r.diff(np, 2),
+      Y = r.diff(np, 2);
+    let b0 = 0,
+      p0 = 0;
+    const jobs = BT.map(([n, p, ox, oz, y0]) => {
+      const b = {};
+      for (const k in B) b[k] = B[k].slice(b0, b0 + n);
+      const j = {
+        trim: first && !!houses,
+        id: [ox, y0, oz],
+        b,
+        x: X.slice(p0, p0 + p),
+        z: Y.slice(p0, p0 + p),
+        cut: lite ? cutoff(ox, oz) : 0,
+      };
+      if (first && (neighbourhood || (mark && !head.rest)))
+        for (let i = 0, q = 0; i < n; i++) {
+          neighbourhood?.collect(j, i, q);
+          if (head.rest) {
+            q += b.n[i];
+            continue;
+          }
+          const y = y0 + (b.z[i] + b.d[i] + b.h[i]) / 20;
+          for (let e = q + b.n[i]; q < e; q++) mark(ox + j.x[q] / 20, oz + j.z[q] / 20, y);
+        }
+      b0 += n;
+      p0 += p;
+      return j;
+    }).sort((a, b) => b.x.length - a.x.length);
+    if (head.rest)
+      for (const grid of grids) {
+        const heights = r.raw(grid.a.length, 2);
+        for (let i = 0; i < grid.a.length; i++) grid.a[i] = heights[i] / 20;
+      }
+    return jobs;
+  }
+  function place(d) {
+    const g = new T.BufferGeometry(),
+      at = (n, A, k, z) => g.setAttribute(n, new T.BufferAttribute(A, k, z).onUpload(free));
+    at('position', d.P, 4);
+    at('normal', d.N, 4, true);
+    at('fuv', d.F, 2);
+    at('bc', d.C, 4, true);
+    g.setIndex(new T.BufferAttribute(d.I, 1).onUpload(free));
+    const c = new T.Vector3((d.lo[0] + d.hi[0]) / 2, (d.lo[1] + d.hi[1]) / 2, (d.lo[2] + d.hi[2]) / 2);
+    g.boundingSphere = new T.Sphere(c, Math.hypot(...d.hi.map((v, i) => v - d.lo[i])) / 2);
+    const o = new T.Mesh(g, facade);
+    o.castShadow = o.receiveShadow = true;
+    o.scale.setScalar(0.05);
+    o.position.set(...d.id);
+    S.add(o);
+    blocks.push(o);
+  }
+  async function run(jobs, consume) {
+    const w = new Worker(buildURL, { type: 'module' });
+    try {
       for (let j; (j = jobs.shift()); ) {
         const d = await new Promise((done, fail) => {
           w.onmessage = e => done(e.data);
           w.onerror = e => fail(Error('building worker: ' + e.message));
           w.postMessage(j, [j.x.buffer, j.z.buffer]);
         });
-        progress(0.6 + 0.37 * (++built / count), 'Construyendo los edificios…');
-        if (!d.I.length) continue;
-        const g = new T.BufferGeometry(),
-          at = (n, A, k, z) => g.setAttribute(n, new T.BufferAttribute(A, k, z).onUpload(free));
-        at('position', d.P, 4);
-        at('normal', d.N, 4, true);
-        at('fuv', d.F, 2);
-        at('bc', d.C, 4, true);
-        g.setIndex(new T.BufferAttribute(d.I, 1).onUpload(free));
-        const c = new T.Vector3((d.lo[0] + d.hi[0]) / 2, (d.lo[1] + d.hi[1]) / 2, (d.lo[2] + d.hi[2]) / 2);
-        g.boundingSphere = new T.Sphere(c, Math.hypot(...d.hi.map((v, i) => v - d.lo[i])) / 2);
-        const o = new T.Mesh(g, facade);
-        o.castShadow = o.receiveShadow = true;
-        o.scale.setScalar(0.05);
-        o.position.set(...d.id);
-        S.add(o);
-        blocks.push(o);
+        consume(d);
       }
+    } finally {
       w.terminate();
-    }),
+    }
+  }
+  const jobs = outlines(plan, true),
+    count = jobs.length;
+  let built = 0;
+  const crew = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
+  await Promise.all(
+    Array.from({ length: crew }, () =>
+      run(jobs, d => {
+        progress?.(0.6 + 0.37 * (++built / count), 'Construyendo los edificios…');
+        if (d.houses?.length) houses.push(...d.houses);
+        if (d.I.length) place(d);
+      }),
+    ),
   );
-
-  progress(0.98, 'Preparando la vista…');
+  for (const [name, x, z] of plan.head.rest ?? [])
+    tasks.push({
+      name,
+      x,
+      z,
+      async prepare() {
+        const response = await fetch('data/web/' + name);
+        if (!response.ok) throw Error(name + ': ' + response.status);
+        const group = outlines(await unpack(await response.blob()), false),
+          operations = [];
+        // The lake has thousands of very small tiles. Batch by geometry size as
+        // well as tile count, keeping the scene unchanged until the group succeeds.
+        let batch = [],
+          vertices = 0;
+        await run(group, d => {
+          if (!d.I.length) return;
+          if (!batch.length || batch.length >= 24 || vertices > 12000) {
+            const meshes = [];
+            operations.push({ apply: () => meshes.forEach(place) });
+            batch = meshes;
+            vertices = 0;
+          }
+          batch.push(d);
+          vertices += d.P.length / 4;
+        });
+        return operations;
+      },
+    });
+  progress?.(0.98, 'Preparando la vista…');
   const detail = neighbourhood?.attach({ T, S, cam, patch, lite, workerURL, invalidate });
   return { blocks, detail };
 }

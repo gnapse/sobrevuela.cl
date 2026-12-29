@@ -1,3 +1,6 @@
+import { background, staged } from '../portada/progreso.js';
+import { mapSizes } from '../portada/mapas.js';
+import { unpack } from '../portada/unpack.js';
 import { trimLayer } from '../portada/bordes.js';
 import { detailsEnabled } from '../portada/detalle.js';
 import { highway } from './highway.js';
@@ -7,6 +10,16 @@ import { heritage } from './heritage.js';
 import * as T from 'three';
 
 export async function createScene(canvas, lite, progress = () => {}) {
+  const tasks = [];
+  const first = lite ? 'stages/first-m.bin' : 'stages/first.bin';
+  const split = staged && !!(await mapSizes('data/web/'))[first];
+  async function load(name) {
+    const response = await fetch('data/web/' + name);
+    if (!response.ok) throw Error(name + ': ' + response.status);
+    if (!split) return { buffer: await response.arrayBuffer() };
+    const { head, r } = await unpack(await response.blob());
+    return { rest: head.rest, skips: r.raw(head.count, 4), buffer: r.raw(head.length, 2).buffer };
+  }
   const houses = detailsEnabled ? [] : null;
   let received = 0;
   progress(0, 'Descargando el mapa…');
@@ -28,10 +41,7 @@ export async function createScene(canvas, lite, progress = () => {}) {
         return a;
       }),
       new T.TextureLoader().loadAsync('data/web/' + (lite ? 'shore' : 'coast') + '.webp'),
-      fetch('data/web/' + (lite ? 'town' : 'city') + '.bin').then(r => {
-        if (!r.ok) throw Error('Missing buildings');
-        return r.arrayBuffer();
-      }),
+      load(split ? first : lite ? 'town.bin' : 'city.bin'),
       new T.TextureLoader().loadAsync('data/web/roads.png'),
       fetch('data/web/route.json').then(r => r.json()),
       fetch('data/web/markings.bin').then(async r => {
@@ -119,10 +129,31 @@ export async function createScene(canvas, lite, progress = () => {}) {
   ocean.rotateX(-Math.PI / 2);
   ocean.position.y = -2;
   scene.add(ocean);
-  const buildingsMesh = city(buildings, ground, lite, houses);
+  function district({ buffer, skips }, trim) {
+    const mesh = city(buffer, ground, lite, trim, skips);
+    mesh.castShadow = mesh.receiveShadow = true;
+    return mesh;
+  }
+  const buildingsMesh = district(buildings, houses);
+  for (const [name, x, z] of buildings.rest ?? [])
+    tasks.push({
+      name,
+      x,
+      z,
+      async prepare() {
+        const mesh = district(await load(name));
+        return [
+          {
+            apply() {
+              scene.add(mesh);
+              sun.shadow.needsUpdate = true;
+            },
+          },
+        ];
+      },
+    });
   const detail = trimLayer(scene, camera, houses, lite, new URL('./detail.worker.js', import.meta.url));
 
-  buildingsMesh.castShadow = buildingsMesh.receiveShadow = true;
   scene.add(buildingsMesh, heritage(ground, lite, rocks));
   R.shadowMap.enabled = true;
   R.shadowMap.type = T.PCFShadowMap;
@@ -245,5 +276,5 @@ export async function createScene(canvas, lite, progress = () => {}) {
     };
   }
   progress(0.95, 'Preparando la primera vista…');
-  return { detail, R, resize, ground, shot, labels };
+  return { background: background(tasks, lite, camera, R), detail, R, resize, ground, shot, labels };
 }

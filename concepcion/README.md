@@ -106,3 +106,7 @@ Turn to 32° on the map grid for the sign to Santiago, 435 km in a straight line
 Compare `?v=plaza` and `?v=udec` with the same links plus `&detalle=0`. The loading screen reuses the Biobío thumbnail. The centre and university area use arcades on mapped shopfronts, bands on tall buildings and timber trim on eligible gabled houses. Two smaller selections include the surroundings of the theatre and the Huáscar. Only a few generic buildings qualify there. The hand-built landmarks keep their own models. The outlines, heights and building classes come from the existing local extract. The trim, columns, skylights and rooftop equipment are estimates.
 
 The current selection has 516 eligible buildings on desktop and 515 in the light scene. The extra instance buffers have a 6 MB limit in the light scene and 16 MB on desktop. Inspect `view.scene.detail.stats`. The overview releases them.
+
+## Staged loading
+
+The first download covers the stops, taller buildings and the areas in `zones.js`. The mobile packs use the same local footprint cutoffs as the worker. The full roof grid is available before outlying districts arrive. Use `?etapas=0` to compare with a single load.

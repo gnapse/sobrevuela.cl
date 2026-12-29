@@ -76,3 +76,7 @@ The models in `coastal.js` use the local Overture outlines and the existing labe
 ## Optional roof details
 
 Low buildings near Plaza Prat, Baquedano and Plaza de Armas in Alto Hospicio use cornices and set-back roof fixtures. Towers keep their existing balconies. Colours, trim and fixtures are illustrative. They use the existing building data. Compare `?v=plaza-prat`, `?v=baquedano`, `?v=plaza-hospicio` with the same links plus `&detalle=0`. The shared cache limits instance buffers to 4 MB on mobile and 10 MB on desktop.
+
+## Staged loading
+
+`stages.mjs` splits the desktop and mobile rings separately. Tall buildings, the heritage area and the stops load first. Each group records how many palette draws to skip between rings to keep the original colours. Use `?etapas=0` to compare with a single load.

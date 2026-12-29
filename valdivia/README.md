@@ -104,3 +104,7 @@ Look southeast from Valdivia to see Osorno. The peaks use the local high points 
 Compare `?v=plaza` or `?v=mercado` with the same link plus `&detalle=0`. The loading screen reuses the market thumbnail. Packed outlines around the square and waterfront receive awnings, parapet trim and occasional rooftop structures. Nearby gabled houses in the city, Niebla and Corral use the timber style with the slope of the existing roof. The market, cathedral, bridges and forts keep their own models. The source is the existing local buildings extract. Everything added above the original meshes is illustrative.
 
 The current selection has 435 eligible buildings. The extra instance buffers have a 6 MB limit in the light scene and 16 MB on desktop. Inspect `view.scene.detail.stats`. The overview releases them.
+
+## Staged loading
+
+The first download includes both roof grids (city and bay), the close detail zones and buildings around the stops. Outlying districts load during the flight. Use `?etapas=0` to compare with a single load.

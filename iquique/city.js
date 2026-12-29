@@ -3,7 +3,7 @@ import { random } from '../portada/color.js';
 
 // Each ring is followed by its triangulated roof. Five vertices per edge
 // keep normals and local façade coordinates separate at corners.
-export function city(buffer, ground, lite, houses) {
+export function city(buffer, ground, lite, houses, skips) {
   const data = new Int16Array(buffer);
   if (!data.length) throw Error('Empty building file');
   let edges = 0,
@@ -28,7 +28,8 @@ export function city(buffer, ground, lite, houses) {
   const ledges = [];
   const finishes = ['#fdf4e2', '#bf7660', '#dcd5c9', '#edf4ef', '#b2c3c5'].map(x => new T.Color(x));
   const parapet = new T.Color('#54828f');
-  let vertex = 0,
+  let ring = 0,
+    vertex = 0,
     at = 0;
   function add(x, y, z, u, v, c, k) {
     const t = vertex * 3;
@@ -54,6 +55,7 @@ export function city(buffer, ground, lite, houses) {
       a += x(j);
       b += z(j);
     }
+    if (skips) for (let k = skips[ring++]; k > 0; k--) rng();
     const y = ground(a / n, b / n),
       wall = colors[h > 20 ? 6 : Math.floor(rng() * colors.length)],
       roof = colors[Math.floor(rng() * colors.length)];

@@ -236,6 +236,9 @@ addEventListener('resize', () => {
 });
 let fixed;
 window.view = {
+  get done() {
+    return s.background.done;
+  },
   scene: s,
   get busy() {
     return intro.playing || !!trip || !!s.detail?.pending;
@@ -258,6 +261,7 @@ function loop(t) {
   // Recovery reloads the page or replaces the scene with a video.
   if (s.R.getContext().isContextLost()) return;
   requestAnimationFrame(loop);
+  if (s.background.step(trip?.end)) dirty = true;
   const dt = clamp(t - last, 1, 90);
   last = t;
   let draw = hands.fresh() || dirty || s.detail?.pending || (!reduced && !intro.active);

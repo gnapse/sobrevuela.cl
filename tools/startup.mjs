@@ -6,6 +6,8 @@ import { bundle } from './bundle.mjs';
 const stops = {
   santiago: 'sanhattan',
   valparaiso: 'barrio',
+  iquique: 'plaza-prat',
+  'punta-arenas': 'plaza',
   antofagasta: 'plaza',
   concepcion: 'plaza',
   valdivia: 'plaza',
@@ -36,32 +38,44 @@ await inBrowser(async (browser, baseURL) => {
         route.fulfill({ contentType: 'text/javascript', body: Buffer.from(file.contents) }),
       );
     }
-    if (city === 'valparaiso') await page.route('**/stages/0-m.bin', route => route.abort(), { times: 1 });
+    const partial = city === 'valparaiso' || city === 'concepcion' || city === 'iquique' || city === 'punta-arenas';
+    const blocked = city === 'punta-arenas' ? 'barrio-m.webp' : 'stages/0-m.bin';
+    if (partial) await page.route('**/' + blocked, route => route.abort(), { times: 1 });
     await page.goto('/' + city + '/?v=' + id);
     await page.waitForFunction(() => window.view && document.querySelector('#load.off'));
     assert(!data.includes('index.json'), city);
-    assert.equal(data.filter(n => /^terrain(-m)?\.bin$/.test(n)).length, 1, city);
-    const expected = { valparaiso: 'first-m.bin', santiago: 'buildings-1.bin', 'lago-llanquihue': 'houses.bin' };
+    const terrain = { iquique: 'height.bin', 'punta-arenas': 'arenas.bin', santiago: 'terrain.bin' };
+    assert.equal(data.filter(n => n === (terrain[city] ?? 'terrain-m.bin')).length, 1, city);
+    const expected = { 'punta-arenas': 'edificios.bin', santiago: 'buildings-1.bin', 'lago-llanquihue': 'houses.bin' };
+    const first = expected[city] ?? 'first-m.bin';
     assert.deepEqual(
-      data.filter(n => /^(buildings(-1)?|houses|first(-m)?)\.bin$/.test(n)),
-      [expected[city] ?? 'buildings.bin'],
+      data.filter(n => /^(buildings(-1)?|houses|first(-m)?|town|edificios)\.bin$/.test(n)),
+      [first],
       city,
     );
     assert.deepEqual(errors, [], city);
-    if (city === 'valparaiso') {
-      await page.locator('#stage-retry').waitFor();
+    if (partial) {
+      const retry = city === 'valparaiso' ? '#stage-retry' : '#stage button';
+      await page.locator(retry).waitFor();
       assert.equal(await page.evaluate(() => view.scene.background.failed), 1);
       assert.equal(await page.locator('video').count(), 0);
-      await page.click('#go summary');
-      await page.locator('#places button[data-id=vina]').press('Enter');
-      await page.waitForFunction(() => !view.busy);
-      await page.click('#stage-retry');
+      if (city === 'valparaiso') {
+        await page.click('#go summary');
+        await page.locator('#places button[data-id=vina]').press('Enter');
+        await page.waitForFunction(() => !view.busy);
+      }
+      await page.click(retry);
       await page.waitForFunction(
         () => view.done && !view.scene.background.failed && document.querySelector('#stage').hidden,
       );
-      assert.equal(data.filter(n => n === '0-m.bin').length, 2);
-      assert.equal(data.filter(n => n === 'first-m.bin').length, 1);
+      assert.equal(data.filter(n => n === blocked.split('/').pop()).length, 2);
+      assert.equal(data.filter(n => n === first).length, 1);
       assert.deepEqual(errors, [], city);
+    } else if (city !== 'santiago' && city !== 'lago-llanquihue') {
+      await page.waitForFunction(() => view.done);
+      assert.equal(await page.evaluate(() => view.scene.background.failed), 0, city);
+    }
+    if (city === 'valparaiso') {
       await page.route('**/pieces.json', route => route.abort());
       await page.reload();
       await page.locator('#retry').waitFor();

@@ -1,0 +1,25 @@
+#stage {
+  position: fixed;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #101c2be6;
+  color: white;
+  border-radius: 12px;
+  padding: 8px 13px;
+  font: 500 13px system-ui;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#stage button {
+  pointer-events: auto;
+  background: none;
+  color: #90d8db;
+  border: 0;
+  font: inherit;
+  padding: 5px;
+  cursor: pointer;
+}
+body:has(#go[open], #cr[open]) #stage {
+  display: none;
+}

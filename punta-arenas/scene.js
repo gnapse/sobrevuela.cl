@@ -1,3 +1,4 @@
+import { background, staged } from '../portada/progreso.js';
 import { trimLayer } from '../portada/bordes.js';
 import { detailsEnabled } from '../portada/detalle.js';
 import * as T from 'three';
@@ -66,9 +67,9 @@ export async function createScene(canvas, lite, progress = () => {}) {
       tex(base + 'arenas' + suffix + '.avif'),
       tex(base + 'mid-m.avif'),
       tex(web + 'calles' + suffix + '.webp'),
-      optional(tex(web + 'barrio' + suffix + '.webp')),
-      optional(tex(web + 'plaza' + suffix + '.webp')),
-      optional(tex(web + 'costa' + suffix + '.webp')),
+      staged ? null : optional(tex(web + 'barrio' + suffix + '.webp')),
+      staged ? null : optional(tex(web + 'plaza' + suffix + '.webp')),
+      staged ? null : optional(tex(web + 'costa' + suffix + '.webp')),
     ].map(async (task, _, all) => {
       const result = await task;
       progress((0.7 * ++received) / all.length);
@@ -138,11 +139,39 @@ export async function createScene(canvas, lite, progress = () => {}) {
     uPhoto: { value: photo },
     uRegion: { value: region },
     uRoad: { value: streets },
-    uArea: { value: area },
-    uCore: { value: core },
-    uCoast: { value: waterfront },
+    uArea: { value: area ?? streets },
+    uCore: { value: core ?? streets },
+    uCoast: { value: waterfront ?? streets },
+    uInsets: { value: new T.Vector3(+!!area, +!!core, +!!waterfront) },
     clock: { value: 0 },
   };
+  // The citywide road image stays visible until each local inset is ready.
+  const tasks = [];
+  if (staged)
+    for (const [key, slot, axis, x, z] of [
+      ['barrio', 'uArea', 'x', 39600, -26400],
+      ['plaza', 'uCore', 'y', 39600, -26200],
+      ['costa', 'uCoast', 'z', 40100, -26000],
+    ]) {
+      const name = web + key + suffix + '.webp';
+      tasks.push({
+        name,
+        x,
+        z,
+        async prepare() {
+          const image = await tex(name);
+          return [
+            {
+              texture: true,
+              apply() {
+                uniforms[slot].value = image;
+                uniforms.uInsets.value[axis] = 1;
+              },
+            },
+          ];
+        },
+      });
+    }
   const patch = (m, { col = '', em = '', f = '', v = '', vm = '' } = {}) => {
     m.customProgramCacheKey = () => [v, vm, f, col, em].join('|');
     m.onBeforeCompile = s => {
@@ -172,17 +201,17 @@ export async function createScene(canvas, lite, progress = () => {}) {
     mirror = pierMirror(R, historic, lite);
   Object.assign(uniforms, mirror.uniforms);
   const surface = patch(new T.MeshLambertMaterial(), {
-    f: `uniform sampler2D uPhoto,uRegion,uRoad,uArea,uCore,uCoast,uMirror; uniform vec2 uScreen; uniform float uStrength;
+    f: `uniform vec3 uInsets;uniform sampler2D uPhoto,uRegion,uRoad,uArea,uCore,uCoast,uMirror; uniform vec2 uScreen; uniform float uStrength;
  float edge(vec2 p){vec2 q=min(p,1.-p);return smoothstep(0.,.03,min(q.x,q.y));}
  float noiseAt(vec2 p){return texture2D(uN,p).r-.5;}`,
     col: `vec2 p=vW.xz,a=(p-vec2(22000.,-46000.))/vec2(30000.,36000.);
  vec4 land=mix(texture2D(uRegion,(p-vec2(-232000.,-136000.))/vec2(456000.,288000.)),texture2D(uPhoto,a),edge(a));
  vec2 b=(p-vec2(35500.,-33000.))/vec2(8000.,12000.),c=(p-vec2(38100.,-27900.))/3000.,d=(p-vec2(39200.,-26600.))/800.;
  vec4 road=texture2D(uRoad,b);
- ${area ? 'road=mix(road,texture2D(uArea,c),edge(c));' : ''}
- ${core ? 'road=mix(road,texture2D(uCore,d),edge(d));' : ''}
+ if(uInsets.x>.5)road=mix(road,texture2D(uArea,c),edge(c));
+ if(uInsets.y>.5)road=mix(road,texture2D(uCore,d),edge(d));
  vec2 shore=(p-vec2(39600.,-26500.))/1000.;
- ${waterfront ? 'road=mix(road,texture2D(uCoast,shore),edge(shore));' : ''}
+ if(uInsets.z>.5)road=mix(road,texture2D(uCoast,shore),edge(shore));
  float sea=mix(1.-smoothstep(.73,.9,land.a),step(road.r+.04,road.b)*road.a,edge(b));
  float grain=noiseAt(p/39.)*.15+noiseAt(p/270.)*.18+noiseAt(p/6.)*.11;
  vec3 soil=mix(land.rgb*1.3,vec3(.165,.147,.12),edge(c)*.67);
@@ -330,5 +359,5 @@ export async function createScene(canvas, lite, progress = () => {}) {
     R.render(S, cam);
   }
   progress(0.95, 'Preparando la primera vista…');
-  return { detail, S, R, ground, roof, cam, resize, shot, T };
+  return { background: background(tasks, lite, cam, R), detail, S, R, ground, roof, cam, resize, shot, T };
 }

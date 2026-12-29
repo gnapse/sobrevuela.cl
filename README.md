@@ -57,7 +57,7 @@ The browser checks start a temporary local server and a clean Chrome profile. Se
 2. After editing, run `pnpm check:visual` on the same machine with the same browser and GPU. It compares the home page and three fixed views per scene at 1120 × 700 and 390 × 844. The scene pictures exclude moving labels and controls. The check compares computed styles on the same elements with the current and saved CSS. It then forces WebGL loss and checks the desktop prompt or mobile video. A different PNG gets an `.actual.png` copy. Append page names to either command to limit the run, for example `pnpm check:visual valdivia chiloe`.
 3. Run `pnpm check:recovery` to interrupt downloads, lose WebGL and test the fallback. Emulation cannot reproduce an iPhone memory limit. Check Safari on the device too.
 4. Run `pnpm check:navigation` for the links from Chile, return maps, both screen sizes, history, keyboard, reduced motion, video and special destinations. Append `desktop`, `phone`, `still`, `search` or `special` to run a subset. Use `pnpm check:navigation links` to verify the route matrix and a sample destination for every published page without Chrome.
-5. Run `node tools/startup.mjs` to check that the mobile bundles open without a separate size index, fetch terrain and buildings once, and offer a retry if a required file fails.
+5. Run `node tools/startup.mjs` to check that the mobile bundles open without a separate size index, fetch terrain and buildings once, and offer a retry if a required file fails. The test also interrupts optional downloads and checks that retrying fetches only the missing group.
 
 ## Links to places
 
