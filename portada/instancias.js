@@ -51,3 +51,16 @@ export function instances() {
   };
   return { box, quad, beam, finish: () => [pack(boxes), pack(planes)] };
 }
+
+// Keep the mesh builders out of the initial page bundle. Each worker only imports the styles it uses.
+export function detailWorker(build) {
+  self.onmessage = ({ data: { houses, lite, fine } }) => {
+    const kit = instances();
+    build(kit, houses, lite, fine);
+    const layers = kit.finish();
+    self.postMessage(
+      layers,
+      layers.flatMap(({ matrices, colors }) => [matrices.buffer, colors.buffer]),
+    );
+  };
+}

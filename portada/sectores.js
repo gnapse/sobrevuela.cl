@@ -1,5 +1,5 @@
 // Live tile cache. The budget covers retained instance arrays, not textures or the base scene.
-export function sectors({ T, S, cam, material, houses, lite, workerURL, invalidate, limit }) {
+export function sectors({ T, S, cam, material, houses, lite, workerURL, invalidate, limit, batchSize = 1 }) {
   const tiles = new Map(),
     shapes = [new T.BoxGeometry(), new T.PlaneGeometry()];
   // The material also draws vertex-coloured street furniture. White leaves instance colours intact.
@@ -19,8 +19,9 @@ export function sectors({ T, S, cam, material, houses, lite, workerURL, invalida
   const frustum = new T.Frustum(),
     matrix = new T.Matrix4(),
     sphere = new T.Sphere();
+  const jobs = [],
+    queue = [];
   let worker,
-    job,
     used = 0,
     peak = 0,
     failed = false,
@@ -35,7 +36,8 @@ export function sectors({ T, S, cam, material, houses, lite, workerURL, invalida
   }
   function clear() {
     worker?.terminate();
-    worker = job = null;
+    worker = null;
+    jobs.length = queue.length = 0;
     dirty = false;
     for (const t of tiles.values()) {
       remove(t);
@@ -50,8 +52,7 @@ export function sectors({ T, S, cam, material, houses, lite, workerURL, invalida
     console.warn('Optional building detail unavailable');
   }
   function receive({ data }) {
-    const { tile: t, level } = job;
-    job = null;
+    const { tile: t, level } = jobs.shift();
     dirty = true;
     if (!t.need || t.need !== level) return;
     const bytes = data.reduce((n, v) => n + v.matrices.byteLength + v.colors.byteLength, 0);
@@ -102,7 +103,7 @@ export function sectors({ T, S, cam, material, houses, lite, workerURL, invalida
     if (target) destination.fromArray(target);
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const zoom = Math.tan(Math.PI / 8) / Math.tan((cam.fov * Math.PI) / 360);
-    let best;
+    queue.length = 0;
     for (const t of tiles.values()) {
       const d = cam.position.distanceTo(t.center),
         next = target ? destination.distanceTo(t.center) : Infinity;
@@ -124,18 +125,23 @@ export function sectors({ T, S, cam, material, houses, lite, workerURL, invalida
         t.group.visible = !!t.range;
         invalidate();
       }
-      if (need && (!t.group || need !== t.level) && !t.blocked && (!best || t.priority < best.priority)) best = t;
+      if (!jobs.length && need && (!t.group || need !== t.level) && !t.blocked) queue.push(t);
     }
-    if (!best || job) return;
+    if (!queue.length) return;
+    queue.sort((a, b) => a.priority - b.priority);
     try {
       if (!worker) {
         worker = new Worker(workerURL, { type: 'module' });
         worker.onmessage = receive;
         worker.onerror = worker.onmessageerror = fail;
       }
-      job = { tile: best, level: best.need };
-      best.lastPriority = best.priority;
-      worker.postMessage({ houses: best.houses, lite, fine: best.need === 2 });
+      // A single synchronous worker answers in order. Group light tiles so they can share a shadow refresh.
+      for (let i = 0; i < Math.min(batchSize, queue.length); i++) {
+        const tile = queue[i];
+        jobs.push({ tile, level: tile.need });
+        tile.lastPriority = tile.priority;
+        worker.postMessage({ houses: tile.houses, lite, fine: tile.need === 2 });
+      }
     } catch {
       fail();
     }
@@ -144,7 +150,7 @@ export function sectors({ T, S, cam, material, houses, lite, workerURL, invalida
     update,
     clear,
     get pending() {
-      return !!job || dirty;
+      return jobs.length > 0 || dirty;
     },
     get stats() {
       return { used, peak, limit, failed, houses: houses.length };

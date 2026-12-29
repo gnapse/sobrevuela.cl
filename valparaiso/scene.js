@@ -1,4 +1,5 @@
 // Valparaíso and Viña del Mar scene, a prototype. Metres from a point in the bay: x east, y altitude above sea level, z south.
+import { mapFiles } from '../portada/carga.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpackraw.js';
@@ -12,7 +13,6 @@ const LV = ['val', 'vin', 'bay', 'far'],
   IN = { bay: ['val', 'vin'], far: ['bay'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, fewer trees, no small sheds, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
-  progress(0, 'Descargando el mapa…');
   const sfx = lite ? '-m' : '',
     files = [
       'terrain' + sfx + '.bin',
@@ -22,23 +22,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       'coast.avif',
       ...['bay', 'val', 'vin', 'far', 'bay-r', 'val-r', 'vin-r'].map(n => n + sfx + '.avif'),
     ],
-    sizes = await (await fetch(D + 'index.json')).json(),
-    total = files.reduce((a, n) => a + sizes[n], 0),
-    got = {};
-  const get = async n => {
-    const q = await fetch(D + n);
-    if (!q.ok) throw Error(`${n}: ${q.status}`);
-    const P = [];
-    for (const rd = q.body.getReader(); ; ) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      P.push(value);
-      got[n] = Math.min((got[n] || 0) + value.length, sizes[n]);
-      const fraction = Object.values(got).reduce((a, b) => a + b) / total;
-      progress(0.6 * fraction, fraction >= 1 ? 'Preparando el relieve…' : 'Descargando el mapa…');
-    }
-    return new Blob(P);
-  };
+    get = await mapFiles(D, files, progress);
   const free = function () {
     this.array = null;
   };
@@ -748,9 +732,9 @@ diffuseColor.rgb=cc;`,
       o.geometry = o.balls[+(d < (lite ? 150 : 350))];
     }
   };
-  await Promise.all([buildings(), trees(), rocks()]);
+  const [data] = await Promise.all([fetch(D + 'pieces.json').then(r => r.json()), buildings(), trees(), rocks()]);
   progress(0.98, 'Preparando la vista…');
-  const station = pieces({ T, S, patch, height, lite, data: await (await fetch(D + 'pieces.json')).json() });
+  const station = pieces({ T, S, patch, height, lite, data });
   const barrio = district({
     cam,
     T,

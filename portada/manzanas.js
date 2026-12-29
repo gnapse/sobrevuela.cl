@@ -1,0 +1,152 @@
+import { detailsEnabled } from './detalle.js';
+import { sectors } from './sectores.js';
+
+// For buildings.bin with tile-local heights. The first corner belongs to at most one zone.
+// Filter before copying a footprint, while the base renderer already walks its vertices.
+function neighbourhoods(zones) {
+  if (!detailsEnabled) return null;
+  const houses = [];
+  function collect({ id: [ox, y0, oz], b, x, z, cut }, i, q) {
+    const skin = b.k[i] & 3,
+      n = b.n[i],
+      roof = b.k[i] >> 2;
+    if (!skin || n < 4 || n > 32 || (skin === 1 && (n !== 4 || roof !== 1))) return;
+    const X = ox + x[q] / 20,
+      Z = oz + z[q] / 20;
+    let zone;
+    for (const area of zones) {
+      if (Math.abs(X - area.x) < area.dx && Math.abs(Z - area.z) < area.dz) {
+        zone = area;
+        break;
+      }
+    }
+    if (!zone) return;
+    let area = 0;
+    for (let j = 0; j < n; j++) {
+      const a = q + j,
+        c = q + ((j + 1) % n);
+      area += x[a] * z[c] - x[c] * z[a];
+    }
+    if (Math.abs(area) / 800 < Math.max(cut, 45)) return;
+    const points = Array.from({ length: n }, (_, j) => [ox + x[q + j] / 20, oz + z[q + j] / 20]);
+    const span = j => Math.hypot(points[j + 1][0] - points[j][0], points[j + 1][1] - points[j][1]);
+    const w = span(0),
+      d = span(1),
+      h = b.h[i] / 20,
+      seed = b.s[i];
+    if (h < 2.5 || (skin === 1 && (Math.min(w, d) < 4 || Math.max(w, d) > 38))) return;
+    const house = {
+      points,
+      base: y0 + (b.z[i] + b.d[i]) / 20,
+      h,
+      seed,
+      w,
+      d,
+      style: skin === 3 ? zone.shops : skin === 2 ? 'slab' : 'timber',
+    };
+    if (!house.style) return;
+    // Match the slope and 30 cm roof overhang in build.worker.js.
+    if (skin === 1) {
+      house.rise = (d / 2) * (d > 16 ? 0.17 : 0.4 + (seed % 16) / 60);
+      house.overhang = 0.3;
+    }
+    houses.push(house);
+  }
+  return {
+    collect,
+    attach({ T, patch, lite, ...scene }) {
+      return sectors({
+        ...scene,
+        T,
+        lite,
+        houses,
+        limit: (lite ? 6 : 16) * 1e6,
+        batchSize: 3,
+        material: patch(new T.MeshLambertMaterial()),
+      });
+    },
+  };
+}
+
+// The base geometry and the optional detail must use the same offsets and mobile area cutoff.
+export async function cityBlocks({
+  T,
+  S,
+  cam,
+  patch,
+  lite,
+  plan,
+  facade,
+  mark,
+  free,
+  progress,
+  buildURL,
+  workerURL,
+  zones,
+  cutoff = () => 45,
+  invalidate,
+}) {
+  const neighbourhood = neighbourhoods(zones);
+  const blocks = [];
+
+  const { head, r } = plan,
+    BT = head.tiles,
+    nb = BT.reduce((a, t) => a + t[0], 0),
+    np = BT.reduce((a, t) => a + t[1], 0),
+    B = { n: r.raw(nb, 1), z: r.diff(nb, 2), d: r.raw(nb, 2), h: r.raw(nb, 2) };
+  for (const k of ['k', 'wr', 'wg', 'wb', 'tr', 'tg', 'tb', 's']) B[k] = Uint8Array.from(r.raw(nb, 1));
+  const X = r.diff(np, 2),
+    Y = r.diff(np, 2);
+  let b0 = 0,
+    p0 = 0;
+  const jobs = BT.map(([n, p, ox, oz, y0]) => {
+    const b = {};
+    for (const k in B) b[k] = B[k].slice(b0, b0 + n);
+    const j = { id: [ox, y0, oz], b, x: X.slice(p0, p0 + p), z: Y.slice(p0, p0 + p), cut: lite ? cutoff(ox, oz) : 0 };
+    for (let i = 0, q = 0; i < n; i++) {
+      neighbourhood?.collect(j, i, q);
+      const y = y0 + (b.z[i] + b.d[i] + b.h[i]) / 20;
+      for (let e = q + b.n[i]; q < e; q++) mark(ox + j.x[q] / 20, oz + j.z[q] / 20, y);
+    }
+    b0 += n;
+    p0 += p;
+    return j;
+  }).sort((a, b) => b.x.length - a.x.length);
+  const count = jobs.length;
+  let built = 0;
+  const crew = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
+  await Promise.all(
+    Array.from({ length: crew }, async () => {
+      const w = new Worker(buildURL, { type: 'module' });
+      for (let j; (j = jobs.shift()); ) {
+        const d = await new Promise((done, fail) => {
+          w.onmessage = e => done(e.data);
+          w.onerror = e => fail(Error('building worker: ' + e.message));
+          w.postMessage(j, [j.x.buffer, j.z.buffer]);
+        });
+        progress(0.6 + 0.37 * (++built / count), 'Construyendo los edificios…');
+        if (!d.I.length) continue;
+        const g = new T.BufferGeometry(),
+          at = (n, A, k, z) => g.setAttribute(n, new T.BufferAttribute(A, k, z).onUpload(free));
+        at('position', d.P, 4);
+        at('normal', d.N, 4, true);
+        at('fuv', d.F, 2);
+        at('bc', d.C, 4, true);
+        g.setIndex(new T.BufferAttribute(d.I, 1).onUpload(free));
+        const c = new T.Vector3((d.lo[0] + d.hi[0]) / 2, (d.lo[1] + d.hi[1]) / 2, (d.lo[2] + d.hi[2]) / 2);
+        g.boundingSphere = new T.Sphere(c, Math.hypot(...d.hi.map((v, i) => v - d.lo[i])) / 2);
+        const o = new T.Mesh(g, facade);
+        o.castShadow = o.receiveShadow = true;
+        o.scale.setScalar(0.05);
+        o.position.set(...d.id);
+        S.add(o);
+        blocks.push(o);
+      }
+      w.terminate();
+    }),
+  );
+
+  progress(0.98, 'Preparando la vista…');
+  const detail = neighbourhood?.attach({ T, S, cam, patch, lite, workerURL, invalidate });
+  return { blocks, detail };
+}

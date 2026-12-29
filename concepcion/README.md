@@ -100,3 +100,9 @@ Turn to 32° on the map grid for the sign to Santiago, 435 km in a straight line
 - Hualpén and the crew of the Dresden. [Consejo de Monumentos Nacionales](https://www.monumentos.gob.cl/sites/default/files/articles-48024_doc_pdf.pdf#page=72), [Armada de Chile](https://www.armada.cl/tradicion-e-historia/efemerides-navales/marzo/14-de-marzo-de-1915).
 - The two halls and the translucent exterior of the theatre. The towers are part of the memorial next door. [Teatro Biobío](https://blog.teatrobiobio.cl/teatro-biobio-gana-el-premio-aporte-urbano-2026-como-mejor-proyecto-de-infraestructura-urbana-del-pais/), [La Tercera](https://www.latercera.com/la-tercera-pm/noticia/el-abandonado-memorial-del-terremoto-del-27f-en-concepcion-cumple-nueve-anos-esperando-ser-restaurado/H67THLUP3ZAELC76OUXDEXSTDI/).
 - The beach at Penco and the location of Fort La Planchada. [Ministry of the Environment](https://gefhumedales.mma.gob.cl/wp-content/uploads/2025/03/Ruta-Patrimonial-Humedales-Urbanos-del-Biobio.pdf#page=29), [Consejo de Monumentos Nacionales](https://www.monumentos.gob.cl/sites/default/files/articles-48024_doc_pdf.pdf#page=72).
+
+## Close detail
+
+Compare `?v=plaza` and `?v=udec` with the same links plus `&detalle=0`. The loading screen reuses the Biobío thumbnail. The centre and university area use arcades on mapped shopfronts, bands on tall buildings and timber trim on eligible gabled houses. Two smaller selections include the surroundings of the theatre and the Huáscar. Only a few generic buildings qualify there. The hand-built landmarks keep their own models. The outlines, heights and building classes come from the existing local extract. The trim, columns, skylights and rooftop equipment are estimates.
+
+The current selection has 516 eligible buildings on desktop and 515 in the light scene. The extra instance buffers have a 6 MB limit in the light scene and 16 MB on desktop. Inspect `view.scene.detail.stats`. The overview releases them.
