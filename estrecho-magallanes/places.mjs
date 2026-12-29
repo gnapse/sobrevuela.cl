@@ -51,15 +51,18 @@ const CARDS = {
       ['Latitud', '53,9° S'],
       ['Primera cruz', '1913'],
     ],
-    text: 'Es el punto más austral de la parte continental de América. El mal tiempo obligó a reemplazar la cruz varias veces. La actual recuerda la visita del papa Juan Pablo II en 1987.',
-    link: ['Wikipedia', 'https://en.wikipedia.org/wiki/Cape_Froward'],
+    text: 'Es el punto más austral de la parte continental de América. El viento derribó la primera cruz. La actual es la tercera y recuerda la visita del papa Juan Pablo II en 1987.',
+    link: [
+      'Armada de Chile',
+      'https://www.armada.cl/noticias-navales/armada-conmemoro-el-centenario-de-la-primera-cruz-de-los-mares-en-el',
+    ],
   },
   sarmiento: {
     name: 'Monte Sarmiento',
     type: 'Montaña',
     rows: [['Cumbre oriental', '7 de marzo de 1956']],
     text: 'Se alza cubierto de glaciares al borde del canal Magdalena. Las nubes lo tapan con frecuencia. La primera expedición que llegó a la cumbre la organizó el sacerdote Alberto María De Agostini.',
-    link: ['Wikipedia', 'https://en.wikipedia.org/wiki/Monte_Sarmiento'],
+    link: ['Andeshandbook', 'https://www.andeshandbook.org/montanismo/cerro/2332/sarmiento'],
   },
   carlos: {
     name: 'Isla Carlos III',

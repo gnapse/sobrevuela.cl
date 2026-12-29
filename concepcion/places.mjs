@@ -88,10 +88,7 @@ const CARDS = {
       ['Al este', 'bahía de Concepción'],
     ],
     text: 'Talcahuano es puerto y base naval. Entre las dos bahías apenas hay dos kilómetros de tierra, y en esa franja está el centro de la ciudad. Hacia el norte se extiende la península de Tumbes.',
-    link: [
-      'Armada de Chile',
-      'https://www.armada.cl/dos-mil-deportistas-de-diversos-lugares-del-pais-participaron-en-la',
-    ],
+    link: ['Memoria Chilena', 'https://www.memoriachilena.gob.cl/602/w3-article-92963.html'],
   },
   huascar: {
     name: 'El Huáscar',
@@ -102,7 +99,7 @@ const CARDS = {
       ['Combate de Angamos', '8 de octubre de 1879'],
     ],
     text: 'Fue del Perú, y Chile lo capturó en Angamos. Allí murió su comandante, Miguel Grau. En su cubierta había muerto antes Arturo Prat, en el combate de Iquique. Hoy es museo y recuerda a los caídos de ambos países.',
-    link: ['Wikipedia', 'https://es.wikipedia.org/wiki/Hu%C3%A1scar_(monitor)'],
+    link: ['Armada de Chile', 'https://www.armada.cl/tradicion-e-historia/unidades-historicas/h/monitor-huascar'],
   },
   quiriquina: {
     name: 'Isla Quiriquina',
@@ -124,7 +121,7 @@ const CARDS = {
     text: 'Desde la playa de Penco se puede salir en kayak a recorrer la bahía. En esta misma orilla se fundó Concepción. Por eso a los habitantes de esa ciudad aún se les dice penquistas.',
     link: [
       'Ruta de los humedales del Biobío',
-      'https://gefhumedales.mma.gob.cl/wp-content/uploads/2025/03/Ruta-Patrimonial-Humedales-Urbanos-del-Biobio.pdf#page=29',
+      'https://gef.mma.gob.cl/humedales/wp-content/uploads/2025/03/Ruta-Patrimonial-Humedales-Urbanos-del-Biobio.pdf#page=29',
     ],
   },
 };

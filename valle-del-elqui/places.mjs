@@ -41,7 +41,7 @@ const CARDS = {
     text: 'Gabriela Mistral está enterrada en Montegrande, como ella pidió. De niña vivió en la escuela del pueblo, donde enseñaba su hermana Emelina.',
     link: [
       'Ruta Patrimonial de Gabriela Mistral',
-      'https://chileestuyo.cl/wp-content/uploads/2025/08/Ruta-Patrimonial-Camino-a-Gabriela-Mistral-Ingles.pdf',
+      'https://chileestuyo.cl/wp-content/uploads/2025/08/Ruta-Patrimonial-Camino-a-Gabriela-Mistral-Espanol.pdf#page=1',
     ],
   },
   pisco: {
@@ -72,7 +72,7 @@ const CARDS = {
       ['Telescopio Blanco', 'espejo de 4 m'],
     ],
     text: 'Con el telescopio Blanco se estudia por qué se acelera la expansión del universo. Cuando Jürgen Stock buscaba el mejor sitio, las mulas que cargaban sus instrumentos figuraban en la lista del personal.',
-    link: ['NOIRLab', 'https://noirlab.edu/public/blog/anniversary-ctio'],
+    link: ['NOIRLab', 'https://noirlab.edu/public/es/blog/anniversary-ctio/'],
   },
   rubin: {
     name: 'Observatorio Rubin',
@@ -83,7 +83,7 @@ const CARDS = {
       ['Primeras imágenes', 'junio de 2025'],
     ],
     text: 'Tiene la cámara digital más grande del mundo. Fotografía todo el cielo del sur cada pocas noches, durante diez años, para ver qué cambia.',
-    link: ['Observatorio Rubin', 'https://rubinobservatory.org/news/first-imagery-rubin'],
+    link: ['Observatorio Rubin', 'https://rubinobservatory.org/es/news/first-imagery-rubin'],
   },
   pachon: {
     name: 'Cerro Pachón',
@@ -94,7 +94,7 @@ const CARDS = {
       ['SOAR', 'espejo de 4,1 m'],
     ],
     text: 'Gemini Sur tiene un gemelo en Hawái. Entre los dos ven todo el cielo, el del norte y el del sur.',
-    link: ['NOIRLab', 'https://noirlab.edu/public/programs/gemini-observatory/gemini-south/'],
+    link: ['NOIRLab', 'https://noirlab.edu/public/es/programs/gemini-observatory/gemini-south/'],
   },
   noche: {
     name: 'Santuario de cielo oscuro',
@@ -102,7 +102,7 @@ const CARDS = {
     rows: [['Protección', 'agosto de 2015']],
     text: 'Los terrenos de los observatorios forman el primer santuario internacional de cielo oscuro del mundo. Lleva el nombre de Gabriela Mistral, la poeta del valle.',
     note: 'El cielo se ve como en una foto de larga exposición.',
-    link: ['NOIRLab', 'https://noirlab.edu/public/news/noao1504'],
+    link: ['NOIRLab', 'https://noirlab.edu/public/es/news/noao1504/'],
   },
 };
 // The groups of the menu, from the sea to the summits

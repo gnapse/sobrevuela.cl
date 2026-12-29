@@ -358,7 +358,7 @@ export const OBSERVATORIOS = {
         ['Funciona desde', '1967'],
       ],
       text: 'El telescopio Blanco tiene una cámara de 570 megapíxeles. Con ella se han fotografiado cientos de millones de galaxias para estudiar por qué se acelera la expansión del universo.',
-      link: ['NOIRLab', 'https://noirlab.edu/public/blog/anniversary-ctio'],
+      link: ['NOIRLab', 'https://noirlab.edu/public/es/blog/anniversary-ctio/'],
     },
     {
       name: 'Rubin y Gemini Sur',
