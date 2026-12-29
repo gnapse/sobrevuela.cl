@@ -67,6 +67,9 @@ onmessage = ({ data: { id, b, n, x, z, cut } }) => {
       top = [b.tr[i], b.tg[i], b.tb[i]],
       q = p;
     p += k;
+    // First surveyed corner in 5 cm units. Keep the outline for camera clearance.
+    const corner = id[0] * 20 + x[q];
+    if (custom.get(corner) === id[1] * 20 + z[q]) continue;
     if (cut) {
       let a = 0;
       for (let j = 0; j < k; j++) {
@@ -197,3 +200,17 @@ onmessage = ({ data: { id, b, n, x, z, cut } }) => {
   };
   postMessage(o, [o.P.buffer, o.N.buffer, o.F.buffer, o.C.buffer, o.I.buffer]);
 };
+
+// Full replacements in landmarks.js, keyed by the first vertex of the packed outline.
+const custom = new Map(
+  [
+    [-3525.9, 1104],
+    [3677.95, -2584.4],
+    [-3586.6, 1161.15],
+    [-2907.6, 2802.85],
+    [2455.45, -1060.8],
+    [-2513.75, 1983],
+    [3580.55, -335.4],
+    [3798.05, -555.85],
+  ].map(([x, z]) => [Math.round(x * 20), Math.round(z * 20)]),
+);

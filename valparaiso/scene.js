@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpackraw.js';
+import { cutEstero, onEstero } from './marga.js';
 import { pieces } from './pieces.js';
 const D = 'data/web/';
 // Grids of heights: the two samples at 4 m, the bay at 8 m, and the horizon with the Andes. IN: which ones cut a hole in each
@@ -199,6 +200,22 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     g.h = (g.rows - 1) * g.step;
     Z[k] = r.grid(g.rows, g.cols, g.unit);
     if (g.base) for (let i = 0; i < Z[k].length; i++) Z[k][i] += g.base;
+    // The DEM includes part of the roof of the naval headquarters.
+    if (k === 'val') {
+      for (let i = 0; i < g.rows; i++) {
+        const z = g.z0 + i * g.step - 1168.51;
+        if (Math.abs(z) > 70) continue;
+        for (let j = 0; j < g.cols; j++) {
+          const x = g.x0 + j * g.step + 3569.47;
+          const u = -0.479 * x - 0.878 * z,
+            v = 0.878 * x - 0.479 * z;
+          const blend = Math.min(1, (46 - Math.abs(u)) / 10, (v + 18) / 15, (55 - v) / 20);
+          const q = i * g.cols + j;
+          if (blend > 0) Z[k][q] += blend * (6 - Z[k][q]);
+        }
+      }
+    }
+    if (k === 'vin' || k === 'bay') cutEstero(g, Z[k]);
   }
   const lin = (a, w, h, c, r) => {
     const j = Math.min(w - 2, Math.max(0, Math.floor(c))),
@@ -431,6 +448,8 @@ vec2 a=(texture2D(uN,vW.xz/173.+d1*uT*.012).gb-.5)*.16*k2+(texture2D(uN,vW.zx/61
 wN=normalize(vec3(-a.x,1.,-a.y));
 // Surf where the shore is open, nothing inside the port
 float open=smoothstep(-1500.,-900.,vW.x)*step(-3000.,vW.z)+smoothstep(-700.,-1500.,vW.z)*step(vW.x,-3300.);open=clamp(open,0.,1.);
+// No surf in the estuary.
+open*=1.-smoothstep(2630.,2670.,vW.x)*smoothstep(-1160.,-1120.,vW.z)*step(vW.x,4950.);
 float ph=cd*.16+uT*.55+nz(vW.xz/83.)*7.,line=pow(.5+.5*sin(ph),5.)*smoothstep(46.,8.,cd);
 foam=clamp(smoothstep(9.,1.,cd+(nz(vW.xz/23.+uT*.01)-.5)*9.)+line*smoothstep(.40,.62,nz(vW.xz/37.+uT*.006)),0.,1.)*open*smoothstep(.30,.62,nz(vW.xz/11.-uT*.012)*.6+nz(vW.xz/5.3)*.4+.12);
 diffuseColor.rgb=mix(w,vec3(.72,.76,.76),foam*.78);`,
@@ -623,11 +642,13 @@ diffuseColor.rgb=cc;`,
     for (const [k, ox, oz] of head.tiles) {
       const o = new T.InstancedMesh(rough, m, Math.ceil(k / step)),
         b = new T.Box3();
-      for (let i = e, j = 0; i < e + k; i += step, j++) {
+      let j = 0;
+      for (let i = e; i < e + k; i += step) {
         const x = ox + tx[i] / 4,
           z = oz + tz[i] / 4,
           s = ((ts[i] / 20) * (lite ? 1.35 : 1)) / 2,
           a = Math.sin(i * 91.7) * 0.5 + 0.5;
+        if (onEstero(x, z) || (Math.abs(x - 3684) < 12 && Math.hypot(x - 3684, z + 2585) < 12)) continue;
         M.makeRotationY(i);
         M.scale(v.set(s * (0.9 + a * 0.3), s * (0.85 + 0.35 * Math.sin(i * 17.9)), s * 1.05));
         v.set(x, height(x, z) + s * 0.62, z);
@@ -635,8 +656,11 @@ diffuseColor.rgb=cc;`,
         M.setPosition(v);
         o.setMatrixAt(j, M);
         o.setColorAt(j, C.setRGB(0.04 + 0.045 * a, 0.068 + 0.04 * a, 0.024 + 0.014 * a));
+        j++;
       }
+      o.count = j;
       e += k;
+      if (!j) continue;
       o.boundingSphere = b.getBoundingSphere(new T.Sphere());
       o.boundingSphere.radius += 8;
       o.castShadow = o.receiveShadow = true;

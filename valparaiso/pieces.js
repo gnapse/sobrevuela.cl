@@ -1,3 +1,5 @@
+import { estero } from './marga.js';
+import { landmarks } from './landmarks.js';
 // Pieces modelled by hand: the funiculars, the port, the piers, the stadiums, some towers and two beds of flowers. Metres; boxes and beams with one colour each
 export const pieces = ({ T, S, patch, height, data, lite }) => {
   const P = [],
@@ -293,28 +295,8 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
       x + Math.cos(dir) * u - Math.sin(dir) * v,
       z + Math.sin(dir) * u + Math.cos(dir) * v,
     ];
-  // Armada: grey mansard roofs, higher in the middle and at the two ends
-  {
-    const b = B.armada,
-      y = b[5] + 17.4,
-      SLATE = 0x6f7780,
-      TRIM = 0xe9ebec;
-    for (const [u, w, h, e] of [
-      [0, 17, 8.5, 3.2],
-      [-29, 13, 5.6, 0],
-      [29, 13, 5.6, 0],
-      [-14.8, 14, 3.6, 0],
-      [14.8, 14, 3.6, 0],
-    ]) {
-      const [x, z] = on(b, u, 0),
-        d = Math.abs(u) > 20 ? 30 : 24;
-      if (e) box(x, y - 1, z, w, e + 1, d, b[4], 0xb4c1d0);
-      box(x, y + e, z, w + 0.8, 0.5, d + 0.8, b[4], TRIM);
-      box(x, y + e + 0.5, z, w, h - e, d, b[4], SLATE, 0.72);
-    }
-    const [x, z] = on(b, 0, 0);
-    beam([x, y + 8, z], [x, y + 18, z], 0.12, TRIM);
-  }
+  estero({ height, box, beam, tri, lite });
+  landmarks({ height, box, beam, tri, quad, cyl, dome, lite });
   // The glass box over the old front
   {
     const b = B.glass,

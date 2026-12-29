@@ -55,3 +55,13 @@ The recorded flight for phones without 3D comes from `sh portada/movil.sh valpar
 ## Sources for the place cards
 
 [Chile Travel](https://chile.travel/atractivos/quinta-vergara/) describes the festival and the museum in the Quinta Vergara. The [municipal walking tour](https://visitavina.munivina.cl/tour-parque-quinta-vergara/) also covers the Vergara family and the park.
+
+## Street fronts and the Marga Marga
+
+`landmarks.js` uses the local UTM grid of `grid.py` (19S, east and south). The footprints and road axes come from the local Overture extract. For full replacements, `build.worker.js` skips the original walls and roof by their first packed vertex. Check those corners after repacking buildings. The original outlines still contribute to camera clearance. The Viña and bay terrain grids share the same channel profile. Only the Valparaíso inset needs the correction under the naval headquarters.
+
+- Plaza Sotomayor: [former Intendencia](https://www.monumentos.gob.cl/sites/default/files/ex_intendencia_de_valparaiso.pdf#page=2), the plaza photographs in the local photo study and [Hotel Reina Victoria](https://www.booking.com/hotel/cl/reina-victoria.es.html). The slope behind the plaza and the steps, dormers and proportions of the mansards are estimates.
+- [La Sebastiana](https://www.chile.travel/blog/las-3-casas-del-poeta-pablo-neruda/) and [the cathedral](https://sanpablochile.cl/blogs/news/catedral-de-valparaiso-region-de-valparaiso). The curved windows, tower, dome and heights are approximate.
+- Viña: [Cerro Castillo](https://patrimonio.bienes.cl/patrimonio/palacio-presidencial-de-cerro-castillo/), the local Casino photos, [municipal tourism inventory](https://www.munivina.cl/wp-content/uploads/2025/10/INFORME-FINAL_-PLADETUR-VDM.pdf#page=82) and [Mall Marina](https://www.mallmarina.cl/sobre-mall-marina). The façades, number of bays, roof lights and colours are visual estimates. The three matching apartment footprints east of [El Sol](https://visitavina.munivina.cl/playa-el-sol/) have estimated balconies and floor counts. No development name is assumed.
+- [Larraguibel and Huaso](https://www.munivina.cl/noticias/trabajos-de-limpieza-y-restauracion-de-monumento-a-larraguibel-fue-valorado-por-alcaldesa-virginia-reginato/) at [OSM way 1239806384](https://www.openstreetmap.org/way/1239806384). The sculpture is a simplified silhouette. The pool radius is approximate.
+- `marga.js` follows the water polygon and nine road crossings from Puente Casino to Alonso de Riveros. Water narrows upstream of Villanelo. The water level, bed depth, exposed banks, palm spacing, deck widths, railings and piers are estimates for one static view. The model does not simulate tides or floods.
