@@ -28,8 +28,8 @@
     "valdivia/main.js": "e506a8f5df1e446c8488bd0a237211a17f0de2b0abb39d8196425e2c077f5b0a",
     "valle-del-elqui/build.worker.js": "3aff1e0125fdc1942a63f0640b3e8a7e2a99cff8aa7f402693254dc53d64d49b",
     "valle-del-elqui/main.js": "fedb63c6ae11972a04e3f0d4636b42c82245db630826d925caf8f52cf90c6d50",
-    "valparaiso/build.worker.js": "501878918ec4d342083a92ea360dc619f555fec39e05aec2408bc5e91f2f4e01",
-    "valparaiso/main.js": "38653d4d422a59a0c3e07046d8cf23d05d12e83bb853a99d30d171da155f27a7"
+    "valparaiso/build.worker.js": "866f37e5efd4cef142e111dd319d91616135dc1aef766370b15e603b1ee0a9c2",
+    "valparaiso/main.js": "cde4280a24ce8624836c33955b78fa38557c9d60bcfa64082a2a9664f6df3ac8"
   },
   "cameras": {
     "santiago": "30b5d1eb947a0a6a78b19be69743f09db701d11547986621ea7aa0ddcff98634",

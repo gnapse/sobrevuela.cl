@@ -1,3 +1,4 @@
+import { promenade } from './promenade.js';
 import { estero } from './marga.js';
 import { landmarks } from './landmarks.js';
 // Pieces modelled by hand: the funiculars, the port, the piers, the stadiums, some towers and two beds of flowers. Metres; boxes and beams with one colour each
@@ -221,6 +222,16 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
   }
 
   // --- Piers on piles
+  // Adjacent deck polygons share an edge at the two lookouts.
+  const pierEdge = (a, b) => [a.join(','), b.join(',')].sort().join('/');
+  const edges = new Set(),
+    shared = new Set();
+  for (const p of data.piers)
+    p.forEach((q, i) => {
+      const key = pierEdge(q, p[(i + 1) % p.length]);
+      if (edges.has(key)) shared.add(key);
+      edges.add(key);
+    });
   for (const p of data.piers) {
     const y = 4.6,
       a = p.reduce((s, q, i) => s + q[0] * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * q[1], 0),
@@ -239,8 +250,20 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
         l = Math.hypot(n[0] - q[0], n[1] - q[1]);
       quad([q[0], y - 0.9, q[1]], [n[0], y - 0.9, n[1]], [n[0], y, n[1]], [q[0], y, q[1]], 0x6f675b);
       quad([n[0], y - 0.9, n[1]], [q[0], y - 0.9, q[1]], [q[0], y, q[1]], [n[0], y, n[1]], 0x6f675b);
+      const vergara =
+        q[0] > 3270 &&
+        q[0] < 3440 &&
+        q[1] < -2000 &&
+        q[1] > -2120 &&
+        !shared.has(pierEdge(q, n)) &&
+        !(q[0] > 3407 && n[0] > 3407 && Math.max(q[1], n[1]) > -2023);
+      if (vergara) {
+        beam([q[0], y + 1.2, q[1]], [n[0], y + 1.2, n[1]], 0.105, 0xe4e3d9);
+        beam([q[0], y + 0.55, q[1]], [n[0], y + 0.55, n[1]], 0.065, 0x526371);
+      }
       for (let s = 2; s < l; s += 6) {
         const m = mixv([q[0], 0, q[1]], [n[0], 0, n[1]], s / l);
+        if (vergara) beam([m[0], y, m[2]], [m[0], y + 1.2, m[2]], 0.11, 0x526371);
         beam([m[0], -3, m[2]], [m[0], y - 0.5, m[2]], 0.3, 0x4d463c);
       }
     });
@@ -257,7 +280,20 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
     ])
       beam([x + a, y, z + b], [x + a * 0.5, y + 9, z + b * 0.5], 0.3, 0xb9582c);
     box(x, y + 9, z, 5, 3.4, 4, 0.5, 0xb9582c);
-    beam([x, y + 11, z], [x + 13, y + 22, z + 7], 0.45, 0xb9582c);
+    box(x, y + 10, z, 5.2, 1.5, 4.2, 0.5, 0x394651);
+    box(x, y + 12.4, z, 5.5, 0.35, 4.5, 0.5, 0xc96032);
+    const jib = (i, s) => [x + 1.63 * i - 0.45 * s, y + 11 + 1.38 * i, z + 0.88 * i + 0.84 * s];
+    for (const s of [-1, 1]) beam(jib(0, s), jib(8, s), 0.2, 0xbc5525);
+    for (let i = 0; i < 8; i++) beam(jib(i, i % 2 ? 1 : -1), jib(i + 1, i % 2 ? -1 : 1), 0.13, 0xdc7337);
+    beam(jib(8, 0), jib(8, 1), 0.16, 0xbc5525);
+    beam(jib(8, 0), [x + 13, y + 14, z + 7], 0.07, 0x343538);
+    for (let i = 0; i < 10; i++) {
+      const u = 3288 + i * 11,
+        v = -2104 + i * 7.15;
+      beam([u, y, v], [u, y + 4, v], 0.12, 0x475360);
+      box(u, y + 4, v, 1.5, 0.25, 0.55, 0.57, 0xf1e6cb);
+      box(u - 3, y, v + 1, 3, 0.62, 1, 0.57, 0x946441);
+    }
     beam([x, y + 12, z], [x - 3, y + 17, z - 2], 0.3, 0xb9582c);
     beam([x - 3, y + 17, z - 2], [x + 13, y + 22, z + 7], 0.12, 0x3a3a3a);
   }
@@ -295,6 +331,7 @@ export const pieces = ({ T, S, patch, height, data, lite }) => {
       x + Math.cos(dir) * u - Math.sin(dir) * v,
       z + Math.sin(dir) * u + Math.cos(dir) * v,
     ];
+  promenade({ height, box, beam, tri, quad, lite });
   estero({ height, box, beam, tri, lite });
   landmarks({ height, box, beam, tri, quad, cyl, dome, lite });
   // The glass box over the old front

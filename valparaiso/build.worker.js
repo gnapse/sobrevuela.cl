@@ -204,6 +204,10 @@ onmessage = ({ data: { id, b, n, x, z, cut } }) => {
 // Full replacements in landmarks.js, keyed by the first vertex of the packed outline.
 const custom = new Map(
   [
+    [2088.1, -915.9], // Miramar
+    [3228.4, -1720.25], // Tierra de Fuego
+    [-436.35, 666.9], // UTFSM A
+    [2708.45, -872.7], // Brunet
     [-3525.9, 1104],
     [3677.95, -2584.4],
     [-3586.6, 1161.15],

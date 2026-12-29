@@ -90,19 +90,22 @@ export function estero({ height, box, beam, tri, lite }) {
     for (const side of [-1, 1]) {
       if (Math.abs(z + side * w + 980) < 55 && x < 2860) continue;
       if ([2830, 2954, 3201, 3480, 3670, 3942].some(u => Math.abs(x - u) < 24)) continue;
-      const p = z + side * (w + 2),
-        y = height(x, p),
-        h = y + 10 + 2 * Math.sin(x);
-      beam([x, y - 0.8, p], [x, h, p], 0.31, 0x846749);
-      for (let i = 0; i < (lite ? 7 : 12); i++) {
-        const a = x + i * 2.4,
-          point = (r, t, b = 0) => [x + r * Math.cos(a + b), h + t, p + r * Math.sin(a + b)];
-        const left = point(2, 1, -0.44),
-          right = point(2, 1, 0.44),
-          c = i % 2 ? 0x547339 : 0x748943;
-        tri(point(0, 0), left, right, c);
-        tri(right, left, point(i % 3 ? 3.8 : 2.6, i % 3 ? -1 : 2.8), c);
-      }
+      palm(x, z + side * (w + 2), { height, beam, tri, lite });
     }
+  }
+}
+
+export function palm(x, p, { height, beam, tri, lite }) {
+  const y = height(x, p),
+    h = y + 10 + 2 * Math.sin(x);
+  beam([x, y - 0.8, p], [x, h, p], 0.31, 0x846749);
+  for (let i = 0; i < (lite ? 7 : 12); i++) {
+    const a = x + i * 2.4,
+      point = (r, t, b = 0) => [x + r * Math.cos(a + b), h + t, p + r * Math.sin(a + b)];
+    const left = point(2, 1, -0.44),
+      right = point(2, 1, 0.44),
+      c = i % 2 ? 0x547339 : 0x748943;
+    tri(point(0, 0), left, right, c);
+    tri(right, left, point(i % 3 ? 3.8 : 2.6, i % 3 ? -1 : 2.8), c);
   }
 }

@@ -28,6 +28,216 @@ export function landmarks({ height, box, beam, tri, quad, cyl, dome, lite }) {
     };
     return { p, block, panel, arch, roof };
   }
+  // Walk the seaward edges clockwise in map coordinates. Keep the back of
+  // each bay inside the footprint so the balcony slabs meet at the bends.
+  function facade(points, draw) {
+    for (let i = 1; i < points.length; i++) {
+      const [x, z] = points[i - 1],
+        [X, Z] = points[i];
+      draw(frame((x + X) / 2, 0, (z + Z) / 2, Math.atan2(Z - z, X - x)), Math.hypot(X - x, Z - z), i);
+    }
+  }
+  // Miramar. Low public floors, projecting pool and a curved bank of rooms.
+  {
+    const white = 0xf9f8f1,
+      blue = 0x396075;
+    const { block } = frame(2127, 0, -939, 2.39);
+    block(0, 0, -8, 86, 9, 36, stone);
+    block(0, 9, -8, 84, 18, 29, white);
+    block(-6, 27, -7, 54, 2, 15, 0xc5c4bf);
+    block(-16, 29, -7, 19, 1.6, 9, ivory);
+    facade(
+      [
+        [2143, -978],
+        [2127, -987],
+        [2110, -994],
+        [2101, -985],
+        [2100, -975],
+        [2103, -969],
+        [2096, -958],
+        [2090, -944],
+        [2087, -929],
+        [2089, -913],
+        [2095, -898],
+        [2103, -887],
+      ],
+      ({ block, panel }, w, i) => {
+        block(0, 0, -9, w + 1, 9, 19, stone);
+        block(0, 5, -9, w + 1, 4, 19.2, blue);
+        block(0, 9, -9, w + 1, 18, 18, blue);
+        for (let j = 0; j <= 6; j++) {
+          const h = 9 + j * 3;
+          block(0, h, -8, w + 1.2, 0.42, 20, white);
+          if (j < 6) panel(0, h + 0.42, 1.92, w + 0.5, 0.83, 0x799ba5);
+        }
+        const n = Math.ceil(w / 4);
+        for (let j = 0; j < n; j++) block((j / n - 0.5) * w, 9, 0, 0.35, 18, 3.7, white);
+        if (i === 5 || i === 11) block(0, 5, 0, 3, 23, 3, white);
+      },
+    );
+    block(-5, 5, 7, 45, 22.25, 19, ivory);
+    box(2115, 5, -959, 24, 22.3, 26, 0.35, white);
+    const pool = frame(2084, 0, -957, 2.02);
+    pool.block(0, 0, -11, 40, 5.55, 17, stone);
+    pool.block(0, 0, 0, 35, 5.1, 16, stone);
+    pool.block(0, 5, 0, 36, 0.55, 17, ivory);
+    pool.block(0, 5.56, 0, 26, 0.14, 9, 0x42b8c7);
+    for (let u = -12; u <= 12; u += 4) pool.block(u, 5.65, 6, 1, 0.4, 2, white);
+  }
+  // The hotel behind the casino wraps around the west end of the building.
+  facade(
+    [
+      [2844, -1245],
+      [2835, -1248],
+      [2828, -1250],
+      [2822, -1251],
+      [2816, -1250],
+      [2809, -1248],
+      [2800, -1241],
+      [2794, -1232],
+      [2792, -1224],
+      [2792, -1217],
+      [2794, -1210],
+      [2796, -1205],
+      [2802, -1198],
+      [2806, -1195],
+      [2817, -1189],
+    ],
+    ({ block, panel }, w) => {
+      block(0, 6, 0, w + 0.6, 25.5, 1.5, ivory);
+      for (let i = 0; i < 6; i++) {
+        const h = 8 + i * 3.85;
+        panel(0, h, 0.81, w, 3.15, glass);
+        block(0, h - 0.35, 1, w + 0.75, 0.45, 3.3, ivory);
+        panel(0, h, 2.6, w + 0.4, 0.9, 0x809599);
+      }
+      for (const u of [-w / 2, 0]) block(u, 7.5, 1, 0.47, 24, 2.9, ivory);
+      block(0, 31.4, 1, w + 1, 0.75, 4, ivory);
+    },
+  );
+  // Lower ocean-facing pavilion and its roof terrace.
+  facade(
+    [
+      [2794, -1252],
+      [2790, -1246],
+      [2780, -1251],
+      [2775, -1249],
+      [2773, -1245],
+      [2773, -1238],
+      [2789, -1230],
+    ],
+    ({ block, panel }, w) => {
+      block(0, 5, 0, w + 0.4, 18, 1, ivory);
+      for (const h of [7, 11, 15, 19]) {
+        panel(0, h, 0.55, w, 3, glass);
+        block(0, h - 0.4, 0.6, w + 0.6, 0.45, 1.6, stone);
+        block(0, h, 0.6, 0.4, 3, 0.4, ivory);
+      }
+      block(0, 22.8, 0, w + 1, 0.6, 2, ivory);
+      block(0, 24, 0, w + 0.3, 0.16, 0.2, slate);
+      block(0, 23.2, 0, 0.18, 1, 0.18, slate);
+    },
+  );
+  // Tierra de Fuego, at the bend where the avenue meets Acapulco.
+  {
+    const { block } = frame(3234, 3.6, -1734, 2.28);
+    const timber = 0x895338;
+    block(0, -4, 1, 30, 5, 15, stone);
+    block(0, 1, 1, 31, 0.45, 16, timber);
+    block(0, 1.45, -1, 27, 4.2, 9, 0x385463);
+    block(0, 5.65, -1, 29, 0.55, 11, timber);
+    block(0, 6.2, -1, 27, 0.15, 9, 0xb8ae99);
+    block(0, 1.45, 8.7, 31, 1, 0.14, 0x709198);
+    for (let u = -13; u <= 13; u += 3.25) block(u, 1.4, 3.65, 0.28, 4.4, 0.35, timber);
+    for (let u = -12; u <= 12; u += 6) {
+      block(u, 1.4, 6, 0.12, 2.6, 0.12, timber);
+      block(u, 4, 6, 4, 0.65, 3.6, ivory, 0.1);
+    }
+  }
+  // Edificio A, UTFSM. The long wing runs uphill behind the clock tower.
+  {
+    const { block, arch, panel, p } = frame(-406, 40.8, 635, Math.PI - 0.433);
+    const ash = 0xc2b8a4;
+    block(0, -5, -22, 24, 22, 40, ash);
+    block(0, 17, -22, 25, 5, 41, slate, 0.69);
+    for (const u of [-34, 0, 34]) {
+      const central = !u,
+        w = central ? 13 : 10,
+        h = central ? 30 : 20;
+      block(u, -6, 0, w, h + 6, 17, ash);
+      for (const y of [5, 16, h]) block(u, y, 0, w + 1, 0.6, 18, ivory);
+      for (const s of [-1, 1]) {
+        block(u + s * (w / 2 - 0.5), -3, 8, 1.2, h + 5, 2, stone);
+      }
+      for (const x of [-3, 0, 3]) {
+        arch(u + x, 0.3, 8.6, 2.4, 5);
+        arch(u + x, 6, 8.6, 1.9, 9);
+        if (central) arch(x, 23, 8.6, 1.5, 5);
+      }
+      if (central) {
+        for (let j = 0; j < 16; j++) {
+          const rim = a => p(2.1 * Math.cos(a), 19.6 + 2.1 * Math.sin(a), 8.65);
+          tri(p(0, 19.6, 8.65), rim((j * Math.PI) / 8), rim(((j + 1) * Math.PI) / 8), ivory);
+        }
+        beam(p(0, 19.6, 8.8), p(-1.3, 20.3, 8.8), 0.13, slate);
+        beam(p(0, 19.6, 8.8), p(0.8, 21.1, 8.8), 0.13, slate);
+      }
+    }
+    for (const s of [-1, 1]) {
+      block(18 * s, -6, 0, 24, 23, 13, ash);
+      block(18 * s, 17, 0, 24, 5, 14, slate, 0.55);
+      for (let i = 0; i < 6; i++) {
+        const u = s * (8.5 + i * 3.7);
+        panel(u, 1, 6.6, 2.2, 3, glass);
+        arch(u, 6, 6.6, 2.45, 9.6);
+        block(u, 6, 6.7, 0.18, 8, 0.3, ivory);
+        block(u + s * 1.7, -2, 6.7, 0.8, 20, 1.6, stone);
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      const v = 13 + i * 9,
+        h = -i * 2.7;
+      for (const side of [-1, 1]) block(side * (24 - i), h - 9, v, 31 - i * 2, 8.6, 9.2, 0x908675);
+      for (const side of [-1, 1]) block(side * 23, h - 0.4, v, 26 - i * 3, 0.4, 8, 0x78854b);
+      for (let j = 0; j < 9; j++) block(0, h - 15, v - 4 + j, 19, 15 - j * 0.3, 1.15, stone);
+    }
+  }
+  // Brunet. Arcaded loggia, square keep and round corner turret.
+  {
+    const { block, p, arch } = frame(2690, 42.5, -883, Math.PI + 0.06);
+    const masonry = 0xb4a28a;
+    block(0, -6, 0, 36, 17, 15, masonry);
+    block(0, 11, 0, 36, 3, 15, 0x736358, 0.65);
+    block(0, -4, 8, 20, 12, 5, stone);
+    for (let u = -8; u <= 8; u += 4) {
+      arch(u, 0.2, 10.6, 3.2, 6);
+      arch(u, 8.3, 7.6, 1.8, 2.6);
+    }
+    block(0, 7, 8, 21, 0.65, 6, ivory);
+    block(12, -5, 3, 10, 24, 11, masonry);
+    for (const h of [6, 13, 18.8]) block(12, h, 3, 11, 0.6, 12, stone);
+    for (const h of [1, 8, 14]) for (const u of [10, 14]) arch(u, h, 8.6, 2, 3.7);
+    for (let i = -4; i <= 4; i += 2)
+      for (const s of [-1, 1]) {
+        block(12 + i, 19.4, 3 + s * 5, 1, 1.3, 1, stone);
+        block(12 + s * 4.6, 19.4, 3 + i, 1, 1.3, 1, stone);
+      }
+    for (const [u, h] of [
+      [17, 22],
+      [-15, 14],
+    ]) {
+      const [x, y, z] = p(u, 0, 7);
+      cyl(x, z, y - 5, y + h, 3, 3, masonry);
+      for (const b of [7, h - 2, h]) cyl(x, z, y + b, y + b + 0.6, 3.4, 3.4, stone);
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        box(x + 3 * Math.cos(a), y + h + 0.6, z + 3 * Math.sin(a), 0.85, 1, 1, a, stone);
+      }
+    }
+    beam(p(17, 22, 7), p(17, 29, 7), 0.09, slate);
+    block(15.5, 27, 7, 3, 1, 0.1, 0xbd3a32);
+    block(15.5, 28, 7, 3, 1, 0.1, ivory);
+  }
   // Primera Zona Naval. The plaza is much lower than the rear of the building.
   {
     const { p, block, panel, arch } = frame(-3569.47, 6, 1168.51, -2.07);
