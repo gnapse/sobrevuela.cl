@@ -17,6 +17,7 @@ const $ = i => document.getElementById(i),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
 const { first, select } = navigation([...PLACES, ...oldViews], lite);
 guard(c);
+const MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 let s;
 try {
   s = await createScene(
@@ -25,7 +26,7 @@ try {
     v => {
       $('load').textContent = v < 1 ? `Cargando el Estrecho… ${Math.floor(v * 100)}%` : 'Construyendo los fiordos…';
     },
-    { lite },
+    { lite, first, defer: MOVE },
   );
 } catch (e) {
   fail(e);
@@ -34,7 +35,6 @@ try {
 const tall = () => innerHeight > innerWidth,
   clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
   RAD = Math.PI / 180;
-const MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Highest ground near a point, so the camera stays above it. step: metres between the 25 places it looks at
 const over = (x, z, step = 40) => {
   let m = 0;
@@ -99,6 +99,7 @@ const name = explorer(PLACES, p => go(p), CATS),
 let asked = 0, // the last place chosen, while a voyage loads
   loading = false;
 const go = async (p, direct = false) => {
+  s.maps.approach(p.x, p.z);
   select(p);
   const me = ++asked;
   loading = false;
@@ -345,6 +346,9 @@ if (first) {
   else arrive(first);
 }
 window.view = {
+  get done() {
+    return s.maps.done;
+  },
   scene: s,
   go: p => go(PLACES.find(q => q.id === p) ?? p),
   get now() {
@@ -498,6 +502,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
+  if (s.maps.step(MOVE ? dt : 350)) dirty = true;
   if (MOVE) s.time((fixed ?? t) / 1000);
   flash(t);
   if (intro.active || trip) was = null;

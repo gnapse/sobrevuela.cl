@@ -104,3 +104,9 @@ Keep the Villarrica and Pucón roof grids and both eaves areas in the first down
 ## Vegetation
 
 The temperate canopy colours follow the aerial image. Keep the existing tree mask and the altitude cutoff on the volcano. Compare `?v=pucon` with `?v=pucon&vegetacion=0`. The first group covers the stops. The remaining groups load during the flight. Use `&etapas=0` to load the full file at once.
+
+## Local ground maps
+
+The opening flight starts at the crater. Start each town map and its road mask within 9.5 km of the camera, its aim or a selected stop. Blend both together. Keep both town maps for direct links.
+
+Use `?etapas=0` to load all maps at startup. Run `node tools/cercania.mjs lago-villarrica` from the repository root to check the menu, direct links, interrupted trips and retry.

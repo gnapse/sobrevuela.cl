@@ -16,7 +16,7 @@ const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const { first, select } = navigation(PLACES, lite);
 const loader = loading();
 guard($('c'));
-const s = await createScene($('c'), lite, loader.update).catch(e => {
+const s = await createScene($('c'), lite, loader.update, { first, defer: true }).catch(e => {
   fail(e);
   throw e;
 });
@@ -146,6 +146,7 @@ function arrive(p, focus = false) {
   dirty = true;
 }
 function go(p, focus = false) {
+  s.maps.approach(p.x, p.z);
   free();
   card.close();
   select(p);
@@ -213,7 +214,7 @@ addEventListener('resize', () => {
 
 window.view = {
   get done() {
-    return s.background.done;
+    return s.background.done && s.maps.done;
   },
   scene: s,
   get busy() {
@@ -240,6 +241,7 @@ function loop(t) {
   if (s.background.step(trip?.end)) dirty = true;
   const dt = clamp(t - last, 1, 90);
   last = t;
+  if (s.maps.step(reduced ? 350 : dt)) dirty = true;
   let draw = hands.fresh() || dirty || s.detail?.pending;
   if (intro.active) {
     const u = intro.frame(t);

@@ -1,3 +1,4 @@
+import { mapSizes } from '../portada/mapas.js';
 // Chile on a curved Earth, in kilometres. The camera sits at the origin and the ground moves round it, which keeps small numbers near the camera.
 import * as T from 'three';
 import { R, RAD, point, axes, latlon, heights, patch, sampler } from './geo.mjs';
@@ -10,7 +11,7 @@ const D = 'data/web/',
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
   const MOST = lite ? 14 : 30,
     BUSY = lite ? 3 : 5;
-  const X = await (await fetch(D + 'index.json')).json(),
+  const X = await mapSizes(D),
     first = ['wide.avif', 'wide.bin', 'globe.avif'],
     total = first.reduce((a, n) => a + X.sizes[n], 0),
     got = {};

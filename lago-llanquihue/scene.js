@@ -1,5 +1,7 @@
+import { localMaps, mapBlob } from '../portada/cercania.js';
+import { terrainTile } from '../portada/relieve.js';
 import { mapSizes, startMap } from '../portada/mapas.js';
-import { background, woodFile } from '../portada/progreso.js';
+import { background, staged, woodFile } from '../portada/progreso.js';
 import { woodMap } from '../portada/arboleda.js';
 import { vegetation } from '../portada/vegetacion.js';
 import { temperate } from '../portada/templado.js';
@@ -24,19 +26,22 @@ const TOWNS = ['iglesia', 'teatro'],
   LV = ['saltos', ...TOWNS, 'cone', 'mid', 'far'],
   IN = { mid: ['saltos', ...TOWNS, 'cone'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
-export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+export async function createScene(canvas, W, H, progress = () => {}, { lite = false, defer = false } = {}) {
   const tasks = [],
     sizes = await mapSizes(D),
     woodsName = woodFile(sizes);
   const forest = vegetation ? temperate : null;
   const houses = detailsEnabled ? [] : null;
+  const deferred = staged && defer ? ['saltos', 'teatro'] : [];
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(['saltos', ...TOWNS, 'mid', 'far'].map(n => [n, n + sfx])),
     files = [
       ...['terrain', 'saltos', ...TOWNS].map(n => n + sfx + '.bin'),
       woodsName,
       'houses.bin',
-      ...Object.values(IMG).map(n => n + '.avif'),
+      ...Object.keys(IMG)
+        .filter(k => !deferred.includes(k))
+        .map(k => IMG[k] + '.avif'),
     ],
     get = await startMap(D, files, progress, sizes);
   const free = function () {
@@ -274,7 +279,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return t;
   })();
 
-  const maps = Promise.all(Object.values(IMG).map(n => tex(n, true))),
+  const maps = Promise.all(Object.entries(IMG).map(([k, n]) => (deferred.includes(k) ? null : tex(n, true)))),
     pack = n => get(n + '.bin').then(unpack),
     later = [get(woodsName).then(blob => woodMap(blob, tasks)), pack('houses')],
     [terrain, falls, ...towns_] = await Promise.all(['terrain', 'saltos', ...TOWNS].map(n => pack(n + sfx))),
@@ -312,14 +317,17 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return 0;
   };
   const im = Object.fromEntries((await maps).map((t, i) => [Object.keys(IMG)[i], t]));
+  const local = localMaps(R, k => tex(IMG[k], true, mapBlob(IMG[k] + '.avif')), im.mid);
+  const sitesByName = Object.fromEntries(Object.keys(near).map(k => [k, local.add(k, im[k], G[k], 7000)]));
+
   // --- Ground. Detail below the 10 m of the images is made in the shader: gullies and stones on the lava, crowns in the forest, furrows of wind in the snow
   const box = k => new T.Vector4(G[k].x0, G[k].z0, G[k].w, G[k].h);
   const GF = `uniform sampler2D uMid,uFar;uniform vec4 uMb,uFb;varying vec3 vTN;float nz(vec2 p){return texture2D(uN,p).r;}
 #ifdef PUEBLO
-uniform sampler2D uNear;uniform vec4 uNb;
+uniform float uDetail;uniform sampler2D uNear;uniform vec4 uNb;
 #endif
 #ifdef SALTOS
-uniform sampler2D uNear,uStone;uniform vec4 uNb;
+uniform float uDetail;uniform sampler2D uNear,uStone;uniform vec4 uNb;
 // Broken lava on any slope, from three sides. xyz: slope, w: joints and tone
 vec4 stone(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec4 A=texture2D(uStone,p.xz/15.),B=texture2D(uStone,p.zy/vec2(15.,26.)+.31),C=texture2D(uStone,p.xy/vec2(15.,26.)+.67);vec3 a=vec3(A.g-.5,0.,A.b-.5)*w.y+vec3(0.,B.b-.5,B.g-.5)*w.x+vec3(C.g-.5,C.b-.5,0.)*w.z;return vec4(a,(.58+.42*A.r)*(.6+.62*A.a)*w.y+(.58+.42*B.r)*(.6+.62*B.a)*w.x+(.58+.42*C.r)*(.6+.62*C.a)*w.z);}
 #endif
@@ -332,10 +340,10 @@ vec2 fu=(vW.xz-uFb.xy)/uFb.zw,mu=(vW.xz-uMb.xy)/uMb.zw;vec4 gt=texture2D(uFar,fu
 gt=mix(gt,texture2D(uMid,mu),edge(mu,uMb,60.,2500.));
 #endif
 #ifdef SALTOS
-{vec2 nu=(vW.xz-uNb.xy)/uNb.zw;own=edge(nu,uNb,4.,40.);vec4 q=texture2D(uNear,nu);stk=smoothstep(.85,.97,q.a)*own;gt=mix(gt,q,own);}
+{vec2 nu=(vW.xz-uNb.xy)/uNb.zw;own=uDetail*edge(nu,uNb,4.,40.);vec4 q=texture2D(uNear,nu);stk=smoothstep(.85,.97,q.a)*own;gt=mix(gt,q,own);}
 #endif
 #ifdef PUEBLO
-{vec2 nu=(vW.xz-uNb.xy)/uNb.zw;own=edge(nu,uNb,2.,26.);gt=mix(gt,texture2D(uNear,nu),own);}
+{vec2 nu=(vW.xz-uNb.xy)/uNb.zw;own=uDetail*edge(nu,uNb,2.,26.);gt=mix(gt,texture2D(uNear,nu),own);}
 #endif
 vec3 gc=gt.rgb;wa=smoothstep(.40,.60,(1.-gt.a)*2.);
 float land=1.-wa,lum=dot(gc,vec3(.3,.6,.1)),nf=1.-smoothstep(1500.,10000.,dc),nr=1.-smoothstep(600.,4500.,dc);
@@ -426,7 +434,11 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
           ao: town ? 'reflectedLight.indirectDiffuse*=aoAt(vW+vec3(0.,.4,0.));' : '',
           em: GE,
         },
-        { ...ex, ...(town && build.U), ...(near[k] && { uNear: { value: im[k] }, uNb: { value: box(k) } }) },
+        {
+          ...ex,
+          ...(town && build.U),
+          ...(near[k] && { uNear: sitesByName[k].map, uDetail: sitesByName[k].blend, uNb: { value: box(k) } }),
+        },
       );
     };
   // Light the two landmarks while we make the terrain and trees.
@@ -470,46 +482,11 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
     },
     BI = [1, 2, 4, 8].map(index),
     tiles = [];
-  const tile = (g, h, c0, r0, skip) => {
-    const w = N + 1,
-      e = w * w,
-      n = e + 4 * w,
-      P = new Float32Array(n * 3),
-      Q = new Int16Array(n * 4),
-      s = g.step,
-      drop = s * 3;
-    const put = (i, c, r, d) => {
-      const x = g.x0 + Math.min(g.cols - 1, c0 + c) * s,
-        z = g.z0 + Math.min(g.rows - 1, r0 + r) * s;
-      P[i * 3] = x;
-      P[i * 3 + 1] = h(c0 + c, r0 + r) - d - (skip && skip(x, z) ? s * 4 : 0);
-      P[i * 3 + 2] = z;
-      const a = (h(c0 + c - 1, r0 + r) - h(c0 + c + 1, r0 + r)) / (2 * s),
-        b = (h(c0 + c, r0 + r - 1) - h(c0 + c, r0 + r + 1)) / (2 * s),
-        l = 32767 / Math.hypot(a, b, 1);
-      Q[i * 4] = a * l;
-      Q[i * 4 + 1] = l;
-      Q[i * 4 + 2] = b * l;
-    };
-    for (let r = 0; r < w; r++) for (let c = 0; c < w; c++) put(r * w + c, c, r, 0);
-    for (let i = 0; i < w; i++) {
-      put(e + i, i, 0, drop);
-      put(e + w + i, i, N, drop);
-      put(e + 2 * w + i, 0, i, drop);
-      put(e + 3 * w + i, N, i, drop);
-    }
-    const q = new T.BufferGeometry();
-    q.setAttribute('position', new T.BufferAttribute(P, 3));
-    q.setAttribute('normal', new T.BufferAttribute(Q, 4, true));
-    q.computeBoundingSphere();
-    return q;
-  };
 
   LV.forEach(k => {
     const g = G[k],
       a = Z[k],
       m = mat(k),
-      h = (c, r) => a[Math.min(g.rows - 1, Math.max(0, r)) * g.cols + Math.min(g.cols - 1, Math.max(0, c))],
       up = IN[k],
       skip = up && ((x, z) => up.some(u => inside(u, x, z, g.step * 0.6)));
     for (let r = 0; r + 1 < g.rows; r += N)
@@ -518,7 +495,7 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
           z = g.z0 + r * g.step,
           s = N * g.step;
         if (up?.some(u => inside(u, x, z, g.step) && inside(u, x + s, z + s, g.step))) continue;
-        const q = tile(g, h, c, r, skip);
+        const q = terrainTile(g, a, c, r, skip, N, 3, g.step * 4);
         for (const j in q.attributes) q.attributes[j].onUpload(free);
         const G4 = BI.map(ix => {
             const b = new T.BufferGeometry();
@@ -602,6 +579,8 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
   sky.frustumCulled = false;
   S.add(sky);
   const shot = (p, t, fov) => {
+    local.approach(p[0], p[2]);
+    local.approach(t[0], t[2]);
     cam.position.set(...p);
     cam.fov = fov;
     const alt = Math.max(4, p[1] - height(p[0], p[2])),
@@ -662,6 +641,7 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
   };
   await Promise.all(shadows);
   return {
+    maps: local,
     background: background(tasks, lite, cam, R),
     detail,
     R,

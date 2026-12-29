@@ -1,3 +1,4 @@
+import { terrainTile } from '../portada/relieve.js';
 import { mapSizes, startMap } from '../portada/mapas.js';
 import { background, woodFile } from '../portada/progreso.js';
 import { woodMap } from '../portada/arboleda.js';
@@ -471,49 +472,11 @@ outgoingLight=mix(outgoingLight,wc,wa);}`;
     },
     BI = [1, 2, 4, 8].map(index),
     tiles = [];
-  const tile = (g, h, c0, r0, skip) => {
-    const w = N + 1,
-      e = w * w,
-      n = e + 4 * w,
-      P = new Float32Array(n * 3),
-      Q = new Int16Array(n * 4),
-      s = g.step,
-      drop = s * 3;
-    const put = (i, c, r, d) => {
-      const x = g.x0 + Math.min(g.cols - 1, c0 + c) * s,
-        z = g.z0 + Math.min(g.rows - 1, r0 + r) * s;
-      // At the edge of the 1 m mesh the adjoining tile can step down by
-      // a full 30 or 60 m cell. Extend only its outside skirt that far.
-      if (d && g === G.point && !inside('point', x, z)) d = G.mid.step * 3;
-      P[i * 3] = x;
-      P[i * 3 + 1] = h(c0 + c, r0 + r) - d - (skip && skip(x, z) ? s * 4 : 0);
-      P[i * 3 + 2] = z;
-      const a = (h(c0 + c - 1, r0 + r) - h(c0 + c + 1, r0 + r)) / (2 * s),
-        b = (h(c0 + c, r0 + r - 1) - h(c0 + c, r0 + r + 1)) / (2 * s),
-        l = 32767 / Math.hypot(a, b, 1);
-      Q[i * 4] = a * l;
-      Q[i * 4 + 1] = l;
-      Q[i * 4 + 2] = b * l;
-    };
-    for (let r = 0; r < w; r++) for (let c = 0; c < w; c++) put(r * w + c, c, r, 0);
-    for (let i = 0; i < w; i++) {
-      put(e + i, i, 0, drop);
-      put(e + w + i, i, N, drop);
-      put(e + 2 * w + i, 0, i, drop);
-      put(e + 3 * w + i, N, i, drop);
-    }
-    const q = new T.BufferGeometry();
-    q.setAttribute('position', new T.BufferAttribute(P, 3));
-    q.setAttribute('normal', new T.BufferAttribute(Q, 4, true));
-    q.computeBoundingSphere();
-    return q;
-  };
 
   LV.forEach(k => {
     const g = G[k],
       a = Z[k],
       m = mat(k),
-      h = (c, r) => a[Math.min(g.rows - 1, Math.max(0, r)) * g.cols + Math.min(g.cols - 1, Math.max(0, c))],
       up = IN[k],
       skip = up && ((x, z) => up.some(u => inside(u, x, z, g.step * (u === 'point' ? 1.25 : 0.6))));
     for (let r = 0; r + 1 < g.rows; r += N)
@@ -522,7 +485,7 @@ outgoingLight=mix(outgoingLight,wc,wa);}`;
           z = g.z0 + r * g.step,
           s = N * g.step;
         if (up?.some(u => inside(u, x, z, g.step) && inside(u, x + s, z + s, g.step))) continue;
-        const q = tile(g, h, c, r, skip);
+        const q = terrainTile(g, a, c, r, skip, N, 3, g.step * 4, k === 'point' ? G.mid.step * 3 : undefined);
         for (const j in q.attributes) q.attributes[j].onUpload(free);
         const G4 = BI.map(ix => {
             const b = new T.BufferGeometry();

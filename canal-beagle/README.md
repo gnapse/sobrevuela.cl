@@ -58,3 +58,9 @@ See [CREDITS.md](CREDITS.md) for sources and licences.
 ## Vegetation
 
 The austral ground shader varies the tint and grain of green land. This page does not add individual tree meshes or change the ice and water masks. Compare `?v=williams` with `?v=williams&vegetacion=0`.
+
+## Local ground maps
+
+The opening flight needs Darwin immediately. Keep the Puerto Williams town texture too. Start Navarino and Hornos within 45 km of the camera, its aim or a selected stop. Short direct views east of the glaciers can skip Darwin.
+
+Use `?etapas=0` to load all maps at startup. Run `node tools/cercania.mjs canal-beagle` from the repository root to check the menu, direct links, interrupted trips and retry.

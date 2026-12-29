@@ -1,3 +1,4 @@
+import { distanceToLine } from './distancia.js';
 // Dalcahue: the church and its square, and 150 m further down, on the water, the craft market and the kitchens. The painted ground comes from dalcahue.py.
 // Measures: the map, the drawings of the restoration of the church, and photos of 2013 to 2024. The place of each thing in the square comes from crossing several photos: it can be 1 or 2 m off.
 import * as T from 'three';
@@ -67,14 +68,9 @@ const within = (P, x, y) => {
   },
   LAND = [...SHORE, [9910, 11400], [9600, 11400]],
   // Metres from the shore: positive on land
+  shoreDistance = distanceToLine(SHORE),
   inland = (x, y) => {
-    let d = 1e9;
-    for (let i = 0; i + 1 < SHORE.length; i++) {
-      const [a, b] = SHORE[i],
-        [p, q] = SHORE[i + 1],
-        t = Math.min(1, Math.max(0, ((x - a) * (p - a) + (y - b) * (q - b)) / ((p - a) * (p - a) + (q - b) * (q - b))));
-      d = Math.min(d, Math.hypot(x - a - (p - a) * t, y - b - (q - b) * t));
-    }
+    const d = shoreDistance(x, y);
     return within(LAND, x, y) ? d : -d;
   },
   // Three steps go down from the square to the street, along this line

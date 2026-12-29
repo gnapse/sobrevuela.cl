@@ -88,3 +88,9 @@ Near Puerto Varas and Frutillar the generic houses use the slope and orientation
 ## Vegetation
 
 The temperate canopy shares its shapes and tint with Valdivia. The local forest renderer still controls the distance limits and the exclusions around the falls. Compare `?v=iglesia` with `?v=iglesia&vegetacion=0`. The first group covers the stops. The remaining groups load during the flight. Use `&etapas=0` to load the full file at once.
+
+## Local ground maps
+
+Keep the church at the start over Puerto Varas. Start the theatre and waterfall maps within 7 km of the camera, its aim or a selected stop. Keep the rock mask and terrain in place. Direct links keep all local maps.
+
+Use `?etapas=0` to load all maps at startup. Run `node tools/cercania.mjs lago-llanquihue` from the repository root to check the menu, direct links, interrupted trips and retry.

@@ -17,13 +17,6 @@ const $ = i => document.getElementById(i),
 const { first, select } = navigation(PLACES, lite);
 guard(c);
 let s;
-function onFailure(failed) {
-  if (!$('stage')) {
-    document.body.append($('missing').content);
-    $('stage').querySelector('button').onclick = s.details.retry;
-  }
-  $('stage').hidden = !failed;
-}
 try {
   s = await createScene(
     c,
@@ -31,7 +24,7 @@ try {
     v => {
       $('load').textContent = v < 1 ? `Cargando Rapa Nui… ${Math.floor(v * 100)}%` : 'Construyendo la isla…';
     },
-    { lite, first, onFailure },
+    { lite, first, defer: true },
   );
 } catch (e) {
   fail(e);
@@ -108,7 +101,7 @@ const light = (m, at = m ? [80, 28] : [300, 30]) => {
   dirty = true;
 };
 const go = p => {
-  s.details.approach(p);
+  s.details.request(p.id);
   select(p);
   free();
   card.close();

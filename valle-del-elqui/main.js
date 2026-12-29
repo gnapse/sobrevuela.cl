@@ -23,9 +23,10 @@ const $ = i => document.getElementById(i),
   VIEWS = PLACES.filter(p => !p.night || !lite);
 const loader = loading();
 guard(c);
+const MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 let s;
 try {
-  s = await createScene(c, ...size(), loader.update, { lite, night });
+  s = await createScene(c, ...size(), loader.update, { lite, night, first, defer: MOVE });
 } catch (e) {
   fail(e);
   throw e;
@@ -33,7 +34,6 @@ try {
 const tall = () => innerHeight > innerWidth,
   clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
   RAD = Math.PI / 180;
-const MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Highest ground near a point, so the camera stays above it. step: metres between the 25 places it looks at
 const over = (x, z, step = 12) => {
   let m = 0;
@@ -108,6 +108,7 @@ const free = () => {
 };
 const mark = explorer(VIEWS, p => go(p), CATS);
 const go = p => {
+  s.maps.approach(p.x, p.z);
   select(p);
   // The night is another scene, with a page of its own
   if (night !== !!p.night) return;
@@ -240,7 +241,7 @@ loader.finish();
 if (first) arrive(first);
 window.view = {
   get done() {
-    return s.background.done;
+    return s.background.done && s.maps.done;
   },
   scene: s,
   flight: (a, b) => flight(...[a, b].map(i => lim(at(PLACES.find(p => p.id === i)))), s.ground),
@@ -346,6 +347,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
   if (s.background.step(trip?.b)) dirty = true;
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
+  if (s.maps.step(MOVE ? dt : 350)) dirty = true;
   if (MOVE) s.time((fixed ?? t) / 1000);
   if (intro.active || trip) was = null;
   if (intro.active) {

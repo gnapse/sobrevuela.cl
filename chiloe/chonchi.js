@@ -1,3 +1,4 @@
+import { distanceToLine } from './distancia.js';
 // Chonchi: the church of San Carlos de Borromeo, the space in front of it, the square, and the houses around them. The painted ground comes from chonchi.py.
 // Measures: the map, and photos of 2010 to 2024 whose cameras were solved with it. The place of each thing in the square can be 1 m off; the sides of the houses that no photo shows are invented.
 import * as T from 'three';
@@ -50,16 +51,8 @@ const within = (P, x, y) => {
     return c;
   },
   // Metres outside an outline, 0 inside
-  beyond = (P, x, y) => {
-    if (within(P, x, y)) return 0;
-    let d = 1e9;
-    P.forEach(([a, b], i) => {
-      const [p, q] = P[(i + 1) % P.length],
-        t = Math.min(1, Math.max(0, ((x - a) * (p - a) + (y - b) * (q - b)) / ((p - a) ** 2 + (q - b) ** 2)));
-      d = Math.min(d, Math.hypot(x - a - (p - a) * t, y - b - (q - b) * t));
-    });
-    return d;
-  };
+  distance = distanceToLine([...EVEN, EVEN[0]]),
+  beyond = (x, y) => (within(EVEN, x, y) ? 0 : distance(x, y));
 // The heights of the landscape have roofs and trees in them, so the square slopes as in the photos. y: the height of the landscape
 export const level = (x, z, y) => {
   const n = -z,
@@ -73,7 +66,7 @@ export const level = (x, z, y) => {
   h -= 0.9 * ss(-15792, -15779, n) * ss(16, 9, Math.abs(x + 918));
   // Around the church
   h = mix(h, FLOOR - 0.36, ss(6, 0, Math.hypot(Math.max(0, Math.abs(r) - 10), Math.max(0, s - 0.5, -48 - s))));
-  h = mix(h, y, ss(0, 14, beyond(EVEN, x, n)));
+  h = mix(h, y, ss(0, 14, beyond(x, n)));
   // The bed of the wide stairs beside the town hall
   const [a, b] = STAIRS(x, n),
     c = ss(-3, 0, a) * ss(11.4, 8.4, a) * ss(-1.5, 0, b) * ss(15, 12, b);

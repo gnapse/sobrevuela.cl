@@ -1,3 +1,4 @@
+import { terrainTile } from '../portada/relieve.js';
 import { treeJobs } from '../portada/arboleda.js';
 import { vegetation, openCrown, leaves, mediterranean } from '../portada/vegetacion.js';
 // Valparaíso and Viña del Mar scene, a prototype. Metres from a point in the bay: x east, y altitude above sea level, z south.
@@ -324,46 +325,11 @@ diffuseColor.rgb=gc;`;
     },
     BI = [1, 2, 4, 8].map(index),
     tiles = [];
-  const tile = (g, h, c0, r0, skip) => {
-    const w = N + 1,
-      e = w * w,
-      n = e + 4 * w,
-      P = new Float32Array(n * 3),
-      Q = new Int16Array(n * 4),
-      s = g.step,
-      drop = s * (s > 50 ? 1 : 1.5);
-    const put = (i, c, r, d) => {
-      const x = g.x0 + Math.min(g.cols - 1, c0 + c) * s,
-        z = g.z0 + Math.min(g.rows - 1, r0 + r) * s;
-      P[i * 3] = x;
-      P[i * 3 + 1] = h(c0 + c, r0 + r) - d - (skip && skip(x, z) ? 60 : 0);
-      P[i * 3 + 2] = z;
-      const a = (h(c0 + c - 1, r0 + r) - h(c0 + c + 1, r0 + r)) / (2 * s),
-        b = (h(c0 + c, r0 + r - 1) - h(c0 + c, r0 + r + 1)) / (2 * s),
-        l = 32767 / Math.hypot(a, b, 1);
-      Q[i * 4] = a * l;
-      Q[i * 4 + 1] = l;
-      Q[i * 4 + 2] = b * l;
-    };
-    for (let r = 0; r < w; r++) for (let c = 0; c < w; c++) put(r * w + c, c, r, 0);
-    for (let i = 0; i < w; i++) {
-      put(e + i, i, 0, drop);
-      put(e + w + i, i, N, drop);
-      put(e + 2 * w + i, 0, i, drop);
-      put(e + 3 * w + i, N, i, drop);
-    }
-    const q = new T.BufferGeometry();
-    q.setAttribute('position', new T.BufferAttribute(P, 3));
-    q.setAttribute('normal', new T.BufferAttribute(Q, 4, true));
-    q.computeBoundingSphere();
-    return q;
-  };
   LV.forEach(k => {
     const g = G[k],
       a = Z[k],
       m = mat(k),
       deep = k == 'far' ? -39 : -4.9,
-      h = (c, r) => a[Math.min(g.rows - 1, Math.max(0, r)) * g.cols + Math.min(g.cols - 1, Math.max(0, c))],
       up = IN[k],
       skip = up && ((x, z) => up.some(u => inside(u, x, z, g.step * 0.6)));
     for (let r = 0; r + 1 < g.rows; r += N)
@@ -372,10 +338,16 @@ diffuseColor.rgb=gc;`;
           z = g.z0 + r * g.step,
           s = N * g.step;
         if (up?.some(u => inside(u, x, z, g.step) && inside(u, x + s, z + s, g.step))) continue;
-        let top = -1e9;
-        for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) top = Math.max(top, h(c + j, r + i));
-        if (top < deep) continue;
-        const q = tile(g, h, c, r, skip);
+        // One vertex above the cutoff is enough to keep this tile.
+        let visible = false;
+        for (let i = r; !visible && i <= r + N && i < g.rows; i++)
+          for (let j = c; j <= c + N && j < g.cols; j++)
+            if (a[i * g.cols + j] >= deep) {
+              visible = true;
+              break;
+            }
+        if (!visible) continue;
+        const q = terrainTile(g, a, c, r, skip, N, g.step > 50 ? 1 : 1.5, 60);
         for (const j in q.attributes) q.attributes[j].onUpload(free);
         const G4 = BI.map(ix => {
             const b = new T.BufferGeometry();

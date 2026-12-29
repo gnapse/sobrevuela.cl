@@ -112,3 +112,9 @@ The first download includes both roof grids (city and bay), the close detail zon
 ## Vegetation
 
 The temperate profile is shared with Lago Villarrica and Lago Llanquihue. Check the colour transition from the plaza to Isla Teja and the distant ground at Cruces. Compare `?v=caucau` with `?v=caucau&vegetacion=0`. The first group covers the stops. The remaining groups load during the flight. Use `&etapas=0` to load the full file at once.
+
+## Local ground maps
+
+The opening flight starts over the bay. Start the city map and its road mask within 6 km of the camera, its aim or the selected stop. The shader waits for both before changing the coastline. Direct links keep both maps.
+
+Use `?etapas=0` to load all maps at startup. Run `node tools/cercania.mjs valdivia` from the repository root to check the menu, direct links, interrupted trips and retry.

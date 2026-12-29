@@ -18,6 +18,7 @@ const $ = i => document.getElementById(i),
   size = () => [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
 const { first, select } = navigation(PLACES, lite);
 guard(c);
+const MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 let s;
 try {
   s = await createScene(
@@ -27,7 +28,7 @@ try {
       $('load').textContent =
         v < 1 ? `Cargando el canal Beagle… ${Math.floor(v * 100)}%` : 'Construyendo los glaciares…';
     },
-    { lite },
+    { lite, first, defer: MOVE },
   );
 } catch (e) {
   fail(e);
@@ -36,7 +37,6 @@ try {
 const tall = () => innerHeight > innerWidth,
   clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
   RAD = Math.PI / 180;
-const MOVE = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Highest ground near a point, so the camera stays above it. step: metres between the 25 places it looks at
 const over = (x, z, step = 12) => {
   let m = 0;
@@ -113,6 +113,7 @@ const light = (m, at = m ? LOW : SUN) => {
   dirty = true;
 };
 const go = p => {
+  s.maps.approach(p.x, p.z);
   select(p);
   free();
   card.close();
@@ -278,6 +279,9 @@ if (first) {
   arrive(first);
 }
 window.view = {
+  get done() {
+    return s.maps.done;
+  },
   scene: s,
   go: p => go(PLACES.find(q => q.id === p) ?? p),
   get now() {
@@ -378,6 +382,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
+  if (s.maps.step(MOVE ? dt : 350)) dirty = true;
   if (MOVE) s.time((fixed ?? t) / 1000);
   if (intro.active || trip) was = null;
   if (intro.active) {

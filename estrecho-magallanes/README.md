@@ -90,3 +90,9 @@ Sources:
 - Steamships and sailing ships used different routes. All six stops share a link to the chronology. [Shipping](https://www.puntaarenas.cl/archivos/500/FAROS.pdf#page=10), [Routes](https://www.puntaarenas.cl/archivos/500/FAROS.pdf#page=12), [Chronology](https://www.schhg.cl/wp-content/uploads/2019/01/Libro-Una-travesia-Memorable-Mateo-Martinic.pdf#page=94).
 - The strait between Patagonia and Tierra del Fuego. [Chilean Navy](https://www.directemar.cl/directemar/generalidades-del-estrecho-de-magallanes).
 - The regional capital, port and flights to Antarctica. [Regional logistics plan](https://programadps.gob.cl/wp-content/uploads/2025/09/4-Plan-de-Desarrollo-Logistico-Magallanes.pdf#page=17), [Chile Travel](https://chile.travel/destinos/punta-arenas-y-estrecho-de-magallanes/), [Antarctic flights](https://chile.travel/destinos/antartica-chilena/).
+
+## Local ground maps
+
+The opening flight keeps the regional imagery, including the water mask, and the Punta Arenas inset. The south and west images start when the camera, its aim or the selected stop comes within 80 km of their grids. Short links in the far east can omit the western image. Other direct views and historical overviews keep the full map.
+
+Use `?etapas=0` to load all maps at startup. Run `node tools/cercania.mjs estrecho-magallanes` from the repository root to check the menu, direct links, interrupted trips and retry.

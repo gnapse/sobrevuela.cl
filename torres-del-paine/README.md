@@ -64,3 +64,9 @@ The account from [Las Torres](https://blog.lastorres.com/es/montanas-de-torres-d
 From the repository root, run `python tools/borders.py torres-del-paine` after exporting the terrain. It uses the shared OpenStreetMap ways in `chile/data/raw/frontera.json` from `chile/lineas.py`. The line follows the terrain and has its own switch in Vista.
 
 Only the eastern stretch (50.8–51.85° S, 72.6–71.95° W) is shown. The script checks it against the [Argentine IGN](https://www.ign.gob.ar/NuestrasActividades/InformacionGeoespacial/ServiciosOGC) international boundary, Tramo 07, in both directions. It stops if the separation reaches half the 400 m terrain step. Delete `data/raw/ign-east.geojson` to refresh the reference. Do not extend the line into the Southern Ice Field. See [the 1998 agreement, section B](https://www.argentina.gob.ar/normativa/nacional/ley-25110-58471/texto).
+
+## Local ground maps
+
+The opening flight keeps the ice, rock and water masks. Only the colour of the massif waits until the camera is within 25 km of its grid or a nearby stop is selected. Direct links start with the full map.
+
+Use `?etapas=0` to load all maps at startup. Run `node tools/cercania.mjs torres-del-paine` from the repository root to check the menu, direct links, interrupted trips and retry.

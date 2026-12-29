@@ -1,3 +1,4 @@
+import { localMaps, mapBlob } from '../portada/cercania.js';
 import { startMap } from '../portada/mapas.js';
 import { staged } from '../portada/progreso.js';
 import { vegetation, openCrown, leaves, island } from '../portada/vegetacion.js';
@@ -9,10 +10,10 @@ import { moai, rock, palm, walls, roof, ahu } from './moai.js';
 import { town, townMaterial } from './town.js';
 const D = 'data/web/';
 // lite: for phones, which have far less graphics memory. Ground and coast images at half size, a smaller shadow map
-export async function createScene(canvas, W, H, progress = () => {}, { lite = false, first, onFailure } = {}) {
+export async function createScene(canvas, W, H, progress = () => {}, { lite = false, first, defer = false } = {}) {
   const sfx = lite ? '-m' : '',
     names = ['raraku', 'tongariki', 'anakena', 'tahai', 'akivi'],
-    initial = names.filter(k => !staged || !onFailure || k === first?.id),
+    initial = names.filter(k => !staged || !defer || k === first?.id),
     files = [
       'terrain.bin',
       'objects.bin',
@@ -306,7 +307,7 @@ float wet=smoothstep(2.2,.3,vW.y);gc*=1.-.42*wet;diffuseColor.rgb=gc;`,
       P[i * 3 + 2] = z;
       const a = (h(c - 1, r) - h(c + 1, r)) / (2 * step),
         b = (h(c, r - 1) - h(c, r + 1)) / (2 * step),
-        l = 32767 / Math.hypot(a, b, 1);
+        l = 32767 / Math.sqrt(a * a + b * b + 1);
       N[i * 4] = a * l;
       N[i * 4 + 1] = l;
       N[i * 4 + 2] = b * l;
@@ -333,9 +334,14 @@ float wet=smoothstep(2.2,.3,vW.y);gc*=1.-.42*wet;diffuseColor.rgb=gc;`,
     zat = (c, r) => Z[Math.min(G.rows - 1, Math.max(0, r)) * G.cols + Math.min(G.cols - 1, Math.max(0, c))];
   for (let r = 0; r + 1 < G.rows; r += N)
     for (let c = 0; c + 1 < G.cols; c += N) {
-      let top = -99;
-      for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) top = Math.max(top, zat(c + j, r + i));
-      if (top <= 0) continue;
+      let landTile = false;
+      for (let i = r; !landTile && i <= r + N && i < G.rows; i++)
+        for (let j = c; j <= c + N && j < G.cols; j++)
+          if (Z[i * G.cols + j] > 0) {
+            landTile = true;
+            break;
+          }
+      if (!landTile) continue;
       const x0 = G.x0 + c * 10,
         z0 = G.z0 + r * 10,
         near = names.some(k => {
@@ -357,6 +363,7 @@ float wet=smoothstep(2.2,.3,vW.y);gc*=1.-.42*wet;diffuseColor.rgb=gc;`,
       S.add(m);
       tiles.push({ m, G3, near, c: g.boundingSphere.center });
     }
+  const details = localMaps(R, k => tex('p_' + k, T.RGBAFormat, mapBlob), land);
   const pmesh = names.map((k, i) => {
     const p = G.patch[k],
       nx = p.cols - 1,
@@ -369,90 +376,12 @@ float wet=smoothstep(2.2,.3,vW.y);gc*=1.-.42*wet;diffuseColor.rgb=gc;`,
     g.setIndex(index(nx, nz, 1));
     lo.setIndex(index(nx, nz, 4));
     lo.boundingSphere = g.boundingSphere;
-    const detail = { uP: { value: ptex[i] ?? land }, uDetail: { value: ptex[i] ? 1 : 0 } };
-    const m = new T.Mesh(g, gm(p, detail));
+    const { map, blend } = details.add(k, ptex[i]);
+    const m = new T.Mesh(g, gm(p, { uP: map, uDetail: blend }));
     m.castShadow = m.receiveShadow = true;
     S.add(m);
-    return { k, detail, requested: !!ptex[i], m, g, lo, c: g.boundingSphere.center, r: g.boundingSphere.radius };
+    return { k, m, g, lo, c: g.boundingSphere.center, r: g.boundingSphere.radius };
   });
-  // Keep the height grids and the island colour while a local map travels.
-  // A late response always belongs to its own mesh, even after a change of course.
-  const failed = new Set(),
-    ready = [];
-  let pending = 0;
-  async function request(o) {
-    if (o.requested) return;
-    o.requested = true;
-    pending++;
-    try {
-      const texture = await tex('p_' + o.k, T.RGBAFormat, async name => {
-        const response = await fetch(D + name);
-        if (!response.ok) throw Error(name + ': ' + response.status);
-        return response.blob();
-      });
-      const target = texture.clone();
-      target.source = new T.Source({ width: texture.image.width, height: texture.image.height });
-      target.source.dataReady = false;
-      target.needsUpdate = true;
-      ready.push({ o, texture, target, row: 0 });
-    } catch (error) {
-      console.warn('Map detail:', o.k, error);
-      failed.add(o);
-      onFailure(true);
-    } finally {
-      pending--;
-    }
-  }
-  const details = {
-    approach(place) {
-      const o = pmesh.find(o => o.k === place.id);
-      if (o) request(o);
-    },
-    retry() {
-      onFailure(false);
-      for (const o of failed) {
-        o.requested = false;
-        request(o);
-      }
-      failed.clear();
-    },
-    get done() {
-      return !pending && !ready.length && !pmesh.some(o => o.fading);
-    },
-    step(dt) {
-      // Limit the upload to about a megapixel per frame. Only the last
-      // strip needs mipmaps. Keep the island colour until all rows are ready.
-      if (ready.length) {
-        const job = ready[ready.length - 1];
-        const { o, texture, target, row } = job;
-        const { width, height } = texture.image;
-        const end = Math.min(height, row + Math.floor(1000000 / width));
-        target.mipmapsAutoUpdate = end === height;
-        R.copyTextureToTexture(
-          texture,
-          target,
-          new T.Box2(new T.Vector2(0, row), new T.Vector2(width, end)),
-          new T.Vector2(0, row),
-        );
-        job.row = end;
-        if (end === height) {
-          ready.pop();
-          texture.image.close();
-          o.detail.uP.value = target;
-          o.fading = true;
-        }
-      }
-      let changed = false;
-      for (const o of pmesh)
-        if (o.fading) {
-          const mix = o.detail.uDetail;
-          mix.value = Math.min(1, mix.value + dt / 350);
-          o.fading = mix.value < 1;
-          changed = true;
-        }
-      return changed;
-    },
-  };
   // --- Sea
   const seaM = new T.ShaderMaterial({
     transparent: true,
@@ -1092,7 +1021,7 @@ rc=mix(rc,rc*1.25+.02,nm*smoothstep(.93,.985,vO.y));}diffuseColor.rgb=rc;`,
     for (const o of pmesh) {
       const distance = o.c.distanceTo(cam.position) - o.r;
       o.m.geometry = distance < 1800 ? o.g : o.lo;
-      if (!o.requested && distance < 3000) request(o);
+      if (distance < 3000) details.request(o.k);
     }
     for (const o of wood) {
       const k = o.c.distanceTo(cam.position) - o.r < 1100;

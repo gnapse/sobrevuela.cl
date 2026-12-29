@@ -21,7 +21,7 @@ async function binary(name) {
   const b = await r.blob();
   return new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
-export async function createScene(canvas, lite, progress = () => {}) {
+export async function createScene(canvas, lite, progress = () => {}, { deferDistricts = false } = {}) {
   const houses = detailsEnabled ? [] : null;
   let received = 0;
   progress(0, 'Descargando el mapa…');
@@ -55,15 +55,14 @@ export async function createScene(canvas, lite, progress = () => {}) {
       return fallback;
     }
   };
+  // The opening camera is offshore, outside the visibility range of the street props.
+  const surroundings = () => binary('entorno').then(buffer => JSON.parse(new TextDecoder().decode(buffer)));
   const [h, far, buildings, props, photo, region, streets, area, core, waterfront] = await Promise.all(
     [
       binary('arenas'),
       binary('mid'),
       binary('edificios'),
-      optional(
-        binary('entorno').then(buffer => JSON.parse(new TextDecoder().decode(buffer))),
-        [],
-      ),
+      staged && deferDistricts ? null : optional(surroundings(), []),
       tex(base + 'arenas' + suffix + '.avif'),
       tex(base + 'mid-m.avif'),
       tex(web + 'calles' + suffix + '.webp'),
@@ -71,8 +70,9 @@ export async function createScene(canvas, lite, progress = () => {}) {
       staged ? null : optional(tex(web + 'plaza' + suffix + '.webp')),
       staged ? null : optional(tex(web + 'costa' + suffix + '.webp')),
     ].map(async (task, _, all) => {
+      if (!task) return null;
       const result = await task;
-      progress((0.7 * ++received) / all.length);
+      progress((0.7 * ++received) / all.filter(Boolean).length);
       return result;
     }),
   );
@@ -315,8 +315,23 @@ export async function createScene(canvas, lite, progress = () => {}) {
   sky.renderOrder = -1;
   S.add(sky);
   const ctx = { S, ground, patch, lite };
-  const { update, roof } = blocks(ctx, new DataView(buildings), houses),
-    details = districts(ctx, props);
+  const { update, roof } = blocks(ctx, new DataView(buildings), houses);
+  let details = props ? districts(ctx, props) : null;
+  if (!props)
+    tasks.push({
+      name: 'entorno.bin',
+      priority: 0,
+      async prepare() {
+        const list = await surroundings();
+        return [
+          {
+            apply() {
+              details = districts(ctx, list);
+            },
+          },
+        ];
+      },
+    });
   const architecture = architectureMaterial(patch);
   S.add(
     ...landmarks(ground, patch),
@@ -340,7 +355,7 @@ export async function createScene(canvas, lite, progress = () => {}) {
     uniforms.clock.value = ms * 0.001;
     const dist = cam.position.distanceTo(new T.Vector3(...t)),
       r = 2 ** Math.ceil(Math.log2(Math.max(84, dist * 0.9)));
-    const rebuild = update(cam.position) | details(cam.position);
+    const rebuild = update(cam.position) | details?.(cam.position);
     if (!previous || previous[0] !== r || Math.hypot(previous[1] - t[0], previous[2] - t[2]) > r * 0.24 || rebuild) {
       previous = [r, t[0], t[2]];
       Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r });

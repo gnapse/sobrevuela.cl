@@ -1,3 +1,4 @@
+import { localMaps, mapBlob } from '../portada/cercania.js';
 import { background, staged } from '../portada/progreso.js';
 import { mapSizes } from '../portada/mapas.js';
 import { unpack } from '../portada/unpack.js';
@@ -9,7 +10,7 @@ import { city } from './city.js';
 import { heritage } from './heritage.js';
 import * as T from 'three';
 
-export async function createScene(canvas, lite, progress = () => {}) {
+export async function createScene(canvas, lite, progress = () => {}, { first: destination, defer = false } = {}) {
   const tasks = [];
   const first = lite ? 'stages/first-m.bin' : 'stages/first.bin';
   const split = staged && !!(await mapSizes('data/web/'))[first];
@@ -32,6 +33,12 @@ export async function createScene(canvas, lite, progress = () => {}) {
     camera.aspect = innerWidth / innerHeight;
   };
   resize();
+  // The flight starts over the plateau. Close links on the coast can skip it.
+  const eager = !staged || !defer;
+  const plateauNow = eager || !destination || destination.x > 1200 || destination.d > 2000;
+  const frontNow = eager || !!destination;
+  const file = k => k + (lite ? '-lite' : '') + '.webp';
+  const image = k => new T.TextureLoader().loadAsync('data/web/' + file(k));
   const [map, heights, coast, buildings, roads, route, markings, pampa, waterfront, rocks] = await Promise.all(
     [
       new T.TextureLoader().loadAsync('data/web/' + (lite ? 'lite' : 'ground') + '.webp'),
@@ -48,20 +55,43 @@ export async function createScene(canvas, lite, progress = () => {}) {
         if (!r.ok) throw Error('Missing road markings');
         return new Float32Array(await r.arrayBuffer());
       }),
-      new T.TextureLoader().loadAsync('data/web/' + (lite ? 'pampa-lite' : 'pampa') + '.webp'),
-      new T.TextureLoader().loadAsync('data/web/' + (lite ? 'waterfront-lite' : 'waterfront') + '.webp'),
+      plateauNow ? image('pampa') : null,
+      frontNow ? image('waterfront') : null,
       fetch('data/web/rock.json').then(r => r.json()),
     ].map(async (task, _, all) => {
+      if (!task) return null;
       const result = await task;
-      progress((0.7 * ++received) / all.length);
+      progress((0.7 * ++received) / all.filter(Boolean).length);
       return result;
     }),
   );
   progress(0.72, 'Preparando la ciudad…');
-  waterfront.colorSpace = T.SRGBColorSpace;
-  waterfront.anisotropy = lite ? 2 : 8;
-  pampa.colorSpace = T.SRGBColorSpace;
-  pampa.anisotropy = roads.anisotropy = lite ? 2 : 8;
+  function configure(texture) {
+    texture.colorSpace = T.SRGBColorSpace;
+    texture.anisotropy = lite ? 2 : 8;
+    return texture;
+  }
+  const maps = localMaps(
+    R,
+    async k => {
+      const bitmap = await createImageBitmap(await mapBlob(file(k)), {
+        imageOrientation: 'flipY',
+        premultiplyAlpha: 'none',
+      });
+      const texture = configure(new T.Texture(bitmap));
+      texture.flipY = false;
+      return texture;
+    },
+    map,
+  );
+  const front = maps.add(
+    'waterfront',
+    waterfront && configure(waterfront),
+    { x0: -650, z0: -1600, w: 1440, h: 1600 },
+    3000,
+  );
+  const plateau = maps.add('pampa', pampa && configure(pampa), { x0: 3400, z0: 0, w: 5000, h: 8000 }, 2000);
+  roads.anisotropy = lite ? 2 : 8;
   roads.format = T.RedFormat;
   coast.colorSpace = T.SRGBColorSpace;
   coast.anisotropy = lite ? 2 : 8;
@@ -83,12 +113,14 @@ export async function createScene(canvas, lite, progress = () => {}) {
   terrain.computeVertexNormals();
   const soil = new T.MeshLambertMaterial({ map });
   soil.onBeforeCompile = s => {
-    s.uniforms.waterfront = { value: waterfront };
-    s.uniforms.pampa = { value: pampa };
+    s.uniforms.waterfront = front.map;
+    s.uniforms.uFront = front.blend;
+    s.uniforms.pampa = plateau.map;
+    s.uniforms.uPlateau = plateau.blend;
     s.uniforms.roads = { value: roads };
     s.uniforms.coast = { value: coast };
     s.fragmentShader =
-      'uniform sampler2D coast,roads,pampa,waterfront;\n' +
+      'uniform float uFront,uPlateau;uniform sampler2D coast,roads,pampa,waterfront;\n' +
       s.fragmentShader.replace(
         '#include <map_fragment>',
         `
@@ -97,13 +129,13 @@ export async function createScene(canvas, lite, progress = () => {}) {
     diffuseColor*=mix(texture2D(map,vMapUv),texture2D(coast,cityUV),edge.x*edge.y);
     vec2 plateau=(vMapUv*vec2(29970.,35970.)-vec2(13385.,9985.))/vec2(5000.,8000.);
     vec2 blend=smoothstep(vec2(0.),vec2(.05),min(plateau,1.-plateau));
-    diffuseColor=mix(diffuseColor,texture2D(pampa,plateau),blend.x*blend.y);
+    diffuseColor=mix(diffuseColor,texture2D(pampa,plateau),uPlateau*blend.x*blend.y);
     // Signed distance, not alpha: linear filtering reconstructs the subpixel edge.
     vec2 metres=vMapUv*vec2(29970.,35970.)-vec2(9985.,17985.);
     vec2 frontUV=(metres+vec2(650.,0.))/vec2(1440.,1600.);
     vec4 front=texture2D(waterfront,frontUV);
     vec2 ends=smoothstep(vec2(0.),vec2(.012),min(frontUV,1.-frontUV));
-    diffuseColor.rgb=mix(diffuseColor.rgb,front.rgb,front.a*ends.x*ends.y);
+    diffuseColor.rgb=mix(diffuseColor.rgb,front.rgb,uFront*front.a*ends.x*ends.y);
     vec2 roadUV=(metres+vec2(1800.,10200.))/vec2(10800.,15600.);
     float px=max(length(dFdx(metres)),length(dFdy(metres)));
     float dist=texture2D(roads,roadUV).r*31.875-6.;
@@ -181,6 +213,8 @@ export async function createScene(canvas, lite, progress = () => {}) {
   }
   function shot(eye, target, f) {
     const [x, , z] = target;
+    maps.approach(x, z);
+    maps.approach(eye[0], eye[2]);
     const zone = shadowZone(x, z);
     if (zone !== focus) {
       focus = zone;
@@ -276,5 +310,5 @@ export async function createScene(canvas, lite, progress = () => {}) {
     };
   }
   progress(0.95, 'Preparando la primera vista…');
-  return { background: background(tasks, lite, camera, R), detail, R, resize, ground, shot, labels };
+  return { maps, background: background(tasks, lite, camera, R), detail, R, resize, ground, shot, labels };
 }

@@ -18,7 +18,7 @@ const places = [...PLACES, ...points];
 const { first, select } = navigation(places, lite);
 const loader = loading();
 guard($('c'));
-const s = await createScene($('c'), lite, loader.update).catch(e => {
+const s = await createScene($('c'), lite, loader.update, { deferDistricts: !first && !reduced }).catch(e => {
   fail(e);
   throw e;
 });

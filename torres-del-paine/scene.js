@@ -1,3 +1,7 @@
+import { staged } from '../portada/progreso.js';
+import { localMaps, mapBlob } from '../portada/cercania.js';
+import { startMap, mapSizes } from '../portada/mapas.js';
+import { terrainTile } from '../portada/relieve.js';
 // Torres del Paine scene. Metres from the middle of the massif: x east, y altitude above sea level, z south.
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
@@ -6,28 +10,15 @@ const D = 'data/web/';
 // Three grids of heights, one inside the other: the massif (near), the lakes and the glacier (mid) and the horizon (far)
 const LV = ['near', 'mid', 'far'];
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the massif, a smaller shadow map
-export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+export async function createScene(canvas, W, H, progress = () => {}, { lite = false, first, defer = false } = {}) {
+  const later = staged && defer && !first;
   const sfx = lite ? '-m' : '',
     files = [
       'terrain' + sfx + '.bin',
-      ...['near' + sfx, 'mid' + sfx, 'far', 'nearm', 'midm', 'geo'].map(n => n + '.avif'),
+      ...[...(later ? [] : ['near' + sfx]), 'mid' + sfx, 'far', 'nearm', 'midm', 'geo'].map(n => n + '.avif'),
     ],
-    sizes = await (await fetch(D + 'index.json')).json(),
-    total = files.reduce((a, n) => a + sizes[n], 0),
-    got = {};
-  const get = async n => {
-    const q = await fetch(D + n);
-    if (!q.ok) throw Error(`${n}: ${q.status}`);
-    const P = [];
-    for (const rd = q.body.getReader(); ; ) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      P.push(value);
-      got[n] = Math.min((got[n] || 0) + value.length, sizes[n]);
-      progress(Object.values(got).reduce((a, b) => a + b) / total);
-    }
-    return new Blob(P);
-  };
+    sizes = await mapSizes(D),
+    get = await startMap(D, files, v => progress(v / 0.6), sizes);
   const free = function () {
     this.array = null;
   };
@@ -107,8 +98,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return m;
   };
   const aniso = Math.min(lite ? 4 : 16, R.capabilities.getMaxAnisotropy());
-  const tex = async (n, srgb) => {
-    const im = await createImageBitmap(await get(n + '.avif'), {
+  const tex = async (n, srgb, blob = get(n + '.avif')) => {
+    const im = await createImageBitmap(await blob, {
         imageOrientation: 'none',
         premultiplyAlpha: 'none',
         colorSpaceConversion: 'none',
@@ -177,7 +168,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   })();
   const terrain = get('terrain' + sfx + '.bin').then(unpack),
     maps = Promise.all([
-      tex('near' + sfx, true),
+      later ? null : tex('near' + sfx, true),
       tex('mid' + sfx, true),
       tex('far', true),
       tex('nearm'),
@@ -214,11 +205,13 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     },
     ground = height;
   const [near, mid, far, nearm, midm, geo] = await maps;
+  const local = localMaps(R, k => tex(k + sfx, true, mapBlob(k + sfx + '.avif')), mid);
+  const massif = local.add('near', near, G.near, 25000);
   // --- Ground. Detail below the resolution of the satellite image is made in the shader: rock on the walls, crevasses, grass
   const box = k => new T.Vector4(G[k].x0, G[k].z0, G[k].w, G[k].h);
   const GF = `uniform sampler2D uMid,uFar,uMidM;uniform vec4 uMb,uFb;varying vec3 vTN;float nz(vec2 p){return texture2D(uN,p).r;}
 #ifdef NEAR
-uniform sampler2D uNear,uNearM,uGeo;uniform vec4 uNb;
+uniform float uDetail;uniform sampler2D uNear,uNearM,uGeo;uniform vec4 uNb;
 #endif
 float edge(vec2 u,vec4 b,float a,float c){vec2 e=min(u,1.-u)*b.zw;return smoothstep(a,c,min(e.x,e.y));}
 float wat,ice,rk;
@@ -231,7 +224,7 @@ vec2 fu=(vW.xz-uFb.xy)/uFb.zw,mu=(vW.xz-uMb.xy)/uMb.zw;vec3 gc=texture2D(uFar,fu
 #endif
 vec3 ct=vec3(9.,-9.,1.);float nm=0.;
 #ifdef NEAR
-{vec2 nu=(vW.xz-uNb.xy)/uNb.zw;nm=edge(nu,uNb,20.,400.);gc=mix(gc,texture2D(uNear,nu).rgb,nm);mk=mix(mk,texture2D(uNearM,nu).rgb,nm);ct=texture2D(uGeo,nu).rgb*vec3(3200.,3200.,1.);}
+{vec2 nu=(vW.xz-uNb.xy)/uNb.zw;nm=edge(nu,uNb,20.,400.);gc=mix(gc,texture2D(uNear,nu).rgb,uDetail*nm);mk=mix(mk,texture2D(uNearM,nu).rgb,nm);ct=texture2D(uGeo,nu).rgb*vec3(3200.,3200.,1.);}
 #endif
 wat=smoothstep(.44,.56,mk.r);ice=mk.g;float gla=smoothstep(.3,.7,mk.b)*(1.-wat)*(1.-smoothstep(.20,.38,1.-normalize(vTN).y)*smoothstep(300.,500.,vW.y));
 float n1=nz(vW.xz/67.)-.5,n2=nz(vW.zx/17.3+.3)-.5,n3=nz(vW.xz/410.)-.5,nf=1.-smoothstep(1500.,9000.,dc),nr=1.-smoothstep(120.,900.,dc);
@@ -280,7 +273,8 @@ vec3 wc=gc*1.25*(1.-.45*pow(1.-nv,3.))*(1.+.10*(nz(p/vec2(1900.,700.))-.5))+skyc
       uMidM: { value: midm },
       uMb: { value: box('mid') },
       uFb: { value: box('far') },
-      uNear: { value: near },
+      uNear: massif.map,
+      uDetail: massif.blend,
       uNearM: { value: nearm },
       uGeo: { value: geo },
       uNb: { value: box('near') },
@@ -320,45 +314,10 @@ vec3 wc=gc*1.25*(1.-.45*pow(1.-nv,3.))*(1.+.10*(nz(p/vec2(1900.,700.))-.5))+skyc
     },
     BI = [1, 2, 4, 8].map(index),
     tiles = [];
-  const tile = (g, h, c0, r0, skip) => {
-    const w = N + 1,
-      e = w * w,
-      n = e + 4 * w,
-      P = new Float32Array(n * 3),
-      Q = new Int16Array(n * 4),
-      s = g.step,
-      drop = s * 5;
-    const put = (i, c, r, d) => {
-      const x = g.x0 + Math.min(g.cols - 1, c0 + c) * s,
-        z = g.z0 + Math.min(g.rows - 1, r0 + r) * s;
-      P[i * 3] = x;
-      P[i * 3 + 1] = h(c0 + c, r0 + r) - d - (skip && skip(x, z) ? 150 : 0);
-      P[i * 3 + 2] = z;
-      const a = (h(c0 + c - 1, r0 + r) - h(c0 + c + 1, r0 + r)) / (2 * s),
-        b = (h(c0 + c, r0 + r - 1) - h(c0 + c, r0 + r + 1)) / (2 * s),
-        l = 32767 / Math.hypot(a, b, 1);
-      Q[i * 4] = a * l;
-      Q[i * 4 + 1] = l;
-      Q[i * 4 + 2] = b * l;
-    };
-    for (let r = 0; r < w; r++) for (let c = 0; c < w; c++) put(r * w + c, c, r, 0);
-    for (let i = 0; i < w; i++) {
-      put(e + i, i, 0, drop);
-      put(e + w + i, i, N, drop);
-      put(e + 2 * w + i, 0, i, drop);
-      put(e + 3 * w + i, N, i, drop);
-    }
-    const q = new T.BufferGeometry();
-    q.setAttribute('position', new T.BufferAttribute(P, 3));
-    q.setAttribute('normal', new T.BufferAttribute(Q, 4, true));
-    q.computeBoundingSphere();
-    return q;
-  };
   LV.forEach((k, l) => {
     const g = G[k],
       a = Z[k],
       m = mat(k),
-      h = (c, r) => a[Math.min(g.rows - 1, Math.max(0, r)) * g.cols + Math.min(g.cols - 1, Math.max(0, c))],
       up = LV[l - 1],
       skip = up && ((x, z) => inside(up, x, z, g.step * 0.6));
     for (let r = 0; r + 1 < g.rows; r += N)
@@ -367,7 +326,7 @@ vec3 wc=gc*1.25*(1.-.45*pow(1.-nv,3.))*(1.+.10*(nz(p/vec2(1900.,700.))-.5))+skyc
           z = g.z0 + r * g.step,
           s = N * g.step;
         if (up && inside(up, x, z, g.step) && inside(up, x + s, z + s, g.step)) continue;
-        const q = tile(g, h, c, r, skip);
+        const q = terrainTile(g, a, c, r, skip, N, 5);
         for (const j in q.attributes) q.attributes[j].onUpload(free);
         const G4 = BI.map(ix => {
             const b = new T.BufferGeometry();
@@ -407,6 +366,7 @@ vec3 wc=gc*1.25*(1.-.45*pow(1.-nv,3.))*(1.+.10*(nz(p/vec2(1900.,700.))-.5))+skyc
     half = 0;
   };
   const shot = (p, t, fov) => {
+    local.approach(p[0], p[2]);
     cam.position.set(...p);
     cam.fov = fov;
     const alt = Math.max(4, p[1] - ground(p[0], p[2]));
@@ -440,6 +400,7 @@ vec3 wc=gc*1.25*(1.-.45*pow(1.-nv,3.))*(1.+.10*(nz(p/vec2(1900.,700.))-.5))+skyc
     return true;
   };
   return {
+    maps: local,
     R,
     S,
     height,

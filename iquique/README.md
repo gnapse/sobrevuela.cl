@@ -84,3 +84,9 @@ Low buildings near Plaza Prat, Baquedano and Plaza de Armas in Alto Hospicio use
 ## Vegetation
 
 The promenade and plaza use the shared folded palm fans on their existing trunks. Compare `?v=plaza-prat` with `?v=plaza-prat&vegetacion=0`.
+
+## Local ground maps
+
+Keep the plateau at the start of the flight. Load the waterfront when the camera or its aim comes within 3 km. A close link on the coast starts with the waterfront and can skip the plateau until the camera comes within 2 km. Keep the road and shoreline data in both cases.
+
+Use `?etapas=0` to load all maps at startup. Run `node tools/cercania.mjs iquique` from the repository root to check the menu, direct links, interrupted trips and retry.

@@ -1,8 +1,9 @@
+import { localMaps, mapBlob } from '../portada/cercania.js';
 import { woodMap } from '../portada/arboleda.js';
 import { vegetation } from '../portada/vegetacion.js';
 import { temperate } from '../portada/templado.js';
 import { cityBlocks } from '../portada/manzanas.js';
-import { buildingFile, background, woodFile } from '../portada/progreso.js';
+import { buildingFile, background, staged, woodFile } from '../portada/progreso.js';
 import { mapSizes, startMap } from '../portada/mapas.js';
 import { trimLayer } from '../portada/bordes.js';
 import { detailsEnabled } from '../portada/detalle.js';
@@ -20,13 +21,14 @@ const LV = ['crater', 'villa', 'pucon', 'cone', 'mid', 'far'],
   TOWNS = ['villa', 'pucon'],
   IN = { cone: ['crater'], mid: ['villa', 'pucon', 'cone'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
-export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+export async function createScene(canvas, W, H, progress = () => {}, { lite = false, defer = false } = {}) {
   const forest = vegetation ? temperate : null;
   const houses = detailsEnabled ? [] : null;
   const tasks = [],
     sizes = await mapSizes(D),
     file = buildingFile(sizes, lite),
     woodsName = woodFile(sizes);
+  const deferred = staged && defer ? [...TOWNS, ...TOWNS.map(k => k + '-r')] : [];
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(['crater', ...TOWNS, 'mid', 'far', ...TOWNS.map(k => k + '-r')].map(n => [n, n + sfx])),
     files = [
@@ -35,7 +37,9 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       woodsName,
       'trees.bin',
       file,
-      ...Object.values(IMG).map(n => n + '.avif'),
+      ...Object.keys(IMG)
+        .filter(k => !deferred.includes(k))
+        .map(k => IMG[k] + '.avif'),
     ],
     get = await startMap(D, files, progress, sizes);
   const free = function () {
@@ -200,7 +204,11 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return t;
   })();
 
-  const maps = Promise.all(Object.entries(IMG).map(([k, n]) => tex(n, k.endsWith('-r') ? T.RGFormat : T.RGBAFormat))),
+  const maps = Promise.all(
+      Object.entries(IMG).map(([k, n]) =>
+        deferred.includes(k) ? null : tex(n, k.endsWith('-r') ? T.RGFormat : T.RGBAFormat),
+      ),
+    ),
     pack = n => get(n + '.bin').then(unpack),
     later = [get(woodsName).then(blob => woodMap(blob, tasks)), pack('trees'), get(file).then(unpack)],
     [terrain, crater] = await Promise.all(['terrain', 'crater'].map(n => pack(n + sfx))),
@@ -235,11 +243,18 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return 0;
   };
   const im = Object.fromEntries((await maps).map((t, i) => [Object.keys(IMG)[i], t]));
+  const local = localMaps(
+    R,
+    k => tex(IMG[k], k.endsWith('-r') ? T.RGFormat : T.RGBAFormat, mapBlob(IMG[k] + '.avif')),
+    im.mid,
+  );
+  const insets = Object.fromEntries(TOWNS.map(k => [k, local.inset(k, im, G[k], 9500)]));
+
   // --- Ground. The images have 2.5 m in the towns, 10 m elsewhere, and half a metre in the crater, which is painted by hand. Their fourth channel says how far the shore is, so the line of the water is sharp at any distance
   const box = k => new T.Vector4(G[k].x0, G[k].z0, G[k].w, G[k].h);
   const GF = `uniform sampler2D uMid,uFar;uniform vec4 uMb,uFb;varying vec3 vTN;float nz(vec2 p){return texture2D(uN,p).r;}
 #ifdef INSET
-uniform sampler2D uIn,uInR;uniform vec4 uIb;
+uniform float uColorMix,uRoadMix;uniform sampler2D uIn,uInR;uniform vec4 uIb;
 #endif
 #ifdef CRATER
 uniform sampler2D uNear,uStone;uniform vec4 uNb;
@@ -254,7 +269,7 @@ vec2 fu=(vW.xz-uFb.xy)/uFb.zw,mu=(vW.xz-uMb.xy)/uMb.zw;vec4 gt=texture2D(uFar,fu
 #ifndef FAR
 {float k=edge(mu,uMb,60.,2500.);vec4 q=texture2D(uMid,mu);gt=mix(gt,q,k);sd=mix(sd,(q.a*255.-128.)/1.5,k);}
 #ifdef INSET
-{vec2 iu=(vW.xz-uIb.xy)/uIb.zw;float k=edge(iu,uIb,10.,260.);vec4 q=texture2D(uIn,iu);gt=mix(gt,q,k);sd=mix(sd,(q.a*255.-128.)/4.,k);rw=mix(rw,texture2D(uInR,iu).rg*14.-6.,k);}
+{vec2 iu=(vW.xz-uIb.xy)/uIb.zw;float k=min(uColorMix,uRoadMix)*edge(iu,uIb,10.,260.);vec4 q=texture2D(uIn,iu);gt=mix(gt,q,k);sd=mix(sd,(q.a*255.-128.)/4.,k);rw=mix(rw,texture2D(uInR,iu).rg*14.-6.,k);}
 #endif
 #ifdef CRATER
 {vec2 nu=(vW.xz-uNb.xy)/uNb.zw;own=edge(nu,uNb,4.,90.);gt.rgb=mix(gt.rgb,texture2D(uNear,nu).rgb,own);}
@@ -352,7 +367,7 @@ float shd=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,v
         { v: 'varying vec3 vTN;', vm: 'vTN=normal;', f: GF, col: GC, nor: GN, em: GE },
         {
           ...ex,
-          ...(town && { uIn: { value: im[k] }, uInR: { value: im[k + '-r'] }, uIb: { value: box(k) } }),
+          ...(town && { ...insets[k], uIb: { value: box(k) } }),
           ...(c && { uStone: stone, uNear: { value: im[k] }, uNb: { value: box(k) } }),
         },
       );
@@ -387,7 +402,7 @@ float shd=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,v
     },
     BI = [1, 2, 4, 8].map(index),
     tiles = [];
-  const tile = (g, h, c0, r0, skip) => {
+  const tile = (g, heights, c0, r0, skip) => {
     const w = N + 1,
       e = w * w,
       n = e + 4 * w,
@@ -399,14 +414,16 @@ float shd=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,v
       const x = g.x0 + Math.min(g.cols - 1, c0 + c) * s,
         z = g.z0 + Math.min(g.rows - 1, r0 + r) * s;
       P[i * 3] = x;
-      P[i * 3 + 1] = h(c0 + c, r0 + r) - d - (skip ? skip(x, z) : 0);
+      P[i * 3 + 1] =
+        heights[Math.min(g.rows - 1, r0 + r) * g.cols + Math.min(g.cols - 1, c0 + c)] - d - (skip ? skip(x, z) : 0);
       P[i * 3 + 2] = z;
       // The last cell of a grid is flatter than it should be. The edge takes the slope from one step inside, or it draws a pale line on the snow
       const X = Math.min(g.cols - 3, Math.max(2, c0 + c)),
         Y = Math.min(g.rows - 3, Math.max(2, r0 + r)),
-        a = (h(X - 1, Y) - h(X + 1, Y)) / (2 * s),
-        b = (h(X, Y - 1) - h(X, Y + 1)) / (2 * s),
-        l = 32767 / Math.hypot(a, b, 1);
+        i0 = Y * g.cols + X,
+        a = (heights[i0 - 1] - heights[i0 + 1]) / (2 * s),
+        b = (heights[i0 - g.cols] - heights[i0 + g.cols]) / (2 * s),
+        l = 32767 / Math.sqrt(a * a + b * b + 1);
       Q[i * 4] = a * l;
       Q[i * 4 + 1] = l;
       Q[i * 4 + 2] = b * l;
@@ -429,7 +446,6 @@ float shd=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,v
     const g = G[k],
       a = Z[k],
       m = mat(k),
-      h = (c, r) => a[Math.min(g.rows - 1, Math.max(0, r)) * g.cols + Math.min(g.cols - 1, Math.max(0, c))],
       up = IN[k],
       // The crater is a hundred metres deep: the coarse ground under it has to go lower than that
       skip =
@@ -446,7 +462,7 @@ float shd=dot(reflectedLight.directDiffuse,vec3(.33))/max(dot(diffuseColor.rgb,v
           z = g.z0 + r * g.step,
           s = N * g.step;
         if (up?.some(u => inside(u, x, z, g.step) && inside(u, x + s, z + s, g.step))) continue;
-        const q = tile(g, h, c, r, skip);
+        const q = tile(g, a, c, r, skip);
         for (const j in q.attributes) q.attributes[j].onUpload(free);
         const G4 = BI.map(ix => {
             const b = new T.BufferGeometry();
@@ -604,6 +620,8 @@ diffuseColor.rgb=cc;`,
   sky.frustumCulled = false;
   S.add(sky);
   const shot = (p, t, fov) => {
+    local.approach(p[0], p[2]);
+    local.approach(t[0], t[2]);
     cam.position.set(...p);
     cam.fov = fov;
     const alt = Math.max(4, p[1] - height(p[0], p[2])),
@@ -654,6 +672,7 @@ diffuseColor.rgb=cc;`,
     return true;
   };
   return {
+    maps: local,
     background: background(tasks, lite, cam, R),
     detail,
     R,

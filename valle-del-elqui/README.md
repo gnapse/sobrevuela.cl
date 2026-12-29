@@ -85,3 +85,9 @@ In daylight the first download includes both eaves areas and buildings around th
 ## Vegetation
 
 The valley palette keeps the tall, narrow poplars and the original footprint of the irrigated areas. Compare `?v=vicuna` with `?v=vicuna&vegetacion=0`.
+
+## Local ground maps
+
+Keep the coast, lighthouse and cross at the start. Load inland maps within 13 km of the camera, its aim or a stop. The observatories use their own map and their parent grid. Keep both for the night scene.
+
+Use `?etapas=0` to load all maps at startup. Run `node tools/cercania.mjs valle-del-elqui` from the repository root to check the menu, direct links, interrupted trips and retry.

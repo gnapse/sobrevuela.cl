@@ -29,16 +29,16 @@ await inBrowser(async (browser, baseURL) => {
     await page.route('**/p_anakena.avif', r => r.abort(), { times: 1 });
     await page.click('#go summary');
     await page.click('#places [data-id=anakena]');
-    await page.locator('#stage button').waitFor();
+    await page.locator('#map-retry button').waitFor();
     await settled();
     assert.equal(new URL(page.url()).searchParams.get('v'), 'anakena');
     // Exclude controls and the retry notice from the comparison.
     const ground = () =>
       page.locator('canvas').screenshot({ style: 'body > :not(canvas) { visibility: hidden !important }' });
     const before = await ground();
-    await page.click('#stage button');
+    await page.click('#map-retry button');
     await settled();
-    assert(await page.locator('#stage').isHidden());
+    assert(await page.locator('#map-retry').isHidden());
     assert.deepEqual(requests, ['p_anakena.avif', 'p_anakena.avif']);
     assert(!before.equals(await ground()));
     await page.evaluate(() => {
