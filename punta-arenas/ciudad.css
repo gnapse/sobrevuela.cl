@@ -68,6 +68,13 @@
   background: #ffda8c;
 }
 
+/* A phone without storage can switch to video in this same document. */
+#v ~ #mini,
+#v ~ #pad,
+#v ~ #card,
+#v ~ #hint,
+#v ~ #gestures,
+#v ~ #top .again,
 #v ~ #ui #compare {
   display: none;
 }

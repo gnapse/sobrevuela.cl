@@ -60,6 +60,14 @@ await inBrowser(async (browser, base) => {
       assert.equal(await page.getAttribute('#compare', 'href'), '../estrecho-magallanes/?v=arenas');
       assert(await page.evaluate(() => view.scene.R.info.render.triangles > 0));
     }
+    const label = page.locator('#labels .go:visible').first();
+    await page.evaluate(() => view.go('plaza'));
+    await page.waitForFunction('!view.busy');
+    await label.press('Enter');
+    await page.waitForFunction('!view.busy');
+    assert(await page.locator('#card button:focus').count());
+    await page.keyboard.press('Escape');
+    assert(await page.locator('#go summary:focus').count());
     const search = page.locator('#menu input');
     await page.click('#go summary');
     await search.fill('salud');
@@ -75,6 +83,14 @@ await inBrowser(async (browser, base) => {
     assert.equal(await page.textContent('#where'), 'Hospital Clínico de Magallanes');
     assert.equal(await page.textContent('#labels .current'), 'Hospital Clínico de Magallanes');
     assert.match(await page.getAttribute('#card .end a', 'href'), /openstreetmap\.org\/way\/122274744$/);
+    await page.click('#go summary');
+    await search.fill('laguna');
+    await search.press('Escape');
+    assert.equal(await search.inputValue(), '');
+    await search.press('Escape');
+    assert(await page.locator('#go summary:focus').count());
+    assert.equal(await page.textContent('#card-name'), 'Hospital Clínico de Magallanes');
+    assert(await page.isVisible('#card'));
     await page.click('#lab');
     assert(!(await page.isVisible('#labels')));
     await page.click('#lab');
@@ -167,6 +183,18 @@ await inBrowser(async (browser, base) => {
     await page.keyboard.press('Escape');
     await page.evaluate(() => view.look({ x: 39592, z: -26250, d: 5300, h: 1, a: 90, y: 3800, f: 43 }, 0));
     await page.locator('#labels .go').filter({ hasText: 'Laguna Lynch' }).waitFor({ timeout: 4000 });
+    const city = '/punta-arenas/?v=laguna-lynch';
+    assert.equal(page.url(), base + city);
+    assert.equal(await page.getAttribute('link[rel=canonical]', 'href'), 'https://sobrevuela.cl' + city);
+    await page.reload();
+    await page.waitForFunction('window.view && !view.busy');
+    assert.equal(await page.textContent('#card-name'), 'Laguna Lynch');
+    await page.click('#compare');
+    await page.waitForURL('**/estrecho-magallanes/?v=arenas');
+    await page.goBack();
+    await page.waitForFunction('window.view && !view.busy');
+    assert.equal(page.url(), base + city);
+    assert.equal(await page.textContent('#where'), 'Laguna Lynch');
     await page.goto(base + '/chile/?v=magallanes');
     await page.waitForFunction('window.view && !view.busy');
     assert.equal(await page.getAttribute('#card .enter', 'href'), '../estrecho-magallanes/');
@@ -201,6 +229,39 @@ await inBrowser(async (browser, base) => {
       await page.evaluate(() => view.look({ x: -1500, z: 600, h: 0, a: -16, d: 14500, y: 2500, f: 45 }, 0));
       await page.click('#labels .sign.go');
       assert.equal(await page.getAttribute('#card .enter', 'href'), '../punta-arenas/');
+    }
+    // Losing decorative objects and the finest road tiles leaves the city map intact.
+    await page.route(/\/(entorno\.bin|(plaza|costa|barrio)(-m)?\.webp)$/, r => r.abort());
+    await page.goto(base + '/punta-arenas/?v=plaza');
+    await page.waitForFunction('window.view && !view.busy');
+    assert(await page.isHidden('#retry'));
+    assert.equal(await page.evaluate(() => view.scene.R.getContext().getError()), 0);
+    assert(await page.evaluate(() => view.scene.R.info.render.triangles > 0));
+    await page.click('#play');
+    await page.waitForFunction('view.busy && view.now.d < 2910');
+    await page.click('#play');
+    const paused = await page.evaluate(() => view.now);
+    assert(!new URL(page.url()).searchParams.has('v'));
+    assert.equal(await page.getAttribute('#play', 'aria-label'), 'Reanudar el vuelo');
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.deepEqual(await page.evaluate(() => view.now), paused);
+    await page.click('#play');
+    await page.waitForFunction(d => view.now.d !== d, paused.d);
+    if (phone) {
+      // If storage is blocked, the video takes over without a page reload.
+      await page.evaluate(() => {
+        Object.defineProperty(window, 'localStorage', {
+          get() {
+            throw new Error('blocked');
+          },
+        });
+        view.go('plaza');
+      });
+      await page.waitForFunction('!view.busy');
+      await page.evaluate(() => view.scene.R.getContext().getExtension('WEBGL_lose_context').loseContext());
+      await page.waitForFunction('document.querySelector("video")?.readyState >= 2');
+      assert.equal(await page.locator('#mini:visible,#pad:visible,#compare:visible,#card:visible').count(), 0);
+      assert.equal(await page.evaluate(() => document.querySelector('video').paused), true);
     }
     assert.deepEqual(errors, []);
     console.log(phone ? 'Mobile' : 'Desktop', PLACES.length, 'views', points.length, 'points');

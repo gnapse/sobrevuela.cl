@@ -39,17 +39,30 @@ export async function createScene(canvas, lite) {
       return m;
     };
   const suffix = lite ? '-m' : '';
+  // The citywide road map covers all three detail tiles. If a tile is
+  // unavailable, leave its parent map in place at its own coordinates.
+  const optional = async (promise, fallback = null) => {
+    try {
+      return await promise;
+    } catch (error) {
+      console.warn('Punta Arenas: detalle no disponible', error);
+      return fallback;
+    }
+  };
   const [h, far, buildings, props, photo, region, streets, area, core, waterfront] = await Promise.all([
     binary('arenas'),
     binary('mid'),
     binary('edificios'),
-    binary('entorno'),
+    optional(
+      binary('entorno').then(buffer => JSON.parse(new TextDecoder().decode(buffer))),
+      [],
+    ),
     tex(base + 'arenas' + suffix + '.avif'),
     tex(base + 'mid-m.avif'),
     tex(web + 'calles' + suffix + '.webp'),
-    tex(web + 'barrio' + suffix + '.webp'),
-    tex(web + 'plaza' + suffix + '.webp'),
-    tex(web + 'costa' + suffix + '.webp'),
+    optional(tex(web + 'barrio' + suffix + '.webp')),
+    optional(tex(web + 'plaza' + suffix + '.webp')),
+    optional(tex(web + 'costa' + suffix + '.webp')),
   ]);
   const heights = new Int16Array(h),
     horizon = new Int16Array(far);
@@ -153,10 +166,11 @@ export async function createScene(canvas, lite) {
     col: `vec2 p=vW.xz,a=(p-vec2(22000.,-46000.))/vec2(30000.,36000.);
  vec4 land=mix(texture2D(uRegion,(p-vec2(-232000.,-136000.))/vec2(456000.,288000.)),texture2D(uPhoto,a),edge(a));
  vec2 b=(p-vec2(35500.,-33000.))/vec2(8000.,12000.),c=(p-vec2(38100.,-27900.))/3000.,d=(p-vec2(39200.,-26600.))/800.;
- vec4 road=mix(texture2D(uRoad,b),texture2D(uArea,c),edge(c));
- road=mix(road,texture2D(uCore,d),edge(d));
+ vec4 road=texture2D(uRoad,b);
+ ${area ? 'road=mix(road,texture2D(uArea,c),edge(c));' : ''}
+ ${core ? 'road=mix(road,texture2D(uCore,d),edge(d));' : ''}
  vec2 shore=(p-vec2(39600.,-26500.))/1000.;
- road=mix(road,texture2D(uCoast,shore),edge(shore));
+ ${waterfront ? 'road=mix(road,texture2D(uCoast,shore),edge(shore));' : ''}
  float sea=mix(1.-smoothstep(.73,.9,land.a),step(road.r+.04,road.b)*road.a,edge(b));
  float grain=noiseAt(p/39.)*.15+noiseAt(p/270.)*.18+noiseAt(p/6.)*.11;
  vec3 soil=mix(land.rgb*1.3,vec3(.165,.147,.12),edge(c)*.67);
@@ -261,7 +275,7 @@ export async function createScene(canvas, lite) {
   S.add(sky);
   const ctx = { S, ground, patch, lite };
   const { update, roof } = blocks(ctx, new DataView(buildings)),
-    details = districts(ctx, JSON.parse(new TextDecoder().decode(props)));
+    details = districts(ctx, props);
   const architecture = architectureMaterial(patch);
   S.add(
     ...landmarks(ground, patch),

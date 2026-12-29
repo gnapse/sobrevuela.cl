@@ -129,18 +129,20 @@ function mark(p) {
   if (p?.group) $('where').textContent = p.name;
 }
 search(places, CATS, go);
-function arrive(p) {
+function arrive(p, focus = false) {
   goal.y = now.y = Math.max(floor(now), now.y);
   mark(p);
   chosen = p;
   card.show(p.data, {
-    onclose: () => {
+    focus,
+    onclose: inside => {
+      if (inside) $('go').firstElementChild.focus({ focusVisible: false });
       dirty = true;
     },
   });
   dirty = true;
 }
-function go(p) {
+function go(p, focus = false) {
   free();
   card.close();
   select(p);
@@ -153,6 +155,7 @@ function go(p) {
   const l = Math.hypot(x - u, z - v);
   trip = {
     p,
+    focus,
     from: { ...now },
     end,
     start: performance.now(),
@@ -202,6 +205,8 @@ const flight = u => {
   }
   return o;
 };
+// Pausing the opening flight also reveals the close-up labels.
+$('play').addEventListener('click', () => (dirty = true));
 const layers = {};
 for (const button of document.querySelectorAll('#opts .opt')) {
   const key = button.id;
@@ -248,6 +253,8 @@ window.view = {
 };
 let last = 0;
 function loop(t) {
+  // Recovery reloads the page or replaces the scene with a video.
+  if (s.R.getContext().isContextLost()) return;
   requestAnimationFrame(loop);
   const dt = clamp(t - last, 1, 90);
   last = t;
@@ -270,14 +277,14 @@ function loop(t) {
     draw = true;
     if (v === 1) {
       goal = { ...now };
-      arrive(trip.p);
+      arrive(trip.p, trip.focus);
       trip = null;
     }
   } else if (ease(now, goal, 1 - Math.exp(-dt / 140), s.ground) > 0.001) draw = true;
   now.y = Math.max(now.y, floor(now));
   if (draw) {
     s.shot(eye(now), [now.x, s.ground(now.x, now.z) + now.h, now.z], now.f, fixed ?? (reduced ? 0 : t));
-    if (!$('labels').hidden) names(now, card.open ? chosen : null, intro.active || !!trip);
+    if (!$('labels').hidden) names(now, card.open ? chosen : null, intro.playing || !!trip);
     dirty = false;
   }
 }

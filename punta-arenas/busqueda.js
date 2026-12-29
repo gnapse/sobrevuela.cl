@@ -86,10 +86,15 @@ export function search(places, cats, go) {
   });
   // Keep typing, arrow keys and spaces out of the flight controls and the photo grid.
   input.onkeydown = results.onkeydown = e => {
-    if (e.key === 'Escape' && !input.value) return;
     e.stopPropagation();
     if (e.key === 'Escape') {
       e.preventDefault();
+      // Closing search should not dismiss the place card underneath it.
+      if (!input.value) {
+        $('go').open = false;
+        $('go').firstElementChild.focus();
+        return;
+      }
       input.value = '';
       update();
       input.focus();

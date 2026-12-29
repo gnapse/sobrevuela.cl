@@ -142,8 +142,11 @@ export const PLACES = [
     {
       name: 'Palacio José Menéndez',
       type: 'Club Militar de Oficiales',
-      text: 'Dos escaleras suben hasta la galería de vidrio. Desde el aire se ve el pequeño mirador que sobresale del tejado, detrás del balcón central.',
-      link: ['Club Militar Palacio José Menéndez', 'https://www.bienestarejercito.cl/Club_Militar_Oficiales'],
+      text: 'Frente a la plaza se conserva la antigua residencia del empresario naviero y ganadero José Menéndez. Sobre el balcón central asoma un pequeño mirador.',
+      link: [
+        'La Prensa Austral',
+        'https://laprensaaustral.cl/2021/08/22/gobernador-regional-destaca-proyecto-de-palacio-menendez-que-se-integrara-a-circuito-patrimonial/',
+      ],
     },
   ),
   place(
@@ -291,7 +294,7 @@ export const PLACES = [
     {
       name: 'Costanera del Estrecho',
       type: 'Paseo marítimo',
-      text: 'A la altura de la avenida Colón, las escalinatas bajan hacia la playa. Si sigues la ciclovía hacia el sur, llegas a los muelles antiguos y al puerto.',
+      text: 'A la altura de la avenida Colón, las escalinatas bajan hacia la playa. Hacia el sur, la ciclovía pasa por los muelles antiguos y el puerto.',
       link: [
         'Biblioteca Pública Municipal Óscar Viel',
         'https://www.contenidoslocales.cl/contenidoslocales/contenido?cl=51541',
@@ -437,11 +440,8 @@ export const PLACES = [
       name: 'Muelles antiguos',
       type: 'Costanera del Estrecho',
       rows: [['Muelles', 'Stubenrauch y Loreto']],
-      text: 'Desde la costanera se ve el agua entre las vigas del muelle Stubenrauch. Al fondo, las aves se posan sobre los travesaños.',
-      link: [
-        'Empresa Portuaria Austral',
-        'https://www.epaustral.cl/empresa-portuaria/terminales/terminal-arturo-prat/',
-      ],
+      text: 'El muelle de carga frente a la calle Roca se construyó en 1896. Hoy se ve el agua entre las vigas y las aves se posan sobre los travesaños.',
+      link: ['La Prensa Austral', 'https://laprensaaustral.cl/2021/03/09/deterioro/'],
     },
   ),
   place(

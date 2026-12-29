@@ -4,6 +4,7 @@ This city flight shares a home panel with the Strait of Magellan. The panel
 opens the Strait. Choose Punta Arenas there or in Chile and use «Ver de cerca»
 to enter this page. The horizon sign on Glaciar Unión offers the same flight.
 
+See [sources and licences](CREDITS.md), including the shared textures.
 Build the terrain and satellite textures for the Strait first. The city reads
 the regional imagery from the Strait at runtime. The builder caches the original
 map data in `estrecho-magallanes/data/raw` and writes city assets to `data/web`.
@@ -68,10 +69,13 @@ shipyard and wrecks use simplified geometry. The hulls and masts at the
 follow the mapped positions of the four replicas. Labels also mark places
 that still use generic buildings.
 
-- `plaza.js` uses map positions and approximate proportions. The statue, trees, benches, lamps, fences and cars are simplified. No photos are served. The camera can come within 600 m in town, 65 m in the square and 95 m at the pier. The Cerro de la Cruz view is from above the lookout.
+- `plaza.js` uses map positions and approximate proportions. The statue, trees, benches, lamps, fences and cars are simplified. No photos are served. The Cerro de la Cruz view is from above the lookout.
 - [Plaza Muñoz Gamero](https://www.bibliotecanacionaldigital.gob.cl/bnd/635/w3-article-613589.html) and [protected area plan](https://www.monumentos.gob.cl/sites/default/files/planos/00526_ZT_12101_POd_D330_2015.pdf). [Cerro de la Cruz](https://chile.travel/blog/cruceros-a-la-antartica-desde-chile-la-puerta-al-continente-blanco/).
 - [Cathedral dimensions and dates](https://iglesiademagallanes.cl/hace-118-anos-se-inauguro-la-iglesia-catedral-de-punta-arenas/), [facade](https://www.tangol.com/Fotos/Tours/city-tour-panoramico-punta-arenas_540_202310172056361.JPG) and [bell tower](https://laprensaaustral.cl/2022/05/27/las-campanas-de-la-catedral-dejaron-de-sonar/). [Palacio Sara Braun](https://www.hotelnogueira.com/arquitectura/) and [corner view](https://www.kimkim.com/e/explore-punta-arenas).
-- [Empresa Portuaria Austral](https://www.epaustral.cl/empresa-portuaria/terminales/terminal-arturo-prat/) gives 18 m for the width of Muelle Prat. The outline follows OpenStreetMap, including the narrow extension. The two old piers, Stubenrauch and Loreto, are shown as rows of piles. Their spacing and state of repair are estimates.
+- [Empresa Portuaria Austral](https://www.epaustral.cl/empresa-portuaria/terminales/terminal-arturo-prat/) gives 18 m for the width of Muelle Prat. The outline follows OpenStreetMap, including the narrow extension. The two old piers, [Stubenrauch](https://www.openstreetmap.org/way/107932029) and [Loreto](https://www.openstreetmap.org/way/107932021), are shown as rows of piles. Their spacing and state of repair are estimates.
+
+The [Army guide, page 44](https://www.bienestarejercito.cl/pdf/Guiafinal.pdf#page=44)
+describes the original residence of José Menéndez and its use by the Army.
 
 Run `node punta-arenas/check.mjs` to check the menu, search, label spacing,
 images and links between flights in desktop Chrome and a simulated touch viewport.

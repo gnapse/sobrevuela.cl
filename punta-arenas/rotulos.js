@@ -77,11 +77,11 @@ export function labels(s, places, go, hands, layers) {
       b.tabIndex = 0;
       b.style.visibility = 'hidden';
       b.textContent = short[p.id] ?? p.name;
-      b.onclick = () => go(p);
+      b.onclick = e => go(p, e.detail === 0);
       b.onkeydown = e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          go(p);
+          go(p, true);
         }
       };
       layer.append(b);
