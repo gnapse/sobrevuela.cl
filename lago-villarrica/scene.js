@@ -1,4 +1,4 @@
-import { startMap } from '../portada/mapas.js';
+import { mapSizes, startMap } from '../portada/mapas.js';
 import { trimLayer } from '../portada/bordes.js';
 import { detailsEnabled } from '../portada/detalle.js';
 // Scene of lake Villarrica. Metres from the crater of the volcano: x east, y altitude above sea level, z south.
@@ -27,7 +27,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       'buildings.bin',
       ...Object.values(IMG).map(n => n + '.avif'),
     ],
-    sizes = await (await fetch(D + 'index.json')).json(),
+    sizes = await mapSizes(D),
     get = await startMap(D, files, progress, sizes);
   const free = function () {
     this.array = null;

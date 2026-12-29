@@ -2,7 +2,7 @@
 import { central, trench, overRoad } from './central.js';
 import { detailsEnabled } from '../portada/detalle.js';
 import { sectors } from '../portada/sectores.js';
-import { mapFiles } from '../portada/carga.js';
+import { mapSizes, startMap } from '../portada/mapas.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { createLanes } from './lanes.js';
@@ -25,7 +25,7 @@ let FILM = globalThis.FILM; // FILM: slower, finer settings for rendered video
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false, staged = false } = {}) {
   // Direct still and video renders need a deterministic scene without asynchronous trim.
   const towers = staged && detailsEnabled ? [] : null;
-  const sizes = await (await fetch(D + 'index.json')).json(),
+  const sizes = await mapSizes(D),
     images = ['near', 'near_ne', 'near_nn', 'far', 'far_ne', 'far_nn', 'city', 'roads'];
   // Data downloaded before the stages has no files for them
   staged &&= !!sizes['buildings-1.bin'] && images.every(n => sizes[n + '-s.avif']);
@@ -39,7 +39,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   // A mural, painted on a tower (campvs.py). Data downloaded before it has no files
   const muralFiles = sizes['mural.json'] && sizes['mural.avif'] ? ['mural.json', 'mural.avif'] : [];
   files.push(...muralFiles);
-  const get = await mapFiles(D, files, progress, sizes);
+  const get = await startMap(D, files, progress, sizes);
   const file = async n => unpack(await get(n)),
     free = function () {
       this.array = null;

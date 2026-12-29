@@ -1,6 +1,6 @@
 // Scene of Valdivia. Metres from the middle of the city, by the square: x east, y altitude above the water of the rivers, z south.
 import { cityBlocks } from '../portada/manzanas.js';
-import { mapFiles } from '../portada/carga.js';
+import { startMap } from '../portada/mapas.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { AO } from '../portada/look.js';
@@ -30,7 +30,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       'buildings.bin',
       ...Object.values(IMG).map(n => n + '.avif'),
     ],
-    get = await mapFiles(D, files, progress);
+    get = await startMap(D, files, progress);
   const free = function () {
     this.array = null;
   };

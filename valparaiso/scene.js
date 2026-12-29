@@ -1,5 +1,5 @@
 // Valparaíso and Viña del Mar scene, a prototype. Metres from a point in the bay: x east, y altitude above sea level, z south.
-import { mapFiles } from '../portada/carga.js';
+import { startMap } from '../portada/mapas.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpackraw.js';
@@ -20,9 +20,10 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       'trees.bin',
       'rocks.bin',
       'coast.avif',
+      'pieces.json',
       ...['bay', 'val', 'vin', 'far', 'bay-r', 'val-r', 'vin-r'].map(n => n + sfx + '.avif'),
     ],
-    get = await mapFiles(D, files, progress);
+    get = await startMap(D, files, progress);
   const free = function () {
     this.array = null;
   };
@@ -732,7 +733,14 @@ diffuseColor.rgb=cc;`,
       o.geometry = o.balls[+(d < (lite ? 150 : 350))];
     }
   };
-  const [data] = await Promise.all([fetch(D + 'pieces.json').then(r => r.json()), buildings(), trees(), rocks()]);
+  const [data] = await Promise.all([
+    get('pieces.json')
+      .then(blob => blob.text())
+      .then(JSON.parse),
+    buildings(),
+    trees(),
+    rocks(),
+  ]);
   progress(0.98, 'Preparando la vista…');
   const station = pieces({ T, S, patch, height, lite, data });
   const barrio = district({

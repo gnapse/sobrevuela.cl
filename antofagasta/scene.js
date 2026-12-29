@@ -1,6 +1,6 @@
 // Scene of Antofagasta. Metres from the plaza Colón: x east, y altitude above the sea, z south.
 import { cityBlocks } from '../portada/manzanas.js';
-import { mapFiles } from '../portada/carga.js';
+import { startMap } from '../portada/mapas.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpack.js';
@@ -27,7 +27,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       'buildings.bin',
       ...Object.values(IMG).map(n => n + '.avif'),
     ],
-    get = await mapFiles(D, files, progress);
+    get = await startMap(D, files, progress);
   const free = function () {
     this.array = null;
   };

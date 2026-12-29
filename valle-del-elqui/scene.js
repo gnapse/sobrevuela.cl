@@ -31,8 +31,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       ...[...NEAR.map(n => n + sfx), 'mid' + sfx, 'far' + sfx].map(n => n + '.avif'),
       ...(night ? ['stars.bin', 'milky.avif'] : []),
     ],
-    sizes = await (await fetch(D + 'index.json')).json(),
-    get = await startMap(D, files, progress, sizes);
+    get = await startMap(D, files, progress);
   const free = function () {
     this.array = null;
   };

@@ -1,8 +1,12 @@
 import { build } from 'esbuild';
 import fs from 'node:fs';
 
-export const bundle = (p, write = true) =>
-  build({
+export const bundle = (p, write = true) => {
+  // Only flights reading import.meta.mapSizes use this value. Keep index.json
+  // available for the unbundled viewer and consumers of the data archive.
+  const index = p + '/data/web/index.json';
+  return build({
+    define: fs.existsSync(index) ? { 'import.meta.mapSizes': JSON.stringify(fs.readFileSync(index, 'utf8')) } : {},
     write,
     entryPoints: fs
       .readdirSync(p)
@@ -15,3 +19,4 @@ export const bundle = (p, write = true) =>
     target: 'es2022',
     legalComments: 'linked',
   });
+};

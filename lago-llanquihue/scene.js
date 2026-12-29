@@ -30,8 +30,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       'houses.bin',
       ...Object.values(IMG).map(n => n + '.avif'),
     ],
-    sizes = await (await fetch(D + 'index.json')).json(),
-    get = await startMap(D, files, progress, sizes);
+    get = await startMap(D, files, progress);
   const free = function () {
     this.array = null;
   };
