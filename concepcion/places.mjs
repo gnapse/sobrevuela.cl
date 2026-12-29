@@ -349,9 +349,9 @@ export const MARKS = [
   town('Caleta Chome', -14361, -6204, 12000),
   town('Punta de Parra', 8068, -16814, 14000),
   // The rest of the bridges, from the sea up the river
-  bridge('Puente Industrial', -7150, -1500),
+  bridge('Puente Industrial', -7196, -1517),
   bridge('Puente Juan Pablo II', -3610, -380),
-  bridge('Puente Llacolén', -2280, 730),
+  bridge('Puente Llacolén', -2289, 710),
   bridge('Puente Bicentenario', -1760, 1510),
   { ...bridge('Pilares del Puente Viejo', -1010, 1223, 5, 2600), rank: 1.3 },
   // Institutions, hospitals, travel
