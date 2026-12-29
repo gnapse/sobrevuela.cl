@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pages } from './pages.mjs';
-import { release, version } from './data.mjs';
+import { published, release, version } from './data.mjs';
 import { bundle } from './bundle.mjs';
 import { checkLinks } from './links.mjs';
 import { PARKS } from '../chile/parques.mjs';
@@ -19,6 +19,11 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = file => JSON.parse(fs.readFileSync(file));
 const nonempty = s => typeof s === 'string' && s.trim().length > 0;
 const reference = 'tools/checks.json';
+if (published.tag !== release.tag || published.sha256 !== release.sha256)
+  console.warn(
+    `pnpm data:get uses ${published.tag}. This checkout expects ${release.tag}. ` +
+      'The pinned releases differ. Verify the default download in a clean checkout before publishing.',
+  );
 if (fs.existsSync(version))
   assert.deepEqual(read(version), release, 'Installed data version differs from the expected release');
 const actual = { bundles: {}, cameras: {}, data: { tag: release.tag } };
@@ -29,6 +34,7 @@ function link({ name, link }) {
     Array.isArray(link) &&
       link.length === 2 &&
       nonempty(link[0]) &&
+      nonempty(link[1]) &&
       (link[1].startsWith('../') || /^https?:$/.test(new URL(link[1]).protocol)),
     'Invalid link: ' + name,
   );
@@ -36,6 +42,12 @@ function link({ name, link }) {
 const checkTarget = await checkLinks();
 function card(c) {
   assert(nonempty(c.name) && nonempty(c.text), 'Incomplete card: ' + c.name);
+  if (c.rows != null)
+    assert(
+      Array.isArray(c.rows) && c.rows.every(row => Array.isArray(row) && row.length === 2 && row.every(nonempty)),
+      'Invalid card rows: ' + c.name,
+    );
+  if (c.note != null) assert(nonempty(c.note), 'Empty card note: ' + c.name);
   link(c);
   if (c.fly) checkTarget(c.fly, c.name);
 }
@@ -52,7 +64,11 @@ for (const v of Object.values(VOYAGES)) {
 }
 
 async function destinations(page) {
-  for (const ext of ['mp4', 'webp']) assert(fs.statSync('portada/data/web/movil-' + page + '.' + ext).isFile(), page);
+  for (const ext of ['mp4', 'webp']) {
+    const file = 'portada/data/web/movil-' + page + '.' + ext;
+    const media = fs.statSync(file);
+    assert(media.isFile() && media.size > 0, 'Empty fallback file: ' + file);
+  }
   const { PLACES, CATS, MARKS } = await import('../' + page + '/places.mjs');
   const ids = new Set(),
     photos = new Set(),

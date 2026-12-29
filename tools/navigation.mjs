@@ -83,7 +83,15 @@ const samples = {
 };
 const cases = process.argv.slice(2);
 for (const arg of cases) assert(['links', 'desktop', 'phone', 'still', 'special'].includes(arg), arg);
-console.log('41 links, including both routes to Cape Horn');
+const flyovers = pages();
+for (const name of flyovers) {
+  const { PLACES } = await import('../' + name + '/places.mjs');
+  assert(
+    PLACES.some(p => p.id === samples[name]),
+    'Add a valid navigation sample for ' + name,
+  );
+}
+console.log(links.size, 'links, including both routes to Cape Horn, and', flyovers.length, 'navigation samples');
 if (cases.length === 1 && cases[0] === 'links') process.exit(0);
 
 const phone = { width: 390, height: 844 },
@@ -150,6 +158,10 @@ async function sample(page, name, mobile) {
   assert((await page.title()).startsWith(p.name + ' · '));
   assert.equal(await page.locator('#places [aria-pressed=true]').getAttribute('data-id'), id);
   assert.equal(await page.locator('#load').getAttribute('role'), 'status');
+  assert.equal(await page.locator('#retry').getAttribute('role'), 'alert');
+  assert.equal(await page.locator('script[data-page]').getAttribute('data-page'), name);
+  assert.equal(await page.locator('#home').evaluate(a => a.href), new URL('/', page.url()).href);
+  assert.equal(await page.locator('#panel #credits').count(), 1);
   assert.equal(await page.locator('#ui #lab').count(), 1);
   if (await page.locator('#layers').count()) {
     assert.equal(await page.locator('#panel .layers-help').count(), 2);
@@ -181,7 +193,7 @@ await inBrowser(async (browser, baseURL) => {
   for (const mode of cases.length ? cases : ['desktop', 'phone', 'still', 'special']) {
     if (mode === 'special') await special(browser, baseURL);
     else if (mode !== 'links')
-      for (const name of pages()) {
+      for (const name of flyovers) {
         console.log(mode, name);
         try {
           if (mode === 'still') await withPage(browser, baseURL, true, page => still(page, name));

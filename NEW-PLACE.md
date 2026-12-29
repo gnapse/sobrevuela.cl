@@ -2,7 +2,7 @@
 
 How to make a flyover of another city or place, like Santiago or Rapa Nui. Be warned: this is not a template yet. Each flyover is its own set of scripts, written for that place. Making a new one means copying the closest one and changing the parts that name the old place. Expect a few days of work, not an afternoon.
 
-Read the [editorial guide](EDITORIAL.md) before writing names, cards and descriptions.
+Read the [editorial guide](EDITORIAL.md) before writing names, cards and descriptions. Use the [review checklist](#review-a-flyover) for new pages and for changes to existing ones.
 
 ## Pick a starting point
 
@@ -20,7 +20,7 @@ Read the [editorial guide](EDITORIAL.md) before writing names, cards and descrip
 
 ## Steps
 
-1. **Copy the folder**, for example `cp -r santiago lima`. Delete `lima/data/` if it came along. The page shows up in `pnpm run view` once it has an `index.html`.
+1. **Start from the tracked files** of a similar page. Leave its data and renders behind. Add an empty `LOCAL_ONLY` file in the new folder while it is a study. The local viewer will serve it. The build, sitemap and data archive will skip it. Remove the marker when the page is ready to join the public checks.
 2. **Find what names the old place.** These live in more than one file. In `santiago/`, search for:
    - `32719`: the map projection, UTM zone 19S. Pick the UTM zone of the new place (`EPSG:326xx` north of the equator, `327xx` south).
    - `C = (350602, 6301337)`: the centre of the scene in that projection (Costanera Center). Every coordinate in the scene is metres east and north of this point.
@@ -31,8 +31,8 @@ Read the [editorial guide](EDITORIAL.md) before writing names, cards and descrip
 3. **Remove what you will not use.** The hand-made models (`landmarks.py`, `churches.py`, `civic.py`, `park.py`), the metro layers and the district borders are only for Santiago. Remove their imports and calls from `prep_buildings.py`, `prep_city.py`, `prep_ground.py`, `main.js` and `scene.js`, or keep them switched off.
 4. **Run the pipeline** in the order the README of the copied folder gives. Start with a small area: downloads and steps take much less time, and you will see mistakes sooner.
 5. **Check the scene** with `pnpm run view`. Then set the opening flight in `path.mjs` and the places in `places.mjs`, and make the menu pictures with `tools/thumbs.mjs`.
-6. **Check phones.** Add `?movil` to the address. The phone scene must stay under about 0.7 GB of graphics memory, or Safari on an iPhone closes the page. See "Phones and tablets" in the main README.
-7. **Fill in `CREDITS.md`**, and add the page to the home page (`index.html`, `portada/`). For a place in Chile, add it also to `FLYOVERS` in `chile/places.mjs`, with `fly` in its places and cities.
+6. **Check phones.** Add `?movil` to load the light scene. Compare its graphics memory with a similar page. Safari can close a page under memory pressure. The limit varies by device and workload.
+7. **Document sources and connect the page.** Fill in `CREDITS.md` and the in-page credits. For a place in Chile, register it in `FLYOVERS` and link to it from the matching Chile views. A city can share a regional home panel, as Punta Arenas does with the Strait. Document its entry points and update the expected panels in `tools/visual.mjs`.
 
 ## Views, data and shared code
 
@@ -77,6 +77,24 @@ Mouse, touch, keyboard, the buttons and the help of the first visit are shared: 
 5. In the labels, leave out those where `hands.room(x, y, width)` is false: the buttons are there.
 
 `plane` is for views `{ x, z, h, a, d, y, f }` on flat ground, as in Santiago and Rapa Nui. `rapa-nui/main.js` is the shortest example. For another kind of view, `chile/agarre.js` shows what `holder` needs. `tools/view.mjs` serves every `.js` and `.css` in `portada/`, and `pnpm build` puts the styles inside the page, so there is nothing to add there.
+
+## Review a flyover
+
+Run the [local checks](README.md#local-checks). For a new page, review the first stable views before saving its visual references. Compare the existing pages against their earlier references. Inspect the controls and labels separately because the scene screenshots hide them.
+
+- **Destinations.** Add a representative menu ID to `samples` in `tools/navigation.mjs`. Check the menu, an old link if applicable, the public `?v=` URL, reload, Back, title, canonical URL and sharing. Confirm camera, light, selection and card agree. Free movement keeps the link. Restart clears it. Check «Ver de cerca» from relevant menus and layers, including the return map.
+- **Content.** Verify the map projection, axis signs and label position against a source. Distinguish the landmark from the camera and its aim point. Give distinctive stops a useful sourced card. Leave overview flights clear. Put dates on changing claims and keep modelling details in the README.
+- **Orientation and layers.** Check the compass and applicable horizon labels in all four directions. Give meaningful overlays independent controls and matching help in both languages. Verify border segments against suitable cartography. Omit uncertain stretches and document the extent. Check toggles while names are hidden.
+- **Interaction.** Try mouse, touch, keyboard, Escape and focus return. Check search where present, reduced motion, interrupted trips, pause, rotate and resume. In portrait and landscape, check that labels, cards, maps and controls stay readable and clear of each other. Check loading and error announcements with a screen reader when available.
+- **Recovery.** Test an interrupted essential download and a missing optional layer. The first needs a retry. The second should leave the flight usable. Check WebGL loss, blocked storage, the mobile poster and video, and a retry in 3D at the same URL. Set the essential file in `tools/recovery.mjs` if the scene loads something other than `index.json` first.
+- **Performance.** Compare startup, peak memory and idle drawing on the same device with the same camera and settings. Test several pages in one tab via Home and Back. A browser can retain previous documents. Check for repeated growth after rest and measure the first interaction on return. Report browser process memory separately from WebGL allocations. Test the light scene on an iPhone when possible.
+
+## Verify a release
+
+1. For data changes, regenerate affected indexes, thumbnails, poster and video as needed. Check cross-page dependencies. Test the candidate with `pnpm data:get --local /path/to/data-web.tar.gz` in a separate checkout. Verify the archive and manifest before changing the default download.
+2. Run `pnpm check`, `pnpm check:navigation links` and `pnpm build`. Run the browser suites for changed behavior. Review any changes to bundles, cameras and data separately. Keep sources and licences with the page.
+3. Check the published tag and SHA-256 values against GitHub. Once available, use `export const published = release` in `tools/data.mjs` and remove candidate-only handling. From a clean copy of the intended revision, run `pnpm install --frozen-lockfile`, then `pnpm data:get` without a local path or `DATA_URL`. Repeat the checks and compare the built files. The installer replaces whole web data directories.
+4. After an authorized deployment, check the live page, its deep links, scripts, changed data, sitemap and HTTPS redirects. Compare responses with the tested build after propagation. Report the deployed revision, remote branch and data release separately if they differ.
 
 ## Where the data comes from
 

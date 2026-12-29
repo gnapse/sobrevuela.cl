@@ -11,7 +11,7 @@
     "check:visual": "node tools/visual.mjs",
     "check:recovery": "node tools/recovery.mjs",
     "build": "node tools/build.mjs",
-    "deploy": "node tools/build.mjs && wrangler deploy",
+    "deploy": "pnpm check && pnpm check:navigation links && node tools/build.mjs && wrangler deploy",
     "data:get": "node tools/data.mjs get",
     "data:pack": "node tools/data.mjs pack",
     "format": "prettier --write . && .venv/bin/ruff format"

@@ -11,7 +11,7 @@ export const release = {
   sha256: '0dacaf41fbc56d71ad8f1003e34fbb54c9f7797b09fa9f16e56f7204bd12d3b4',
 };
 // Until the candidate is published, keep the default download on the last available release.
-const published = {
+export const published = {
   tag: 'data-2026-12-28-c',
   sha256: '48e8f8cc89b26d5e44065d555396a042aba35a247cf0df2427861f8214ff8e9a',
 };
