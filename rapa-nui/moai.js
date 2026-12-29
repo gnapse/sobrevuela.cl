@@ -1,3 +1,5 @@
+import { frond } from '../portada/palmeras.js';
+import { vegetation } from '../portada/vegetacion.js';
 // Shapes made in code: statues, palms, rocks, parts of houses. Units: 1 = full height, x to the statue's left, z to the front
 import * as T from 'three';
 const curve = (k, t) => {
@@ -143,9 +145,13 @@ export const palm = () => {
     }
   const n = 17;
   for (let f = 0; f < n; f++) {
-    const a = f * 2.39996,
-      up = 0.95 - (1.25 * f) / n,
-      L = 0.36 + 0.05 * Math.sin(f * 7),
+    const {
+        angle: a,
+        lift: up,
+        length: L,
+      } = vegetation
+        ? frond(f, n, true)
+        : { angle: f * 2.39996, lift: 0.95 - (1.25 * f) / n, length: 0.36 + 0.05 * Math.sin(f * 7) },
       ca = Math.cos(a),
       sa = Math.sin(a),
       at = s => {

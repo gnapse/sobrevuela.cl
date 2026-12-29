@@ -68,3 +68,7 @@ See [CREDITS.md](CREDITS.md) for sources and licences.
 ## Sources for the place cards
 
 The [University of Chile](https://geofisica.uchile.cl/noticias/163643/los-moais-que-derrumbo-el-tsunami-del-terremoto-de-valdivia) describes how the tsunami moved the fallen moai at Tongariki and how the team rebuilt the platform. [Ma’u Henua](https://mauhenuarapanui.com/producto/tonariki/) counts fifteen moai on it.
+
+## Vegetation
+
+Use the island palette outside the coconut grove. The local palm mesh retains its bent trunks and separate leaflets with the longer coconut fronds. Compare `?v=anakena` with `?v=anakena&vegetacion=0`.

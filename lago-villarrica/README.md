@@ -100,3 +100,7 @@ The building worker passes selected outlines near Pucón and the Toltén outlet 
 ## Staged loading
 
 Keep the Villarrica and Pucón roof grids and both eaves areas in the first download. Group the remaining tiles by location so a flight across the lake can change their priority. Use `?etapas=0` to compare with a single load.
+
+## Vegetation
+
+The temperate canopy colours follow the aerial image. Keep the existing tree mask and the altitude cutoff on the volcano. Compare `?v=pucon` with `?v=pucon&vegetacion=0`. The first group covers the stops. The remaining groups load during the flight. Use `&etapas=0` to load the full file at once.

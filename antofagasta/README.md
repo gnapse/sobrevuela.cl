@@ -126,3 +126,7 @@ The shades on north and west walls, roof fittings and balconies on west-facing t
 ## Staged loading
 
 Keep the high-rise skyline and the areas in `zones.js` in the first download. The rest of the coast loads in groups near the camera or its destination. Use `?etapas=0` to compare with a single load.
+
+## Vegetation
+
+The dry coastal canopy uses the existing mapped tree locations. The promenade palms keep their detailed mesh and share a frond profile with the other coastal pages. Compare `?v=plaza` with `?v=plaza&vegetacion=0`.

@@ -1,4 +1,7 @@
-import { buildingFile, background } from '../portada/progreso.js';
+import { woodMap } from '../portada/arboleda.js';
+import { vegetation } from '../portada/vegetacion.js';
+import { temperate } from '../portada/templado.js';
+import { buildingFile, background, woodFile } from '../portada/progreso.js';
 import { zones } from './zones.js';
 // Scene of Valdivia. Metres from the middle of the city, by the square: x east, y altitude above the water of the rivers, z south.
 import { cityBlocks } from '../portada/manzanas.js';
@@ -8,7 +11,6 @@ import { sunShadow } from '../portada/sombra.js';
 import { AO } from '../portada/look.js';
 import { works } from '../portada/obra.js';
 import { unpack } from '../portada/unpack.js';
-import { temperate } from '../portada/templado.js';
 import { createWoods } from '../portada/bosque.js';
 import { createCentre } from './centro.js';
 const D = 'data/web/';
@@ -19,10 +21,11 @@ const LV = ['centro', 'niebla', 'corral', 'city', 'bay', 'mid', 'far'],
   IN = { city: ['centro'], bay: ['niebla', 'corral'], mid: ['city', 'bay'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  const forest = vegetation ? temperate : null;
   const tasks = [],
     sizes = await mapSizes(D),
-    file = buildingFile(sizes, lite);
-  const forest = new URLSearchParams(location.search).get('vegetacion') !== '0' ? temperate : null;
+    file = buildingFile(sizes, lite),
+    woodsName = woodFile(sizes);
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(
       ['centro', 'niebla', 'corral', 'city', 'bay', 'mid', 'far', 'city-r', 'bay-r'].map(n => [n, n + sfx]),
@@ -32,7 +35,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       'centro' + sfx + '.bin',
       'niebla' + sfx + '.bin',
       'corral' + sfx + '.bin',
-      'woods.bin',
+      woodsName,
       'trees.bin',
       file,
       ...Object.values(IMG).map(n => n + '.avif'),
@@ -202,7 +205,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
 
   const maps = Promise.all(Object.entries(IMG).map(([k, n]) => tex(n, k.endsWith('-r') ? T.RGFormat : T.RGBAFormat))),
     pack = n => get(n + '.bin').then(unpack),
-    later = [pack('woods'), pack('trees'), get(file).then(unpack)],
+    later = [get(woodsName).then(blob => woodMap(blob, tasks)), pack('trees'), get(file).then(unpack)],
     [terrain, centre, ...fort] = await Promise.all(['terrain', 'centro', 'niebla', 'corral'].map(n => pack(n + sfx))),
     G = { ...terrain.head, centro: centre.head.ground, niebla: fort[0].head.ground, corral: fort[1].head.ground },
     Z = {};

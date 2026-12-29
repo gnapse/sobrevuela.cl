@@ -84,3 +84,7 @@ Order: `fetch`, `stack`, `far`, `terrain`, `export`, `saltos`, `casas get`, `pue
 ## Optional roof details
 
 Near Puerto Varas and Frutillar the generic houses use the slope and orientation of the instanced roofs. The two detailed squares are excluded. Forests share crown geometry with Villarrica and keep their local profile. Colours, trim and fixtures are illustrative. They use the existing building data. Compare `?v=iglesia`, `?v=teatro` with the same links plus `&detalle=0`. The shared cache limits instance buffers to 4 MB on mobile and 10 MB on desktop.
+
+## Vegetation
+
+The temperate canopy shares its shapes and tint with Valdivia. The local forest renderer still controls the distance limits and the exclusions around the falls. Compare `?v=iglesia` with `?v=iglesia&vegetacion=0`. The first group covers the stops. The remaining groups load during the flight. Use `&etapas=0` to load the full file at once.

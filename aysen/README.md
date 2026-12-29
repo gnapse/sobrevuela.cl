@@ -56,3 +56,7 @@ Conservaría las dos visitas al mármol y el paso al Bertrand. En `perfil.jpg` y
 
 - Area, depth and drainage of the lake. [Instituto de Ecología y Biodiversidad](https://ieb-chile.cl/wp-content/uploads/2019/02/libro-ecologia-del-agua-cc-pdf.pdf#page=44), [Interpatagonia](https://www.interpatagonia.com/puerto-tranquilo/lago-general-carrera-desde-puerto-rio-tranquilo.html), [Aysén Patagonia](https://aysenpatagonia.cl/destinos/chelenko).
 - How water dissolves the marble. [CIEP, p. 94](https://ciep.cl/inicio/wp-content/uploads/2025/04/Guia-Rutas-Cientificas-Archipielagos-Version-3.pdf#page=94).
+
+## Vegetación
+
+El bosque usa el perfil lluvioso y conserva la distancia de dibujo local. Compara `?v=tranquilo` con `?v=tranquilo&vegetacion=0`. Primero se cargan los sectores cercanos a las paradas. Para cargar todo el bosque al inicio, agrega `&etapas=0`.

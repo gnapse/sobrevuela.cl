@@ -54,3 +54,7 @@ See [CREDITS.md](CREDITS.md) for sources and licences.
 - Retreat of the glacier from 1913 to 2011. [Glacier inventory](https://investigadores.anid.cl/en/public_search/work?id=405478).
 - Sailing routes and the memorial. [Revista de Marina](https://revistamarina.cl/revistas/2015/6/temadeportada.pdf#page=4), [Cap Horniers](https://caphorniers.cl/wp-content/uploads/2024/05/Monumento-_Cabo-de-Hornos_.pdf#page=2).
 - The hotel claim is dated January 2027. The position of Lakutaia Lodge comes from a single booking site. [AFAR](https://www.afar.com/magazine/now-open-cormorant-at-55-south-worlds-southernmost-hotel), [Lakutaia Lodge](https://destinia.com/en/hotels/south-america/chile/magallanes-y-antartica/puerto-williams/lodge-lakutaia/ho-297848).
+
+## Vegetation
+
+The austral ground shader varies the tint and grain of green land. This page does not add individual tree meshes or change the ice and water masks. Compare `?v=williams` with `?v=williams&vegetacion=0`.

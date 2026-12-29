@@ -67,15 +67,11 @@ const PINE = [
     [0.2, 0.42, 0.16, 0.34, 0.9],
     [-0.2, 0.4, -0.12, 0.34, 0.9],
   ];
-export function createWoods({ S, T, patch, height, lite, inside, U, G }, { head: g, r }, ex) {
-  const b = r.raw((g.rows * g.cols) / 4, 1),
-    w = g.cols / 4,
-    Q = 16,
+export function createWoods({ S, T, patch, height, lite, inside, U, G }, { head: g, kind, available }, ex, profile) {
+  const Q = 16,
     REACH = lite ? 1150 : 1900;
-  for (let i = w; i < b.length; i++) b[i] ^= b[i - w];
-  const kind = (i, j) =>
-    i < 0 || j < 0 || i >= g.rows || j >= g.cols ? 0 : (b[i * w + (j >> 2)] >> ((j & 3) * 2)) & 3;
-  const shapes = [
+
+  const shapes = profile?.round(T) ?? [
       crown(T, PINE, 0, true),
       crown(T, ROUND, 0, false),
       crown(
@@ -93,15 +89,20 @@ export function createWoods({ S, T, patch, height, lite, inside, U, G }, { head:
     // wide, high, a number of its own
     v = 'attribute vec3 aP;attribute vec3 aS;attribute float oc;uniform float uR;uniform vec3 uEye;',
     pos =
+      (profile?.shape ?? '') +
       'float fd=1.-smoothstep(uR*.80,uR,length(aP-uEye));float tc=cos(aS.z*40.),ts=sin(aS.z*40.);wq.xz=mat2(tc,ts,-ts,tc)*wq.xz;gn.xz=mat2(tc,ts,-ts,tc)*gn.xz;wq.xyz=wq.xyz*vec3(aS.x*2.,aS.y,aS.x*2.)*fd+aP;',
     m = patch(
       new T.MeshLambertMaterial(),
       {
         v: v + 'uniform sampler2D uN,uMid;uniform vec4 uMb;varying vec3 vT;varying float vO;varying vec3 vL;',
         pos: 'vL=wq.xyz;' + pos,
-        vm: 'vec3 im=textureLod(uMid,(aP.xz-uMb.xy)/uMb.zw,1.).rgb;im.b=min(im.b,im.g*.5);float gv=texture2D(uN,aP.xz/210.).r*.6+texture2D(uN,aP.zx/67.).r*.4;vT=mix(im*1.25,mix(vec3(.040,.062,.018),vec3(.098,.112,.032),fract(aS.z*7.3)),.6)*(.62+aS.z*.75)*mix(vec3(.72,.86,.95),vec3(1.32,1.16,.80),smoothstep(.34,.64,gv));vO=oc;',
+        vm:
+          profile?.tint ??
+          'vec3 im=textureLod(uMid,(aP.xz-uMb.xy)/uMb.zw,1.).rgb;im.b=min(im.b,im.g*.5);float gv=texture2D(uN,aP.xz/210.).r*.6+texture2D(uN,aP.zx/67.).r*.4;vT=mix(im*1.25,mix(vec3(.040,.062,.018),vec3(.098,.112,.032),fract(aS.z*7.3)),.6)*(.62+aS.z*.75)*mix(vec3(.72,.86,.95),vec3(1.32,1.16,.80),smoothstep(.34,.64,gv));vO=oc;',
         f: 'varying vec3 vT;varying float vO;varying vec3 vL;',
-        col: `float dc=length(vW-cameraPosition);if(vO<0.)diffuseColor.rgb=vec3(.085,.072,.058);else{float tn=texture2D(uN,vW.xz/7.+vW.y/9.).r,lf=texture2D(uN,(vW.xz+vW.yx*.7)/2.3).r,nr=1.-smoothstep(60.,420.,dc);
+        col:
+          profile?.foliage ??
+          `float dc=length(vW-cameraPosition);if(vO<0.)diffuseColor.rgb=vec3(.085,.072,.058);else{float tn=texture2D(uN,vW.xz/7.+vW.y/9.).r,lf=texture2D(uN,(vW.xz+vW.yx*.7)/2.3).r,nr=1.-smoothstep(60.,420.,dc);
 vec3 V=normalize(cameraPosition-vW);float rim=abs(dot(normalize(vG),V));float lg=texture2D(uN,(vW.zx+vW.yz*.6)/.83).r;lf=lf*.55+lg*.45;if(lf<mix(0.,.62-.30*smoothstep(.0,.65,rim),nr))discard;
 diffuseColor.rgb=vT*(.45+.75*tn+1.6*(lf-.45)*nr)*mix(.32,1.25,vO);}`,
         nor: 'vec3 tg=(texture2D(uN,vW.xz/3.1+vW.y/4.1).gbr-.5)*vec3(1.6,.9,1.6)*(1.-smoothstep(300.,1600.,dc))+(texture2D(uN,(vW.zx+vW.yz*.6)/1.7).gbr-.5)*vec3(2.,1.2,2.)*(1.-smoothstep(60.,420.,dc));normal=normalize((viewMatrix*vec4(normalize(normalize(vG)+tg),0.)).xyz);',
@@ -199,7 +200,7 @@ diffuseColor.rgb=vT*(.45+.75*tn+1.6*(lf-.45)*nr)*mix(.32,1.25,vO);}`,
     for (let i = -n; i <= n; i++)
       for (let j = -n; j <= n; j++) {
         const d = Math.hypot(g.x0 + (J0 + j + 0.5) * side - p.x, g.z0 + (I0 + i + 0.5) * side - p.z);
-        if (R && d < R + side * 0.7) want.push([d, I0 + i, J0 + j]);
+        if (R && d < R + side * 0.7 && available((I0 + i) * Q, (J0 + j) * Q)) want.push([d, I0 + i, J0 + j]);
       }
     want.sort((a, c) => a[0] - c[0]);
     // A few milliseconds of planting in each picture

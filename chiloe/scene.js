@@ -1,3 +1,6 @@
+import { mapSizes } from '../portada/mapas.js';
+import { background, woodFile } from '../portada/progreso.js';
+import { woodMap } from '../portada/arboleda.js';
 // Castro, a sample for the flyover of Chiloé: the church of San Francisco, the palafitos of Gamboa and what is around. Metres from a point beside the church: x east, y altitude above the high tide, z south.
 import * as T from 'three';
 import { sectors } from '../portada/sectores.js';
@@ -31,6 +34,9 @@ const D = 'data/web/',
   { CHONCHI, inChonchi } = CO;
 // lite: for phones. Smaller shadow and reflection maps
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  const tasks = [],
+    sizes = await mapSizes(D),
+    woodsName = woodFile(sizes);
   const get = async n => {
       const q = await fetch(D + n);
       if (!q.ok) throw Error(`${n}: ${q.status}`);
@@ -121,13 +127,16 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     );
   };
   const m = lite ? '-m' : '',
-    pack = async n => unpack(await (await get(n)).blob()),
+    pack = async n => {
+      const blob = await (await get(n)).blob();
+      return n === woodsName ? woodMap(blob, tasks) : unpack(blob);
+    },
     [Zi, Ti, plan, sea, LP, WP, HP, RP, square, lawns, boxes, land, plaza, gamboa, mid, far, map, map2, map3, streaks] =
       await download([
         int('terrain.bin'),
         int('trees.bin'),
         ...['houses.json', 'farms.json'].map(n => get(n).then(r => r.json())),
-        ...[`land${m}.bin`, 'woods.bin', 'houses.bin', 'roads.bin'].map(pack),
+        ...[`land${m}.bin`, woodsName, 'houses.bin', 'roads.bin'].map(pack),
         ...['achao.json', 'dalcahue.json', 'chonchi.json'].map(n => get(n).then(r => r.json())),
         ...['land', 'plaza', 'gamboa', 'mid' + m, 'far' + m, 'achao', 'dalcahue', 'chonchi'].map(n => tex(n + '.avif')),
         tex(`water${m}.avif`, T.RedFormat),
@@ -763,6 +772,7 @@ void main(){vec3 V=cameraPosition-vW;float ds=length(V);V/=ds;vec2 p=vW.xz;float
   const dim = [...(await castro), ...(await islands)];
   progress(0.99);
   return {
+    background: background(tasks, lite, cam, R),
     T,
     cam,
     ground,

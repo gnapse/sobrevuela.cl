@@ -1,5 +1,8 @@
+import { woodMap } from '../portada/arboleda.js';
+import { vegetation } from '../portada/vegetacion.js';
+import { temperate } from '../portada/templado.js';
 import { cityBlocks } from '../portada/manzanas.js';
-import { buildingFile, background } from '../portada/progreso.js';
+import { buildingFile, background, woodFile } from '../portada/progreso.js';
 import { mapSizes, startMap } from '../portada/mapas.js';
 import { trimLayer } from '../portada/bordes.js';
 import { detailsEnabled } from '../portada/detalle.js';
@@ -18,16 +21,18 @@ const LV = ['crater', 'villa', 'pucon', 'cone', 'mid', 'far'],
   IN = { cone: ['crater'], mid: ['villa', 'pucon', 'cone'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  const forest = vegetation ? temperate : null;
   const houses = detailsEnabled ? [] : null;
   const tasks = [],
     sizes = await mapSizes(D),
-    file = buildingFile(sizes, lite);
+    file = buildingFile(sizes, lite),
+    woodsName = woodFile(sizes);
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(['crater', ...TOWNS, 'mid', 'far', ...TOWNS.map(k => k + '-r')].map(n => [n, n + sfx])),
     files = [
       'terrain' + sfx + '.bin',
       'crater' + sfx + '.bin',
-      'woods.bin',
+      woodsName,
       'trees.bin',
       file,
       ...Object.values(IMG).map(n => n + '.avif'),
@@ -197,7 +202,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
 
   const maps = Promise.all(Object.entries(IMG).map(([k, n]) => tex(n, k.endsWith('-r') ? T.RGFormat : T.RGBAFormat))),
     pack = n => get(n + '.bin').then(unpack),
-    later = [pack('woods'), pack('trees'), get(file).then(unpack)],
+    later = [get(woodsName).then(blob => woodMap(blob, tasks)), pack('trees'), get(file).then(unpack)],
     [terrain, crater] = await Promise.all(['terrain', 'crater'].map(n => pack(n + sfx))),
     G = { ...terrain.head, crater: crater.head.ground },
     Z = {};
@@ -268,6 +273,7 @@ float n1=nz(ra/67.)-.5,n2=nz(rb/17.3+.3)-.5,n3=nz(ra/31.)-.5,n4=nz(rb/12.7)-.5,n
 // The forest as the image sees it from above is dark: from the side, the crowns are in the sun
 float dk=smoothstep(.075,.045,gc.g);
 vec3 fo=gc*mix(vec3(1.06,1.,.90),vec3(1.42,1.32,1.05),dk)*(1.+(crw-.5)*mix(.5,1.5,dk)*nf)*(1.+n0*.25);
+${forest?.ground ?? ''}
 vec3 dry=gc*(1.+(n2*.20+n4*.16)*nr+gr*.12*n9);
 // Lava, ash and snow of the volcano: gullies run down, away from the crater
 float rad=length(vW.xz),an=atan(vW.z,vW.x),high=smoothstep(900.,1400.,vW.y)*(1.-veg);
@@ -567,7 +573,7 @@ diffuseColor.rgb=cc;`,
   const detail = trimLayer(S, cam, houses, lite, new URL('./detail.worker.js', import.meta.url));
 
   const tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
-    plant = createWoods(tools, wood, own, ex),
+    plant = createWoods(tools, wood, own, ex, forest),
     build = works({ patch }),
     shores = createShores({ height, m: build.m, lite });
   // Soft shade under the eaves and in the corners of the hotel

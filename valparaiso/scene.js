@@ -1,3 +1,5 @@
+import { treeJobs } from '../portada/arboleda.js';
+import { vegetation, openCrown, leaves, mediterranean } from '../portada/vegetacion.js';
 // Valparaíso and Viña del Mar scene, a prototype. Metres from a point in the bay: x east, y altitude above sea level, z south.
 import { stages } from '../portada/etapas.js';
 import { mapSizes, startMap } from '../portada/mapas.js';
@@ -17,6 +19,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const sizes = await mapSizes(D);
   const firstFile = lite ? 'stages/first-m.bin' : 'stages/first.bin';
   staged &&= !!sizes[firstFile];
+  const treeFile = staged && sizes['stages/trees.bin'] ? 'stages/trees.bin' : 'trees.bin';
   const buildingFile = staged ? firstFile : 'buildings.bin';
   const suffix = k => ((staged && ['bay', 'bay-r', 'far'].includes(k)) || lite ? '-m' : '');
   const later = async name => {
@@ -28,7 +31,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     files = [
       'terrain' + sfx + '.bin',
       buildingFile,
-      'trees.bin',
+      treeFile,
       'rocks.bin',
       'coast.avif',
       'pieces.json',
@@ -185,7 +188,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   })();
   const terrain = get('terrain' + sfx + '.bin').then(unpack),
     plan = get(buildingFile).then(unpack),
-    wood = get('trees.bin').then(unpack),
+    wood = get(treeFile).then(unpack),
     stones = get('rocks.bin').then(unpack),
     maps = Promise.all([
       ...['bay', 'val', 'vin', 'far'].map(k => tex(k + suffix(k), true)),
@@ -657,11 +660,7 @@ diffuseColor.rgb=cc;`,
   const groves = [];
   let makeBanks;
   const trees = async () => {
-    const { head, r } = await wood,
-      n = head.tiles.reduce((a, t) => a + t[0], 0),
-      tx = r.diff(n, 2),
-      tz = r.diff(n, 2),
-      ts = r.raw(n, 1),
+    const initial = await wood,
       step = lite ? 3 : 1;
     const ball = det => {
       const g = new T.IcosahedronGeometry(1, det),
@@ -675,7 +674,7 @@ diffuseColor.rgb=cc;`,
       }
       return g;
     };
-    const fine = ball(1),
+    const fine = vegetation ? openCrown(T, 1.06) : ball(1),
       rough = ball(0);
     const m = patch(new T.MeshLambertMaterial(), {
         col: 'diffuseColor.rgb*=.62+.75*texture2D(uN,vW.xz/7.+vW.y/9.).r;',
@@ -685,16 +684,15 @@ diffuseColor.rgb=cc;`,
       C = new T.Color(),
       v = new T.Vector3();
     makeBanks = () => banks(T, lite ? rough : fine, m, height, lite);
-    let e = 0;
-    for (const [k, ox, oz] of head.tiles) {
+    function plant(k, ox, oz, start, tx, tz, ts) {
       const o = new T.InstancedMesh(rough, m, Math.ceil(k / step)),
         b = new T.Box3();
       let j = 0;
-      for (let i = e; i < e + k; i += step) {
+      for (let i = 0; i < k; i += step) {
         const x = ox + tx[i] / 4,
           z = oz + tz[i] / 4,
           s = ((ts[i] / 20) * (lite ? 1.35 : 1)) / 2,
-          a = Math.sin(i * 91.7) * 0.5 + 0.5;
+          a = Math.sin((i + start) * 91.7) * 0.5 + 0.5;
         // Keep crowns off the two tracks between Prat and Gervasoni.
         if (
           Math.abs(x + 3270) < 22 &&
@@ -704,18 +702,23 @@ diffuseColor.rgb=cc;`,
         )
           continue;
         if (onEstero(x, z) || (Math.abs(x - 3684) < 12 && Math.hypot(x - 3684, z + 2585) < 12)) continue;
-        M.makeRotationY(i);
-        M.scale(v.set(s * (0.9 + a * 0.3), s * (0.85 + 0.35 * Math.sin(i * 17.9)), s * 1.05));
+        M.makeRotationY(i + start);
+        M.scale(v.set(s * (0.9 + a * 0.3), s * (0.85 + 0.35 * Math.sin((i + start) * 17.9)), s * 1.05));
         v.set(x, height(x, z) + s * 0.62, z);
         b.expandByPoint(v);
         M.setPosition(v);
         o.setMatrixAt(j, M);
-        o.setColorAt(j, C.setRGB(0.04 + 0.045 * a, 0.068 + 0.04 * a, 0.024 + 0.014 * a));
+        o.setColorAt(
+          j,
+          vegetation
+            ? leaves(C, mediterranean, x, z, a)
+            : C.setRGB(0.04 + 0.045 * a, 0.068 + 0.04 * a, 0.024 + 0.014 * a),
+        );
         j++;
       }
       o.count = j;
-      e += k;
-      if (!j) continue;
+
+      if (!j) return;
       o.boundingSphere = b.getBoundingSphere(new T.Sphere());
       o.boundingSphere.radius += 8;
       o.castShadow = o.receiveShadow = true;
@@ -723,6 +726,16 @@ diffuseColor.rgb=cc;`,
       o.balls = [rough, fine];
       groves.push(o);
     }
+    for (const job of treeJobs(initial, plant)) job.apply();
+    for (const [name, x, z] of initial.head.rest ?? [])
+      tasks.push({
+        name,
+        x,
+        z,
+        async prepare() {
+          return treeJobs(await unpack(await later(name)), plant);
+        },
+      });
   };
   // --- Rocks of the shore: half under the water
   const reefs = [];

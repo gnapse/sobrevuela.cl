@@ -1,3 +1,5 @@
+import { frond } from '../portada/palmeras.js';
+import { vegetation } from '../portada/vegetacion.js';
 // The palms of the square and of the promenade: a trunk and a crown of leaves that hang. One shape, many copies, in squares of 400 m
 import * as T from 'three';
 const shape = (leaves, cuts) => {
@@ -17,9 +19,13 @@ const shape = (leaves, cuts) => {
     tri(p(a, 0.036, 0), p(a, 0.026, 0.86), p(b, 0.026, 0.86), n, [-1, -1, -1]);
   }
   for (let i = 0; i < leaves; i++) {
-    const a = i * 2.399,
-      up = 1.1 - (1.55 * i) / leaves,
-      L = 0.33 + 0.05 * Math.sin(i * 7),
+    const {
+        angle: a,
+        lift: up,
+        length: L,
+      } = vegetation
+        ? frond(i, leaves)
+        : { angle: i * 2.399, lift: 1.1 - (1.55 * i) / leaves, length: 0.33 + 0.05 * Math.sin(i * 7) },
       q = t => {
         const r = L * t * Math.cos(up * (1 - t * 0.5)),
           y = 0.87 + L * (Math.sin(up) * t - 0.75 * t * t);

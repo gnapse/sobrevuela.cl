@@ -94,9 +94,13 @@ The shared loader reuses the bay thumbnail from the menu. Downloaded bytes accou
 
 ## Staged loading
 
-The viewer and static build derive the stages from the published building and terrain files. No new data release is required. Keep the original `buildings.bin` for old links, captures and the single-stage comparison. The build stores both variants, but a visitor downloads only one.
+The viewer and static build derive the stages from the published building, tree and terrain files. No new data release is required. Keep the original `buildings.bin` for old links, captures and the single-stage comparison. The build stores both variants, but a visitor downloads only one.
 
 - `stages.mjs` keeps a complete tile in the first view if it contains a building at least 40 m tall or an outline starting within 900 m of a menu target or 120 m of a detail zone. These distances are display choices. Both variants include the highest roof in every 20 m cell, even for deferred or hidden buildings. The mobile pack skips the same footprints under 45 m² as the original worker.
 - After the first draw, `portada/etapas.js` prioritises groups near the camera or the destination. It prepares up to two groups at a time on phones and three on desktop. A slow download does not block navigation. A failed group can retry without reloading the flight.
 - Desktop starts with the mobile bay, road and horizon textures and replaces them with full resolution images. This costs extra bytes over a complete visit. The detailed insets and phone textures download once.
 - Compare `?v=cerros` and `?v=cerros&etapas=0`. The separate `detalle=0` switch still controls architectural detail. Wait for `view.done && !view.busy` and check `view.scene.background.failed === 0` for the final view. Test the menu during loading and run `node tools/startup.mjs` for the interrupted download case.
+
+## Vegetation
+
+The Mediterranean profile shares its colours with Santiago. Keep the exclusions around the ascensor and the estero. The palm fans share their geometry with Iquique. Compare `?v=costa` with `?v=costa&vegetacion=0`. The first group covers the stops. The remaining groups load during the flight. Use `&etapas=0` to load the full file at once.

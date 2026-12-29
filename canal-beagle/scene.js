@@ -1,3 +1,4 @@
+import { vegetation, windward } from '../portada/vegetacion.js';
 // Canal Beagle scene. Metres from a point south of Navarino: x east, y altitude above sea level, z south.
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
@@ -238,6 +239,7 @@ ice=snow*smoothstep(.005,.05,gc.b-gc.r)*(1.-smoothstep(.62,.80,lm));
 gc*=1.+land*(1.-snow)*(n1*.35*nf+n2*.55*nf+n3*.5*nr);
 gc*=1.+ice*(n2*.3*nf+n3*.35*nr);
 gc*=1.+land*(1.-snow)*.35;
+${vegetation ? windward : ''}
 diffuseColor.rgb=gc;`;
   const GN = `{float k1=1.-smoothstep(2500.,14000.,dc),k2=1.-smoothstep(300.,2500.,dc),rg=land*mix(1.,.18+ice*.5,snow);vec2 a=((texture2D(uN,vW.xz/97.).gb-.5)*.5*k1+(texture2D(uN,vW.xz/17.).gb-.5)*.55*k2)*rg;
 vec3 n=normalize(tn-vec3(a.x,0.,a.y));n=normalize(mix(n,vec3(0.,1.,0.),wa));normal=normalize((viewMatrix*vec4(n,0.)).xyz);}`;

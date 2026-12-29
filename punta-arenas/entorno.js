@@ -1,3 +1,4 @@
+import { vegetation, leaves as tint, austral } from '../portada/vegetacion.js';
 import * as T from 'three';
 import { Kit, round } from '../portada/kit.js';
 import { col, random } from '../portada/color.js';
@@ -265,7 +266,10 @@ export function districts({ S, ground, patch, lite }, list) {
     for (const [i, [, x, z, a, h]] of entries.entries()) {
       dummy.position.set(x, ground(x, z), z);
       dummy.rotation.y = a;
-      if (tree) dummy.scale.set(h * 0.9, h, h * 0.88);
+      if (tree && vegetation) {
+        dummy.scale.set(h * (0.82 + 0.12 * Math.sin(x)), h * (0.85 + 0.09 * Math.cos(z)), h * 0.84);
+        dummy.rotation.z = 0.09 + 0.05 * Math.sin(x + z);
+      } else if (tree) dummy.scale.set(h * 0.9, h, h * 0.88);
       else if (key === 't') dummy.scale.set(1, h, 1);
       else dummy.scale.setScalar(1);
       dummy.updateMatrix();
@@ -278,6 +282,7 @@ export function districts({ S, ground, patch, lite }, list) {
             : key === 'a'
               ? new T.Color(['#556833', '#435d39', '#77863e', '#486134'][i % 4])
               : new T.Color(0xffffff);
+      if (vegetation && tree) tint(rgb, austral, x, z, 0.5 + 0.5 * Math.sin(x * 7 + z));
       mesh.setColorAt(i, rgb.multiplyScalar(0.8 + rng() * 0.42));
     }
     mesh.computeBoundingSphere();

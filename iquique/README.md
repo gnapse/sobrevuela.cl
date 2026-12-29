@@ -80,3 +80,7 @@ Low buildings near Plaza Prat, Baquedano and Plaza de Armas in Alto Hospicio use
 ## Staged loading
 
 `stages.mjs` splits the desktop and mobile rings separately. Tall buildings, the heritage area and the stops load first. Each group records how many palette draws to skip between rings to keep the original colours. Use `?etapas=0` to compare with a single load.
+
+## Vegetation
+
+The promenade and plaza use the shared folded palm fans on their existing trunks. Compare `?v=plaza-prat` with `?v=plaza-prat&vegetacion=0`.

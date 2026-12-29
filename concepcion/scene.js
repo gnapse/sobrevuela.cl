@@ -1,4 +1,7 @@
-import { buildingFile, background } from '../portada/progreso.js';
+import { woodMap } from '../portada/arboleda.js';
+import { vegetation } from '../portada/vegetacion.js';
+import { transition } from '../portada/templado.js';
+import { buildingFile, background, woodFile } from '../portada/progreso.js';
 import { zones, cutoff } from './zones.js';
 // Scene of Concepción and Talcahuano. Metres from the plaza de la Independencia: x east, y altitude above the sea, z south.
 import { cityBlocks } from '../portada/manzanas.js';
@@ -20,12 +23,14 @@ const LV = ['city', 'mid', 'far'],
   IN = { mid: ['city'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  const forest = vegetation ? transition : null;
   const tasks = [],
     sizes = await mapSizes(D),
-    file = buildingFile(sizes, lite);
+    file = buildingFile(sizes, lite),
+    woodsName = woodFile(sizes);
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(['city', 'mid', 'far', 'city-r'].map(n => [n, n + sfx])),
-    files = ['terrain' + sfx + '.bin', 'woods.bin', 'trees.bin', file, ...Object.values(IMG).map(n => n + '.avif')],
+    files = ['terrain' + sfx + '.bin', woodsName, 'trees.bin', file, ...Object.values(IMG).map(n => n + '.avif')],
     get = await startMap(D, files, progress, sizes);
   const free = function () {
     this.array = null;
@@ -192,7 +197,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
 
   const maps = Promise.all(Object.entries(IMG).map(([k, n]) => tex(n, !k.endsWith('-r')))),
     pack = n => get(n + '.bin').then(unpack),
-    later = [pack('woods'), pack('trees'), get(file).then(unpack)],
+    later = [get(woodsName).then(blob => woodMap(blob, tasks)), pack('trees'), get(file).then(unpack)],
     terrain = await pack('terrain' + sfx),
     G = terrain.head,
     Z = {};
@@ -255,6 +260,7 @@ float n2=nz(rb/17.3+.3)-.5,n4=nz(rb/12.7)-.5,n0=nz(rb/330.)-.5,gr=texture2D(uN,r
 // The forest as the image sees it from above is dark: from the side, the crowns are in the sun
 float dk=smoothstep(.075,.045,gc.g);
 vec3 fo=gc*mix(vec3(1.06,1.,.90),vec3(1.42,1.32,1.05),dk)*(1.+(crw-.5)*mix(.5,1.5,dk)*nf)*(1.+n0*.25);
+${forest?.ground ?? ''}
 vec3 dry=gc*(1.+(n2*.20+n4*.16)*nr+gr*.12*n9);
 gc=mix(dry,fo,veg);
 #ifdef INSET
@@ -511,7 +517,7 @@ diffuseColor.rgb=cc;`,
     zones,
   });
   const tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
-    plant = createWoods(tools, wood, own, ex),
+    plant = createWoods(tools, wood, own, ex, forest),
     // Made by hand. big: seen from far; fine: rails, stays and other thin things, only near the camera
     big = new Kit(),
     fine = new Kit(),

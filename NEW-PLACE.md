@@ -98,6 +98,15 @@ Use `portada/alturas.js` for relief over existing façade materials. It supports
 
 Group similar viewing distances with `reach` on each footprint. It scales the distance thresholds including eviction. Use the default of 1 for ordinary buildings. Check the number of visible tiles, retained bytes and a return to an overview before expanding coverage. The 150 m cells for Santiago group more buildings than the default 85 m cells. Its trim receives shadows without updating the large shadow map every time a tile arrives.
 
+## Vegetation
+
+Choose a profile for the local landscape. Keep mapped positions, exclusions and height sampling in the page. A profile describes the appearance, not a botanical identification. Use `vegetation` from `portada/vegetacion.js` to restore the old appearance with `?vegetacion=0`. Keep it independent of `detalle` and `etapas`.
+
+- For the forest grid and garden trees, use `portada/bosque.js` with a canopy from `portada/templado.js`. Supply local aerial colour, noise and the same deformation in the colour and shadow passes. Select the ground shader only where the matching terrain inputs exist. The island and lake renderers keep their own masks and distance limits.
+- For mapped spheres, use `openCrown` and `leaves` in `portada/vegetacion.js`. Apply the palette by position. Keep a stable seed across distance levels. Use `portada/palmeras.js` for folded fans or a frond profile in a custom mesh.
+- Register large forest grids or quarter-metre urban tree tiles in `tools/derived.mjs`. The viewer and build derive groups from the release. Keep the archive files as the single-load fallback. Forest blocks must align with planting squares. Skip unloaded squares so they can be planted on the next draw. Feed tasks to the existing page queue and check `view.done` as well as camera motion.
+- Compare the same view in both modes, on desktop and mobile. Check the first frame, the final canopy and its shadow. Block an optional group and verify recovery. Check both the initial bytes and all groups together before enabling staging for small files.
+
 ## Review a flyover
 
 Run the [local checks](README.md#local-checks). For a new page, review the first stable views before saving its visual references. Compare the existing pages against their earlier references. Inspect the controls and labels separately because the scene screenshots hide them.

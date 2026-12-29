@@ -111,3 +111,7 @@ Compare `?v=plaza-chonchi` with `?v=plaza-chonchi&detalle=0`. The same switch wo
 ## Loading screen
 
 The shared loader reuses the Castro thumbnail from the menu. The first half of the bar counts completed resources, including image decoding. The rest follows scene construction, shadows and the first view. The percentage describes stages, not elapsed time. The optional timber layer can continue after the screen clears.
+
+## Vegetation
+
+The rainforest profile gives groups of trees a shared tint. Keep the local crown rings and exclusions around the four detailed towns. Compare `?v=lejos` with `?v=lejos&vegetacion=0`. The first group covers the stops. The remaining groups load during the flight. Use `&etapas=0` to load the full file at once.

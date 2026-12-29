@@ -58,6 +58,7 @@ The browser checks start a temporary local server and a clean Chrome profile. Se
 3. Run `pnpm check:recovery` to interrupt downloads, lose WebGL and test the fallback. Emulation cannot reproduce an iPhone memory limit. Check Safari on the device too.
 4. Run `pnpm check:navigation` for the links from Chile, return maps, both screen sizes, history, keyboard, reduced motion, video and special destinations. Append `desktop`, `phone`, `still`, `search` or `special` to run a subset. Use `pnpm check:navigation links` to verify the route matrix and a sample destination for every published page without Chrome.
 5. Run `node tools/startup.mjs` to check that the mobile bundles open without a separate size index, fetch terrain and buildings once, and offer a retry if a required file fails. The test also interrupts optional downloads and checks that retrying fetches only the missing group.
+6. Run `node --test tools/wood-stages.test.mjs` after installing the published data to verify the [vegetation groups](NEW-PLACE.md#vegetation) against the full files in reverse arrival order.
 
 ## Links to places
 

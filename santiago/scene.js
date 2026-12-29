@@ -1,3 +1,5 @@
+import { treeJobs } from '../portada/arboleda.js';
+import { vegetation, openCrown, leaves, mediterranean } from '../portada/vegetacion.js';
 // Santiago scene. Metres from Costanera Center: x east, y altitude above sea level, z south.
 import { central, trench, overRoad } from './central.js';
 import { detailsEnabled } from '../portada/detalle.js';
@@ -29,10 +31,14 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     images = ['near', 'near_ne', 'near_nn', 'far', 'far_ne', 'far_nn', 'city', 'roads'];
   // Data downloaded before the stages has no files for them
   staged &&= !!sizes['buildings-1.bin'] && images.every(n => sizes[n + '-s.avif']);
+  const treeFile =
+    staged && new URLSearchParams(location.search).get('etapas') !== '0' && sizes['stages/trees.bin']
+      ? 'stages/trees.bin'
+      : 'trees.bin';
   const full = lite ? '-m' : '',
     sfx = staged ? '-s' : full,
     houses = staged ? 'buildings-1.bin' : 'buildings.bin',
-    files = ['terrain.bin', 'trees.bin', houses, 'heroes.bin', ...images.map(n => n + sfx + '.avif')];
+    files = ['terrain.bin', treeFile, houses, 'heroes.bin', ...images.map(n => n + sfx + '.avif')];
   // The river came later: data downloaded before it has no file, and the river stays flat
   const cutFile = sizes['river.bin'] ? 'river.bin' : null;
   if (cutFile) files.push(cutFile);
@@ -55,7 +61,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 1.08;
   const heights = file('terrain.bin'),
-    forest = file('trees.bin'),
+    forest = file(treeFile),
     channel = cutFile && file(cutFile).then(openRiver),
     TM = (await heights).head,
     CM = (await forest).head;
@@ -564,34 +570,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     S.add(o);
   };
   const tiles = [];
+  let plantTile;
   const trees = async () => {
-    const f = (await forest).r,
-      nt = CM.tiles.reduce((a, b) => a + b[0], 0),
-      tx = f.diff(nt, 2),
-      tz = f.diff(nt, 2),
-      ts = f.raw(nt, 1),
-      t = new Float32Array(nt * 4),
-      spans = [];
-    {
-      let i = 0;
-      const { e0, n0, step: st } = TM.near;
-      for (const [n, x0, z0] of CM.tiles) {
-        spans.push([i, n]);
-        for (const e = i + n; i < e; i++) {
-          const x = x0 + tx[i] / 4,
-            z = z0 + tz[i] / 4,
-            fx = (x - e0) / st,
-            fz = (n0 + z) / st,
-            a = fx - Math.floor(fx),
-            b = fz - Math.floor(fz),
-            g = (u, v) => ground(e0 + (Math.floor(fx) + u) * st, (Math.floor(fz) + v) * st - n0);
-          t[i * 4] = x;
-          t[i * 4 + 1] = (g(0, 0) * (1 - a) + g(1, 0) * a) * (1 - b) + (g(0, 1) * (1 - a) + g(1, 1) * a) * b;
-          t[i * 4 + 2] = z;
-          t[i * 4 + 3] = 3 + ts[i] / 5;
-        }
-      }
-    }
     const geo = det => {
       const g = new T.IcosahedronGeometry(1, det),
         p = g.attributes.position,
@@ -606,7 +586,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       }
       return g;
     };
-    const G = [geo(0), geo(1)],
+    const G = [geo(0), vegetation ? openCrown(T, 1.08) : geo(1)],
       mt = [
         patch(new T.MeshLambertMaterial(), {}),
         patch(new T.MeshLambertMaterial(), {
@@ -616,24 +596,44 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     const M = new T.Matrix4(),
       C = new T.Color(),
       s3 = new T.Vector3();
-    for (const [st, n] of spans) {
+
+    plantTile = (n, x0, z0, start, tx, tz, ts) => {
+      const t = new Float32Array(n * 4);
+      {
+        const { e0, n0, step: st } = TM.near;
+        for (let i = 0; i < n; i++) {
+          const x = x0 + tx[i] / 4,
+            z = z0 + tz[i] / 4,
+            fx = (x - e0) / st,
+            fz = (n0 + z) / st,
+            a = fx - Math.floor(fx),
+            b = fz - Math.floor(fz),
+            g = (u, v) => ground(e0 + (Math.floor(fx) + u) * st, (Math.floor(fz) + v) * st - n0);
+          t[i * 4] = x;
+          t[i * 4 + 1] = (g(0, 0) * (1 - a) + g(1, 0) * a) * (1 - b) + (g(0, 1) * (1 - a) + g(1, 1) * a) * b;
+          t[i * 4 + 2] = z;
+          t[i * 4 + 3] = 3 + ts[i] / 5;
+        }
+      }
       const lo = new T.InstancedMesh(G[0], mt[0], n),
         box = new T.Box3();
       for (let j = 0; j < n; j++) {
-        const i = st + j,
-          s = overRoad(t[i * 4], t[i * 4 + 2]) ? 0 : t[i * 4 + 3],
+        const i = start + j,
+          s = overRoad(t[j * 4], t[j * 4 + 2]) ? 0 : t[j * 4 + 3],
           r = Math.sin(i * 91.7) * 0.5 + 0.5,
           b = Math.sin(i * 37.3) > 0.9,
           pop = Math.sin(i * 17.9) > 0.93;
         M.makeRotationY(i);
         M.scale(s3.set(s * (pop ? 0.32 : 0.66), s * (pop ? 1.25 : 0.72), s * (pop ? 0.32 : 0.66)));
-        s3.set(t[i * 4], t[i * 4 + 1] + s * (pop ? 1.1 : 0.6), t[i * 4 + 2]);
+        s3.set(t[j * 4], t[j * 4 + 1] + s * (pop ? 1.1 : 0.6), t[j * 4 + 2]);
         box.expandByPoint(s3);
         M.setPosition(s3);
         lo.setMatrixAt(j, M);
-        b
-          ? C.setRGB(0.13 + 0.05 * r, 0.095 + 0.03 * r, 0.045)
-          : C.setRGB(0.035 + 0.055 * r, 0.085 + 0.05 * r, 0.022 + 0.012 * r);
+        vegetation && !b
+          ? leaves(C, mediterranean, t[j * 4], t[j * 4 + 2], r)
+          : b
+            ? C.setRGB(0.13 + 0.05 * r, 0.095 + 0.03 * r, 0.045)
+            : C.setRGB(0.035 + 0.055 * r, 0.085 + 0.05 * r, 0.022 + 0.012 * r);
         lo.setColorAt(j, C);
       }
       const hi = new T.InstancedMesh(G[1], mt[1], 0);
@@ -649,7 +649,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       }
       hi.visible = false;
       tiles.push({ lo, hi, c: bs.center, r: bs.radius });
-    }
+    };
+    for (const job of treeJobs(await forest, plantTile)) job.apply();
   };
   const mural = async () => {
     const [j, b] = await Promise.all(muralFiles.map(get)),
@@ -836,6 +837,19 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
         });
       },
     }));
+    for (const [name, x, z] of CM.rest ?? [])
+      left.push({
+        x,
+        z,
+        load: async () => {
+          const jobs = treeJobs(await unpack(await again(name)), plantTile);
+          for (const job of jobs)
+            await frame(() => {
+              job.apply();
+              stale = true;
+            });
+        },
+      });
     // The error may come before the first question
     let broken, stop;
     opener.onerror = e => {
@@ -928,6 +942,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       return true;
     }
     if (busy || left.length || !calm) return false;
+    if (stale) R.shadowMap.needsUpdate = true;
     crew.end();
     opener.terminate();
     capture();

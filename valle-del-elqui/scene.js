@@ -1,3 +1,4 @@
+import { vegetation, openCrown, leaves, valley } from '../portada/vegetacion.js';
 import { cityBlocks } from '../portada/manzanas.js';
 import { buildingFile, background } from '../portada/progreso.js';
 import { mapSizes, startMap } from '../portada/mapas.js';
@@ -497,7 +498,7 @@ diffuseColor.rgb=cc;`,
       }
       return g;
     };
-    const fine = ball(1),
+    const fine = vegetation ? openCrown(T, 1.06) : ball(1),
       rough = ball(0);
     const m = patch(new T.MeshLambertMaterial(), {
         col: 'diffuseColor.rgb*=.62+.75*texture2D(uN,vW.xz/7.+vW.y/9.).r;',
@@ -529,7 +530,10 @@ diffuseColor.rgb=cc;`,
         b.expandByPoint(v);
         M.setPosition(v);
         o.setMatrixAt(j, M);
-        o.setColorAt(j, C.setRGB(0.052 + 0.05 * a, 0.078 + 0.045 * a, 0.026 + 0.016 * a));
+        o.setColorAt(
+          j,
+          vegetation ? leaves(C, valley, x, z, a) : C.setRGB(0.052 + 0.05 * a, 0.078 + 0.045 * a, 0.026 + 0.016 * a),
+        );
       }
       e += k;
       o.boundingSphere = b.getBoundingSphere(new T.Sphere());

@@ -219,6 +219,9 @@ loadScreen.finish();
 if (first) arrive(first);
 let fixed;
 window.view = {
+  get done() {
+    return s.background.done;
+  },
   s,
   get now() {
     return now;
@@ -252,6 +255,7 @@ let raw = null,
   n = 0,
   tick = performance.now();
 (function loop(t) {
+  if (s.background.step(trip?.b)) dirty = true;
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;

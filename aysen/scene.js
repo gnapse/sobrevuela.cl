@@ -1,3 +1,8 @@
+import { mapSizes, startMap } from '../portada/mapas.js';
+import { background, woodFile } from '../portada/progreso.js';
+import { woodMap } from '../portada/arboleda.js';
+import { vegetation } from '../portada/vegetacion.js';
+import { rainforest } from '../portada/templado.js';
 import { shore } from './puente.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
@@ -10,32 +15,21 @@ const D = 'data/web/',
   IN = { mid: ['point'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  const tasks = [],
+    sizes = await mapSizes(D),
+    woodsName = woodFile(sizes);
+  const forest = vegetation ? rainforest : null;
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(LV.map(n => [n, n + sfx])),
     files = [
       ...['terrain', 'marble'].map(n => n + sfx + '.bin'),
-      'woods.bin',
+      woodsName,
       'banks.png',
       'houses.bin',
       ...Object.values(IMG).map(n => n + '.avif'),
     ],
-    sizes = await (await fetch(D + 'index.json')).json(),
-    total = files.reduce((a, n) => a + sizes[n], 0),
-    got = {};
-  const get = async n => {
-    const q = await fetch(D + n);
-    if (!q.ok) throw Error(`${n}: ${q.status}`);
-    const P = [];
-    for (const rd = q.body.getReader(); ; ) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      P.push(value);
-      got[n] = Math.min((got[n] || 0) + value.length, sizes[n]);
-      progress(Object.values(got).reduce((a, b) => a + b) / total);
-    }
-    return new Blob(P);
-  };
-
+    // This page shows the download percentage until town construction.
+    get = await startMap(D, files, value => progress(value / 0.6), sizes);
   const free = function () {
     this.array = null;
   };
@@ -256,7 +250,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const banks = tex('banks', false, get('banks.png'));
   const maps = Promise.all(Object.values(IMG).map(n => tex(n, true))),
     pack = n => get(n + '.bin').then(unpack),
-    later = [pack('woods'), pack('houses')],
+    later = [get(woodsName).then(blob => woodMap(blob, tasks)), pack('houses')],
     [terrain, rock] = await Promise.all(['terrain', 'marble'].map(n => pack(n + sfx))),
     G = terrain.head,
     Z = {};
@@ -364,8 +358,9 @@ veg=smoothstep(.002,.012,gc.g-max(gc.r,gc.b*1.05))*(1.-sn)*land*(1.-smoothstep(1
 vec2 ra=mat2(.829,.559,-.559,.829)*vW.xz,rb=mat2(.292,-.956,.956,.292)*vW.xz;
 float n1=nz(ra/67.)-.5,n2=nz(rb/17.3+.3)-.5,n3=nz(ra/31.)-.5,n4=nz(rb/12.7)-.5,n0=nz(rb/330.)-.5,gr=texture2D(uN,ra/43.).a-.5;
 // The forest as the image sees it from above is dark: from the side, the crowns are in the sun
-float crw=nz(ra/43.)*.55+nz(rb/19.)*.45;
+float dk=1.-smoothstep(.045,.075,gc.g);float crw=nz(ra/43.)*.55+nz(rb/19.)*.45;
 vec3 fo=gc*vec3(1.12,1.,.82)*mix(1.35,1.05,smoothstep(.04,.075,gc.g))*(1.+(crw-.5)*1.5*nf)*(1.+n0*.3);
+${forest?.ground ?? ''}
 float g1=n1,g2=n2;
 
 vec3 la=gc*(1.+(g1*.35+g2*.42+n2*.22)*nf+(n3*.3+n4*.34+gr*.2*(1.-smoothstep(60.,420.,dc)))*nr);
@@ -546,7 +541,7 @@ outgoingLight=mix(outgoingLight,wc,wa);}`;
   const [wood, house] = await Promise.all(later),
     tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
     islands = marble(tools, rock),
-    plant = createWoods(tools, wood, ex),
+    plant = createWoods(tools, wood, ex, forest),
     towns = createTowns(tools, house);
   shore(tools);
   // --- Sky with a few thin clouds near the horizon
@@ -629,6 +624,7 @@ outgoingLight=mix(outgoingLight,wc,wa);}`;
     return true;
   };
   return {
+    background: background(tasks, lite, cam, R),
     R,
     S,
     height,

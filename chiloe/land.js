@@ -1,3 +1,5 @@
+import { vegetation } from '../portada/vegetacion.js';
+import { rainforest as wet } from '../portada/templado.js';
 // The landscape around Castro: 50 by 46 km of the island and its channels, and the horizon. Made by land.py.
 // Ground in tiles with levels of detail, trees only near the camera, and every house as a copy of one shape.
 import * as T from 'three';
@@ -245,14 +247,10 @@ diffuseColor.rgb=gc;`,
   };
 }
 // --- Trees. One for each wooded cell of 10 m, in squares of 320 m that are planted when the camera comes near. Their colour is the one of the image under them
-export function woods(S, L, { head: g, r }, U, height, castro, lite, bare) {
-  const b = r.bytes((g.rows * g.cols) / 4),
-    w = g.cols / 4,
-    Q = 32,
+export function woods(S, L, { head: g, kind, available }, U, height, castro, lite, bare) {
+  const Q = 32,
     REACH = U.uR.value;
-  for (let i = w; i < b.length; i++) b[i] ^= b[i - w];
-  const kind = (i, j) =>
-    i < 0 || j < 0 || i >= g.rows || j >= g.cols ? 0 : (b[i * w + (j >> 2)] >> ((j & 3) * 2)) & 3;
+
   // A crown: rings of five or eight points, uneven
   const crown = (n, rings) => {
     const P = [],
@@ -303,15 +301,18 @@ export function woods(S, L, { head: g, r }, U, height, castro, lite, bare) {
     ],
     uR = U.uR,
     pos =
+      (vegetation ? wet.shape : '') +
       'float fd=1.-smoothstep(uR*.78,uR,length(aP.xyz-uEye));wq.xyz=wq.xyz*vec3(aS.x,aS.y,aS.x)*fd+aP;gn=normalize(gn/vec3(aS.x,aS.y,aS.x));',
     v = 'attribute vec3 aP;attribute vec3 aS;uniform float uR;uniform vec3 uEye;',
     uEye = { value: new T.Vector3() },
     m = L.patch(
       new T.MeshStandardMaterial({ roughness: 0.95 }),
       {
-        v: v + 'uniform sampler2D uMid;uniform vec4 uMb;varying vec3 vT;',
-        pos,
-        vm: 'vec3 im=textureLod(uMid,(aP.xz-uMb.xy)/uMb.zw,0.).rgb;vT=mix(im,vec3(.040,.066,.022),.35)*(.80+aS.z*.75);',
+        v: v + 'uniform sampler2D uMid,uN;uniform vec4 uMb;varying vec3 vT;float vO;',
+        pos: (vegetation ? 'float oc=position.y;' : '') + pos,
+        vm: vegetation
+          ? wet.tint
+          : 'vec3 im=textureLod(uMid,(aP.xz-uMb.xy)/uMb.zw,0.).rgb;vT=mix(im,vec3(.040,.066,.022),.35)*(.80+aS.z*.75);',
         f: 'varying vec3 vT;',
         col: 'float tn=texture2D(uN,vW.xz/9.+vW.y/11.).r,dc=length(vW-cameraPosition);diffuseColor.rgb=vT*(.55+.95*tn);',
         nor: 'vec3 tg=(texture2D(uN,vW.xz/5.3+vW.y/6.1).gbr-.5)*vec3(1.5,.8,1.5)*(1.-smoothstep(300.,1600.,dc));normal=normalize((viewMatrix*vec4(normalize(normalize(vG)+tg),0.)).xyz);',
@@ -325,7 +326,7 @@ export function woods(S, L, { head: g, r }, U, height, castro, lite, bare) {
       .replace('#include <common>', '#include <common>\n' + v)
       .replace(
         '#include <project_vertex>',
-        `vec4 wq=vec4(transformed,1.);vec3 gn=vec3(0.,1.,0.);${pos}\nvec4 mvPosition=viewMatrix*wq;gl_Position=projectionMatrix*mvPosition;`,
+        `vec4 wq=vec4(transformed,1.);vec3 gn=vec3(0.,1.,0.);float oc=position.y;${pos}\nvec4 mvPosition=viewMatrix*wq;gl_Position=projectionMatrix*mvPosition;`,
       );
   };
   const hs = (a, c) => {
@@ -373,7 +374,7 @@ export function woods(S, L, { head: g, r }, U, height, castro, lite, bare) {
     for (let i = -n; i <= n; i++)
       for (let j = -n; j <= n; j++) {
         const d = Math.hypot(g.x0 + (J0 + j + 0.5) * side - p.x, g.z0 + (I0 + i + 0.5) * side - p.z);
-        if (R && d < R + side * 0.7) want.push([d, I0 + i, J0 + j]);
+        if (R && d < R + side * 0.7 && available((I0 + i) * Q, (J0 + j) * Q)) want.push([d, I0 + i, J0 + j]);
       }
     want.sort((a, c) => a[0] - c[0]);
     // A few milliseconds of planting in each picture

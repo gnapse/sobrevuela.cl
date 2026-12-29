@@ -1,3 +1,5 @@
+import { palmFan } from '../portada/palmeras.js';
+import { vegetation } from '../portada/vegetacion.js';
 // West to east. Local x, centre z, half width of the bed, wetted half width,
 // offset of the water towards the north bank. Based on the road and water layers.
 const sections = [
@@ -99,6 +101,7 @@ export function palm(x, p, { height, beam, tri, lite }) {
   const y = height(x, p),
     h = y + 10 + 2 * Math.sin(x);
   beam([x, y - 0.8, p], [x, h, p], 0.31, 0x846749);
+  if (vegetation) return palmFan(x, h, p, 3.5, lite ? 7 : 12, [0x507644, 0x718947, 0x47683a], tri);
   for (let i = 0; i < (lite ? 7 : 12); i++) {
     const a = x + i * 2.4,
       point = (r, t, b = 0) => [x + r * Math.cos(a + b), h + t, p + r * Math.sin(a + b)];

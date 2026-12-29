@@ -110,3 +110,7 @@ The current selection has 516 eligible buildings on desktop and 515 in the light
 ## Staged loading
 
 The first download covers the stops, taller buildings and the areas in `zones.js`. The mobile packs use the same local footprint cutoffs as the worker. The full roof grid is available before outlying districts arrive. Use `?etapas=0` to compare with a single load.
+
+## Vegetation
+
+The transition profile has a narrower crown and a warmer green than Valdivia. The mapped tree types still select broadleaf, conifer and palm shapes. Compare `?v=udec` with `?v=udec&vegetacion=0`. The first group covers the stops. The remaining groups load during the flight. Use `&etapas=0` to load the full file at once.

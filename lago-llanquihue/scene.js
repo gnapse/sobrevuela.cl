@@ -1,4 +1,8 @@
-import { startMap } from '../portada/mapas.js';
+import { mapSizes, startMap } from '../portada/mapas.js';
+import { background, woodFile } from '../portada/progreso.js';
+import { woodMap } from '../portada/arboleda.js';
+import { vegetation } from '../portada/vegetacion.js';
+import { temperate } from '../portada/templado.js';
 import { eaves } from '../portada/aleros.js';
 import { trimLayer } from '../portada/bordes.js';
 import { detailsEnabled } from '../portada/detalle.js';
@@ -21,16 +25,20 @@ const TOWNS = ['iglesia', 'teatro'],
   IN = { mid: ['saltos', ...TOWNS, 'cone'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  const tasks = [],
+    sizes = await mapSizes(D),
+    woodsName = woodFile(sizes);
+  const forest = vegetation ? temperate : null;
   const houses = detailsEnabled ? [] : null;
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(['saltos', ...TOWNS, 'mid', 'far'].map(n => [n, n + sfx])),
     files = [
       ...['terrain', 'saltos', ...TOWNS].map(n => n + sfx + '.bin'),
-      'woods.bin',
+      woodsName,
       'houses.bin',
       ...Object.values(IMG).map(n => n + '.avif'),
     ],
-    get = await startMap(D, files, progress);
+    get = await startMap(D, files, progress, sizes);
   const free = function () {
     this.array = null;
   };
@@ -268,7 +276,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
 
   const maps = Promise.all(Object.values(IMG).map(n => tex(n, true))),
     pack = n => get(n + '.bin').then(unpack),
-    later = [pack('woods'), pack('houses')],
+    later = [get(woodsName).then(blob => woodMap(blob, tasks)), pack('houses')],
     [terrain, falls, ...towns_] = await Promise.all(['terrain', 'saltos', ...TOWNS].map(n => pack(n + sfx))),
     near = { saltos: falls, ...Object.fromEntries(TOWNS.map((n, i) => [n, towns_[i]])) },
     G = { ...terrain.head, ...Object.fromEntries(Object.entries(near).map(([k, q]) => [k, q.head.ground])) },
@@ -337,8 +345,9 @@ veg=smoothstep(.002,.012,gc.g-max(gc.r,gc.b*1.05))*(1.-sn)*land*(1.-smoothstep(1
 vec2 ra=mat2(.829,.559,-.559,.829)*vW.xz,rb=mat2(.292,-.956,.956,.292)*vW.xz;
 float n1=nz(ra/67.)-.5,n2=nz(rb/17.3+.3)-.5,n3=nz(ra/31.)-.5,n4=nz(rb/12.7)-.5,n0=nz(rb/330.)-.5,gr=texture2D(uN,ra/43.).a-.5;
 // The forest as the image sees it from above is dark: from the side, the crowns are in the sun
-float crw=nz(ra/43.)*.55+nz(rb/19.)*.45;
+float dk=1.-smoothstep(.045,.075,gc.g);float crw=nz(ra/43.)*.55+nz(rb/19.)*.45;
 vec3 fo=gc*vec3(1.12,1.,.82)*mix(1.35,1.05,smoothstep(.04,.075,gc.g))*(1.+(crw-.5)*1.5*nf)*(1.+n0*.3);
+${forest?.ground ?? ''}
 // Lava and ash: gullies run down the cone, away from the summit
 float rad=length(vW.xz),an=atan(vW.z,vW.x);
 #ifdef CONE
@@ -528,7 +537,7 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
   const [wood, house] = await Promise.all(later),
     tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
     water = createFalls(tools, falls),
-    plant = createWoods(tools, wood, ex),
+    plant = createWoods(tools, wood, ex, forest),
     towns = createTowns(tools, house, houses ? lakeside(houses) : null);
   progress(0.84, 'Preparando la primera vista…');
   const detail = trimLayer(S, cam, houses, lite, new URL('./detail.worker.js', import.meta.url));
@@ -653,6 +662,7 @@ vec3 wc=gt.rgb*1.35*(1.-.4*pow(1.-nv,3.))*(1.+.08*(nz(p/vec2(1900.,700.))-.5))+s
   };
   await Promise.all(shadows);
   return {
+    background: background(tasks, lite, cam, R),
     detail,
     R,
     S,

@@ -87,3 +87,7 @@ The roof edges around the square and the waterfront follow the same ridge vertic
 ## Staged loading
 
 Load all buildings and the base street map first. Load the barrio, plaza and costa street textures separately in order of distance. Keep the base map visible if a texture fails. Use `?etapas=0` to compare with a single load.
+
+## Vegetation
+
+The austral palette varies with position. Tree instances have a low, slightly leaning silhouette. Compare `?v=plaza` with `?v=plaza&vegetacion=0`.

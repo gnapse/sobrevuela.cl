@@ -267,6 +267,9 @@ for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
 if (first) arrive(first);
 window.view = {
+  get done() {
+    return s.background.done;
+  },
   scene: s,
   flight: (a, b) => route(...[a, b].map(i => lim(at(PLACES.find(p => p.id === i))))),
   path: u => path(u, tall()),
@@ -395,6 +398,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
   n = 0,
   tick = performance.now();
 (function loop(t) {
+  if (s.background.step(trip?.b)) dirty = true;
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;

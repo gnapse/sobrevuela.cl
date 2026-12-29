@@ -1,3 +1,5 @@
+import { vegetation } from '../portada/vegetacion.js';
+import { desert } from '../portada/templado.js';
 import { buildingFile, background } from '../portada/progreso.js';
 import { zones } from './zones.js';
 // Scene of Antofagasta. Metres from the plaza Colón: x east, y altitude above the sea, z south.
@@ -18,6 +20,7 @@ const LV = ['city', 'mid', 'far'],
   IN = { mid: ['city'], far: ['mid'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, a smaller shadow map
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+  const forest = vegetation ? desert : null;
   const tasks = [],
     sizes = await mapSizes(D),
     file = buildingFile(sizes, lite);
@@ -510,8 +513,8 @@ diffuseColor.rgb=cc;`,
   });
   const tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
     // No woods here, only the trees of the map
-    none = { head: { rows: 4, cols: 4, x0: 0, z0: 0, step: 10 }, r: { raw: n => new Uint8Array(n) } },
-    plant = createWoods(tools, none, own, ex),
+    none = { head: { x0: 0, z0: 0, step: 10 }, available: () => false },
+    plant = createWoods(tools, none, own, ex, forest),
     rock = createRock(tools, arch, wall),
     ruins = createRuins({ ...tools, mark }),
     birds = createBirds(tools),

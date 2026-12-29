@@ -1,3 +1,5 @@
+import { palmFan } from '../portada/palmeras.js';
+import { vegetation } from '../portada/vegetacion.js';
 import { coastal } from './coastal.js';
 import { cavancha } from './cavancha.js';
 import { zofri, mallSign } from './zofri.js';
@@ -94,6 +96,10 @@ function tower(k) {
 function palm(k, x, z, h) {
   const leaf = col('#51713c');
   k.log([x, 0, z], [x, h, z], 0.29, 0.19, wood);
+  if (vegetation)
+    return palmFan(x, h, z, 3.3, 12, [leaf, col(0x819149), col(0x44673f)], (a, b, c, color) =>
+      k.tri(v(...a), v(...b), v(...c), color),
+    );
   for (let j = 0; j < 12; j++) {
     const a = j * 2.4,
       s = Math.sin(a),

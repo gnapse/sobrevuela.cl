@@ -109,10 +109,6 @@ The current selection has 435 eligible buildings. The extra instance buffers hav
 
 The first download includes both roof grids (city and bay), the close detail zones and buildings around the stops. Outlying districts load during the flight. Use `?etapas=0` to compare with a single load.
 
-## Temperate vegetation pilot
+## Vegetation
 
-Compare `?v=caucau` with `?v=caucau&vegetacion=0` for the previous trees and ground. Check `teja` for groups of trees, `plaza` for individual crowns, `niebla` for the coastal slopes and `cruces` for the distant ground. Use the same camera, resolution and light mode in each pair.
-
-Only Valdivia selects the optional profile in `portada/templado.js`. It reuses the existing tree positions, heights, noise and aerial images. Crown shapes and colours are illustrative, not a survey of species. The same seed shapes the tree and its shadow. At middle distance the broadleaf crown uses eight coarse clumps instead of eight subdivided ones. The ground samples the same colour pattern as the tree groups beyond the mesh range.
-
-For future performance work, measure a cold visit and a return visit separately. Compare deferring the coastal images and splitting `woods.bin` and `trees.bin` by proximity against the cost of extra requests. Check the shadow resolution separately on a low flight and an overview. Keep these changes independent of the vegetation comparison.
+The temperate profile is shared with Lago Villarrica and Lago Llanquihue. Check the colour transition from the plaza to Isla Teja and the distant ground at Cruces. Compare `?v=caucau` with `?v=caucau&vegetacion=0`. The first group covers the stops. The remaining groups load during the flight. Use `&etapas=0` to load the full file at once.

@@ -10,14 +10,16 @@ const ROUND = [
   [-0.24, 0.34, 0.06, 0.25, 0.8],
   [0.05, 0.3, 0.2, 0.25, 0.8],
 ];
-export function createWoods({ S, T, patch, height, lite, inside, U, G }, { head: g, r }, own, ex, profile) {
-  const b = r.raw((g.rows * g.cols) / 4, 1),
-    w = g.cols / 4,
-    Q = 32,
+export function createWoods(
+  { S, T, patch, height, lite, inside, U, G },
+  { head: g, kind, available },
+  own,
+  ex,
+  profile,
+) {
+  const Q = 32,
     FULL = lite ? 1900 : 4600;
-  for (let i = w; i < b.length; i++) b[i] ^= b[i - w];
-  const kind = (i, j) =>
-    i < 0 || j < 0 || i >= g.rows || j >= g.cols ? 0 : (b[i * w + (j >> 2)] >> ((j & 3) * 2)) & 3;
+
   const round = profile?.round(T) ?? [
       crown(T, PINE, 1, true),
       crown(T, ROUND, 1, false),
@@ -184,7 +186,7 @@ diffuseColor.rgb=vT*(.45+.75*tn+1.6*(lf-.45)*nr)*mix(.32,1.25,vO);}`,
     for (let i = -n; i <= n; i++)
       for (let j = -n; j <= n; j++) {
         const d = Math.hypot(g.x0 + (J0 + j + 0.5) * side - p.x, g.z0 + (I0 + i + 0.5) * side - p.z);
-        if (R && d < R + side * 0.7) want.push([d, I0 + i, J0 + j]);
+        if (R && d < R + side * 0.7 && available((I0 + i) * Q, (J0 + j) * Q)) want.push([d, I0 + i, J0 + j]);
       }
     for (const [k, q] of squares) {
       const d = Math.hypot(q.X + SQ / 2 - p.x, q.Z + SQ / 2 - p.z);

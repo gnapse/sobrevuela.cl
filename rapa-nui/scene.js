@@ -1,3 +1,4 @@
+import { vegetation, openCrown, leaves, island } from '../portada/vegetacion.js';
 // Rapa Nui scene. Metres from the middle of the island: x east, y altitude above sea level, z south.
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
@@ -643,7 +644,7 @@ rc=mix(rc,rc*1.25+.02,nm*smoothstep(.93,.985,vO.y));}diffuseColor.rgb=rc;`,
         return g;
       };
     const lo = new T.OctahedronGeometry(1.08, 0),
-      hi = geo(3);
+      hi = vegetation ? openCrown(T, 1.04) : geo(3);
     {
       const p = lo.attributes.position,
         q = lo.attributes.normal;
@@ -674,9 +675,11 @@ rc=mix(rc,rc*1.25+.02,nm*smoothstep(.93,.985,vO.y));}diffuseColor.rgb=rc;`,
         a.setMatrixAt(j, M);
         a.setColorAt(
           j,
-          H > 7
-            ? C.setRGB(0.052 + 0.03 * r, 0.078 + 0.035 * r, 0.034 + 0.01 * r)
-            : C.setRGB(0.045 + 0.05 * r, 0.095 + 0.045 * r, 0.026 + 0.012 * r),
+          vegetation
+            ? leaves(C, island, X, Y, r)
+            : H > 7
+              ? C.setRGB(0.052 + 0.03 * r, 0.078 + 0.035 * r, 0.034 + 0.01 * r)
+              : C.setRGB(0.045 + 0.05 * r, 0.095 + 0.045 * r, 0.026 + 0.012 * r),
         );
       }
       done(a);

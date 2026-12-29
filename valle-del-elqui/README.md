@@ -81,3 +81,7 @@ The daytime coastal stops use cornices on flat roofs and metal trim on sloped ro
 ## Staged loading
 
 In daylight the first download includes both eaves areas and buildings around the stops. The rest of the valley loads in groups. Night mode keeps the original file. Use `?etapas=0` to compare with a single load.
+
+## Vegetation
+
+The valley palette keeps the tall, narrow poplars and the original footprint of the irrigated areas. Compare `?v=vicuna` with `?v=vicuna&vegetacion=0`.

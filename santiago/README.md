@@ -16,7 +16,7 @@ The page loads `data/web/`, not the full data. Buildings are sent as outlines wi
 
 The city shows after about 20 MB, on computers and phones. The rest comes while the camera already moves. `stages.py` makes the files from the finished ones in `data/web/`; `pack.py` and `prep_buildings.py` call it. To make them alone: `cd santiago && ../.venv/bin/python stages.py`.
 
-- **First:** terrain, trees, landmarks, the river, the buildings from 9 m high or 250 m² (`buildings-1.bin`, 28% of them) and small ground images (`*-s.avif`).
+- **First:** terrain, trees near the stops, landmarks, the river, the buildings from 9 m high or 250 m² (`buildings-1.bin`, 28% of them) and small ground images (`*-s.avif`).
 - **Then:** the other buildings, one file per map tile (`rest/`), and the full images. Four downloads at a time, the tiles nearest to the camera first, or to the place it flies to. They enter the scene in small pieces, a few milliseconds per frame (`step` in `scene.js`). `picture.worker.js` opens the images one at a time: Safari stops the page while it opens or cuts one.
 - **On phones:** the same first stage, then the half-size images (`*-m.avif`) and `rest-m/`, without the small buildings that phones leave out. The most graphics memory in use is the same as loading everything at once.
 - **At the end:** the reflections in the glass are made again, once the camera is still.
@@ -94,3 +94,7 @@ Compare `?v=sanhattan`, `?v=golf` or `?v=armas` with the same link plus `&detall
 `torres.js` selects tall single-ring outlines in the first batch around Costanera, Sanhattan, El Golf, Parque Araucano, the centre, Bellas Artes, Lastarria and Baquedano. It uses the existing heights, wall classes and 400 m vertical datum. The base worker first removes replacements and small buildings omitted on phones. Dedicated meshes, landmark glass, courtyard plans and raised components are excluded. The vertical fins, floor bands, balconies and roof fittings are illustrative. The original windows and reflections remain visible. Still and film renders keep their original geometry.
 
 The current selection covers 1,429 buildings on desktop and 1,367 on phones. The tallest eastern towers get simplified trim from up to 1,944 m, so the skyline works from the standard cameras. `view.detail.stats` reports retained instance data, capped at 6 MB on mobile or 16 MB on desktop. This excludes the base scene, temporary work and graphics memory.
+
+## Vegetation
+
+The Mediterranean palette keeps the local dry trees, columnar trees and road clearances. The viewer and static build derive tree groups from the original file. Here `etapas=0` loads all trees up front while buildings and aerial images still use their own queue. Compare `?v=forestal` with `?v=forestal&vegetacion=0`.

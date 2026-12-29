@@ -3,6 +3,10 @@ import { stages } from './etapas.js';
 export const staged =
   !globalThis.KEEP && !globalThis.FILM && new URLSearchParams(location.search).get('etapas') !== '0';
 
+export function woodFile(sizes) {
+  return staged && sizes['stages/woods.bin'] ? 'stages/woods.bin' : 'woods.bin';
+}
+
 export function buildingFile(sizes, lite) {
   const first = lite ? 'stages/first-m.bin' : 'stages/first.bin';
   return staged && sizes[first] ? first : 'buildings.bin';
