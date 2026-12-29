@@ -8,6 +8,7 @@ import { sunShadow } from '../portada/sombra.js';
 import { AO } from '../portada/look.js';
 import { works } from '../portada/obra.js';
 import { unpack } from '../portada/unpack.js';
+import { temperate } from '../portada/templado.js';
 import { createWoods } from '../portada/bosque.js';
 import { createCentre } from './centro.js';
 const D = 'data/web/';
@@ -21,6 +22,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   const tasks = [],
     sizes = await mapSizes(D),
     file = buildingFile(sizes, lite);
+  const forest = new URLSearchParams(location.search).get('vegetacion') !== '0' ? temperate : null;
   const sfx = lite ? '-m' : '',
     IMG = Object.fromEntries(
       ['centro', 'niebla', 'corral', 'city', 'bay', 'mid', 'far', 'city-r', 'bay-r'].map(n => [n, n + sfx]),
@@ -274,6 +276,7 @@ float n2=nz(rb/17.3+.3)-.5,n4=nz(rb/12.7)-.5,n0=nz(rb/330.)-.5,gr=texture2D(uN,r
 // The forest as the image sees it from above is dark: from the side, the crowns are in the sun
 float dk=smoothstep(.075,.045,gc.g);
 vec3 fo=gc*mix(vec3(1.06,1.,.90),vec3(1.42,1.32,1.05),dk)*(1.+(crw-.5)*mix(.5,1.5,dk)*nf)*(1.+n0*.25);
+${forest?.ground ?? ''}
 vec3 dry=gc*(1.+(n2*.20+n4*.16)*nr+gr*.12*n9);
 gc=mix(dry,fo,veg*(1.-own));
 #ifdef CENTRO
@@ -565,7 +568,7 @@ diffuseColor.rgb=cc;`,
     zones,
   });
   const tools = { S, T, patch, height, lite, free, inside, G, U, noise, SKY },
-    plant = createWoods(tools, wood, own, ex),
+    plant = createWoods(tools, wood, own, ex, forest),
     centro = createCentre({ height, m: build.m, lite, head: centre.head });
   for (const [i, s] of centro.shade.entries()) build.dark(i, centro.big, height, [0, 0], ...s, lite ? 1.6 : 1);
   for (const o of centro.meshes) {
