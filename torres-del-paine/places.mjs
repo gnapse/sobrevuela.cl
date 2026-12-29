@@ -149,7 +149,7 @@ export const MARKS = [
   spot('Río Paine', 13596, -5934, 2.6, 14000),
   spot('Río Grey', -3040, 19553, 2.6, 14000),
   spot('Río Serrano', -6762, 29839, 2.6, 16000),
-  spot('Río Ascencio', 4700, -3700, 3, 8000),
+  spot('Río Ascencio', 6168, -3352, 3, 8000),
   spot('Río del Francés', -2805, 4120, 3, 8000),
   spot('Mirador Base Torres', 4042, -4548, 1.9),
   spot('Mirador Británico', -3387, -298, 1.9, 10000),
