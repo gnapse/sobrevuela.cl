@@ -2,7 +2,7 @@
 import earcut from '../node_modules/three/src/extras/lib/earcut.js';
 const KIND = [128, 191, 255];
 // cut, on phones: [area in m², distance in m, tile origin x, z]. Buildings smaller than that area and farther than that from Costanera are left out
-onmessage = ({ data: { id, b, rings, x, z, cut } }) => {
+onmessage = ({ data: { id, b, rings, x, z, cut, at } }) => {
   const np = x.length,
     nb = b.n.length,
     nv = np * 5,
@@ -17,6 +17,41 @@ onmessage = ({ data: { id, b, rings, x, z, cut } }) => {
     r = 0,
     lo = [65535, 65535, 65535],
     hi = [0, 0, 0];
+  // Match the footprints rebuilt in central.js, including the structures in the median.
+  const replaced = () => {
+    const X = at[0] + x[p] / 20,
+      Z = at[1] + z[p] / 20;
+    if (
+      !(
+        (Math.abs(X + 4950) < 65 && Z > 2070 && Z < 2560) ||
+        (Math.abs(X + 5032) < 115 && Math.abs(Z - 5160) < 70) ||
+        (Math.abs(X + 4542) < 90 && Math.abs(Z - 6432) < 103)
+      )
+    )
+      return false;
+    let left = Infinity,
+      right = -Infinity,
+      top = Infinity,
+      bottom = -Infinity;
+    for (let j = p; j < p + rings[r]; j++) {
+      left = Math.min(left, x[j]);
+      right = Math.max(right, x[j]);
+      top = Math.min(top, z[j]);
+      bottom = Math.max(bottom, z[j]);
+    }
+    const cx = at[0] + (left + right) / 40,
+      cz = at[1] + (top + bottom) / 40;
+    if (Math.abs(cx + 4967) < 2 && Math.abs(cz - 2093) < 2) return true;
+    if (
+      bottom - top > 1900 &&
+      ((Math.abs(cx + 4905) < 2 && Math.abs(cz - 2386) < 2) || (Math.abs(cx + 4895) < 2 && Math.abs(cz - 2503) < 2))
+    )
+      return true;
+    return (
+      right - left > 1400 &&
+      ((Math.abs(cx + 5032) < 20 && Math.abs(cz - 5160) < 10) || (Math.abs(cx + 4542) < 10 && Math.abs(cz - 6432) < 22))
+    );
+  };
   const small = i => {
     const n = rings[r];
     let a = 0;
@@ -50,7 +85,7 @@ onmessage = ({ data: { id, b, rings, x, z, cut } }) => {
     if (Z > hi[2]) hi[2] = Z;
   };
   for (let i = 0; i < nb; i++) {
-    if (cut && small(i)) {
+    if ((cut && small(i)) || replaced()) {
       for (let k = 0; k < b.n[i]; k++) p += rings[r++];
       continue;
     }

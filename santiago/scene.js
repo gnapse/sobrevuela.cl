@@ -1,4 +1,5 @@
 // Santiago scene. Metres from Costanera Center: x east, y altitude above sea level, z south.
+import { central, trench, overRoad } from './central.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { createLanes } from './lanes.js';
@@ -333,7 +334,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
         f: 'uniform sampler2D uNe,uNn;' + (nr ? 'uniform sampler2D uCity,uGrain,uRoad;' + PAINT : ''),
         nor: 'vec3 tn;tn.x=texture2D(uNe,vMapUv).r*2.-1.;tn.y=texture2D(uNn,vMapUv).r*2.-1.;tn.z=sqrt(max(0.,1.-dot(tn.xy,tn.xy)));normal=normalize((viewMatrix*vec4(tn.x,tn.z,-tn.y,0.)).xyz);',
         col: nr
-          ? `vec2 cu=vec2((vW.x-(${CM.city[0]}.))/${CM.city[1] - CM.city[0]}.,(-vW.z-(${CM.city[2]}.))/${CM.city[3] - CM.city[2]}.);vec2 ed=smoothstep(vec2(0.),vec2(.03),cu)*smoothstep(vec2(0.),vec2(.03),1.-cu);
+          ? `${trench} vec2 cu=vec2((vW.x-(${CM.city[0]}.))/${CM.city[1] - CM.city[0]}.,(-vW.z-(${CM.city[2]}.))/${CM.city[3] - CM.city[2]}.);vec2 ed=smoothstep(vec2(0.),vec2(.03),cu)*smoothstep(vec2(0.),vec2(.03),1.-cu);
  vec3 cg=texture2D(uCity,cu).rgb;
  // Metres to the edge of the roadway and of the pavement (prep_roads.py), and the metres one pixel covers
  vec2 rw=texture2D(uRoad,cu).rg*14.-6.;float px=max(length(dFdx(vW.xz)),length(dFdy(vW.xz)));vec2 sw=max(vec2(.3),min(fwidth(rw)*.8,vec2(5.))+px*.12);
@@ -621,7 +622,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
         box = new T.Box3();
       for (let j = 0; j < n; j++) {
         const i = st + j,
-          s = t[i * 4 + 3],
+          s = overRoad(t[i * 4], t[i * 4 + 2]) ? 0 : t[i * 4 + 3],
           r = Math.sin(i * 91.7) * 0.5 + 0.5,
           b = Math.sin(i * 37.3) > 0.9,
           pop = Math.sin(i * 17.9) > 0.93;
@@ -693,6 +694,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       terrain('far', z.far, inside),
       buildings(),
       near.then(trees),
+      near.then(() => central(T, S, patch, drape ?? ground)),
       cut && near.then(() => river(cut)),
       muralFiles.length && mural(),
     ]);
