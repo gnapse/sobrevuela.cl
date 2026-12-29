@@ -1,5 +1,6 @@
 // Valparaíso and Viña del Mar scene, a prototype. Metres from a point in the bay: x east, y altitude above sea level, z south.
-import { startMap } from '../portada/mapas.js';
+import { stages } from '../portada/etapas.js';
+import { mapSizes, startMap } from '../portada/mapas.js';
 import * as T from 'three';
 import { sunShadow } from '../portada/sombra.js';
 import { unpack } from '../portada/unpackraw.js';
@@ -12,18 +13,28 @@ const D = 'data/web/';
 const LV = ['val', 'vin', 'bay', 'far'],
   IN = { bay: ['val', 'vin'], far: ['bay'] };
 // lite: for phones, which have far less graphics memory. Images at half size, half the points of the ground, fewer trees, no small sheds, a smaller shadow map
-export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+export async function createScene(canvas, W, H, progress = () => {}, { lite = false, staged = true } = {}) {
+  const sizes = await mapSizes(D);
+  const firstFile = lite ? 'stages/first-m.bin' : 'stages/first.bin';
+  staged &&= !!sizes[firstFile];
+  const buildingFile = staged ? firstFile : 'buildings.bin';
+  const suffix = k => ((staged && ['bay', 'bay-r', 'far'].includes(k)) || lite ? '-m' : '');
+  const later = async name => {
+    const response = await fetch(D + name);
+    if (!response.ok) throw Error(name + ': ' + response.status);
+    return response.blob();
+  };
   const sfx = lite ? '-m' : '',
     files = [
       'terrain' + sfx + '.bin',
-      'buildings.bin',
+      buildingFile,
       'trees.bin',
       'rocks.bin',
       'coast.avif',
       'pieces.json',
-      ...['bay', 'val', 'vin', 'far', 'bay-r', 'val-r', 'vin-r'].map(n => n + sfx + '.avif'),
+      ...['bay', 'val', 'vin', 'far', 'bay-r', 'val-r', 'vin-r'].map(n => n + suffix(n) + '.avif'),
     ],
-    get = await startMap(D, files, progress);
+    get = await startMap(D, files, progress, sizes);
   const free = function () {
     this.array = null;
   };
@@ -103,8 +114,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return m;
   };
   const aniso = Math.min(lite ? 4 : 16, R.capabilities.getMaxAnisotropy());
-  const tex = async (n, srgb, format = T.RGBAFormat) => {
-    const im = await createImageBitmap(await get(n + '.avif'), {
+  const tex = async (n, srgb, format = T.RGBAFormat, read = get) => {
+    const im = await createImageBitmap(await read(n + '.avif'), {
         imageOrientation: 'none',
         premultiplyAlpha: 'none',
         colorSpaceConversion: 'none',
@@ -173,12 +184,12 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return t;
   })();
   const terrain = get('terrain' + sfx + '.bin').then(unpack),
-    plan = get('buildings.bin').then(unpack),
+    plan = get(buildingFile).then(unpack),
     wood = get('trees.bin').then(unpack),
     stones = get('rocks.bin').then(unpack),
     maps = Promise.all([
-      ...['bay', 'val', 'vin', 'far'].map(k => tex(k + sfx, true)),
-      ...['bay-r', 'val-r', 'vin-r'].map(k => tex(k + sfx, false, T.RGFormat)),
+      ...['bay', 'val', 'vin', 'far'].map(k => tex(k + suffix(k), true)),
+      ...['bay-r', 'val-r', 'vin-r'].map(k => tex(k + suffix(k), false, T.RGFormat)),
       tex('coast', false, T.RedFormat),
     ]);
   const { head: G, r } = await terrain,
@@ -539,11 +550,10 @@ diffuseColor.rgb=cc;`,
       }
     return y;
   };
-  const blocks = [],
-    houses = [];
-  const buildings = async () => {
-    const { head, r } = await plan,
-      BT = head.tiles,
+  const houses = [],
+    tasks = [];
+  const outlines = ({ head, r }, first) => {
+    const BT = head.tiles,
       nb = BT.reduce((a, t) => a + t[0], 0),
       np = BT.reduce((a, t) => a + t[1], 0),
       B = { n: r.raw(nb, 1), z: r.diff(nb, 2), d: r.raw(nb, 2), h: r.raw(nb, 2) };
@@ -556,51 +566,92 @@ diffuseColor.rgb=cc;`,
       const b = {};
       for (const k in B) b[k] = B[k].slice(b0, b0 + n);
       const j = { id: [ox, oz], b, x: X.slice(p0, p0 + p), z: Y.slice(p0, p0 + p), cut: lite ? 45 : 0 };
-      for (let i = 0, q = 0; i < n; i++) {
-        collectHouse(houses, j, i, q);
-        const y = (b.z[i] + b.d[i] + b.h[i]) / 20;
-        for (let e = q + b.n[i]; q < e; q++) {
-          const a = Math.floor((ox + j.x[q] / 20 - RF.x0) / 20) + RF.w * Math.floor((oz + j.z[q] / 20 - RF.z0) / 20);
-          if (y > roof[a]) roof[a] = y;
+      if (first)
+        for (let i = 0, q = 0; i < n; i++) {
+          collectHouse(houses, j, i, q);
+          if (head.rest) {
+            q += b.n[i];
+            continue;
+          }
+          const y = (b.z[i] + b.d[i] + b.h[i]) / 20;
+          for (let e = q + b.n[i]; q < e; q++) {
+            const a = Math.floor((ox + j.x[q] / 20 - RF.x0) / 20) + RF.w * Math.floor((oz + j.z[q] / 20 - RF.z0) / 20);
+            if (y > roof[a]) roof[a] = y;
+          }
         }
-      }
       b0 += n;
       p0 += p;
       return j;
     }).sort((a, b) => b.x.length - a.x.length);
+    if (head.rest) {
+      const heights = r.raw(roof.length, 2);
+      for (let i = 0; i < roof.length; i++) roof[i] = heights[i] / 20;
+    }
+    return jobs;
+  };
+  const place = d => {
+    const g = new T.BufferGeometry(),
+      at = (n, A, k, z) => g.setAttribute(n, new T.BufferAttribute(A, k, z).onUpload(free));
+    at('position', d.P, 4);
+    at('normal', d.N, 4, true);
+    at('fuv', d.F, 2);
+    at('bc', d.C, 4, true);
+    g.setIndex(new T.BufferAttribute(d.I, 1).onUpload(free));
+    const c = new T.Vector3((d.lo[0] + d.hi[0]) / 2, (d.lo[1] + d.hi[1]) / 2, (d.lo[2] + d.hi[2]) / 2);
+    g.boundingSphere = new T.Sphere(c, Math.hypot(...d.hi.map((v, i) => v - d.lo[i])) / 2);
+    const o = new T.Mesh(g, facade);
+    o.castShadow = o.receiveShadow = true;
+    o.scale.setScalar(0.05);
+    o.position.set(d.id[0], -2, d.id[1]);
+    S.add(o);
+  };
+  const worker = () => new Worker(new URL('./build.worker.js', import.meta.url), { type: 'module' });
+  const build = (w, j) =>
+    new Promise((done, fail) => {
+      w.onmessage = e => done(e.data);
+      w.onerror = e => fail(Error('building worker: ' + e.message));
+      w.postMessage(j, [j.x.buffer, j.z.buffer]);
+    });
+  const buildings = async () => {
+    const data = await plan,
+      jobs = outlines(data, true);
     const count = jobs.length;
     let built = 0;
     const crew = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
     await Promise.all(
       Array.from({ length: crew }, async () => {
-        const w = new Worker(new URL('./build.worker.js', import.meta.url), { type: 'module' });
-        for (let j; (j = jobs.shift()); ) {
-          const d = await new Promise((done, fail) => {
-            w.onmessage = e => done(e.data);
-            w.onerror = e => fail(Error('building worker: ' + e.message));
-            w.postMessage(j, [j.x.buffer, j.z.buffer]);
-          });
-          progress(0.6 + 0.37 * (++built / count), 'Construyendo los edificios…');
-          if (!d.I.length) continue;
-          const g = new T.BufferGeometry(),
-            at = (n, A, k, z) => g.setAttribute(n, new T.BufferAttribute(A, k, z).onUpload(free));
-          at('position', d.P, 4);
-          at('normal', d.N, 4, true);
-          at('fuv', d.F, 2);
-          at('bc', d.C, 4, true);
-          g.setIndex(new T.BufferAttribute(d.I, 1).onUpload(free));
-          const c = new T.Vector3((d.lo[0] + d.hi[0]) / 2, (d.lo[1] + d.hi[1]) / 2, (d.lo[2] + d.hi[2]) / 2);
-          g.boundingSphere = new T.Sphere(c, Math.hypot(...d.hi.map((v, i) => v - d.lo[i])) / 2);
-          const o = new T.Mesh(g, facade);
-          o.castShadow = o.receiveShadow = true;
-          o.scale.setScalar(0.05);
-          o.position.set(d.id[0], -2, d.id[1]);
-          S.add(o);
-          blocks.push(o);
+        const w = worker();
+        try {
+          for (let j; (j = jobs.shift()); ) {
+            const d = await build(w, j);
+            progress(0.6 + 0.37 * (++built / count), 'Construyendo los edificios…');
+            if (d.I.length) place(d);
+          }
+        } finally {
+          w.terminate();
         }
-        w.terminate();
       }),
     );
+    for (const [name, x, z] of data.head.rest ?? [])
+      tasks.push({
+        name,
+        x,
+        z,
+        async prepare() {
+          const group = outlines(await unpack(await later(name)), false);
+          const w = worker(),
+            ops = [];
+          try {
+            for (const job of group) {
+              const d = await build(w, job);
+              if (d.I.length) ops.push({ apply: () => place(d) });
+            }
+            return ops;
+          } finally {
+            w.terminate();
+          }
+        },
+      });
   };
   // --- Trees: only the squares near the camera are drawn
   const groves = [];
@@ -757,6 +808,42 @@ diffuseColor.rgb=cc;`,
       half = 0;
     },
   });
+  if (staged && !lite) {
+    for (const [name, slot, format, priority] of [
+      ['bay', ex.uBay, T.RGBAFormat, 0],
+      ['bay-r', ex.uRoad, T.RGFormat, 1e6],
+      ['far', ex.uFar, T.RGBAFormat, Infinity],
+    ]) {
+      tasks.push({
+        name,
+        priority,
+        async prepare() {
+          const texture = await tex(name, name !== 'bay-r', format, later);
+          return [
+            {
+              texture: true,
+              apply() {
+                slot.value.dispose();
+                slot.value = texture;
+              },
+            },
+          ];
+        },
+      });
+    }
+  }
+  const background = stages(tasks, lite ? 2 : 3);
+  let refresh = 0;
+  const step = target => {
+    if (background.done) return false;
+    const changed = background.step(target?.x ?? cam.position.x, target?.z ?? cam.position.z);
+    if (background.done || (changed && performance.now() > refresh)) {
+      R.shadowMap.needsUpdate = true;
+      refresh = performance.now() + 350;
+      return true;
+    }
+    return changed;
+  };
   const setSun = (a, e) => {
     aim(a, e);
     half = 0;
@@ -805,6 +892,8 @@ diffuseColor.rgb=cc;`,
     seen,
     cam,
     shot,
+    step,
+    background,
     barrio,
     resize,
     ground,

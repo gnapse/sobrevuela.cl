@@ -40,7 +40,10 @@ guard(c);
 const loadScreen = loading();
 let s;
 try {
-  s = await createScene(c, ...size(), loadScreen.update, { lite });
+  s = await createScene(c, ...size(), loadScreen.update, {
+    lite,
+    staged: !globalThis.KEEP && !globalThis.FILM && new URLSearchParams(location.search).get('etapas') !== '0',
+  });
 } catch (e) {
   fail(e);
   throw e;
@@ -289,6 +292,9 @@ window.view = {
   get now() {
     return now;
   },
+  get done() {
+    return s.background.done;
+  },
   get busy() {
     return !!trip || intro.playing || s.barrio.pending;
   },
@@ -379,6 +385,22 @@ const draw = o => {
   s.shot(eye(o), [o.x, g, o.z], o.f);
   labels();
 };
+// The first draw is interactive. Only show the notice if the rest takes a moment.
+const status = $('stage'),
+  retry = $('stage-retry');
+let started = false,
+  finishing = false;
+function showStage() {
+  const failed = s.background.done && s.background.failed > 0;
+  status.hidden = !failed && s.background.done;
+  retry.hidden = !failed;
+  $('stage-text').textContent = failed ? 'Faltan detalles del mapa.' : 'Completando la bahía…';
+}
+retry.onclick = () => {
+  finishing = true;
+  s.background.retry();
+  showStage();
+};
 let was = null, // where the camera was in the last frame, unless that was part of the flight or of a trip
   last = 0,
   n = 0,
@@ -387,6 +409,21 @@ let was = null, // where the camera was in the last frame, unless that was part 
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
+  if (!started) {
+    started = true;
+    finishing = !s.background.done;
+    if (finishing)
+      setTimeout(() => {
+        if (finishing) showStage();
+      }, 900);
+  } else if (finishing) {
+    if (s.step(trip?.b)) dirty = true;
+    if (s.background.done) {
+      finishing = false;
+      showStage();
+      dirty = true;
+    }
+  }
   if (MOVE) s.time((fixed ?? t) / 1000);
   if (intro.active || trip) was = null;
   if (intro.active) {

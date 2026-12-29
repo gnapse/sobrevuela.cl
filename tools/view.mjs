@@ -3,6 +3,7 @@
 import http from 'node:http';
 import os from 'node:os';
 import fs from 'node:fs';
+import { derived } from './derived.mjs';
 import path from 'node:path';
 import { catalog } from './search.mjs';
 import { pages } from './pages.mjs';
@@ -56,6 +57,25 @@ export const viewer = () =>
         },
       );
       return;
+    }
+    const stage = u.match(/^\/([a-z-]+)\/data\/web\/(index\.json|stages\/[-_\w]+\.bin)$/);
+    if (stage) {
+      let body;
+      try {
+        body = derived(stage[1])?.get(stage[2]);
+      } catch (error) {
+        console.error(error);
+        r.writeHead(500);
+        return r.end();
+      }
+      if (body) {
+        r.writeHead(200, {
+          'content-type': ty[path.extname(u)] || 'application/octet-stream',
+          'cache-control': 'no-cache',
+          'content-length': body.length,
+        });
+        return r.end(body);
+      }
     }
     const f = path.join(root, u.endsWith('/') ? u + 'index.html' : u);
     if (!allowed(f) || !fs.existsSync(f) || !fs.statSync(f).isFile()) {

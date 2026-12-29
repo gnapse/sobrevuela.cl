@@ -2,6 +2,7 @@
 import { checkLinks } from './links.mjs';
 import { bundle } from './bundle.mjs';
 import fs from 'node:fs';
+import { derived } from './derived.mjs';
 import path from 'node:path';
 import { catalog } from './search.mjs';
 import { pages } from './pages.mjs';
@@ -39,6 +40,11 @@ for (const p of flyovers) {
     ),
   );
   fs.cpSync(p + '/data/web', out + '/data/web', { recursive: true, filter: f => !path.basename(f).startsWith('.') });
+  for (const [name, bytes] of derived(p) ?? []) {
+    const file = path.join(out, 'data/web', name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, bytes);
+  }
   let n = 0;
   for (const f of fs.readdirSync(out, { recursive: true })) {
     const s = fs.statSync(`${out}/${f}`);
