@@ -1,3 +1,5 @@
+import { startMap } from '../portada/mapas.js';
+import { staged } from '../portada/progreso.js';
 import { vegetation, openCrown, leaves, island } from '../portada/vegetacion.js';
 // Rapa Nui scene. Metres from the middle of the island: x east, y altitude above sea level, z south.
 import * as T from 'three';
@@ -7,33 +9,20 @@ import { moai, rock, palm, walls, roof, ahu } from './moai.js';
 import { town, townMaterial } from './town.js';
 const D = 'data/web/';
 // lite: for phones, which have far less graphics memory. Ground and coast images at half size, a smaller shadow map
-export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
+export async function createScene(canvas, W, H, progress = () => {}, { lite = false, first, onFailure } = {}) {
   const sfx = lite ? '-m' : '',
     names = ['raraku', 'tongariki', 'anakena', 'tahai', 'akivi'],
+    initial = names.filter(k => !staged || !onFailure || k === first?.id),
     files = [
       'terrain.bin',
       'objects.bin',
       'town.bin',
-      ...['land' + sfx, 'sea', 'shore' + sfx, 'surf' + sfx, 'town' + sfx, ...names.map(n => 'p_' + n)].map(
+      ...['land' + sfx, 'sea', 'shore' + sfx, 'surf' + sfx, 'town' + sfx, ...initial.map(n => 'p_' + n)].map(
         n => n + '.avif',
       ),
     ];
-  const sizes = await (await fetch(D + 'index.json')).json(),
-    total = files.reduce((a, n) => a + sizes[n], 0),
-    got = {};
-  const get = async n => {
-    const q = await fetch(D + n);
-    if (!q.ok) throw Error(`${n}: ${q.status}`);
-    const P = [];
-    for (const rd = q.body.getReader(); ; ) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      P.push(value);
-      got[n] = Math.min((got[n] || 0) + value.length, sizes[n]);
-      progress(Object.values(got).reduce((a, b) => a + b) / total);
-    }
-    return new Blob(P);
-  };
+  // This page reports just the download before switching to the construction message.
+  const get = await startMap(D, files, v => progress(v / 0.6));
   const free = function () {
     this.array = null;
   };
@@ -112,8 +101,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     return m;
   };
   const aniso = Math.min(16, R.capabilities.getMaxAnisotropy());
-  const tex = async (n, format = T.RGBAFormat) => {
-    const im = await createImageBitmap(await get(n + '.avif'), {
+  const tex = async (n, format = T.RGBAFormat, read = get) => {
+    const im = await createImageBitmap(await read(n + '.avif'), {
         imageOrientation: 'none',
         premultiplyAlpha: 'none',
         colorSpaceConversion: 'none',
@@ -191,9 +180,15 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       tex('surf' + sfx, T.RedFormat),
       tex('town' + sfx),
     ]),
-    pt = Promise.all(names.map(n => tex('p_' + n)));
-  const { head: G, r } = await terrain,
-    Z = r.grid(G.rows, G.cols, 0.1),
+    pt = Promise.all(names.map(n => (initial.includes(n) ? tex('p_' + n) : null)));
+  const [{ head: G, r }, [land, seaT, shore, surf, townT], ptex, { head: TD }, objectData] = await Promise.all([
+    terrain,
+    maps,
+    pt,
+    townD,
+    objects,
+  ]);
+  const Z = r.grid(G.rows, G.cols, 0.1),
     PZ = {};
   for (const k of names) {
     const p = G.patch[k];
@@ -222,19 +217,16 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
       return c < 0 || r < 0 || c > G.cols - 1 || r > G.rows - 1 ? -14 : lin(Z, G.cols, G.rows, c, r);
     },
     ground = (x, z) => Math.max(0, height(x, z));
-  const [land, seaT, shore, surf, townT] = await maps,
-    ptex = await pt,
-    { head: TD } = await townD;
   // --- Ground. Detail below the resolution of the satellite image is noise made in the shader
   const GF = `uniform sampler2D uLand,uTown;uniform vec4 uL,uTb;vec3 tn;float nz(vec2 p){return texture2D(uN,p).r;}
 #ifdef PATCH
-uniform sampler2D uP;uniform vec4 uPr;
+uniform float uDetail;uniform sampler2D uP;uniform vec4 uPr;
 #endif
 `,
     GC = `vec2 lu=(vW.xz-uL.xy)/uL.zw;vec3 gc=texture2D(uLand,lu).rgb;float pm=0.,tm=0.;
 {vec2 tu=(vW.xz-uTb.xy)/uTb.zw,e=min(tu,1.-tu)*uTb.zw;vec3 tc=texture2D(uTown,clamp(tu,0.,1.)).rgb;tm=smoothstep(4.,70.,min(e.x,e.y))*smoothstep(.5,3.,vW.y);gc=mix(gc,tc,tm);}
 #ifdef PATCH
-{vec2 pu=(vW.xz-uPr.xy)/uPr.zw,e=min(pu,1.-pu)*uPr.zw;pm=smoothstep(2.,45.,min(e.x,e.y));gc=mix(gc,texture2D(uP,pu).rgb,pm);}
+{vec2 pu=(vW.xz-uPr.xy)/uPr.zw,e=min(pu,1.-pu)*uPr.zw;pm=uDetail*smoothstep(2.,45.,min(e.x,e.y));gc=mix(gc,texture2D(uP,pu).rgb,pm);}
 #endif
 float dc=length(vW-cameraPosition),nr=1.-smoothstep(90.,480.,dc),nf=1.-smoothstep(900.,5000.,dc),n1=nz(vW.xz/67.)-.5,n2=nz(vW.zx/17.3+.3)-.5,n3=nz(vW.xz/410.)-.5,sl=1.-normalize(vTN).y;
 gc*=1.+n3*.35+(n1*.9+n2*.55)*nf*(1.-.85*max(pm,tm*.8));
@@ -254,7 +246,7 @@ float wet=smoothstep(2.2,.3,vW.y);gc*=1.-.42*wet;diffuseColor.rgb=gc;`,
       uTown: { value: townT },
       uTb: { value: new T.Vector4(...TD.box) },
     },
-    gm = (p, t) => {
+    gm = (p, detail) => {
       const m = new T.MeshLambertMaterial();
       if (p) m.defines = { PATCH: 1 };
       return patch(
@@ -267,7 +259,7 @@ float wet=smoothstep(2.2,.3,vW.y);gc*=1.-.42*wet;diffuseColor.rgb=gc;`,
           nor: GN,
           em: 'if(lk>0.){vec3 wv=normalize(vW-cameraPosition),wn=normalize(vec3((texture2D(uN,vW.xz/40.+uT*.01).gb-.5)*.05,1.).xzy);vec3 wr=reflect(wv,wn);wr.y=abs(wr.y);outgoingLight+=lk*skyc(wr)*(.05+.9*pow(1.-max(-wv.y,0.),4.));}',
         },
-        p ? { ...ex, uP: { value: t }, uPr: { value: new T.Vector4(p.x, p.z, p.w, p.h) } } : ex,
+        p ? { ...ex, ...detail, uPr: { value: new T.Vector4(p.x, p.z, p.w, p.h) } } : ex,
       );
     };
   // One tile: (n+1)² points plus a skirt that hides the cracks between levels of detail
@@ -377,11 +369,90 @@ float wet=smoothstep(2.2,.3,vW.y);gc*=1.-.42*wet;diffuseColor.rgb=gc;`,
     g.setIndex(index(nx, nz, 1));
     lo.setIndex(index(nx, nz, 4));
     lo.boundingSphere = g.boundingSphere;
-    const m = new T.Mesh(g, gm(p, ptex[i]));
+    const detail = { uP: { value: ptex[i] ?? land }, uDetail: { value: ptex[i] ? 1 : 0 } };
+    const m = new T.Mesh(g, gm(p, detail));
     m.castShadow = m.receiveShadow = true;
     S.add(m);
-    return { m, g, lo, c: g.boundingSphere.center, r: g.boundingSphere.radius };
+    return { k, detail, requested: !!ptex[i], m, g, lo, c: g.boundingSphere.center, r: g.boundingSphere.radius };
   });
+  // Keep the height grids and the island colour while a local map travels.
+  // A late response always belongs to its own mesh, even after a change of course.
+  const failed = new Set(),
+    ready = [];
+  let pending = 0;
+  async function request(o) {
+    if (o.requested) return;
+    o.requested = true;
+    pending++;
+    try {
+      const texture = await tex('p_' + o.k, T.RGBAFormat, async name => {
+        const response = await fetch(D + name);
+        if (!response.ok) throw Error(name + ': ' + response.status);
+        return response.blob();
+      });
+      const target = texture.clone();
+      target.source = new T.Source({ width: texture.image.width, height: texture.image.height });
+      target.source.dataReady = false;
+      target.needsUpdate = true;
+      ready.push({ o, texture, target, row: 0 });
+    } catch (error) {
+      console.warn('Map detail:', o.k, error);
+      failed.add(o);
+      onFailure(true);
+    } finally {
+      pending--;
+    }
+  }
+  const details = {
+    approach(place) {
+      const o = pmesh.find(o => o.k === place.id);
+      if (o) request(o);
+    },
+    retry() {
+      onFailure(false);
+      for (const o of failed) {
+        o.requested = false;
+        request(o);
+      }
+      failed.clear();
+    },
+    get done() {
+      return !pending && !ready.length && !pmesh.some(o => o.fading);
+    },
+    step(dt) {
+      // Limit the upload to about a megapixel per frame. Only the last
+      // strip needs mipmaps. Keep the island colour until all rows are ready.
+      if (ready.length) {
+        const job = ready[ready.length - 1];
+        const { o, texture, target, row } = job;
+        const { width, height } = texture.image;
+        const end = Math.min(height, row + Math.floor(1000000 / width));
+        target.mipmapsAutoUpdate = end === height;
+        R.copyTextureToTexture(
+          texture,
+          target,
+          new T.Box2(new T.Vector2(0, row), new T.Vector2(width, end)),
+          new T.Vector2(0, row),
+        );
+        job.row = end;
+        if (end === height) {
+          ready.pop();
+          texture.image.close();
+          o.detail.uP.value = target;
+          o.fading = true;
+        }
+      }
+      let changed = false;
+      for (const o of pmesh)
+        if (o.fading) {
+          const mix = o.detail.uDetail;
+          mix.value = Math.min(1, mix.value + dt / 350);
+          o.fading = mix.value < 1;
+          changed = true;
+        }
+      return changed;
+    },
+  };
   // --- Sea
   const seaM = new T.ShaderMaterial({
     transparent: true,
@@ -424,7 +495,7 @@ float wet=smoothstep(2.2,.3,vW.y);gc*=1.-.42*wet;diffuseColor.rgb=gc;`,
   S.add(sea);
   // The crater lakes: Rano Kau is mostly covered by floating reeds, which the image already shows; Rano Raraku is open water
   // --- Objects
-  const { head: O, r: o } = await objects,
+  const { head: O, r: o } = objectData,
     M = new T.Matrix4(),
     Q = new T.Quaternion(),
     E = new T.Euler(),
@@ -1018,7 +1089,11 @@ rc=mix(rc,rc*1.25+.02,nm*smoothstep(.93,.985,vO.y));}diffuseColor.rgb=rc;`,
       const e = (o.c.distanceTo(cam.position) * fov) / 30;
       o.m.geometry = o.G3[o.near || e < 4200 ? 0 : e < 11000 ? 1 : 2];
     }
-    for (const o of pmesh) o.m.geometry = o.c.distanceTo(cam.position) - o.r < 1800 ? o.g : o.lo;
+    for (const o of pmesh) {
+      const distance = o.c.distanceTo(cam.position) - o.r;
+      o.m.geometry = distance < 1800 ? o.g : o.lo;
+      if (!o.requested && distance < 3000) request(o);
+    }
     for (const o of wood) {
       const k = o.c.distanceTo(cam.position) - o.r < 1100;
       o.hi.visible = k;
@@ -1042,5 +1117,5 @@ rc=mix(rc,rc*1.25+.02,nm*smoothstep(.93,.985,vO.y));}diffuseColor.rgb=rc;`,
     }
     return true;
   };
-  return { R, S, height, seen, cam, shot, resize, ground, setSun, T, time: t => (U.uT.value = t) };
+  return { details, R, S, height, seen, cam, shot, resize, ground, setSun, T, time: t => (U.uT.value = t) };
 }

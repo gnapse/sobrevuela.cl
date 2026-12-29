@@ -17,6 +17,13 @@ const $ = i => document.getElementById(i),
 const { first, select } = navigation(PLACES, lite);
 guard(c);
 let s;
+function onFailure(failed) {
+  if (!$('stage')) {
+    document.body.append($('missing').content);
+    $('stage').querySelector('button').onclick = s.details.retry;
+  }
+  $('stage').hidden = !failed;
+}
 try {
   s = await createScene(
     c,
@@ -24,7 +31,7 @@ try {
     v => {
       $('load').textContent = v < 1 ? `Cargando Rapa Nui… ${Math.floor(v * 100)}%` : 'Construyendo la isla…';
     },
-    { lite },
+    { lite, first, onFailure },
   );
 } catch (e) {
   fail(e);
@@ -101,6 +108,7 @@ const light = (m, at = m ? [80, 28] : [300, 30]) => {
   dirty = true;
 };
 const go = p => {
+  s.details.approach(p);
   select(p);
   free();
   card.close();
@@ -227,6 +235,9 @@ if (first) {
   card.arrive(first);
 }
 window.view = {
+  get done() {
+    return s.details.done;
+  },
   go: p => go(PLACES.find(q => q.id === p) ?? p),
   get now() {
     return now;
@@ -318,6 +329,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
   requestAnimationFrame(loop);
   const dt = clamp(t - last || 16, 1, 100);
   last = t;
+  if (s.details.step(MOVE ? dt : 350)) dirty = true;
   if (MOVE) s.time((fixed ?? t) / 1000);
   if (intro.active || trip) was = null;
   if (intro.active) {

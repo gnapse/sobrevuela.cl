@@ -22,6 +22,14 @@ The limits are in `places.mjs` (`near`) and in `lim` in `main.js`. The names on 
 
 Phones get the same scene with less graphics memory: about 0.5 GB instead of an estimated 1.2 GB. The ground and coast images (`land-m`, `shore-m`, `surf-m`) are half size: pixels of 5 m instead of 2.5 m. So is the ground of Hanga Roa (`town-m`). The patches and the sea stay the same. The shadow map is 2048² instead of 8192². `export.py` writes both sets; `phones()` writes only the phone set. On a tall screen the flight uses a wider lens and the tall path in `path.mjs`.
 
+## Local ground maps
+
+The opening flight uses the island and town colours with all five local height grids. A direct link to Raraku, Tongariki, Anakena, Tahai or Akivi waits for that site's colour too. Choosing a site starts its download at takeoff. Free flight and nearby sites use the distance from the camera to the mesh bounding sphere. Downloads start within 3 km, before the 1.8 km geometry switch. Each map stays on its own mesh for the rest of the visit.
+
+The renderer copies strips of about one megapixel per frame, builds mipmaps at the end and blends the result over 350 ms. Reduced motion skips the blend. A failed optional download leaves the base visible and offers a retry for failed maps only. The opening progress counts only required files. Use `?etapas=0` to wait for all five maps, as for recordings and fixed references.
+
+Run `node tools/rapa-nui.mjs` for the menu, links, retries, pause and interrupted trips. Compare `?v=raraku` with a flight there from the menu. Check the quarry and nearby Tongariki on both screens.
+
 ## Rebuild the data
 
 Only needed to change the scene itself. To run the page, `pnpm data:get` is enough (see the [main README](../README.md#get-started)).
