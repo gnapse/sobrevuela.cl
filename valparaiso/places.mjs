@@ -239,7 +239,7 @@ export const MARKS = [
   spot('Reñaca', 4191, -6664, 2, 12000),
   spot('Viña del Mar', 3500, -500, 1, 16000),
   spot('Valparaíso', -2700, 1900, 1, 16000),
-  mark('La Campana', 43144, -8916, 1880, 1),
+  mark('La Campana', 43785, -9329, 1880, 1),
   spot('Concón', 6100, -11300, 1, 16000),
   spot('Quilpué', 13200, 900, 1, 16000),
   spot('Placilla', 1500, 9400, 2, 12000),

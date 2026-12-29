@@ -86,7 +86,7 @@ export async function createParks(s, dpr, paint, select) {
       if (p.id === 'rapanui') return tag(p, [point(-27.15, -109.43)], { arc: 'end', side: 'below', far: 2e4 });
       if (p.id === 'juanfernandez')
         return [
-          [-78.885, -33.66],
+          [-78.885, -33.645],
           [-80.79, -33.77],
         ].map(q => tag(p, [ground(q, 900)], { min: 3, far: 700 }));
       // The larger the park, the further away its name shows
