@@ -1,8 +1,9 @@
-// Views for the menu. x east and z south of a point between the Valle de la Luna and the town, in metres.
+// Public views. Keep landscape-only views of unmodelled settlements out of the photo menu.
+// x east and z south of a point between the Valle de la Luna and the town, in metres.
 // h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance, y: camera altitude above sea level
 export const CATS = {
   sal: 'Cordillera de la Sal',
-  pueblos: 'Pueblos y pukará',
+  pueblos: 'El pueblo',
   lagunas: 'Lagunas',
   andes: 'Los Andes',
 };
@@ -73,15 +74,27 @@ export const PLACES = [
     id: 'pueblo',
     cat: 'pueblos',
     name: 'San Pedro de Atacama',
-    x: 6040,
-    z: -1000,
+    x: 6001,
+    z: -1114,
+    h: 3,
+    a: 142,
+    d: 155,
+    y: 2515,
+    f: 42,
+  },
+  {
+    id: 'quitor',
+    cat: 'pueblos',
+    menu: false,
+    name: 'Pukará de Quitor',
+    x: 4527,
+    z: -3314,
     h: 0,
-    a: 235,
-    d: 2600,
-    y: 3300,
+    a: 80,
+    d: 1300,
+    y: 2950,
     f: 38,
   },
-  { id: 'quitor', cat: 'pueblos', name: 'Pukará de Quitor', x: 4527, z: -3314, h: 0, a: 80, d: 1300, y: 2950, f: 38 },
   { id: 'cejar', cat: 'lagunas', name: 'Laguna Cejar', x: 4350, z: 15500, h: 0, a: 200, d: 2200, y: 3100, f: 40 },
   {
     id: 'tebenquiche',
@@ -96,7 +109,19 @@ export const PLACES = [
     f: 40,
   },
   { id: 'chaxa', cat: 'lagunas', name: 'Laguna Chaxa', x: 9100, z: 45000, h: 0, a: 260, d: 4500, y: 3700, f: 38 },
-  { id: 'toconao', cat: 'pueblos', name: 'Toconao', x: 25900, z: 29900, h: 0, a: 265, d: 2600, y: 3500, f: 38 },
+  {
+    id: 'toconao',
+    cat: 'pueblos',
+    menu: false,
+    name: 'Toconao',
+    x: 25900,
+    z: 29900,
+    h: 0,
+    a: 265,
+    d: 2600,
+    y: 3500,
+    f: 38,
+  },
   {
     id: 'licancabur',
     cat: 'andes',
@@ -128,6 +153,7 @@ export const PLACES = [
 // Names on the map. ele: metres, only where the sources more or less agree: see README.md. rank: which one stays when two names meet, near and far: from what distances it shows
 const mark = (name, x, z, ele, rank = 2, far = 60000) => ({ name, x, z, ele, rank, far, kind: 'mark' });
 const spot = (name, x, z, rank = 3, far = 9000) => ({ name, x, z, rank, far, kind: 'spot' });
+const building = (name, x, z, rank, far, up = 4) => ({ ...spot(name, x, z, rank, far), spots: [[x, z, up]] });
 const water = (name, x, z, rank = 2, far = 22000) => ({ name, x, z, rank, far, kind: 'lake' });
 // Areas and countries, bigger. spots: the first one in sight, with the metres above the ground for the countries behind the mountains
 const zone = (name, spots, near, far, rank = 0.4) => ({ name, spots, near, far, rank, kind: 'zone' });
@@ -147,7 +173,30 @@ export const MARKS = [
   mark('Miñiques', 50562, 99461, 5910, 0.6, 60000),
   mark('Cerro Miscanti', 54926, 83703, 5622, 1.6, 40000),
   mark('Cerro Quimal', -41381, 20426, 4276, 1.2),
-  { to: 'pueblo', ...spot('San Pedro de Atacama', 6040, -1109, 0.1, 45000) },
+  { to: 'pueblo', near: 620, ...spot('San Pedro de Atacama', 6040, -1109, 0.1, 45000) },
+  building('Iglesia de San Pedro', 5988, -1112, 0.2, 610, 10),
+  spot('Plaza de San Pedro', 6022, -1125, 0.3, 560),
+  spot('Caracoles', 5940, -1043, 0.5, 460),
+  building('Municipalidad', 5996, -1166, 0.6, 355),
+  building('CESFAM', 6113, -1147, 0.7, 450),
+  building('Museo del Meteorito', 5872, -1443, 0.6, 650),
+  building('Museo Arqueológico Gustavo Le Paige', 6383, -1702, 0.6, 710),
+  building('Sala de Arte de San Pedro', 6292, -1182, 0.8, 410),
+  building('Terminal de buses', 6559, -812, 0.7, 640),
+  spot('Centro Cultural', 6588, -836, 0.6, 510),
+  spot('Pueblo de Artesanos', 6539, -840, 0.8, 360),
+  building('Primera Compañía de Bomberos', 6231, -1358, 0.9, 380),
+  building('Registro Civil', 5985, -1286, 1, 275),
+  building('Hotel Kimal', 5749, -997, 1, 340),
+  building('Hotel Altiplánico', 5525, -1809, 1, 490),
+  building('Explora Atacama', 5572, -312, 1, 550),
+  spot('Solcor', 6008, 2, 1, 700),
+  spot('Larache', 5652, 229, 0.9, 850),
+  spot('Yaye', 4691, 568, 0.9, 850),
+  spot('Checar', 4864, 1152, 0.9, 850),
+  spot('Séquitor', 4589, 2163, 0.9, 1100),
+  spot('Población El Carmen', 5867, -2067, 0.8, 780),
+  spot('Ignacio Carrera Pinto', 6288, -2870, 1, 440),
   { to: 'toconao', ...spot('Toconao', 25620, 29957, 0.9, 25000) },
   spot('Calama', -68283, -51697, 0.8, 120000),
   { to: 'anfiteatro', ...spot('Anfiteatro', -4600, 2140, 1) },

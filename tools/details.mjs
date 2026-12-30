@@ -85,7 +85,76 @@ await inBrowser(async (browser, baseURL) => {
         false,
       );
     }
+    await oasis(page, mobile);
     await page.close();
     console.log('Optional detail, eviction and fallback OK', mobile ? 'mobile' : 'desktop');
   }
 });
+
+// The desert needs none of the town files. One interrupted group should retry independently.
+async function oasis(page, mobile) {
+  const url = '/san-pedro-de-atacama/?v=';
+  const requests = name =>
+    page.evaluate(
+      name => performance.getEntriesByType('resource').filter(e => e.name.endsWith('/' + name)).length,
+      name,
+    );
+  const settled = () => page.waitForFunction(() => window.view && view.done && !view.busy);
+  const choose = async id => {
+    await page.click('#go summary');
+    await page.locator('#places button[data-id=' + id + ']').press('Enter');
+    await settled();
+  };
+  await page.route('**/trees.bin', route => route.abort(), { times: 1 });
+  await page.goto(url + 'luna');
+  await settled();
+  for (const name of ['buildings.bin', 'trees.bin', mobile ? 'streets-m.bin' : 'streets.bin'])
+    assert.equal(await requests(name), 0);
+  await choose('pueblo');
+  await page.locator('#stage button').click();
+  await page.waitForSelector('#stage', { state: 'hidden' });
+  await settled();
+  assert.equal(await page.locator('video').count(), 0);
+  assert.equal(new URL(page.url()).searchParams.get('v'), 'pueblo');
+  const stats = await page.evaluate(() => view.scene.detail.stats);
+  assert(stats.used > 0 && stats.peak <= stats.limit && !stats.failed);
+  for (let i = 0; i < 12; i++) await page.keyboard.press('=');
+  await page.waitForFunction(() => view.now.d < 50);
+  assert(await page.evaluate(() => view.now.y - view.scene.ground(view.now.x, view.now.z) > 20));
+  // Cross the old facade and footprint limits. Each stop is beyond the previous cache radius.
+  for (const [x, z, label] of [
+    [5867, -2067, 'Población El Carmen'],
+    [6190, -3220, null],
+    [5872, -1443, 'Museo del Meteorito'],
+    [6008, 2, 'Solcor'],
+    [4691, 568, 'Yaye'],
+    [5652, 229, 'Larache'],
+    [4864, 1152, 'Checar'],
+    [4589, 2163, 'Séquitor'],
+    [4897, 3032, null],
+    [6935, 185, null],
+  ]) {
+    await page.evaluate(
+      ([x, z]) => view.go({ x, z, h: 2, a: 0, d: 48, f: 42, y: view.scene.ground(x, z) + 38 }),
+      [x, z],
+    );
+    await settled();
+    const { d, stats } = await page.evaluate(() => ({ d: view.now.d, stats: view.scene.detail.stats }));
+    assert.equal(d, 48);
+    assert(stats.used > 0 && stats.peak <= stats.limit && !stats.failed);
+    if (label) assert(await page.locator('#labels').getByText(label, { exact: true }).isVisible());
+  }
+  await choose('todo');
+  assert.equal(await page.evaluate(() => view.scene.detail.stats.used), 0);
+  await choose('pueblo');
+  assert.equal(await requests('buildings.bin'), 1);
+  assert.equal(await requests('trees.bin'), 2);
+  for (const off of ['detalle', 'vegetacion']) {
+    await page.goto(url + 'pueblo&' + off + '=0');
+    await settled();
+    assert.equal(await requests('buildings.bin'), 1);
+    assert.equal(await requests('trees.bin'), Number(off !== 'vegetacion'));
+    assert.equal(await requests('detail.worker.js'), Number(off !== 'detalle'));
+    assert.equal(await page.evaluate(() => !!view.scene.detail?.stats.used), off !== 'detalle');
+  }
+}

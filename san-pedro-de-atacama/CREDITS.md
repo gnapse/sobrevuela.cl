@@ -8,7 +8,8 @@
 | Heights of the Anfiteatro and the Duna Mayor | [ALOS World 3D 30 m (AW3D30)](https://www.eorc.jaxa.jp/ALOS/en/dataset/aw3d30/aw3d30_e.htm) | Free use with credit | © JAXA |
 | Terrain, to read the images of INPE | [NASADEM](https://doi.org/10.5067/MEaSUREs/NASADEM/NASADEM_HGT.001) | Public domain | None |
 | Colour of the horizon | [ESA WorldCover 2021](https://esa-worldcover.org/) Sentinel-2 mosaic | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | © ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium |
-| Names, positions, lagoons, borders and geysers | [OpenStreetMap](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors |
+| Names, positions, lagoons, borders, geysers, streets, walls, buildings and mapped trees | [OpenStreetMap](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors |
+| Additional building outlines | [Overture Maps](https://docs.overturemaps.org/attribution/) 2026-12-16.0, Google Open Buildings | ODbL 1.0 and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for Google outlines | © OpenStreetMap contributors, Overture Maps Foundation, Google |
 | Comparison only | Photos on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Valle_de_la_Luna_(Chile)). No photo is in the page | - | None |
 | Rendering | [three.js](https://threejs.org) | MIT | © three.js authors |
 

@@ -1,3 +1,4 @@
+import { distance } from './pueblo.js';
 import { createScene } from './scene.js';
 import { lite, guard, fail } from '../portada/lite.js';
 import { placeCard, underCard } from '../portada/ficha.js';
@@ -51,14 +52,15 @@ let now = at(first ?? PLACES[0]),
   trip = null,
   dirty = true;
 // How close the camera may come
-const NEAREST = 450,
+const outside = (x, z) => clamp((distance(x, z) - 870) / 500, 0, 1),
+  clearance = (x, z) => 28 + 32 * outside(x, z),
   lim = o => {
     o.x = clamp(o.x, -13000, 62000);
     o.z = clamp(o.z, -74000, 102000);
-    o.d = clamp(o.d, NEAREST, 45000);
+    o.d = clamp(o.d, 48 + 402 * outside(o.x, o.z), 45000);
     const [ex, , ez] = eye(o),
       g = s.ground(o.x, o.z);
-    o.y = clamp(o.y, over(ex, ez) + 60, g + o.d * 2.2);
+    o.y = clamp(o.y, over(ex, ez) + clearance(ex, ez), g + o.d * 2.2);
     return o;
   };
 const free = () => {
@@ -84,7 +86,16 @@ const free = () => {
   mark();
 };
 const card = placeCard(() => (dirty = true));
-const mark = explorer(PLACES, p => go(p), CATS);
+const markPhoto = explorer(
+  PLACES.filter(p => p.menu !== false),
+  p => go(p),
+  CATS,
+  PLACES,
+);
+function mark(place) {
+  markPhoto(place?.id);
+  if (place?.menu === false) $('where').textContent = place.name;
+}
 const SUN = [292, 34], // the afternoon sun, from the west
   LOW = [284, 14];
 let am = false,
@@ -119,7 +130,7 @@ const go = p => {
     ms: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : clamp(1600 + l * 0.35, 1800, 5600),
     up: Math.min(1500, l * 0.12),
   };
-  mark(p.id);
+  mark(p);
 };
 const zoom = k => {
   free();
@@ -246,7 +257,7 @@ for (const i of ['ui', 'cr', 'go', 'layers', 'mini']) $(i).hidden = false;
 $('load').className = 'off';
 if (first) {
   light(!!first.morning, first.sun);
-  mark(first.id);
+  mark(first);
   card.arrive(first);
 }
 window.view = {
@@ -254,6 +265,9 @@ window.view = {
   go: p => go(PLACES.find(q => q.id === p) ?? p),
   get now() {
     return now;
+  },
+  get done() {
+    return !s.moving;
   },
   get busy() {
     return !!trip || intro.playing;
@@ -372,7 +386,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
     if (u < 1) now.y = Math.max(now.y, over(ex, ez) + 14);
     const g1 = s.ground(b.x, b.z) + b.h,
       g0 = s.ground(a.x, a.z) + a.h;
-    s.shot(eye(now), [now.x, g0 + (g1 - g0) * e, now.z], now.f);
+    s.shot(eye(now), [now.x, g0 + (g1 - g0) * e, now.z], now.f, eye(b));
     labels();
     if (u >= 1) {
       goal = { ...b };
@@ -388,7 +402,7 @@ let was = null, // where the camera was in the last frame, unless that was part 
     // The faster it goes, the more room it leaves around: a hilltop right in front for one frame is a flash too
     const [ex, , ez] = eye(now),
       way = was ? Math.hypot(ex - was[0], ez - was[1]) : 0;
-    now.y = Math.max(now.y, over(ex, ez, clamp(way * 0.15, 12, 400)) + 60);
+    now.y = Math.max(now.y, over(ex, ez, clamp(way * 0.15, 12, 400)) + clearance(ex, ez));
     was = [ex, ez];
     if (hands.fresh() || m > 0.02 || dirty || MOVE) {
       draw(now);

@@ -76,3 +76,5 @@ export const temperate = /* @__PURE__ */ canopy({ cool: '.026,.058,.043', warm: 
 export const transition = /* @__PURE__ */ canopy({ cool: '.033,.066,.040', warm: '.094,.108,.036', spread: 0.94 });
 export const rainforest = /* @__PURE__ */ canopy({ cool: '.022,.055,.039', warm: '.064,.094,.034', detail: 0 });
 export const desert = /* @__PURE__ */ canopy({ cool: '.044,.074,.052', warm: '.105,.122,.045', spread: 0.87 });
+// Broad, low crowns in irrigated desert groves. Use mapped heights to vary the canopy.
+export const oasis = /* @__PURE__ */ canopy({ cool: '.045,.079,.042', warm: '.123,.151,.043', spread: 1.24 });

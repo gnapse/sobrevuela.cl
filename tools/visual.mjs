@@ -163,7 +163,8 @@ await inBrowser(async (browser, baseURL) => {
         await page.waitForFunction(() => window.view);
         if (name === 'chile') await page.waitForFunction(() => !view.scene.moving);
         assert.equal(await page.evaluate(() => 'lite' in document.querySelector('[data-page]').dataset), mobile);
-        assert.equal(await page.locator('#places button').count(), PLACES.filter(p => !mobile || !p.night).length);
+        const menu = PLACES.filter(p => p.menu !== false && (!mobile || !p.night));
+        assert.equal(await page.locator('#places button').count(), menu.length);
         await page.emulateMedia({ reducedMotion: 'reduce' });
         const sample =
           name === 'chile'

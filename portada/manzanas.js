@@ -30,7 +30,7 @@ function neighbourhoods(zones, profile) {
         c = q + ((j + 1) % n);
       area += x[a] * z[c] - x[c] * z[a];
     }
-    if (Math.abs(area) / 800 < Math.max(cut, 45)) return;
+    if (Math.abs(area) / 800 < Math.max(cut, zone.minArea ?? 45)) return;
     const points = Array.from({ length: n }, (_, j) => [ox + x[q + j] / 20, oz + z[q + j] / 20]);
     const span = j => Math.hypot(points[j + 1][0] - points[j][0], points[j + 1][1] - points[j][1]);
     const w = span(0),
@@ -91,6 +91,7 @@ export async function cityBlocks({
   houses,
   facade,
   mark,
+  ground,
   free,
   progress,
   buildURL,
@@ -124,15 +125,28 @@ export async function cityBlocks({
         z: Y.slice(p0, p0 + p),
         cut: lite ? cutoff(ox, oz) : 0,
       };
-      if (first && (neighbourhood || (mark && !head.rest)))
+      const markRoof = first && mark && !head.rest;
+      if (ground || (first && neighbourhood) || markRoof)
         for (let i = 0, q = 0; i < n; i++) {
-          neighbourhood?.collect(j, i, q);
-          if (head.rest) {
-            q += b.n[i];
-            continue;
+          const end = q + b.n[i];
+          // Small towns can fit both the base and its trim to the active terrain grid.
+          if (ground) {
+            let low = Infinity,
+              sum = 0;
+            for (let k = q; k < end; k++) {
+              const y = 20 * (ground(ox + j.x[k] / 20, oz + j.z[k] / 20) - y0);
+              sum += y;
+              low = Math.min(low, y);
+            }
+            b.z[i] = Math.max(0, Math.floor(low) - 20);
+            b.d[i] = Math.round(sum / b.n[i]) - b.z[i];
           }
-          const y = y0 + (b.z[i] + b.d[i] + b.h[i]) / 20;
-          for (let e = q + b.n[i]; q < e; q++) mark(ox + j.x[q] / 20, oz + j.z[q] / 20, y);
+          if (first) neighbourhood?.collect(j, i, q);
+          if (markRoof) {
+            const y = y0 + (b.z[i] + b.d[i] + b.h[i]) / 20;
+            for (let k = q; k < end; k++) mark(ox + j.x[k] / 20, oz + j.z[k] / 20, y);
+          }
+          q = end;
         }
       b0 += n;
       p0 += p;

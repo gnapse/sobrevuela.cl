@@ -1,7 +1,9 @@
 // San Pedro de Atacama scene. Metres from a point between the Valle de la Luna and the town: x east, y altitude above sea level, z south.
 import * as T from 'three';
+import { town, distance, smoothTown, streets, ayllus } from './pueblo.js';
 import { sunShadow } from '../portada/sombra.js';
-import { unpack } from '../portada/unpack.js';
+import { unpack } from '../portada/unpackraw.js';
+import { startMap } from '../portada/mapas.js';
 const D = 'data/web/';
 // Grids of heights, from the finest to the horizon: the Anfiteatro and the Duna Mayor (spot), the salt range and the town (near), from there to the Láscar (mid), and two places far away. IN: which ones cut a hole in each
 const LV = ['spot', 'near', 'mid', 'tatio', 'miscanti', 'far'],
@@ -23,22 +25,7 @@ const FINE = [
 export async function createScene(canvas, W, H, progress = () => {}, { lite = false } = {}) {
   const sfx = lite ? '-m' : '',
     files = ['terrain' + sfx + '.bin', ...['spot' + sfx, 'near' + sfx, 'mid' + sfx, 'far'].map(n => n + '.avif')],
-    sizes = await (await fetch(D + 'index.json')).json(),
-    total = files.reduce((a, n) => a + sizes[n], 0),
-    got = {};
-  const get = async n => {
-    const q = await fetch(D + n);
-    if (!q.ok) throw Error(`${n}: ${q.status}`);
-    const P = [];
-    for (const rd = q.body.getReader(); ; ) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      P.push(value);
-      got[n] = Math.min((got[n] || 0) + value.length, sizes[n]);
-      progress(Object.values(got).reduce((a, b) => a + b) / total);
-    }
-    return new Blob(P);
-  };
+    get = await startMap(D, files, v => progress(v / 0.6));
   const free = function () {
     this.array = null;
   };
@@ -72,7 +59,8 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
   let half = 0;
   const lit = new T.Vector3(1e9, 0, 0);
   const light = (x, y, z, d, force) => {
-    const h = 2 ** (Math.round(Math.log2(Math.min(14000, Math.max(900, d * 0.95))) * 1.5) / 1.5);
+    const h =
+      2 ** (Math.round(Math.log2(Math.min(14000, Math.max(distance(x, z) < 1950 ? 150 : 900, d * 0.95))) * 1.5) / 1.5);
     if (!force && h === half && Math.hypot(x - lit.x, z - lit.z) < half * 0.2) return;
     half = h;
     sc.left = sc.bottom = -h;
@@ -92,21 +80,29 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
  vec3 grade(vec3 c,float s){float l=dot(c,vec3(.25,.62,.13));return max(mix(vec3(l),c,s),0.);}
  vec3 haze(vec3 c,vec3 p,float s){vec3 v=p-cameraPosition;float ds=length(v);vec3 rd=v/ds;float hh=(p.y+cameraPosition.y)*.5;float f=1.-exp(-ds*(4.5e-6+1.05e-5*exp(-max(hh,0.)/1300.)));f=max(f,smoothstep(70000.,118000.,ds));vec3 hz=mix(vec3(.45,.60,.82),vec3(.95,.82,.66),.06+.40*pow(max(dot(rd,uSun),0.),4.));return grade(mix(c,hz,f),mix(1.,uSat,s));}`;
   let pid = 0;
-  const patch = (m, { v = '', vm = '', f = '', col = '', nor = '', em = '', sat = '1.' } = {}, extra = {}) => {
+  const patch = (
+    m,
+    { v = '', pos = '', vm = '', f = '', col = '', nor = '', em = '', sat = '1.' } = {},
+    extra = {},
+  ) => {
     const key = 'p' + ++pid;
     m.customProgramCacheKey = () => key;
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, U, { uN: { value: noise } }, extra);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;' + v).replace(
-        '#include <project_vertex>',
-        // Far away, the ground falls below the horizon: the curve of the Earth
-        `vec4 wp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp=instanceMatrix*wp;\n#endif\nvW=(modelMatrix*wp).xyz;vec3 pc=vW;vec2 cq=vW.xz-cameraPosition.xz;pc.y-=dot(cq,cq)*6.7e-8;vec4 mvPosition=viewMatrix*vec4(pc,1.);gl_Position=projectionMatrix*mvPosition;\n` +
-          vm,
-      );
+      s.vertexShader = s.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vW;varying vec3 vG;' + v)
+        .replace(
+          '#include <project_vertex>',
+          // Far away, the ground falls below the horizon: the curve of the Earth
+          `vec4 wq=vec4(transformed,1.);vec3 gn=normal;\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\n${pos}\nvW=(modelMatrix*wq).xyz;vG=gn;vec3 pc=vW;vec2 cq=vW.xz-cameraPosition.xz;pc.y-=dot(cq,cq)*6.7e-8;vec4 mvPosition=viewMatrix*vec4(pc,1.);gl_Position=projectionMatrix*mvPosition;\n` +
+            vm,
+        );
       s.fragmentShader = s.fragmentShader
         .replace(
           '#include <common>',
-          '#include <common>\nvarying vec3 vW;uniform vec3 uSun;uniform float uSat,uT;uniform sampler2D uN;' + SKY + f,
+          '#include <common>\nvarying vec3 vW;varying vec3 vG;uniform vec3 uSun;uniform float uSat,uT;uniform sampler2D uN;' +
+            SKY +
+            f,
         )
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + col)
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + nor)
@@ -197,6 +193,7 @@ export async function createScene(canvas, W, H, progress = () => {}, { lite = fa
     Z[k] = r.grid(g.rows, g.cols, g.unit);
     if (g.base) for (let i = 0; i < Z[k].length; i++) Z[k][i] += g.base;
   }
+  smoothTown(G.near, Z.near);
   const lin = (a, w, h, c, r) => {
     const j = Math.min(w - 2, Math.max(0, Math.floor(c))),
       i = Math.min(h - 2, Math.max(0, Math.floor(r))),
@@ -227,7 +224,7 @@ uniform sampler2D uT0,uT1,uT2;uniform vec4 uB0,uB1,uB2;uniform vec3 uFin;
 #endif
 varying vec3 vTN;float nz(vec2 p){return texture2D(uN,p).r;}
 #ifdef NEAR
-uniform sampler2D uNear;uniform vec4 uNb;
+uniform sampler2D uNear,uStreets,uLanes;uniform vec4 uNb,uTown,uAyllus;
 #endif
 #ifdef SPOT
 uniform sampler2D uSpot;uniform vec4 uPb;
@@ -263,6 +260,17 @@ gc*=1.+rk*((t1.r-.5)*.55+(t2.r-.5)*.45+(t3.r-.5)*.35);
 // The satellite looks down and mixes the red walls with the salt at their foot
 #ifdef NEAR
 gc=mix(gc,gc*vec3(.98,.76,.60),rk*.7);
+vec2 townUV=(vW.xz-uTown.xy)/uTown.zw;
+vec2 farmUV=(vW.xz-uAyllus.xy)/uAyllus.zw;
+float urban=edge(townUV,uTown,5.,90.),rural=edge(farmUV,uAyllus,5.,120.);
+float closeUp=1.-smoothstep(950.,3500.,dc);
+float road=mix(texture2D(uLanes,farmUV).r*rural,texture2D(uStreets,townUV).r,urban);
+float dust=1.+n1*.27+n2*.23+(nz(vW.xz/3.2)-.5)*.16;
+// Retain green fields, but soften bright roof traces in the satellite image under the houses.
+float soil=smoothstep(.005,.068,gc.r-gc.g);
+float farm=max(.42*soil,.78*smoothstep(.22,.44,gc.b));
+gc=mix(gc,vec3(.272,.187,.126)*dust,mix(farm*rural,.74*soil,urban)*closeUp);
+gc=mix(gc,vec3(.41,.296,.205)*dust,road*closeUp);
 #endif
 diffuseColor.rgb=gc;`;
   const GN = `{float k1=1.-smoothstep(2500.,12000.,dc),k2=1.-smoothstep(300.,2000.,dc);vec2 a=(texture2D(uN,vW.xz/67.).gb-.5)*.22*k1+(texture2D(uN,vW.xz/11.).gb-.5)*.30*k2;
@@ -291,6 +299,10 @@ outgoingLight=mix(outgoingLight,mix(outgoingLight*vec3(.72,.89,.96),skyc(normali
       uB2: { value: new T.Vector4(1e9, 1e9, 1, 1) },
       uFin: { value: new T.Vector3() },
       uNear: { value: near },
+      uStreets: { value: blank },
+      uLanes: { value: blank },
+      uAyllus: { value: new T.Vector4(...ayllus) },
+      uTown: { value: new T.Vector4(...streets) },
       uNb: { value: box('near') },
       uSpot: { value: spot },
       uPb: { value: box('spot') },
@@ -414,6 +426,7 @@ outgoingLight=mix(outgoingLight,mix(outgoingLight*vec3(.72,.89,.96),skyc(normali
   sky.renderOrder = -1;
   sky.frustumCulled = false;
   S.add(sky);
+  const village = town({ T, S, cam, R, lite, patch, height, free, ex });
   // --- The finer images: the wide one of the area in slot 0, and the two nearest places in the others. They fade in
   const slots = [0, 1, 2].map(() => ({ id: null, in: 0 }));
   let loading = 0,
@@ -463,7 +476,7 @@ outgoingLight=mix(outgoingLight,mix(outgoingLight*vec3(.72,.89,.96),skyc(normali
           load(f, i);
         }
       }
-    let on = false;
+    let on = village.visit(x, z, d);
     slots.forEach((o, i) => {
       const k = o.in ? Math.min(1, (performance.now() - o.in) / 900) : 0;
       if (k !== ex.uFin.value.getComponent(i)) on = true;
@@ -475,7 +488,7 @@ outgoingLight=mix(outgoingLight,mix(outgoingLight*vec3(.72,.89,.96),skyc(normali
     aim(a, e);
     half = 0;
   };
-  const shot = (p, t, fov) => {
+  const shot = (p, t, fov, target) => {
     cam.position.set(...p);
     cam.fov = fov;
     const alt = Math.max(4, p[1] - ground(p[0], p[2]));
@@ -483,6 +496,7 @@ outgoingLight=mix(outgoingLight,mix(outgoingLight*vec3(.72,.89,.96),skyc(normali
     cam.updateProjectionMatrix();
     cam.lookAt(...t);
     cam.updateMatrixWorld();
+    village.update(target);
     sky.position.copy(cam.position);
     const d = Math.hypot(t[0] - p[0], t[1] - p[1], t[2] - p[2]);
     light(t[0], t[1], t[2], d);
@@ -523,8 +537,11 @@ outgoingLight=mix(outgoingLight,mix(outgoingLight*vec3(.72,.89,.96),skyc(normali
     U,
     noise,
     // for the pictures: wait until the finer images are in
+    get detail() {
+      return village.detail;
+    },
     get moving() {
-      return loading > 0 || slots.some((o, i) => o.id && ex.uFin.value.getComponent(i) < 1);
+      return village.moving || loading > 0 || slots.some((o, i) => o.id && ex.uFin.value.getComponent(i) < 1);
     },
     T,
     time: t => (U.uT.value = t),

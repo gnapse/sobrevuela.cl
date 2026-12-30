@@ -79,7 +79,7 @@ const samples = {
   'lago-llanquihue': 'petrohue',
   'lago-villarrica': 'pucon',
   'rapa-nui': 'tahai',
-  'san-pedro-de-atacama': 'lascar',
+  'san-pedro-de-atacama': 'pueblo',
   'torres-del-paine': 'torres',
   valdivia: 'mercado',
   'valle-del-elqui': 'puclaro',
@@ -188,6 +188,8 @@ async function sample(page, name, mobile) {
   await address(page, path + slug(name, id));
   assert((await page.title()).startsWith(p.name + ' · '));
   assert.equal(await page.locator('#places [aria-pressed=true]').getAttribute('data-id'), id);
+  if (name === 'san-pedro-de-atacama')
+    assert.equal(await page.locator('#places [data-id=quitor], #places [data-id=toconao]').count(), 0);
   assert.equal(await page.locator('#load').getAttribute('role'), 'status');
   assert.equal(await page.locator('#retry').getAttribute('role'), 'alert');
   assert.equal(await page.locator('script[data-page]').getAttribute('data-page'), name);
