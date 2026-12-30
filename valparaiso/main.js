@@ -1,3 +1,5 @@
+import { cityStreets } from '../portada/calles.js';
+import { ways } from './calles.js';
 import { loading } from '../portada/carga.js';
 import { detailsAllowed } from '../portada/detalle.js';
 import { createScene } from './scene.js';
@@ -309,6 +311,7 @@ window.view = {
   },
 };
 let fixed;
+const streets = cityStreets(s, ways);
 const visibility = flightNames(() => intro.playing || !!trip),
   signs = horizon(s, visibility),
   q = new s.T.Vector3(),
@@ -379,6 +382,7 @@ const visibility = flightNames(() => intro.playing || !!trip),
       m.el.style.visibility = on ? '' : 'hidden';
     }
     signs(boxes, under);
+    streets(boxes, under, now.d, intro.playing || !!trip);
   };
 const draw = o => {
   const g = s.ground(o.x, o.z) + o.h;

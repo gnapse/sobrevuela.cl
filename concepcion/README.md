@@ -114,3 +114,7 @@ The first download covers the stops, taller buildings and the areas in `zones.js
 ## Vegetation
 
 The transition profile has a narrower crown and a warmer green than Valdivia. The mapped tree types still select broadleaf, conifer and palm shapes. Compare `?v=udec` with `?v=udec&vegetacion=0`. The first group covers the stops. The remaining groups load during the flight. Use `&etapas=0` to load the full file at once.
+
+## Street names
+
+`calles.js` selects label positions and directions from Overture Maps road segments in `data/raw/roads.parquet`, projected with `grid.py`. The names layer shows main avenues first, then connecting roads and central streets. The distance ranks are editorial choices.

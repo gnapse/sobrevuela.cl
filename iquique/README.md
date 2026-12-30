@@ -90,3 +90,7 @@ The promenade and plaza use the shared folded palm fans on their existing trunks
 Keep the plateau at the start of the flight. Load the waterfront when the camera or its aim comes within 3 km. A close link on the coast starts with the waterfront and can skip the plateau until the camera comes within 2 km. Keep the road and shoreline data in both cases.
 
 Use `?etapas=0` to load all maps at startup. Run `node tools/cercania.mjs iquique` from the repository root to check the menu, direct links, interrupted trips and retry.
+
+## Street names
+
+`calles.js` selects label positions and directions from OpenStreetMap ways in the local Iquique and Alto Hospicio extracts, in UTM 19S relative to (380000, 7762000). The names layer shows main avenues first, then connecting roads and central streets. The distance ranks are editorial choices.

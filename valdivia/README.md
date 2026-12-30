@@ -118,3 +118,7 @@ The temperate profile is shared with Lago Villarrica and Lago Llanquihue. Check 
 The opening flight starts over the bay. Start the city map and its road mask within 6 km of the camera, its aim or the selected stop. The shader waits for both before changing the coastline. Direct links keep both maps.
 
 Use `?etapas=0` to load all maps at startup. Run `node tools/cercania.mjs valdivia` from the repository root to check the menu, direct links, interrupted trips and retry.
+
+## Street names
+
+`calles.js` selects label positions and directions from Overture Maps road segments in `data/raw/roads.parquet`, projected with `grid.py`. The names layer shows main avenues first, then connecting roads and central streets. The distance ranks are editorial choices.

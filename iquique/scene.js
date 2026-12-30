@@ -1,3 +1,5 @@
+import { cityStreets } from '../portada/calles.js';
+import { ways } from './calles.js';
 import { localMaps, mapBlob } from '../portada/cercania.js';
 import { background, staged } from '../portada/progreso.js';
 import { mapSizes } from '../portada/mapas.js';
@@ -249,6 +251,15 @@ export async function createScene(canvas, lite, progress = () => {}, { first: de
     R.render(scene, camera);
   }
   function labels(places, go) {
+    const visible = point => {
+      const ray = point.clone().sub(camera.position);
+      for (let i = 1; i < 60; i++) {
+        const t = camera.position.clone().addScaledVector(ray, i / 60);
+        if (ground(t.x, t.z) > t.y) return false;
+      }
+      return true;
+    };
+    const streets = cityStreets({ T, cam: camera, ground, seen: (x, y, z) => visible(new T.Vector3(x, y, z)) }, ways);
     const measure = document.createElement('canvas').getContext('2d');
     const items = [...places, ...names].map(p => {
       const el = document.createElement('span');
@@ -274,6 +285,8 @@ export async function createScene(canvas, lite, progress = () => {}, { first: de
             .map(id => document.getElementById(id))
             .filter(el => el && !el.hidden)
             .map(el => el.getBoundingClientRect());
+      const under = (x, y, w) =>
+        reserved.some(r => x + w / 2 > r.left - 4 && x - w / 2 < r.right + 4 && y + 18 > r.top && y - 26 < r.bottom);
       for (const { el, p, point, half } of items) {
         const v = point.clone().project(camera),
           x = ((1 + v.x) * innerWidth) / 2,
@@ -289,24 +302,16 @@ export async function createScene(canvas, lite, progress = () => {}, { first: de
           x > innerWidth - half - 8 ||
           y < 100 ||
           y > innerHeight - 80 ||
-          reserved.some(r => x + half > r.left - 4 && x - half < r.right + 4 && y + 18 > r.top && y - 26 < r.bottom) ||
-          seen.some(([a, b, w]) => Math.abs(x - a) < half + w + 8 && Math.abs(y - b) < 40)
+          under(x, y, half * 2) ||
+          seen.some(([a, b, w]) => Math.abs(x - a) < half + w / 2 + 8 && Math.abs(y - b) < 40)
         )
           continue;
-        const ray = point.clone().sub(camera.position);
-        let blocked = false;
-        for (let i = 1; i < 60; i++) {
-          const t = camera.position.clone().addScaledVector(ray, i / 60);
-          if (ground(t.x, t.z) > t.y) {
-            blocked = true;
-            break;
-          }
-        }
-        if (blocked) continue;
-        seen.push([x, y, half]);
+        if (!visible(point)) continue;
+        seen.push([x, y, half * 2]);
         el.hidden = false;
         el.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,-100%)';
       }
+      streets(seen, (x, y, w) => y < 100 || y > innerHeight - 80 || under(x, y, w), now.d, moving);
     };
   }
   progress(0.95, 'Preparando la primera vista…');

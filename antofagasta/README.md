@@ -130,3 +130,7 @@ Keep the high-rise skyline and the areas in `zones.js` in the first download. Th
 ## Vegetation
 
 The dry coastal canopy uses the existing mapped tree locations. The promenade palms keep their detailed mesh and share a frond profile with the other coastal pages. Compare `?v=plaza` with `?v=plaza&vegetacion=0`.
+
+## Street names
+
+`calles.js` selects label positions and directions from Overture Maps road segments in `data/raw/roads.parquet`, projected with `grid.py`. The names layer shows main avenues first, then connecting roads and central streets. The distance ranks are editorial choices.

@@ -104,3 +104,7 @@ The viewer and static build derive the stages from the published building, tree 
 ## Vegetation
 
 The Mediterranean profile shares its colours with Santiago. Keep the exclusions around the ascensor and the estero. The palm fans share their geometry with Iquique. Compare `?v=costa` with `?v=costa&vegetacion=0`. The first group covers the stops. The remaining groups load during the flight. Use `&etapas=0` to load the full file at once.
+
+## Street names
+
+`calles.js` selects label positions and directions from Overture Maps road segments in `data/raw/roads.parquet`, projected with `grid.py`. The names layer shows main avenues first, then connecting roads and central streets. The distance ranks are editorial choices.

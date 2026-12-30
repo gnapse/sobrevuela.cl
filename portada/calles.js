@@ -83,3 +83,36 @@ export function streetNames(s, streets, { boxes, free, hit, clear, show, near, r
     }
   }
 }
+
+
+// Draw after landmarks and water. The other labels reserve boxes at their bottom edge.
+export function cityStreets(s, ways) {
+  const layer = document.getElementById('labels');
+  const streets = ways.map(([name, rank, samples]) => {
+    const el = document.createElement('span');
+    el.className = 'avenue';
+    el.textContent = name;
+    el.style.visibility = 'hidden';
+    layer.append(el);
+    return { rank, pts: streetPoints(s, samples), far: [0, 4500, 2400, 1000][rank], tags: [{ el }] };
+  });
+  return (boxes, under, distance, moving) => {
+    if (!moving) {
+      for (const street of streets) street.tags[0].w ||= street.tags[0].el.offsetWidth;
+    }
+    streetNames(s, streets, {
+      boxes,
+      free: (x, y, w) => x > 14 && x < innerWidth - 14 && y > 64 && y < innerHeight - 55 && !under(x, y, w),
+      hit: (x, y, w) =>
+        boxes.some(
+          ([a, b, width, h]) => Math.abs(x - a) < (width + w) / 2 + 8 && Math.abs(y - b) < Math.max(30, h || 0),
+        ),
+      clear: s.seen,
+      show: ({ el }, on) => {
+        el.style.visibility = on ? '' : 'hidden';
+      },
+      near: distance < 300 ? 900 : Infinity,
+      room: moving ? 0 : Math.min(innerWidth, innerHeight) < 600 ? 6 : 16,
+    });
+  };
+}

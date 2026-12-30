@@ -1,3 +1,5 @@
+import { cityStreets } from '../portada/calles.js';
+import { ways } from './calles.js';
 // Valdivia: an opening flight, and then a scene to move around, with a menu of places. ?v=<id> opens one, ?movil the light scene for phones
 import { loading } from '../portada/carga.js';
 import { createScene } from './scene.js';
@@ -283,6 +285,7 @@ window.view = {
 let fixed;
 // The names stay still, see portada/firme.js
 const { steady, resting, show } = firm({ ask: () => (dirty = true), moving: () => intro.active || trip });
+const streets = cityStreets(s, ways);
 const q = new s.T.Vector3(),
   labels = () => {
     if ($('labels').hidden) return;
@@ -405,6 +408,7 @@ const q = new s.T.Vector3(),
       boxes.push([x, y, w]);
       g.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
     }
+    streets(boxes, under, now.d, intro.playing || !!trip);
   };
 const draw = o => {
   const g = s.ground(o.x, o.z) + o.h;
