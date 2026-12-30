@@ -8,10 +8,11 @@
     "santiago:promo": "sh santiago/promo.sh",
     "check": "node tools/check.mjs",
     "check:navigation": "node tools/navigation.mjs",
+    "check:cache": "node tools/cache.test.mjs",
     "check:visual": "node tools/visual.mjs",
     "check:recovery": "node tools/recovery.mjs",
     "build": "node tools/build.mjs",
-    "deploy": "pnpm check && pnpm check:navigation links && node tools/build.mjs && wrangler deploy",
+    "deploy": "pnpm check && pnpm check:navigation links && node tools/deploy.mjs",
     "data:get": "node tools/data.mjs get",
     "data:pack": "node tools/data.mjs pack",
     "format": "prettier --write . && .venv/bin/ruff format"

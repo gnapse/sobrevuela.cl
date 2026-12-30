@@ -1,4 +1,5 @@
 // pnpm build: writes dist/, with the home page and one folder per flyover, that any static web host can serve
+import { versionSite } from './cache.mjs';
 import { checkLinks } from './links.mjs';
 import { bundle } from './bundle.mjs';
 import fs from 'node:fs';
@@ -75,3 +76,4 @@ fs.cpSync('portada/data/web', 'dist/portada/data/web', {
   recursive: true,
   filter: f => !path.basename(f).startsWith('.'),
 });
+versionSite(flyovers);
