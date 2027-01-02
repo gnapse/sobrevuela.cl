@@ -6,6 +6,9 @@ Chile from the air: one website with a folder for each flyover. Address: `https:
 |---|---|---|
 | [index.html](index.html), `portada/` | `/` | Todo Chile and 16 destinations |
 | [santiago](santiago/README.md) | `/santiago/` | The city of Santiago in front of the Andes |
+| [mapocho](mapocho/README.md) | `/mapocho/` | From Santiago to Farellones and Los Bronces |
+| [maipo](maipo/README.md) | `/maipo/` | From Santiago to Embalse El Yeso through San José de Maipo |
+| [portillo](portillo/README.md) | `/portillo/` | From Los Andes to Portillo and Paso Los Libertadores |
 | [valparaiso](valparaiso/README.md) | `/valparaiso/` | The bay of Valparaíso and Viña del Mar, from Laguna Verde to Concón, seen from a little above the hills |
 | [chile](chile/README.md) | `/chile/` | The whole country from north to south, seen from about 80 km up. Prototype |
 | [san-pedro-de-atacama](san-pedro-de-atacama/README.md) | `/san-pedro-de-atacama/` | The Valle de la Luna, the Salar de Atacama and its lagoons, the volcanoes, ALMA and the Tatio |

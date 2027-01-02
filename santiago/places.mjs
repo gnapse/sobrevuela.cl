@@ -3,8 +3,10 @@
 // x east and z south of Costanera Center, in metres. h: height of the aim point above the ground, a: direction of the camera from it (degrees, 0 = south, 90 = east), d: distance,
 // y: camera altitude above sea level, or up: camera height above the ground at the aim point. sun: direction and height of the sun if not the usual one, near: [how far around, closest zoom] for places drawn in enough detail.
 // label: on the map from any distance, at that point, unless a hill hides it. hill: the name is for the whole hill, so another of its summits does not hide it. cat: group in the menu
+import {FLYOVERS} from '../portada/vuelos.js';
 export const CATS = {
   vistas: 'Vistas',
+  cordillera:'Cordillera',
   centro: 'Centro',
   iglesias: 'Iglesias',
   verde: 'Cerros y parques',
@@ -14,7 +16,30 @@ export const CATS = {
 const AM = [110, 30],
   SW = [248, 20],
   PM = [325, 42];
+const stops = [
+  ['mapocho', 'alto-mapocho', 8750, -3450, -59, 4350, 2360, 'Desde Lo Barnechea'],
+  ['maipo', 'cajon-del-maipo', 7000, 12100, -165, 6100, 2940, 'Desde el sur de Santiago'],
+  ['portillo', 'los-libertadores', 500, 1300, -5, 6450, 3100, 'Desde Los Andes · Región de Valparaíso'],
+].map(([fly, id, x, z, a, d, y, type]) => {
+  const f = FLYOVERS[fly];
+  return {
+    fly,
+    id,
+    x,
+    z,
+    a,
+    d,
+    y,
+    h: 210,
+    f: 43,
+    cat: 'cordillera',
+    name: f.name,
+    img: f.img,
+    data: { name: f.name, text: f.text, pic: f.img, type, fly: f },
+  };
+});
 const CARDS = {
+  rio:{...stops[0].data,type:'Río Mapocho · Aguas arriba'},
   costanera: {
     type: 'Rascacielos de Providencia',
     rows: [['Altura', '300 m']],
@@ -104,6 +129,7 @@ export const PLACES = [
     f: 28,
     sun: SW,
   },
+  ...stops,
   {
     id: 'armas',
     cat: 'centro',
@@ -189,7 +215,7 @@ export const PLACES = [
     near: [100, 100],
   },
   {
-    id: 'rio',
+    id: 'rio',fly:'mapocho',
     cat: 'centro',
     name: 'Río Mapocho',
     x: -2960,
@@ -506,9 +532,10 @@ export const MARKS = [
   { name: 'Cerro Renca', ele: 905, x: -9747, z: -2768, rank: 2 },
   { name: 'Manquehuito', ele: 1316, x: 3633, z: -6938, rank: 4 },
   { name: 'Cerro Pochoco', ele: 1804, x: 14403, z: -7178, rank: 4 },
-  { name: 'Farellones', x: 27323, z: -7473, rank: 3 },
+  {name:'Alto Mapocho',x:12951,z:-5766,rank:1,h:145,far:10700,to:'alto-mapocho'},
+  { name: 'Farellones',to:'alto-mapocho', x: 27323, z: -7473, rank: 3 },
   { name: 'La Parva', x: 29898, z: -9945, rank: 4 },
-  { name: 'Cajón del Maipo', x: 8368, z: 20179, rank: 3 },
+  { name: 'Cajón del Maipo',to:'cajon-del-maipo', x: 8368, z: 20179, rank: 3 },
   { name: 'Cerro Santa Lucía', x: -3380, z: 2634, rank: 5, far: 5000 },
   { name: 'Titanium La Portada', x: 270, z: -430, h: 205, rank: 5, far: 5000 },
   { name: 'Parque Bicentenario', x: 418, z: -1923, rank: 6, far: 5000 },

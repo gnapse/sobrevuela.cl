@@ -210,6 +210,10 @@ for (const m of MARKS) {
   const l = (m.el = document.createElement('span'));
   l.className = 'mark';
   l.textContent = m.name;
+  if(m.to){
+    const target=PLACES.find(p=>p.id===m.to);
+    l.classList.add('go');l.append(' ↗');l.onclick=()=>go(target);
+  }
   if (m.ele) {
     const e = document.createElement('small');
     e.textContent = m.ele.toLocaleString('es-CL', { useGrouping: 'always' }) + ' m';

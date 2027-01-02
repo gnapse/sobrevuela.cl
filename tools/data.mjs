@@ -7,8 +7,8 @@ import { pipeline } from 'node:stream/promises';
 import { pages } from './pages.mjs';
 
 export const release = {
-  tag: 'data-2026-12-29-oasis',
-  sha256: '7e06464f4d61fd9e8489710b1b893bcf82fb8094186f793526a4e7f3050a0845',
+  tag: 'data-2027-01-02-cordillera',
+  sha256: '6d509a6b4794c3d8d57fe03a3c7fcb7b5f6307a406dac15a0d2fd048894ca94f',
 };
 export const published = release;
 const root = path.join(import.meta.dirname, '..');

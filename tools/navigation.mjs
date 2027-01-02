@@ -13,6 +13,7 @@ import { CARDS } from '../chiloe/fichas.mjs';
 const links = new Map([
   ['rapanui', '/rapa-nui/'],
   ['sanpedro', '/san-pedro-de-atacama/?v=pueblo'],
+  ['portillo','/portillo/'],['mapocho','/mapocho/'],['maipo','/maipo/'],
   ['elqui', '/valle-del-elqui/'],
   ['villarrica', '/lago-villarrica/?v=volcan'],
   ['osorno', '/lago-llanquihue/?v=osorno'],
@@ -57,7 +58,7 @@ const links = new Map([
 await checkLinks();
 const menu = PLACES.filter(p => p.fly);
 const points = [...VOLCANES.points, ...OBSERVATORIOS.points].filter(p => p.fly);
-assert.equal(menu.length, 34);
+assert.equal(menu.length, 37);
 assert.equal(points.length, 8);
 for (const p of [...menu, ...points]) {
   const link = p.id ? flyover(p.fly, p.at) : p.fly;
@@ -65,7 +66,7 @@ for (const p of [...menu, ...points]) {
 }
 assert.throws(() => destinations('chiloe', [{ id: 'lejos' }, { id: 'medio' }, { id: 'castro' }]), /Invalid alias/);
 const samples = {
-  santiago: 'moneda',
+  santiago: 'moneda',mapocho:'farellones',maipo:'plaza',portillo:'hotel',
   iquique: 'cavancha',
   antofagasta: 'moreno',
   aysen: 'chico',
@@ -190,7 +191,7 @@ async function sample(page, name, mobile) {
   assert.equal(await page.locator('#places [aria-pressed=true]').getAttribute('data-id'), id);
   if (name === 'san-pedro-de-atacama')
     assert.equal(await page.locator('#places [data-id=quitor], #places [data-id=toconao]').count(), 0);
-  assert.equal(await page.locator('#load').getAttribute('role'), 'status');
+  assert.equal(await page.locator('#load[role=status], #load [role=status]').count(), 1);
   assert.equal(await page.locator('#retry').getAttribute('role'), 'alert');
   assert.equal(await page.locator('script[data-page]').getAttribute('data-page'), name);
   assert.equal(await page.locator('#home').evaluate(a => a.href), new URL('/', page.url()).href);

@@ -188,6 +188,24 @@ export const CATS = {
   antartica: 'Antártica',
   ciudades: 'Ciudades',
 };
+const approaches = [
+  ['portillo', -32.833, -70.13, -32.84, -70.32, 84],
+  ['mapocho', -33.35, -70.31, -33.34, -70.42, 61],
+  ['maipo', -33.667, -70.089, -33.68, -70.28, 78],
+].map(([id, latitude, longitude, lat, lon, d]) => ({
+  id,
+  fly: id,
+  name: FLYOVERS[id].name,
+  img: FLYOVERS[id].img,
+  cat: 'paisajes',
+  lat,
+  lon,
+  d,
+  p: 46,
+  a: 85,
+  label: [latitude, longitude],
+  far: id === 'portillo' ? 360 : 180,
+}));
 export const PLACES = [
   {
     id: 'completo',
@@ -279,6 +297,7 @@ export const PLACES = [
     fly: 'valle-del-elqui',
     label: [-30.03, -70.71],
   },
+  ...approaches,
   {
     id: 'villarrica',
     name: 'Volcán Villarrica',

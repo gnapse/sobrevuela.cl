@@ -1,0 +1,208 @@
+#locator {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  width: 204px;
+  border: 1px solid #fff3;
+  border-radius: 9px;
+  background: #0c1927ee;
+  box-shadow: 0 3px 16px #07142336;
+  overflow: hidden;
+}
+#locator button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+#locator button:focus-visible {
+  outline-offset: -3px;
+}
+#locator button:hover {
+  background: #ffffff14;
+}
+#locator svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#locator text {
+  fill: white;
+  font: bold 14px system-ui;
+  stroke: #142433;
+  stroke-width: 3;
+  paint-order: stroke;
+}
+#locator .country {
+  font-size: 10px;
+  letter-spacing: 2px;
+  fill: #f7ead5;
+}
+#overview[aria-expanded='false'] svg,
+#overview[aria-expanded='true'] .fold {
+  display: none;
+}
+#locator .fold {
+  display: block;
+  padding: 4px;
+  font-size: 12px;
+  color: #d7e1ed;
+}
+#locator #height {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 8px 10px;
+  border-top: 1px solid #ffffff26;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+#height small {
+  font-size: 12px;
+  color: #d5dee7;
+}
+#height b {
+  font-size: 15px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+#height span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd27a;
+  width: 24px;
+  text-align: right;
+}
+body:has(#v) #locator,
+body:has(#go[open], #layers[open], #cr[open], #search[open]) #locator {
+  display: none;
+}
+@media (min-width: 961px) {
+  body:has(#card:not([hidden])) #locator {
+    top: auto;
+    bottom: 152px;
+  }
+}
+@media (max-width: 960px), (max-height: 650px) {
+  #locator {
+    width: 146px;
+    right: 10px;
+    top: 65px;
+  }
+  #locator #height {
+    gap: 4px;
+    padding: 6px;
+  }
+  #height small,
+  #height span {
+    font-size: 10px;
+  }
+  #height b {
+    font-size: 12px;
+  }
+  #height span {
+    width: 18px;
+  }
+  #locator text {
+    font-size: 16px;
+  }
+  #locator .country {
+    font-size: 13px;
+  }
+}
+@media (min-width: 601px) and (max-width: 960px), (min-width: 601px) and (max-height: 650px) {
+  body:has(#card:not([hidden])) #locator {
+    top: 70px;
+    left: 16px;
+    right: auto;
+    bottom: auto;
+  }
+}
+@media (max-height: 500px) {
+  #locator {
+    width: 134px;
+  }
+  #height small {
+    font-size: 9px;
+  }
+}
+#labels .summit {
+  background: #142332b8;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.25;
+  padding: 3px 7px;
+}
+#labels .summit small {
+  display: block;
+  color: #ffe5ac;
+  font-size: 11px;
+}
+#labels .road {
+  color: #ffe1a1;
+  background: #39290ed9;
+  font-weight: 600;
+  font-size: 11px;
+}
+#labels i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font:
+    italic 600 14px/1 system-ui,
+    sans-serif;
+  letter-spacing: 0.05em;
+  color: #edfcff;
+  text-shadow:
+    0 1px 3px #002539,
+    0 0 5px #002539,
+    0 0 2px #002539;
+  white-space: nowrap;
+}
+body:has(#v) #rios {
+  display: none;
+}
+
+#card a.route {
+  display: block;
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #ffd27a;
+  color: #14202e;
+  font-weight: 600;
+  text-align: center;
+  border-radius: 5px;
+  text-decoration: none;
+}
+#card a.route + .route {
+  background: #ffffff12;
+  color: white;
+  margin-top: 5px;
+}
+
+#locator a {
+  display: block;
+  text-decoration: none;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffdb94;
+  border-top: 1px solid #ffffff26;
+  padding: 7px 0;
+}
+#locator a:hover {
+  background: #ffffff14;
+}
+@media (max-height: 500px) {
+  #locator a {
+    padding: 4px 0;
+  }
+}
+
+#locator #mini{position:static;border-radius:0;line-height:1.45;outline-offset:-2px}
+#locator{display:grid;grid-template-columns:1fr 1fr}
+#locator a:only-of-type{grid-column:1/-1}
+#locator[hidden]{display:none}
+#locator button{grid-column:1/-1}
+@media(max-width:960px),(max-height:650px){#locator:has(a+a) a{font-size:10px}}

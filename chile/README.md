@@ -140,3 +140,7 @@ See [CREDITS.md](CREDITS.md) for sources and licences.
 - Palms south of Cocalán and the earlier reserve at Radal Siete Tazas. [Environment Ministry](https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2019/12/Jubaea_chilensis_16RCE_PAC.pdf#page=5), [Decree 15](https://www.bcn.cl/leychile/navegar?i=275464).
 - Darwin on La Campana, Selkirk on Robinson Crusoe and the hot springs in Puyehue. [MOP](https://proactiva.subdere.gov.cl/bitstream/handle/123456789/188/PLAN_REGIONAL_MOP_VALPARAISO_2012.PDF?isAllowed=y&sequence=1#page=65), [Chile Travel, La Campana](https://chile.travel/atractivos/parque-nacional-la-campana/), [Robinson Crusoe](https://chile.travel/destinos/isla-robinson-crusoe/), [Puyehue](https://chile.travel/blog/parque-nacional-puyehue-la-aventura-de-tu-vida-en-un-lugar-magico/).
 - The 1877 record gives Ms 8.3 and separates deaths in the earthquake from total deaths. The USGS catalogue gives 7.85 for 1939. [NOAA record](https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/earthquakes/2248), [USGS catalogue](https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/iscgem901785.geojson).
+
+## Mountain flights
+
+The Paisajes menu and the map offer the three flights. The cameras frame the valleys, with labels near Portillo, Farellones and Embalse El Yeso. The Portillo inset links back to the national map. Global search includes the three flights. The home panels stay unchanged.

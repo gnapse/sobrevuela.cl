@@ -48,7 +48,7 @@ function card(c) {
       'Invalid card rows: ' + c.name,
     );
   if (c.note != null) assert(nonempty(c.note), 'Empty card note: ' + c.name);
-  link(c);
+  if (!c.fly || c.link) link(c);
   if (c.fly) checkTarget(c.fly, c.name);
 }
 for (const c of [...PARKS, ...TERREMOTOS, ...VOLCANES.points, ...OBSERVATORIOS.points, ...Object.values(CARDS)])

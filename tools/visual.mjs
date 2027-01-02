@@ -106,7 +106,7 @@ await inBrowser(async (browser, baseURL) => {
           if (r.url().endsWith('.mp4')) videos.push(r.url());
         });
         await page.goto('/');
-        const panels = pages().filter(n => !['glaciar-union', 'punta-arenas'].includes(n));
+        const panels = pages().filter(n => !['glaciar-union', 'punta-arenas','maipo','mapocho','portillo'].includes(n));
         const count = panels.length;
         assert.deepEqual(
           new Set(await page.locator('main a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')))),

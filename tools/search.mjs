@@ -12,7 +12,7 @@ export async function catalog() {
   const entries = [];
   for (const page of pages()) {
     const { name, img } = flights[page];
-    entries.push({ page, name, img, terms: otherNames[page] });
+    entries.push({ page, name, img, terms: flights[page].terms ?? otherNames[page] });
     const { PLACES, CATS, MARKS = [] } = await import('../' + page + '/places.mjs');
     // The old Strait close-ups now point to the same five stops in the city.
     const city = page === 'punta-arenas';

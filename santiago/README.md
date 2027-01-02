@@ -98,3 +98,9 @@ The current selection covers 1,429 buildings on desktop and 1,367 on phones. The
 ## Vegetation
 
 The Mediterranean palette keeps the local dry trees, columnar trees and road clearances. The viewer and static build derive tree groups from the original file. Here `etapas=0` loads all trees up front while buildings and aerial images still use their own queue. Compare `?v=forestal` with `?v=forestal&vegetacion=0`.
+
+## Mountain flights
+
+The Cordillera filter groups the two river valleys with the approach from Los Andes. The latter has no marker in Santiago. The Río Mapocho stop also offers the upstream flight. It keeps its public alias and is separate from Estación Mapocho.
+
+Farellones and Cajón del Maipo keep their existing terrain anchors. Alto Mapocho is the first point in the downstream arrival view, converted from the river grid to the Costanera origin (350602 E, 6301337 N). The city camera stays in bounds. Only the card button starts another flight. The global search catalogue indexes the destinations themselves and their stops, without duplicating the city offers. Run `node tools/cordillera.test.mjs` to test the connections.
