@@ -361,6 +361,8 @@ export async function valley(places, waters, path, { back, story = [], town }) {
       }
       if (u >= 1) {
         free();
+        // Keep the final framing at rest, including when reduced motion skips the flight.
+        goal.h = now.h;
         chosen = back ? places[0] : places.at(-1);
         mark(chosen.id);
         arrive(chosen);
